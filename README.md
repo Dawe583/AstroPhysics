@@ -1,3 +1,61 @@
 # AstroPhysics
 
-Private astrophysics study lab. Full scaffold follows in the next commit.
+Soukromá osobní laboratoř pro dlouhodobé studium astrofyziky, kvantové fyziky, obecné relativity, kosmologie, teorie strun a výpočetní fyziky.
+
+Repozitář je navržený jako dlouhodobý pracovní prostor: každý projekt má mít otázku, zdrojový kód, testy, data, notebook, výstupní grafy a krátkou kritickou reflexi.
+
+## Začni zde
+
+- [Interaktivní dashboard](dashboard/index.html) — offline přehled roadmapy, 12týdenního plánu a projektů.
+- [Roadmapa](docs/roadmap.md) — bakalářská, magisterská a PhD/frontier cesta.
+- [12týdenní plán](docs/weekly-plan.md) — konkrétní první studijní blok.
+- [První notebook](notebooks/week01_physics_foundations.ipynb) — diagnostika, jednotky, numerická derivace, integrace, Monte Carlo a ODE.
+- [Week 1 Python package](src/astrophysics_week01/) — malé testovatelné funkce použité notebookem.
+- [Projekty](projects/README.md) — pravidla pro všechny budoucí experimenty.
+
+## Rychlý start
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+jupyter lab
+```
+
+Notebook otevři v Jupyteru a spusť buď celý, nebo po buňkách. Pro rychlou kontrolu bez Jupyteru:
+
+```bash
+PYTHONPATH=src python3 -m pytest
+```
+
+## Principy
+
+1. Nejprve etablovaná matematika a fyzika, potom specializace a až nakonec frontier témata.
+2. Každý výsledek musí mít jednotky, kontrolu limitu a uvedené nejistoty nebo numerickou chybu.
+3. Odlišuj `derived`, `numeric`, `cross-check`, `quoted` a `speculative`.
+4. Cizí zdroje odkazuj; nekopíruj celé knihy, články ani PDF bez ověřené licence.
+5. API klíče, osobní data a lokální tajemství do repozitáře nikdy nepatří.
+
+## Navržená struktura
+
+```text
+AstroPhysics/
+├── dashboard/                 offline studijní dashboard
+├── docs/                      roadmapa, plán, metodika a výzkumné poznámky
+├── notebooks/                 Jupyter experimenty
+├── projects/                  specifikace a výstupy projektů
+├── src/astrophysics_week01/   testovatelný kód prvního projektu
+├── tests/                     automatické kontroly
+├── data/                      lokální data; skutečné datasety nejsou verzovány
+└── .github/workflows/         CI pro testy
+```
+
+## Stav
+
+- [x] Soukromý repozitář a základní struktura
+- [x] 12týdenní bakalářský plán
+- [x] Týden 1 notebook a testy
+- [x] Offline dashboard v `dashboard/index.html`
+- [ ] První reálný dataset a report z týdne 12
+- [ ] Automatické propojení vybraných projektů s Notion databází
