@@ -23,11 +23,12 @@ export default function QuickLinks() {
         whileTap={{ scale: 0.98 }}
         className="mb-4 flex items-center space-x-2"
       >
-        <motion.BookOpen
+        <motion.span
           whileHover={{ scale: 1.2 }}
           whileTap={{ scale: 0.8 }}
-          className="h-5 w-5 text-purple-500"
-        />
+        >
+          <BookOpen className="h-5 w-5 text-purple-500" />
+        </motion.span>
         <span className="text-xl font-semibold">Rychlé odkazy</span>
       </motion.h2>
 
@@ -40,12 +41,12 @@ export default function QuickLinks() {
             transition={{ duration: 0.3, delay: link.title.charCodeAt(0) * 0.01 }}
             className="flex items-start space-x-3 p-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
           >
-            <motion
-              as={link.icon}
+            <motion.span
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.8 }}
-              className="h-5 w-5 text-purple-500"
-            />
+            >
+              <link.icon className="h-5 w-5 text-purple-500" />
+            </motion.span>
             <div className="flex-1">
               <h4 className="font-medium">{link.title}</h4>
               <p className="text-sm text-gray-500 dark:text-gray-400">{link.description}</p>

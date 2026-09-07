@@ -32,12 +32,12 @@ export default function Header({ onToggleTheme, onToggleSidebar }: HeaderProps) 
           className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
           aria-label="Toggle sidebar"
         >
-          <motion.div
+          <motion.span
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
           >
             <Menu className="h-5 w-5" />
-          </motion.div>
+          </motion.span>
         </button>
         
         <button
@@ -45,12 +45,12 @@ export default function Header({ onToggleTheme, onToggleSidebar }: HeaderProps) 
           className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
           aria-label="Toggle theme"
         >
-          <motion.div
+          <motion.span
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
           >
             <Sun className="h-5 w-5" />
-          </motion.div>
+          </motion.span>
         </button>
       </div>
     </motion.header>

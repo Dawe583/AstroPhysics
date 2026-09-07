@@ -39,11 +39,12 @@ export default function ProgressTracker() {
         whileTap={{ scale: 0.98 }}
         className="mb-4 flex items-center space-x-2"
       >
-        <motion.CheckCircle
+        <motion.span
           whileHover={{ scale: 1.2 }}
           whileTap={{ scale: 0.8 }}
-          className="h-5 w-5 text-green-500"
-        />
+        >
+          <CheckCircle className="h-5 w-5 text-green-500" />
+        </motion.span>
         <span className="text-xl font-semibold">12týdenní plán</span>
       </motion.h2>
 
@@ -70,19 +71,16 @@ export default function ProgressTracker() {
             className="flex items-center space-x-3 p-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
             onClick={() => toggleWeek(week.id)}
           >
-            {week.completed ? (
-              <motion.CheckCircle
-                whileHover={{ scale: 1.2 }}
-                whileTap={{ scale: 0.8 }}
-                className="h-4 w-4 text-green-500"
-              />
-            ) : (
-              <motion.Coffee
-                whileHover={{ scale: 1.2 }}
-                whileTap={{ scale: 0.8 }}
-                className="h-4 w-4 text-gray-400"
-              />
-            )}
+            <motion.span
+              whileHover={{ scale: 1.2 }}
+              whileTap={{ scale: 0.8 }}
+            >
+              {week.completed ? (
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              ) : (
+                <Coffee className="h-4 w-4 text-gray-400" />
+              )}
+            </motion.span>
             <div className="flex-1">
               <h4 className="font-medium">{week.title}</h4>
               <p className="text-xs text-gray-500 dark:text-gray-400">

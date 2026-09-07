@@ -27,21 +27,18 @@ export default function ResearchNotes() {
         whileTap={{ scale: 0.98 }}
         className="mb-4 flex items-center space-x-2"
       >
-        <motion.FileText
+        <motion.span
           whileHover={{ scale: 1.2 }}
           whileTap={{ scale: 0.8 }}
-          className="h-5 w-5 text-indigo-500"
-        />
+        >
+          <FileText className="h-5 w-5 text-indigo-500" />
+        </motion.span>
         <span className="text-xl font-semibold">Výzkumné poznámky</span>
       </motion.h2>
 
       <div className="mb-4">
         <div className="relative">
-          <motion.Search
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.8 }}
-            className="absolute left-3 top-3 h-4 w-4 text-gray-400"
-          />
+          <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Hledat poznámky..."
@@ -85,11 +82,13 @@ export default function ResearchNotes() {
           }}
           className="w-flex items-center justify-center px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded hover:from-purple-600 hover:to-pink-600 transition-colors"
         >
-          <motion.Plus
+          <motion.span
             whileHover={{ scale: 1.2 }}
             whileTap={{ scale: 0.8 }}
-            className="mr-2 h-4 w-4"
-          />
+            className="mr-2"
+          >
+            <Plus className="h-4 w-4" />
+          </motion.span>
           Přidat poznámku
         </button>
       </div>

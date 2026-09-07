@@ -39,7 +39,12 @@ export default function ProjectManager() {
         whileTap={{ scale: 0.98 }}
         className="mb-4 flex items-center space-x-2"
       >
-        <Folder className="h-5 w-5 text-purple-500" />
+        <motion.span
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.8 }}
+        >
+          <Folder className="h-5 w-5 text-purple-500" />
+        </motion.span>
         <span className="text-xl font-semibold">Projektové fronty</span>
       </motion.h2>
 
@@ -53,25 +58,18 @@ export default function ProjectManager() {
             className="p-4 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
           >
             <div className="flex items-start space-x-3">
-              {project.status === 'planned' ? (
-                <motion.PlayCircle
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.8 }}
-                  className={`h-5 w-5 ${statusColors.planned}`}
-                />
-              ) : project.status === 'active' ? (
-                <motion.Settings
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.8 }}
-                  className={`h-5 w-5 ${statusColors.active}`}
-                />
-              ) : (
-                <motion.CheckCircle
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.8 }}
-                  className={`h-5 w-5 ${statusColors.completed}`}
-                />
-              )}
+              <motion.span
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.8 }}
+              >
+                {project.status === 'planned' ? (
+                  <PlayCircle className={`h-5 w-5 ${statusColors.planned}`} />
+                ) : project.status === 'active' ? (
+                  <Settings className={`h-5 w-5 ${statusColors.active}`} />
+                ) : (
+                  <CheckCircle className={`h-5 w-5 ${statusColors.completed}`} />
+                )}
+              </motion.span>
               <div className="flex-1">
                 <h4 className="font-medium">{project.name}</h4>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{project.description}</p>
