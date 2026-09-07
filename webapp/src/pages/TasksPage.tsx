@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Target,
+  CrosshairIcon,
   CheckCircle,
-  Zap,
-  Layers,
+  Lightning,
+  ListChecks,
   Plus,
-  Trash2,
+  Trash,
   Check,
   Clock,
-  ChevronDown,
-  Search,
-} from "lucide-react";
+  CaretDown,
+  MagnifyingGlass,
+} from "@/lib/icons";
+import { springTap } from "@/lib/motion";
 import { format } from "date-fns";
 import { useDashboard } from "@/store";
 import {
@@ -111,14 +112,14 @@ export default function TasksPage() {
         eyebrow="PRODUCTIVITY"
         title="Úkoly"
         sub="Malé kroky každý den — velké skoky každý týden"
-        icon={Target}
+        icon={CrosshairIcon}
       />
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard label="Splněno" value={doneCount} sub="hotovo" icon={CheckCircle} tone="green" delay={0} />
-        <StatCard label="Otevřené" value={openCount} sub="k vyřešení" icon={Target} tone="orange" delay={0.05} />
-        <StatCard label="Po termínu" value={overdueCount} sub="zpožděné" icon={Zap} tone="orange" delay={0.1} />
-        <StatCard label="Celkem" value={total} sub="všech úkolů" icon={Layers} tone="blue" delay={0.15} />
+        <StatCard label="Otevřené" value={openCount} sub="k vyřešení" icon={CrosshairIcon} tone="orange" delay={0.05} />
+        <StatCard label="Po termínu" value={overdueCount} sub="zpožděné" icon={Lightning} tone="orange" delay={0.1} />
+        <StatCard label="Celkem" value={total} sub="všech úkolů" icon={ListChecks} tone="blue" delay={0.15} />
       </div>
 
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
@@ -157,9 +158,10 @@ export default function TasksPage() {
               </option>
             ))}
           </select>
-          <ChevronDown
+          <CaretDown
             size={12}
             className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--nm-muted)]"
+            weight="light"
           />
         </div>
         <input
@@ -180,7 +182,7 @@ export default function TasksPage() {
             type="button"
             onClick={() => setFilter(f.value)}
             className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-              filter === f.value ? "pressed text-indigo-600" : ""
+              filter === f.value ? "pressed text-teal-700" : ""
             }`}
           >
             {f.label}
@@ -191,15 +193,15 @@ export default function TasksPage() {
           value={query}
           onChange={setQuery}
           placeholder="Hledat..."
-          icon={Search}
+          icon={MagnifyingGlass}
         />
-        <NeuButton variant="danger" size="sm" icon={Trash2} onClick={handleDeleteDone}>
+        <NeuButton variant="danger" size="sm" icon={Trash} onClick={handleDeleteDone}>
           Smazat splněné
         </NeuButton>
       </div>
 
       {visibleTasks.length === 0 ? (
-        <EmptyState text={emptyText[filter]} icon={Target} />
+        <EmptyState text={emptyText[filter]} icon={CrosshairIcon} />
       ) : (
         <div className="space-y-3">
           <AnimatePresence mode="popLayout">
@@ -218,11 +220,12 @@ export default function TasksPage() {
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.85 }}
+                      transition={springTap}
                       onClick={() => toggleTask(task.id)}
                       title="Přepnout"
                       className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg"
                     >
-                      {task.done ? <Check size={14} className="text-indigo-500" /> : null}
+                      {task.done ? <Check size={14} className="text-teal-600" weight="bold" /> : null}
                     </motion.button>
                     <div className="min-w-0 flex-1">
                       <p
@@ -245,7 +248,7 @@ export default function TasksPage() {
                               overdue ? "font-semibold text-red-500" : "text-[var(--nm-muted)]"
                             }`}
                           >
-                            <Clock size={10} />
+                            <Clock size={10} weight="light" />
                             {format(new Date(task.due), "d. M. yyyy")}
                           </span>
                         )}
@@ -259,7 +262,7 @@ export default function TasksPage() {
                       title="Smazat"
                       className="nm-btn rounded-lg p-2 opacity-0 transition-opacity group-hover:opacity-100"
                     >
-                      <Trash2 size={14} className="text-red-500" />
+                      <Trash size={14} className="text-red-500" weight="light" />
                     </button>
                   </NeuCard>
                 </motion.div>

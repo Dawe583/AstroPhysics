@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  GraduationCap,
+  GraduationCapIcon,
   PlayCircle,
   CheckCircle,
-  RefreshCw,
+  ArrowClockwise,
   Check,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
   NeuCard,
@@ -65,21 +65,21 @@ export default function StudiesPage() {
         eyebrow="PRVNÍ BLOK"
         title="12týdenní plán"
         sub="Bakalářské základy: matematika, fyzika a první astrodata"
-        icon={GraduationCap}
+        icon={GraduationCapIcon}
         className="mb-6"
       />
 
       <div className="mb-6 grid grid-cols-3 gap-4">
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="text-3xl font-bold text-emerald-600">{doneCount}</div>
+          <div className="tnum mono text-3xl font-bold text-emerald-600">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="text-3xl font-bold text-amber-500">{activeCount}</div>
+          <div className="tnum mono text-3xl font-bold text-amber-500">{activeCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">V běhu</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="text-3xl font-bold text-blue-500">{todoCount}</div>
+          <div className="tnum mono text-3xl font-bold text-blue-500">{todoCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">K zahájení</div>
         </NeuCard>
       </div>
@@ -91,7 +91,7 @@ export default function StudiesPage() {
             type="button"
             onClick={() => setFilter(f.value)}
             className={`nm-btn px-4 py-2 rounded-full text-xs font-semibold ${
-              filter === f.value ? "pressed text-indigo-600" : ""
+              filter === f.value ? "pressed text-teal-700" : ""
             }`}
           >
             {f.label}
@@ -100,7 +100,7 @@ export default function StudiesPage() {
       </div>
 
       {visibleWeeks.length === 0 ? (
-        <EmptyState text="Žádné týdny neodpovídají filtru" icon={GraduationCap} />
+        <EmptyState text="Žádné týdny neodpovídají filtru" icon={GraduationCapIcon} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
@@ -117,7 +117,7 @@ export default function StudiesPage() {
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-3 p-6">
                     <div className="flex items-start gap-3">
-                      <div className="nm-raised-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold">
+                      <div className="mono nm-raised-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold">
                         {week.number}
                       </div>
                       <div className="min-w-0">
@@ -140,7 +140,7 @@ export default function StudiesPage() {
                               onClick={() => toggleTask(t.id)}
                               className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
                             >
-                              {t.done && <Check size={12} className="text-indigo-500" />}
+                              {t.done && <Check size={12} className="text-teal-600" weight="bold" />}
                             </button>
                             <span
                               className={`text-xs ${
@@ -184,7 +184,7 @@ export default function StudiesPage() {
                       {week.status === "done" && (
                         <NeuButton
                           size="sm"
-                          icon={RefreshCw}
+                          icon={ArrowClockwise}
                           onClick={() => setWeekStatus(week.id, "in-progress")}
                           className="flex w-full justify-center"
                         >
@@ -205,7 +205,7 @@ export default function StudiesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">
-              <span className="nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-indigo-500">
+              <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-teal-600">
                 {i + 1}
               </span>
               <p className="text-sm text-[var(--nm-muted)]">{rule}</p>

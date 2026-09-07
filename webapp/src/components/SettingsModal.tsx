@@ -1,22 +1,33 @@
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, GitBranch, RefreshCw, Sparkles, Sun, Upload, X } from "lucide-react";
 import { useDashboard } from "@/store";
 import type { DashboardState } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
+import {
+  DownloadSimple,
+  UploadSimple,
+  ArrowClockwise,
+  Sun,
+  Planet,
+  Database,
+  X,
+  Sparkle,
+  type Icon,
+} from "@/lib/icons";
+import { springTap } from "@/lib/motion";
 
 const STORAGE_KEY = "astrophysics-dashboard-v2";
 
-const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion"];
+const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
 
 const ActionRow = ({
-  icon: Icon,
+  icon: IconCmp,
   title,
   description,
   onClick,
   danger,
 }: {
-  icon: typeof Download;
+  icon: Icon;
   title: string;
   description: string;
   onClick: () => void;
@@ -27,7 +38,7 @@ const ActionRow = ({
       <div className="text-sm font-semibold text-[var(--nm-text)]">{title}</div>
       <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{description}</div>
     </div>
-    <NeuButton size="sm" variant={danger ? "danger" : "default"} icon={Icon} onClick={onClick}>
+    <NeuButton size="sm" variant={danger ? "danger" : "default"} icon={IconCmp} onClick={onClick}>
       {title}
     </NeuButton>
   </div>
@@ -64,7 +75,7 @@ export function SettingsBody() {
       try {
         const parsed: unknown = JSON.parse(String(reader.result));
         if (parsed && typeof parsed === "object" && Array.isArray((parsed as DashboardState).weeks)) {
-          useDashboard.setState(parsed as Partial<DashboardState>);
+          useDashboard.setState(parsed as never);
         } else {
           alert("Neplatný formát souboru: očekávám JSON s polem weeks.");
         }
@@ -84,15 +95,15 @@ export function SettingsBody() {
   return (
     <div className="space-y-8">
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--nm-accent)]">
-          <Sun className="size-3.5" strokeWidth={2} />
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Vzhled
         </div>
         <NeuCard variant="inset-sm" className="flex items-center justify-between gap-4 px-5 py-4">
           <div>
             <div className="text-sm font-semibold text-[var(--nm-text)]">Tmavý režim (beta)</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              Design je optimalizovaný pro světlý vzhled.
+              Design je optimalizovaný pro světlý vzhled — tmavý režim je experimentální.
             </div>
           </div>
           <NeuToggle checked={dark} onChange={() => toggleTheme()} label="Tmavý režim" />
@@ -100,19 +111,19 @@ export function SettingsBody() {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--nm-accent)]">
-          <Sparkles className="size-3.5" strokeWidth={2} />
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <Database className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Data
         </div>
         <NeuCard className="space-y-5 px-5 py-5">
           <ActionRow
-            icon={Download}
+            icon={DownloadSimple}
             title="Exportovat data"
-            description="Stáhne JSON se všemi daty dashboardu"
+            description="Stáhne JSON se všech dat dashboardu"
             onClick={handleExport}
           />
           <ActionRow
-            icon={Upload}
+            icon={UploadSimple}
             title="Importovat data"
             description="Nahraje data z předchozího exportu"
             onClick={() => fileRef.current?.click()}
@@ -129,7 +140,7 @@ export function SettingsBody() {
             }}
           />
           <ActionRow
-            icon={RefreshCw}
+            icon={ArrowClockwise}
             title="Resetovat vše"
             description="Smaže všechna data a obnoví výchozí stav"
             onClick={handleReset}
@@ -139,7 +150,8 @@ export function SettingsBody() {
       </section>
 
       <section className="space-y-4">
-        <div className="text-xs font-semibold uppercase tracking-widest text-[var(--nm-accent)]">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="fill" />
           O aplikaci
         </div>
         <NeuCard className="space-y-4 px-5 py-5">
@@ -148,11 +160,11 @@ export function SettingsBody() {
               Offline-first astrofyzikální dashboard. Všechna data se ukládají pouze lokálně
               (localStorage), bez externích API a serverů.
             </div>
-            <span className="nm-pill shrink-0 text-xs font-semibold">v2.0.0</span>
+            <span className="nm-pill shrink-0 px-3 py-1 text-xs font-semibold">v2.1.0</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {TECH_STACK.map((tech) => (
-              <span key={tech} className="nm-pill text-xs">
+              <span key={tech} className="nm-pill px-3 py-1 text-xs">
                 {tech}
               </span>
             ))}
@@ -160,11 +172,15 @@ export function SettingsBody() {
         </NeuCard>
       </section>
 
-      <footer className="flex justify-center border-t border-[var(--nm-border)] pt-6">
-        <a href="https://github.com/Dawe583/AstroPhysics" target="_blank" rel="noreferrer">
-          <NeuButton variant="ghost" size="sm" icon={GitBranch}>
-            github.com/Dawe583/AstroPhysics
-          </NeuButton>
+      <footer className="flex justify-center border-t border-[rgba(163,177,198,0.35)] pt-6">
+        <a
+          href="https://github.com/Dawe583/AstroPhysics"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
+        >
+          <Planet className="size-4" weight="bold" />
+          github.com/Dawe583/AstroPhysics
         </a>
       </footer>
     </div>
@@ -185,19 +201,19 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(44,48,64,0.3)] p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(44,52,64,0.3)] p-4 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            initial={{ y: 20, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 20, opacity: 0, scale: 0.97 }}
+            transition={springTap}
             onClick={(e) => e.stopPropagation()}
             className="nm-raised-lg max-h-[85vh] w-[92vw] max-w-xl overflow-y-auto p-8"
           >
             <div className="mb-6 flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-bold nm-gradient-text">Nastavení</h2>
+              <h2 className="display text-2xl font-bold nm-gradient-text">Nastavení</h2>
               <NeuButton variant="ghost" size="sm" icon={X} onClick={onClose} aria-label="Zavřít" />
             </div>
             <SettingsBody />

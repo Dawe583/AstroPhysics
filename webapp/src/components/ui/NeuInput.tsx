@@ -1,13 +1,13 @@
 import type { KeyboardEvent } from "react";
 import { motion } from "framer-motion";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 
 export interface NeuInputProps {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  icon?: LucideIcon;
+  icon?: IconType;
   type?: string;
   onEnter?: () => void;
   autoFocus?: boolean;
@@ -18,7 +18,7 @@ export function NeuInput({
   value,
   onChange,
   placeholder,
-  icon: Icon,
+  icon: IconCmp,
   type = "text",
   onEnter,
   autoFocus,
@@ -28,9 +28,13 @@ export function NeuInput({
     if (e.key === "Enter" && onEnter) onEnter();
   };
   return (
-    <div className={cn("nm-input relative flex items-center gap-2", Icon ? "pl-10" : "pl-4", className)}>
-      {Icon && (
-        <Icon className="pointer-events-none absolute left-3.5 size-4 text-[var(--nm-muted)]" strokeWidth={2} />
+    <div className={cn("nm-input relative flex items-center gap-2", IconCmp ? "pl-10" : "pl-4", className)}>
+      {IconCmp && (
+        <IconCmp
+          size={16}
+          weight="light"
+          className="pointer-events-none absolute left-3.5 text-[var(--nm-muted)]"
+        />
       )}
       <motion.input
         whileFocus={{ scale: 1.01 }}

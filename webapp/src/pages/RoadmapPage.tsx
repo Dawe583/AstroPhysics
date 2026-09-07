@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
 import {
-  Orbit,
+  Spiral,
   CheckCircle,
-  Sparkles,
+  Sparkle,
   ArrowRight,
-  Telescope,
-  GraduationCap,
-  Rocket,
-} from "lucide-react";
+  Planet,
+  GraduationCapIcon,
+  RocketLaunch,
+} from "@/lib/icons";
+import { fadeUp } from "@/lib/motion";
 import {
   RadarChart,
   Radar,
@@ -85,35 +86,38 @@ export default function RoadmapPage() {
         eyebrow="DLUUHODOBÁ CESTA"
         title="Roadmapa"
         sub="Od bakalářských základů po vlastní frontier výzkum"
-        icon={Orbit}
+        icon={Spiral}
       />
 
-      <NeuCard variant="raised-lg" className="p-8">
-        <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--nm-muted)]">
-          Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní
-          matematiky a etablované fyziky.{" "}
-          <span className="font-semibold text-[var(--nm-text)]">
-            Každá fáze staví na té předchozí.
-          </span>
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
-            <GraduationCap className="size-4 text-[var(--nm-accent)]" strokeWidth={2} />
-            Týdny splněny: {weeksPct} %
-          </span>
-          <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
-            <Rocket className="size-4 text-[var(--nm-green)]" strokeWidth={2} />
-            Dokončené projekty: {doneProjects}
-          </span>
-          <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
-            <Telescope className="size-4 text-[var(--nm-blue)]" strokeWidth={2} />
-            Splněné fáze: {doneStages} z {roadmap.length}
-          </span>
-        </div>
-      </NeuCard>
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
+        <NeuCard variant="raised-lg" className="p-8">
+          <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--nm-muted)]">
+            Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní
+            matematiky a etablované fyziky.{" "}
+            <span className="font-semibold text-[var(--nm-text)]">
+              Každá fáze staví na té předchozí.
+            </span>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
+              <GraduationCapIcon className="size-4 text-[var(--nm-accent)]" weight="fill" />
+              Týdny splněny: <span className="tnum">{weeksPct}</span> %
+            </span>
+            <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
+              <RocketLaunch className="size-4 text-[var(--nm-green)]" weight="fill" />
+              Dokončené projekty: <span className="tnum">{doneProjects}</span>
+            </span>
+            <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
+              <Planet className="size-4 text-[var(--nm-blue)]" weight="fill" />
+              Splněné fáze: <span className="tnum">{doneStages}</span> z{" "}
+              <span className="tnum">{roadmap.length}</span>
+            </span>
+          </div>
+        </NeuCard>
+      </motion.div>
 
       <div className="relative space-y-8">
-        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-full bg-gradient-to-b from-indigo-500 to-purple-500 opacity-30" />
+        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-full bg-gradient-to-b from-teal-500 to-teal-300 opacity-30" />
         {roadmap.map((stage, idx) => (
           <motion.div
             key={stage.id}
@@ -132,21 +136,21 @@ export default function RoadmapPage() {
             >
               {stage.done ? (
                 <CheckCircle
-                  className="size-6 fill-[var(--nm-accent)] text-[var(--nm-accent)]"
-                  strokeWidth={2}
+                  className="size-6 text-[var(--nm-accent)]"
+                  weight="fill"
                 />
               ) : (
-                <Orbit className="size-6 text-[var(--nm-muted)]" strokeWidth={2} />
+                <Spiral className="size-6 text-[var(--nm-muted)]" weight="light" />
               )}
             </motion.div>
             <NeuCard variant="raised" className="relative ml-16 p-6">
               {stage.done && (
-                <div className="pointer-events-none absolute inset-0 rounded-[1.25rem] bg-[rgba(99,102,241,0.04)]" />
+                <div className="pointer-events-none absolute inset-0 rounded-[1.25rem] bg-[rgba(14,165,164,0.04)]" />
               )}
               <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3
-                    className={`text-2xl font-bold ${
+                    className={`display text-2xl font-bold ${
                       stage.done ? "nm-gradient-text" : "text-[var(--nm-text)]"
                     }`}
                   >
@@ -169,7 +173,7 @@ export default function RoadmapPage() {
               <div className="relative grid gap-3 sm:grid-cols-2">
                 {stage.topics.map((topic) => (
                   <div key={topic} className="nm-inset-sm flex items-center gap-2.5 rounded-xl p-3">
-                    <Sparkles className="size-4 shrink-0 text-[var(--nm-accent)]" strokeWidth={2} />
+                    <Sparkle className="size-4 shrink-0 text-[var(--nm-accent)]" weight="fill" />
                     <span className="text-sm text-[var(--nm-text)]">{topic}</span>
                   </div>
                 ))}
@@ -184,13 +188,13 @@ export default function RoadmapPage() {
           eyebrow="KAM DÁL"
           title="Čemu se věnovat dál"
           sub="Konkrétní kroky a přehled pokroku podle fyzikálních oblastí"
-          icon={Telescope}
+          icon={Planet}
         />
         <div className="grid gap-6 md:grid-cols-2">
           <NeuCard variant="raised" className="p-6">
             <div className="mb-4 flex items-center gap-2.5">
               <div className="nm-raised-sm flex size-10 items-center justify-center rounded-xl">
-                <GraduationCap className="size-5 text-[var(--nm-accent)]" strokeWidth={2} />
+                <GraduationCapIcon className="size-5 text-[var(--nm-accent)]" weight="duotone" />
               </div>
               <h4 className="text-base font-bold text-[var(--nm-text)]">Doporučené další kroky</h4>
             </div>
@@ -199,7 +203,7 @@ export default function RoadmapPage() {
                 <li key={r} className="flex items-start gap-3">
                   <ArrowRight
                     className="mt-0.5 size-4 shrink-0 text-[var(--nm-accent)]"
-                    strokeWidth={2}
+                    weight="bold"
                   />
                   <span className="text-sm leading-relaxed text-[var(--nm-text)]">{r}</span>
                 </li>
@@ -210,7 +214,7 @@ export default function RoadmapPage() {
           <NeuCard variant="raised" className="p-6">
             <div className="mb-4 flex items-center gap-2.5">
               <div className="nm-raised-sm flex size-10 items-center justify-center rounded-xl">
-                <Telescope className="size-5 text-[var(--nm-accent)]" strokeWidth={2} />
+                <Planet className="size-5 text-[var(--nm-accent)]" weight="duotone" />
               </div>
               <h4 className="text-base font-bold text-[var(--nm-text)]">Fyzika podle oblastí</h4>
             </div>
@@ -219,7 +223,7 @@ export default function RoadmapPage() {
                 <PolarGrid stroke="rgba(163,177,198,0.5)" />
                 <PolarAngleAxis dataKey="oblast" tick={{ fontSize: 11, fill: "#7b8194" }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                <Radar dataKey="pokrok" stroke="#6366f1" fill="#6366f1" fillOpacity={0.25} />
+                <Radar dataKey="pokrok" stroke="#0ea5a4" fill="#0ea5a4" fillOpacity={0.25} />
               </RadarChart>
             </ResponsiveContainer>
           </NeuCard>

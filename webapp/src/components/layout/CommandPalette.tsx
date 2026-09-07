@@ -1,31 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Search,
-  Sun,
-  Download,
-  Upload,
-  RefreshCw,
-  ExternalLink,
-  BarChart2,
-  GraduationCap,
-  Folder,
-  NotebookPen,
-  Target,
-  BookOpen,
-  Orbit,
-  Settings,
-} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDashboard } from "@/store";
 import { cn } from "@/lib/cn";
+import type { IconType } from "@/lib/icons";
+import {
+  ArrowSquareOut,
+  ArrowClockwise,
+  BookIcon,
+  ChartBar,
+  CrosshairIcon,
+  DownloadSimple,
+  FolderIcon,
+  Gauge,
+  GearIcon,
+  MagnifyingGlass,
+  NotePencilIcon,
+  Spiral,
+  Sun,
+  UploadSimple,
+} from "@/lib/icons";
+import { itemVariants, listVariants, springTap, transitionSmooth } from "@/lib/motion";
 
-type Item = {
+type PaletteAction = () => void;
+
+interface PaletteItem {
   label: string;
   group: string;
-  icon: React.ComponentType<{ className?: string }>;
-  action: () => void;
-};
+  icon: IconType;
+  action: PaletteAction;
+  external?: boolean;
+}
+
+const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -35,57 +42,61 @@ export default function CommandPalette() {
   const navigate = useNavigate();
   const toggleTheme = useDashboard((s) => s.toggleTheme);
 
-  const items = useMemo<Item[]>(
+  const items = useMemo<PaletteItem[]>(
     () => [
-      { label: "Overview", group: "Stránky", icon: BarChart2, action: () => navigate("/") },
-      { label: "Studies", group: "Stránky", icon: GraduationCap, action: () => navigate("/studies") },
-      { label: "Projekty", group: "Stránky", icon: Folder, action: () => navigate("/projects") },
-      { label: "Výzkum", group: "Stránky", icon: NotebookPen, action: () => navigate("/research") },
-      { label: "Úkoly", group: "Stránky", icon: Target, action: () => navigate("/tasks") },
-      { label: "Zdroje", group: "Stránky", icon: BookOpen, action: () => navigate("/resources") },
-      { label: "Roadmapa", group: "Stránky", icon: Orbit, action: () => navigate("/roadmap") },
-      { label: "Nastavení", group: "Stránky", icon: Settings, action: () => navigate("/settings") },
+      { label: "Přehled", group: "Stránky", icon: ChartBar, action: () => navigate("/") },
+      { label: "Studium", group: "Stránky", icon: BookIcon, action: () => navigate("/studies") },
+      { label: "Projekty", group: "Stránky", icon: FolderIcon, action: () => navigate("/projects") },
+      { label: "Výzkum", group: "Stránky", icon: NotePencilIcon, action: () => navigate("/research") },
+      { label: "Úkoly", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/tasks") },
+      { label: "Zdroje", group: "Stránky", icon: Gauge, action: () => navigate("/resources") },
+      { label: "Roadmapa", group: "Stránky", icon: Spiral, action: () => navigate("/roadmap") },
+      { label: "Nastavení", group: "Stránky", icon: GearIcon, action: () => navigate("/settings") },
       { label: "Přepnout motiv", group: "Akce", icon: Sun, action: toggleTheme },
       {
         label: "Exportovat data",
         group: "Akce",
-        icon: Download,
-        action: () => window.alert("Export připraven v Nastavení"),
+        icon: DownloadSimple,
+        action: () => window.alert("Export dat najdeš v Nastavení"),
       },
       {
         label: "Importovat data",
         group: "Akce",
-        icon: Upload,
-        action: () => window.alert("Import dat najdete v Nastavení"),
+        icon: UploadSimple,
+        action: () => window.alert("Import dat najdeš v Nastavení"),
       },
       {
         label: "Resetovat pokrok",
         group: "Akce",
-        icon: RefreshCw,
-        action: () => window.alert("Reset pokroky byl zrušen"),
+        icon: ArrowClockwise,
+        action: () => window.alert("Reset najdeš v Nastavení"),
       },
       {
         label: "Kepler dataset",
         group: "Zdroje",
-        icon: ExternalLink,
-        action: () => window.open("https://exoplanetarchive.ipac.caltech.edu", "_blank"),
+        icon: ArrowSquareOut,
+        external: true,
+        action: () => window.open("https://archive.stsci.edu/kepler/", "_blank"),
       },
       {
         label: "NASA Exoplanet Archive",
         group: "Zdroje",
-        icon: ExternalLink,
-        action: () => window.open("https://exoplanetarchive.ipac.caltech.edu", "_blank"),
+        icon: ArrowSquareOut,
+        external: true,
+        action: () => window.open("https://exoplanetarchive.ipac.caltech.edu/", "_blank"),
       },
       {
         label: "arXiv gr-qc",
         group: "Zdroje",
-        icon: ExternalLink,
+        icon: ArrowSquareOut,
+        external: true,
         action: () => window.open("https://arxiv.org/list/gr-qc/recent", "_blank"),
       },
       {
         label: "Notion akademie",
         group: "Zdroje",
-        icon: ExternalLink,
+        icon: ArrowSquareOut,
+        external: true,
         action: () => window.open("https://app.notion.com/p/3d3320c79bf4813d8e2ff065a0185d2c", "_blank"),
       },
     ],
@@ -99,10 +110,10 @@ export default function CommandPalette() {
   }, [items, query]);
 
   const groups = useMemo(() => {
-    const order = ["Stránky", "Akce", "Zdroje"];
-    return order
-      .map((g) => ({ group: g, items: filtered.filter((i) => i.group === g) }))
-      .filter((g) => g.items.length > 0);
+    return GROUP_ORDER.map((group) => ({
+      group,
+      items: filtered.filter((i) => i.group === group),
+    })).filter((g) => g.items.length > 0);
   }, [filtered]);
 
   useEffect(() => {
@@ -121,13 +132,9 @@ export default function CommandPalette() {
     }
   }, [open]);
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-
   const close = () => setOpen(false);
 
-  const run = (item: Item) => {
+  const run = (item: PaletteItem) => {
     close();
     item.action();
   };
@@ -150,7 +157,15 @@ export default function CommandPalette() {
     }
   };
 
-  let flatIndex = -1;
+  const groupOffsets = useMemo(() => {
+    let offset = 0;
+    const offsets: number[] = [];
+    for (const { items: groupItems } of groups) {
+      offsets.push(offset);
+      offset += groupItems.length;
+    }
+    return offsets;
+  }, [groups]);
 
   return (
     <AnimatePresence>
@@ -159,65 +174,86 @@ export default function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-50 bg-[rgba(44,48,64,0.3)] backdrop-blur-sm flex items-start justify-center pt-[15vh]"
+          transition={transitionSmooth}
           onClick={close}
+          className="fixed inset-0 z-50 bg-[rgba(44,52,64,0.28)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="nm-raised-lg w-[92vw] max-w-lg p-4"
+            initial={{ y: -18, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: -14, opacity: 0, scale: 0.98 }}
+            transition={springTap}
             onClick={(e) => e.stopPropagation()}
+            className="nm-raised-lg w-[92vw] max-w-xl p-2"
           >
-            <div className="nm-inset rounded-xl flex items-center gap-2 px-4 py-3">
-              <Search className="w-4 h-4 text-[var(--nm-muted)] shrink-0" />
+            <div className="nm-inset rounded-2xl flex items-center gap-3 px-4 py-3.5">
+              <MagnifyingGlass size={17} className="text-[var(--nm-muted)] shrink-0" />
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 onKeyDown={onKeyDown}
-                placeholder="Hledat akce, stránky, zdroje..."
-                className="bg-transparent outline-none flex-1 text-sm"
+                placeholder="Hledat akce, stránky, zdroje…"
+                className="bg-transparent outline-none flex-1 text-[15px]"
               />
+              <kbd className="nm-inset-sm rounded-lg px-2 py-0.5 text-[10px] mono text-[var(--nm-muted)]">
+                ESC
+              </kbd>
             </div>
-            <div className="mt-3 max-h-72 overflow-y-auto">
-              {groups.map(({ group, items: groupItems }) => (
-                <div key={group} className="mb-2">
-                  <div className="px-2 py-1 text-[10px] uppercase tracking-widest text-[var(--nm-muted)]">
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={listVariants}
+              className="mt-2 max-h-72 overflow-y-auto p-1"
+            >
+              {groups.map(({ group, items: groupItems }, groupIdx) => {
+                const baseIdx = groupOffsets[groupIdx] ?? 0;
+                return (
+                <div key={group} className="mb-2 last:mb-0">
+                  <div className="px-3 py-1.5 mono text-[10px] uppercase tracking-[0.18em] text-[var(--nm-muted)]">
                     {group}
                   </div>
-                  {groupItems.map((item) => {
-                    flatIndex += 1;
-                    const idx = flatIndex;
+                  {groupItems.map((item, itemIdx) => {
+                    const idx = baseIdx + itemIdx;
                     const Icon = item.icon;
+                    const active = idx === activeIndex;
                     return (
-                      <button
+                      <motion.button
                         key={`${item.group}-${item.label}`}
+                        variants={itemVariants}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={() => run(item)}
                         className={cn(
-                          "w-full rounded-lg px-3 py-2.5 flex items-center gap-3 text-sm text-left",
-                          idx === activeIndex && "nm-inset"
+                          "w-full rounded-xl px-3 py-2.5 flex items-center gap-3 text-sm text-left",
+                          active ? "nm-inset" : ""
                         )}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon
+                          size={16}
+                          className={cn(
+                            "shrink-0",
+                            active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
+                          )}
+                        />
                         <span className="flex-1">{item.label}</span>
-                        {item.group === "Zdroje" && (
-                          <ExternalLink className="w-3 h-3 text-[var(--nm-muted)]" />
+                        {item.external && (
+                          <ArrowSquareOut size={13} className="text-[var(--nm-muted)]" />
                         )}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
-              ))}
+                );
+              })}
               {filtered.length === 0 && (
                 <div className="px-3 py-6 text-center text-sm text-[var(--nm-muted)]">
                   Nic nenalezeno
                 </div>
               )}
-            </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

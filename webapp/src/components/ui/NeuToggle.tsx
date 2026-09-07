@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
+import { springTap } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuToggleProps {
@@ -9,6 +11,7 @@ export interface NeuToggleProps {
 }
 
 export function NeuToggle({ checked, onChange, label, className }: NeuToggleProps) {
+  const trackStyle: CSSProperties = checked ? { backgroundColor: "rgba(14,165,164,0.15)" } : {};
   return (
     <button
       type="button"
@@ -18,11 +21,14 @@ export function NeuToggle({ checked, onChange, label, className }: NeuToggleProp
       onClick={() => onChange(!checked)}
       className={cn("inline-flex items-center gap-3", className)}
     >
-      <span className="nm-toggle-track relative inline-flex h-6 w-11 shrink-0 items-center px-0.5">
+      <span
+        className="nm-toggle-track relative inline-flex h-6 w-11 shrink-0 items-center px-0.5 transition-colors"
+        style={trackStyle}
+      >
         <motion.span
           className="nm-toggle-thumb block size-5"
           animate={{ x: checked ? 20 : 0 }}
-          transition={{ type: "spring", stiffness: 500, damping: 32 }}
+          transition={springTap}
         />
       </span>
       {label && <span className="text-sm text-[var(--nm-text)]">{label}</span>}
