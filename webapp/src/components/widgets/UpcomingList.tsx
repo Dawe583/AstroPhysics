@@ -1,41 +1,45 @@
 import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { itemVariants, listVariants } from "@/lib/motion";
+import { CaretRight } from "@/lib/icons";
+import type { IconType } from "@/lib/icons";
 
 interface UpcomingListProps {
   items: {
-    icon: LucideIcon;
+    icon: IconType;
     title: string;
     meta: string;
-    tone?: "indigo" | "orange" | "green";
+    tone?: "teal" | "orange" | "green";
   }[];
 }
 
 const toneColors: Record<NonNullable<UpcomingListProps["items"][number]["tone"]>, string> = {
-  indigo: "#6366f1",
+  teal: "#0ea5a4",
   orange: "#f59e0b",
   green: "#10b981",
 };
 
 export function UpcomingList({ items }: UpcomingListProps) {
   return (
-    <div className="flex flex-col gap-2">
-      {items.map((item, i) => (
+    <motion.div
+      className="flex flex-col gap-2"
+      variants={listVariants}
+      initial="hidden"
+      animate="show"
+    >
+      {items.map((item) => (
         <motion.div
           key={item.title}
+          variants={itemVariants}
           className="nm-inset-sm flex items-center gap-3 rounded-xl p-3"
-          initial={{ x: -8, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: i * 0.05 }}
         >
-          <item.icon size={16} style={{ color: toneColors[item.tone ?? "indigo"] }} />
+          <item.icon size={17} weight="light" color={toneColors[item.tone ?? "teal"]} />
           <div className="flex-1">
-            <p className="text-sm font-semibold">{item.title}</p>
+            <p className="text-sm font-semibold text-[var(--nm-text)]">{item.title}</p>
             <p className="text-[10px] text-[var(--nm-muted)]">{item.meta}</p>
           </div>
-          <ChevronRight size={14} className="ml-auto text-[var(--nm-muted)]" />
+          <CaretRight size={13} weight="bold" color="var(--nm-muted)" className="ml-auto" />
         </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }

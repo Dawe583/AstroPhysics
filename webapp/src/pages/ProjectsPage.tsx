@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Folder,
-  Search,
-  ChevronDown,
+  FolderIcon,
+  MagnifyingGlass,
+  CaretDown,
   PlayCircle,
   CheckCircle,
-  Zap,
+  Lightning,
   Plus,
   Minus,
-  ExternalLink,
-} from "lucide-react";
+  ArrowSquareOut,
+} from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
   NeuCard,
@@ -88,7 +88,7 @@ export default function ProjectsPage() {
         eyebrow="VÝZKUMNÉ FRONTY"
         title="Projekty"
         sub="Od numerických základů po kosmologii — každý projekt má kód, data a reflexi"
-        icon={Folder}
+        icon={FolderIcon}
       />
 
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
@@ -97,7 +97,7 @@ export default function ProjectsPage() {
           value={query}
           onChange={setQuery}
           placeholder="Hledat projekt..."
-          icon={Search}
+          icon={MagnifyingGlass}
         />
         <div className="flex flex-wrap gap-2">
           {filterPills.map((f) => (
@@ -106,7 +106,7 @@ export default function ProjectsPage() {
               type="button"
               onClick={() => setFilter(f.value)}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-                filter === f.value ? "pressed text-indigo-600" : ""
+                filter === f.value ? "pressed text-teal-700" : ""
               }`}
             >
               {f.label}
@@ -123,9 +123,10 @@ export default function ProjectsPage() {
             <option value="progress">Podle pokroku</option>
             <option value="name">Abecedně</option>
           </select>
-          <ChevronDown
+          <CaretDown
             size={14}
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--nm-muted)]"
+            weight="light"
           />
         </div>
       </NeuCard>
@@ -138,7 +139,7 @@ export default function ProjectsPage() {
       </div>
 
       {visibleProjects.length === 0 ? (
-        <EmptyState text="Žádné projekty neodpovídají filtrům" icon={Folder} />
+        <EmptyState text="Žádné projekty neodpovídají filtrům" icon={FolderIcon} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
@@ -155,7 +156,7 @@ export default function ProjectsPage() {
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-4 p-6">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
+                      <span className="mono nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
                         {p.number}
                       </span>
                       <h3 className="text-lg font-semibold">{p.name}</h3>
@@ -195,7 +196,7 @@ export default function ProjectsPage() {
                             rel="noopener noreferrer"
                             className="nm-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px]"
                           >
-                            <ExternalLink size={12} />
+                            <ArrowSquareOut size={12} weight="light" />
                             {l.label}
                           </a>
                         ))}
@@ -222,7 +223,7 @@ export default function ProjectsPage() {
                       </NeuButton>
                       <NeuButton
                         size="sm"
-                        icon={Zap}
+                        icon={Lightning}
                         onClick={() => setProjectStatus(p.id, "paused")}
                         disabled={p.status === "paused"}
                       >
@@ -234,7 +235,7 @@ export default function ProjectsPage() {
                           icon={Minus}
                           onClick={() => setProjectProgress(p.id, clamp(p.progress - 10))}
                         />
-                        <span className="nm-inset-sm rounded-lg px-3 py-1 text-xs font-bold">
+                        <span className="nm-inset-sm tnum mono rounded-lg px-3 py-1 text-xs font-bold">
                           {p.progress}%
                         </span>
                         <NeuButton
@@ -255,9 +256,9 @@ export default function ProjectsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={() => window.alert("Nový projekt — již brzy")}
-              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-indigo-400 hover:text-indigo-500"
+              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-teal-400 hover:text-teal-600"
             >
-              <Plus size={28} />
+              <Plus size={28} weight="light" />
               <span className="text-sm font-semibold">Přidat projekt</span>
               <span className="text-[11px] text-[var(--nm-muted)]">
                 Nový výzkumný projekt

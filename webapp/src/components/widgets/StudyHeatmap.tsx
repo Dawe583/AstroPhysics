@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { CheckCircle } from "lucide-react";
+import { itemVariants, listVariants, springTap } from "@/lib/motion";
+import { CheckCircle } from "@/lib/icons";
 
 interface StudyHeatmapProps {
   weeks: {
@@ -19,42 +20,48 @@ const statusLabels: Record<StudyHeatmapProps["weeks"][number]["status"], string>
 
 export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
   return (
-    <div className="grid grid-cols-6 gap-2">
-      {weeks.map((week, i) => (
+    <motion.div
+      className="grid grid-cols-6 gap-2"
+      variants={listVariants}
+      initial="hidden"
+      animate="show"
+    >
+      {weeks.map((week) => (
         <motion.button
           key={week.id}
+          type="button"
+          variants={itemVariants}
+          whileTap={{ scale: 0.92 }}
+          transition={springTap}
           className="nm-inset-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl"
           style={
             week.status === "done"
-              ? { backgroundColor: "rgba(99,102,241,0.16)" }
+              ? { backgroundColor: "rgba(14,165,164,0.16)" }
               : week.status === "in-progress"
                 ? { backgroundColor: "rgba(245,158,11,0.12)" }
                 : undefined
           }
           title={`Týden ${week.number} — ${week.title} (${statusLabels[week.status]})`}
           onClick={() => onToggle?.(week.id)}
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: i * 0.03 }}
         >
           {week.status === "done" ? (
             <>
-              <CheckCircle size={13} className="text-indigo-500" />
-              <span className="text-[9px] font-bold text-indigo-500">{week.number}</span>
+              <CheckCircle size={13} weight="fill" color="#0d9488" />
+              <span className="mono tnum text-[9px] font-bold text-teal-700">{week.number}</span>
             </>
           ) : week.status === "in-progress" ? (
             <>
-              <span className="text-xs font-bold text-amber-500">{week.number}</span>
-              <span className="text-[8px] text-amber-500">běží</span>
+              <span className="mono tnum text-xs font-bold text-amber-600">{week.number}</span>
+              <span className="text-[8px] text-amber-600">běží</span>
             </>
           ) : (
             <>
-              <span className="text-xs font-bold text-[var(--nm-muted)]">{week.number}</span>
+              <span className="mono tnum text-xs font-bold text-[var(--nm-muted)]">{week.number}</span>
               <span className="text-[8px] text-[var(--nm-muted)]">—</span>
             </>
           )}
         </motion.button>
       ))}
-    </div>
+    </motion.div>
   );
 }

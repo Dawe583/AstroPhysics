@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  NotebookPen,
-  Search,
-  Save,
+  NotePencilIcon,
+  MagnifyingGlass,
+  FloppyDisk,
   Pencil,
-  Trash2,
+  Trash,
   Bookmark,
-  BookmarkCheck,
-  FileText,
-  BookOpen,
-  GraduationCap,
+  BookIcon,
+  GraduationCapIcon,
   Database,
-  Zap,
+  Lightning,
   Globe,
-  ExternalLink,
-  Sparkles,
-} from "lucide-react";
+  ArrowSquareOut,
+  Sparkle,
+} from "@/lib/icons";
+import type { Icon } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
   NeuCard,
@@ -38,12 +37,12 @@ const sortOptions: { value: SortMode; label: string }[] = [
   { value: "pinned", label: "Připnuté první" },
 ];
 
-const resourceIcons: Record<Resource["kind"], typeof FileText> = {
-  paper: FileText,
-  book: BookOpen,
-  course: GraduationCap,
+const resourceIcons: Record<Resource["kind"], Icon> = {
+  paper: NotePencilIcon,
+  book: BookIcon,
+  course: GraduationCapIcon,
   dataset: Database,
-  tool: Zap,
+  tool: Lightning,
   link: Globe,
 };
 
@@ -119,7 +118,7 @@ export default function ResearchPage() {
         eyebrow="LABORATOŘ POZNÁMEK"
         title="Výzkum"
         sub="Poznámky, myšlenky a zdroje na jednom místě"
-        icon={NotebookPen}
+        icon={NotePencilIcon}
       />
 
       <NeuCard variant="raised-lg" className="mb-6 p-6">
@@ -141,7 +140,7 @@ export default function ResearchPage() {
             <span className="text-xs text-[var(--nm-muted)]">
               Tip: poznámky se ukládají lokálně
             </span>
-            <NeuButton variant="primary" icon={Save} onClick={handleSave}>
+            <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave}>
               Uložit poznámku
             </NeuButton>
           </div>
@@ -150,7 +149,7 @@ export default function ResearchPage() {
 
       <div className="flex flex-wrap gap-3 mb-6">
         <NeuInput
-          icon={Search}
+          icon={MagnifyingGlass}
           placeholder="Hledat v poznámkách..."
           value={query}
           onChange={setQuery}
@@ -163,7 +162,7 @@ export default function ResearchPage() {
               type="button"
               onClick={() => setSortMode(opt.value)}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-                sortMode === opt.value ? "pressed text-indigo-600" : ""
+                sortMode === opt.value ? "pressed text-teal-700" : ""
               }`}
             >
               {opt.label}
@@ -173,7 +172,7 @@ export default function ResearchPage() {
       </div>
 
       {sorted.length === 0 ? (
-        <EmptyState icon={NotebookPen} text="Žádné poznámky nenalezeny" />
+        <EmptyState icon={NotePencilIcon} text="Žádné poznámky nenalezeny" />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
@@ -190,9 +189,9 @@ export default function ResearchPage() {
                   <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
                     <div className="flex items-center">
                       {note.pinned ? (
-                        <BookmarkCheck size={16} className="text-indigo-500" />
+                        <Bookmark size={16} className="text-teal-600" weight="fill" />
                       ) : (
-                        <Bookmark size={16} className="text-[var(--nm-muted)]" />
+                        <Bookmark size={16} className="text-[var(--nm-muted)]" weight="light" />
                       )}
                       <button
                         type="button"
@@ -201,9 +200,9 @@ export default function ResearchPage() {
                         className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         {note.pinned ? (
-                          <BookmarkCheck size={14} />
+                          <Bookmark size={14} weight="fill" />
                         ) : (
-                          <Bookmark size={14} />
+                          <Bookmark size={14} weight="light" />
                         )}
                       </button>
                     </div>
@@ -225,7 +224,7 @@ export default function ResearchPage() {
                           <NeuButton
                             size="sm"
                             variant="primary"
-                            icon={Save}
+                            icon={FloppyDisk}
                             onClick={() => {
                               updateNote(note.id, {
                                 title: editingTitle,
@@ -271,7 +270,7 @@ export default function ResearchPage() {
                         onClick={() => startEdit(note)}
                         className="nm-btn p-1.5 rounded-lg"
                       >
-                        <Pencil size={13} />
+                        <Pencil size={13} weight="light" />
                       </button>
                       <button
                         type="button"
@@ -280,7 +279,7 @@ export default function ResearchPage() {
                         }}
                         className="nm-btn p-1.5 rounded-lg"
                       >
-                        <Trash2 size={13} />
+                        <Trash size={13} weight="light" />
                       </button>
                     </div>
                   </NeuCard>
@@ -293,7 +292,7 @@ export default function ResearchPage() {
 
       <NeuCard variant="raised-lg" className="mt-8 p-6">
         <div className="flex items-center gap-2 mb-1">
-          <Sparkles size={16} className="text-indigo-500" />
+          <Sparkle size={16} className="text-teal-600" weight="fill" />
           <h3 className="font-semibold">Odkazovaná literatura a zdroje</h3>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-4">
@@ -309,7 +308,7 @@ export default function ResearchPage() {
               >
                 <div className="flex items-start">
                   <div className="nm-raised-sm w-11 h-11 rounded-xl flex items-center justify-center">
-                    <Icon size={18} className="text-indigo-500" />
+                    <Icon size={18} className="text-teal-600" weight="light" />
                   </div>
                   <NeuBadge tone="indigo" className="ml-auto">
                     {resourceLabels[resource.kind]}
@@ -321,9 +320,9 @@ export default function ResearchPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-indigo-500 flex items-center gap-1 hover:underline"
+                    className="text-[11px] text-teal-600 flex items-center gap-1 hover:underline"
                   >
-                    <ExternalLink size={11} />
+                    <ArrowSquareOut size={11} weight="light" />
                     Otevřít
                   </a>
                 ) : (

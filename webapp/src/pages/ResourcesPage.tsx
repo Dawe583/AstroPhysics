@@ -1,20 +1,20 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BookOpen,
-  FileText,
-  GraduationCap,
+  BookIcon,
+  NotePencilIcon,
+  GraduationCapIcon,
   Database,
-  Zap,
+  Lightning,
   Globe,
-  Search,
-  ExternalLink,
-  ChevronDown,
-  Save,
-  Trash2,
-  Layers,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  MagnifyingGlass,
+  ArrowSquareOut,
+  CaretDown,
+  FloppyDisk,
+  Trash,
+  ListChecks,
+} from "@/lib/icons";
+import type { Icon } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
   NeuCard,
@@ -29,12 +29,12 @@ import type { Resource } from "@/lib/types";
 type KindFilter = "all" | Resource["kind"];
 type BadgeTone = "neutral" | "indigo" | "green" | "blue" | "orange" | "red";
 
-const kindIcons: Record<Resource["kind"], LucideIcon> = {
-  paper: FileText,
-  book: BookOpen,
-  course: GraduationCap,
+const kindIcons: Record<Resource["kind"], Icon> = {
+  paper: NotePencilIcon,
+  book: BookIcon,
+  course: GraduationCapIcon,
   dataset: Database,
-  tool: Zap,
+  tool: Lightning,
   link: Globe,
 };
 
@@ -47,13 +47,13 @@ const kindBadges: Record<Resource["kind"], { tone: BadgeTone; label: string }> =
   link: { tone: "blue", label: "Odkaz" },
 };
 
-const tabs: { key: KindFilter; label: string; icon: LucideIcon }[] = [
-  { key: "all", label: "Vše", icon: Layers },
-  { key: "book", label: "Knihy", icon: BookOpen },
-  { key: "paper", label: "Publikace", icon: FileText },
-  { key: "course", label: "Kurzy", icon: GraduationCap },
+const tabs: { key: KindFilter; label: string; icon: Icon }[] = [
+  { key: "all", label: "Vše", icon: ListChecks },
+  { key: "book", label: "Knihy", icon: BookIcon },
+  { key: "paper", label: "Publikace", icon: NotePencilIcon },
+  { key: "course", label: "Kurzy", icon: GraduationCapIcon },
   { key: "dataset", label: "Datasety", icon: Database },
-  { key: "tool", label: "Nástroje", icon: Zap },
+  { key: "tool", label: "Nástroje", icon: Lightning },
   { key: "link", label: "Odkazy", icon: Globe },
 ];
 
@@ -121,7 +121,7 @@ export default function ResourcesPage() {
         eyebrow="KNIHOVNA"
         title="Zdroje a literatura"
         sub="Knihy, datasety, kurzy a nástroje pro každý projekt"
-        icon={BookOpen}
+        icon={BookIcon}
       />
 
       <div className="flex gap-2 flex-wrap mb-6">
@@ -134,12 +134,12 @@ export default function ResourcesPage() {
               type="button"
               onClick={() => setKindFilter(tab.key)}
               className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
-                active ? "text-indigo-600" : ""
+                active ? "text-teal-700" : ""
               }`}
               style={active ? { boxShadow: pressedShadow } : undefined}
             >
-              <Icon className="size-3.5 shrink-0" strokeWidth={2} />
-              {tab.label} ({counts[tab.key]})
+              <Icon className="size-3.5 shrink-0" weight={active ? "fill" : "light"} />
+              {tab.label} (<span className="tnum">{counts[tab.key]}</span>)
             </button>
           );
         })}
@@ -148,13 +148,13 @@ export default function ResourcesPage() {
       <NeuInput
         value={query}
         onChange={setQuery}
-        icon={Search}
+        icon={MagnifyingGlass}
         placeholder="Hledat zdroj..."
         className="w-full max-w-md mb-6"
       />
 
       {filtered.length === 0 ? (
-        <EmptyState icon={BookOpen} text="Žádné zdroje neodpovídají filtrům" />
+        <EmptyState icon={BookIcon} text="Žádné zdroje neodpovídají filtrům" />
       ) : (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
           <AnimatePresence mode="popLayout">
@@ -176,7 +176,7 @@ export default function ResourcesPage() {
                   >
                     <div className="flex items-start">
                       <div className="nm-raised-sm w-14 h-14 rounded-2xl flex items-center justify-center">
-                        <KindIcon className="text-indigo-500" size={26} strokeWidth={2} />
+                        <KindIcon className="text-teal-600" size={26} weight="light" />
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto">
                         {badge.label}
@@ -195,9 +195,9 @@ export default function ResourcesPage() {
                         href={r.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="nm-btn px-4 py-2 rounded-xl text-xs font-semibold text-indigo-500 flex items-center gap-2 self-start"
+                        className="nm-btn px-4 py-2 rounded-xl text-xs font-semibold text-teal-600 flex items-center gap-2 self-start"
                       >
-                        <ExternalLink size={13} strokeWidth={2} />
+                        <ArrowSquareOut size={13} weight="light" />
                         Otevřít zdroj
                       </a>
                     ) : (
@@ -213,7 +213,7 @@ export default function ResourcesPage() {
                       }}
                       className="nm-btn p-2 rounded-lg opacity-0 group-hover:opacity-100 absolute top-3 right-3"
                     >
-                      <Trash2 size={14} className="text-red-500" strokeWidth={2} />
+                      <Trash size={14} className="text-red-500" weight="light" />
                     </button>
                   </NeuCard>
                 </motion.div>
@@ -233,7 +233,7 @@ export default function ResourcesPage() {
             Přidat nový zdroj
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} className="flex items-center">
-            <ChevronDown className="size-4 text-[var(--nm-muted)]" strokeWidth={2} />
+            <CaretDown className="size-4 text-[var(--nm-muted)]" weight="light" />
           </motion.span>
         </button>
         <AnimatePresence>
@@ -264,7 +264,7 @@ export default function ResourcesPage() {
                     <option value="tool">Nástroj</option>
                     <option value="link">Odkaz</option>
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-[var(--nm-muted)] pointer-events-none" strokeWidth={2} />
+                  <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-[var(--nm-muted)] pointer-events-none" weight="light" />
                 </div>
                 <NeuInput
                   value={url}
@@ -276,7 +276,7 @@ export default function ResourcesPage() {
                   onChange={setNote}
                   placeholder="Poznámka (nepovinná)"
                 />
-                <NeuButton variant="primary" icon={Save} onClick={handleSave} className="self-start">
+                <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave} className="self-start">
                   Uložit zdroj
                 </NeuButton>
               </div>

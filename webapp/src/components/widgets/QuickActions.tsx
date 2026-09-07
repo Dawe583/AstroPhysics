@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { Download, Settings, Sun, Upload } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { springTap } from "@/lib/motion";
+import { DownloadSimple, UploadSimple, Sun, GearIcon } from "@/lib/icons";
+import type { IconType } from "@/lib/icons";
 
 interface QuickActionsProps {
   onToggleTheme: () => void;
@@ -8,30 +9,33 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ onToggleTheme, onOpenSettings }: QuickActionsProps) {
-  const actions: { label: string; icon: LucideIcon; onClick: () => void }[] = [
+  const actions: { label: string; icon: IconType; onClick: () => void }[] = [
     {
       label: "Exportovat",
-      icon: Download,
+      icon: DownloadSimple,
       onClick: () => window.alert("Export dat najdeš v Nastavení"),
     },
     {
       label: "Importovat",
-      icon: Upload,
+      icon: UploadSimple,
       onClick: () => window.alert("Import dat najdeš v Nastavení"),
     },
     { label: "Motiv", icon: Sun, onClick: onToggleTheme },
-    { label: "Nástroje", icon: Settings, onClick: onOpenSettings },
+    { label: "Nástroje", icon: GearIcon, onClick: onOpenSettings },
   ];
   return (
     <div className="grid grid-cols-2 gap-3">
       {actions.map((action) => (
         <motion.button
           key={action.label}
-          className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold"
+          type="button"
+          className="nm-btn flex flex-col items-center gap-2 rounded-2xl p-4 text-xs font-semibold"
           onClick={action.onClick}
-          whileHover={{ scale: 1.02 }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          transition={springTap}
         >
-          <action.icon size={18} />
+          <action.icon size={20} weight="light" color="#0d9488" />
           {action.label}
         </motion.button>
       ))}

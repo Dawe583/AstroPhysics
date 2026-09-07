@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { transitionSmooth } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuProgressProps {
@@ -10,7 +11,7 @@ export interface NeuProgressProps {
 }
 
 const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
-  indigo: "linear-gradient(90deg, var(--nm-accent), var(--nm-accent-2))",
+  indigo: "linear-gradient(90deg, #0d9488, #14b8a6)",
   green: "linear-gradient(90deg, var(--nm-green), var(--nm-blue))",
   blue: "linear-gradient(90deg, var(--nm-blue), var(--nm-accent))",
   orange: "linear-gradient(90deg, var(--nm-orange), var(--nm-red))",
@@ -37,11 +38,11 @@ export function NeuProgress({
           style={{ background: toneGradient[tone] }}
           initial={{ width: 0 }}
           animate={{ width: `${clamped}%` }}
-          transition={{ type: "spring", stiffness: 120, damping: 20 }}
+          transition={transitionSmooth}
         />
       </div>
       {showLabel && (
-        <span className="shrink-0 text-xs font-medium text-[var(--nm-muted)]">
+        <span className="tnum mono shrink-0 text-[11px] font-medium text-[var(--nm-muted)]">
           {Math.round(clamped)} %
         </span>
       )}
