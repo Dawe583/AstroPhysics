@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { TrendingUp, Activity, Users, Clock } from 'lucide-react';
 
 export default function StatsOverview() {
-  // These would come from actual data in a real app
   const stats = [
     { label: 'Study Hours', value: '124', icon: Activity, color: 'text-blue-500' },
     { label: 'Projects Completed', value: '3', icon: TrendingUp, color: 'text-green-500' },
@@ -22,11 +21,15 @@ export default function StatsOverview() {
           key={stat.label}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className={`neumorphic p-6 text-center`}
+          className="neumorphic p-6 text-center"
         >
-          <div className="flex items-center justify-center mb-3">
-            <stat.icon className={`h-6 w-6 ${stat.color}`} />
-          </div>
+          <motion.span
+            whileHover={{ scale: 1.2 }}
+            whileTap={{ scale: 0.8 }}
+            className={`h-6 w-6 ${stat.color} inline-block mb-3`}
+          >
+            <stat.icon />
+          </motion.span>
           <h3 className="text-lg font-semibold">{stat.value}</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
         </motion.div>

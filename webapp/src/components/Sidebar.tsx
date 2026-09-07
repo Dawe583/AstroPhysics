@@ -11,11 +11,11 @@ export default function Sidebar({ onToggleSidebar }: SidebarProps) {
   const pathname = usePathname();
 
   const navItems = [
-    { name: 'Dashboard', href: '/', icon: Users, active: pathname === '/' },
-    { name: 'Studies', href: '/studies', icon: BookOpen, active: pathname === '/studies' },
-    { name: 'Progress', href: '/progress', icon: BarChart2, active: pathname === '/progress' },
-    { name: 'Projects', href: '/projects', icon: Settings, active: pathname === '/projects' },
-    { name: 'Help', href: '/help', icon: HelpCircle, active: pathname === '/help' },
+    { name: 'Dashboard', href: '/', Icon: Users, active: pathname === '/' },
+    { name: 'Studies', href: '/studies', Icon: BookOpen, active: pathname === '/studies' },
+    { name: 'Progress', href: '/progress', Icon: BarChart2, active: pathname === '/progress' },
+    { name: 'Projects', href: '/projects', Icon: Settings, active: pathname === '/projects' },
+    { name: 'Help', href: '/help', Icon: HelpCircle, active: pathname === '/help' },
   ];
 
   return (
@@ -32,7 +32,12 @@ export default function Sidebar({ onToggleSidebar }: SidebarProps) {
           className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
           aria-label="Close sidebar"
         >
-          <motion.Moon className="h-5 w-5" />
+          <motion.span
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <Moon className="h-5 w-5" />
+          </motion.span>
         </button>
       </div>
 
@@ -47,12 +52,13 @@ export default function Sidebar({ onToggleSidebar }: SidebarProps) {
                 : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300'
             }`}
           >
-            <motion
-              as={item.icon}
+            <motion.span
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.8 }}
               className={`h-4 w-4 ${item.active ? 'text-white' : ''}`}
-            />
+            >
+              <item.Icon />
+            </motion.span>
             <span className="font-medium">{item.name}</span>
           </Link>
         ))}

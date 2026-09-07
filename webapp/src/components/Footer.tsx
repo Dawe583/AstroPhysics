@@ -15,16 +15,16 @@ export default function Footer() {
         </p>
         <div className="flex justify-center space-x-4">
           <a href="https://github.com/Dawe583/AstroPhysics" target="_blank" rel="noopener noreferrer" className="hover:text-purple-500 transition-colors">
-            <GitBranch className="h-5 w-5" />
+            <motion.span whileHover={{ scale: 1.2 }}><GitBranch className="h-5 w-5" /></motion.span>
           </a>
           <a href="#" className="hover:text-purple-500 transition-colors">
-            <Link className="h-5 w-5" />
+            <motion.span whileHover={{ scale: 1.2 }}><Link className="h-5 w-5" /></motion.span>
           </a>
           <a href="#" className="hover:text-purple-500 transition-colors">
-            <X className="h-5 w-5" />
+            <motion.span whileHover={{ scale: 1.2 }}><X className="h-5 w-5" /></motion.span>
           </a>
           <a href="mailto:dawe583@example.com" className="hover:text-purple-500 transition-colors">
-            <Mail className="h-5 w-5" />
+            <motion.span whileHover={{ scale: 1.2 }}><Mail className="h-5 w-5" /></motion.span>
           </a>
         </div>
         <p className="text-xs text-gray-600 dark:text-gray-300">
