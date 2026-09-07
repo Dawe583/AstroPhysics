@@ -1,0 +1,271 @@
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Folder,
+  Search,
+  ChevronDown,
+  PlayCircle,
+  CheckCircle,
+  Zap,
+  Plus,
+  Minus,
+  ExternalLink,
+} from "lucide-react";
+import { useDashboard } from "@/store";
+import {
+  NeuCard,
+  NeuButton,
+  NeuBadge,
+  NeuProgress,
+  SectionHeader,
+  EmptyState,
+  NeuInput,
+} from "@/components/ui";
+import type { ProjectStatus } from "@/lib/types";
+
+type FilterValue = "all" | ProjectStatus;
+type SortKey = "number" | "progress" | "name";
+
+const filterPills: { value: FilterValue; label: string }[] = [
+  { value: "all", label: "Vše" },
+  { value: "planned", label: "Plánováno" },
+  { value: "active", label: "Aktivní" },
+  { value: "completed", label: "Dokončeno" },
+  { value: "paused", label: "Pozastaveno" },
+];
+
+const statusBadge: Record<
+  ProjectStatus,
+  { tone: "neutral" | "indigo" | "green" | "orange"; label: string }
+> = {
+  planned: { tone: "neutral", label: "Plánováno" },
+  active: { tone: "indigo", label: "Aktivní" },
+  completed: { tone: "green", label: "Dokončeno" },
+  paused: { tone: "orange", label: "Pozastaveno" },
+};
+
+const priorityDot: Record<string, { cls: string; title: string }> = {
+  high: { cls: "bg-red-500", title: "Vysoká priorita" },
+  medium: { cls: "bg-amber-500", title: "Střední priorita" },
+  low: { cls: "bg-blue-400", title: "Nízká priorita" },
+};
+
+const clamp = (n: number) => Math.max(0, Math.min(100, n));
+
+export default function ProjectsPage() {
+  const projects = useDashboard((s) => s.projects);
+  const setProjectStatus = useDashboard((s) => s.setProjectStatus);
+  const setProjectProgress = useDashboard((s) => s.setProjectProgress);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FilterValue>("all");
+  const [sort, setSort] = useState<SortKey>("number");
+
+  const activeCount = projects.filter((p) => p.status === "active").length;
+  const completedCount = projects.filter((p) => p.status === "completed").length;
+  const plannedCount = projects.filter((p) => p.status === "planned").length;
+  const pausedCount = projects.filter((p) => p.status === "paused").length;
+
+  const q = query.trim().toLowerCase();
+  const byFilter =
+    filter === "all" ? projects : projects.filter((p) => p.status === filter);
+  const byQuery = q
+    ? byFilter.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q)),
+      )
+    : byFilter;
+  const visibleProjects = [...byQuery].sort((a, b) => {
+    if (sort === "progress") return b.progress - a.progress;
+    if (sort === "name") return a.name.localeCompare(b.name, "cs");
+    return a.number.localeCompare(b.number, undefined, { numeric: true });
+  });
+
+  return (
+    <div>
+      <SectionHeader
+        eyebrow="VÝZKUMNÉ FRONTY"
+        title="Projekty"
+        sub="Od numerických základů po kosmologii — každý projekt má kód, data a reflexi"
+        icon={Folder}
+      />
+
+      <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
+        <NeuInput
+          className="w-56"
+          value={query}
+          onChange={setQuery}
+          placeholder="Hledat projekt..."
+          icon={Search}
+        />
+        <div className="flex flex-wrap gap-2">
+          {filterPills.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => setFilter(f.value)}
+              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
+                filter === f.value ? "pressed text-indigo-600" : ""
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="relative">
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="nm-btn appearance-none bg-transparent px-4 py-1.5 text-xs"
+          >
+            <option value="number">Podle čísla</option>
+            <option value="progress">Podle pokroku</option>
+            <option value="name">Abecedně</option>
+          </select>
+          <ChevronDown
+            size={14}
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--nm-muted)]"
+          />
+        </div>
+      </NeuCard>
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        <NeuBadge tone="indigo">Aktivní {activeCount}</NeuBadge>
+        <NeuBadge tone="green">Dokončeno {completedCount}</NeuBadge>
+        <NeuBadge tone="blue">Plánováno {plannedCount}</NeuBadge>
+        <NeuBadge tone="orange">Pozastaveno {pausedCount}</NeuBadge>
+      </div>
+
+      {visibleProjects.length === 0 ? (
+        <EmptyState text="Žádné projekty neodpovídají filtrům" icon={Folder} />
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((p) => {
+              const badge = statusBadge[p.status];
+              const dot = priorityDot[p.priority];
+              return (
+                <motion.div
+                  key={p.id}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                >
+                  <NeuCard variant="raised" className="flex h-full flex-col gap-4 p-6">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
+                        {p.number}
+                      </span>
+                      <h3 className="text-lg font-semibold">{p.name}</h3>
+                      <span
+                        title={dot.title}
+                        className={`h-2 w-2 shrink-0 rounded-full ${dot.cls}`}
+                      />
+                      <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
+                        {badge.label}
+                      </NeuBadge>
+                    </div>
+
+                    <p className="text-sm text-[var(--nm-muted)]">{p.description}</p>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {p.tags.map((tag) => (
+                        <span key={tag} className="nm-pill px-3 py-0.5 text-[11px]">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div>
+                      <div className="mb-1.5 text-[11px] font-semibold text-[var(--nm-muted)]">
+                        Pokrok
+                      </div>
+                      <NeuProgress value={p.progress} showLabel />
+                    </div>
+
+                    {p.links.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {p.links.map((l) => (
+                          <a
+                            key={l.href}
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="nm-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px]"
+                          >
+                            <ExternalLink size={12} />
+                            {l.label}
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[var(--nm-muted)]">Žádné odkazy</p>
+                    )}
+
+                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[rgba(163,177,198,0.2)] pt-2">
+                      <NeuButton
+                        size="sm"
+                        icon={PlayCircle}
+                        onClick={() => setProjectStatus(p.id, "active")}
+                        disabled={p.status === "active"}
+                      >
+                        Aktivovat
+                      </NeuButton>
+                      <NeuButton
+                        size="sm"
+                        icon={CheckCircle}
+                        onClick={() => setProjectStatus(p.id, "completed")}
+                      >
+                        Dokončit
+                      </NeuButton>
+                      <NeuButton
+                        size="sm"
+                        icon={Zap}
+                        onClick={() => setProjectStatus(p.id, "paused")}
+                        disabled={p.status === "paused"}
+                      >
+                        Pozastavit
+                      </NeuButton>
+                      <div className="ml-auto flex items-center gap-1">
+                        <NeuButton
+                          size="sm"
+                          icon={Minus}
+                          onClick={() => setProjectProgress(p.id, clamp(p.progress - 10))}
+                        />
+                        <span className="nm-inset-sm rounded-lg px-3 py-1 text-xs font-bold">
+                          {p.progress}%
+                        </span>
+                        <NeuButton
+                          size="sm"
+                          icon={Plus}
+                          onClick={() => setProjectProgress(p.id, clamp(p.progress + 10))}
+                        />
+                      </div>
+                    </div>
+                  </NeuCard>
+                </motion.div>
+              );
+            })}
+            <motion.div
+              key="new-project"
+              layout
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              onClick={() => window.alert("Nový projekt — již brzy")}
+              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-indigo-400 hover:text-indigo-500"
+            >
+              <Plus size={28} />
+              <span className="text-sm font-semibold">Přidat projekt</span>
+              <span className="text-[11px] text-[var(--nm-muted)]">
+                Nový výzkumný projekt
+              </span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
+  );
+}

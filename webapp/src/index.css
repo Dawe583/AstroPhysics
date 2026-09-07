@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "./styles/neumorphism.css";
+
+:root {
+  --nm-bg: #e8ebf2;
+  --nm-surface: #eef1f7;
+  --nm-text: #2c3040;
+  --nm-muted: #7b8194;
+  --nm-shadow-dark: rgba(163, 177, 198, 0.6);
+  --nm-shadow-light: rgba(255, 255, 255, 0.9);
+  --nm-accent: #6366f1;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--nm-bg);
+  color: var(--nm-text);
+}

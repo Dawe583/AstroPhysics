@@ -1,0 +1,339 @@
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  NotebookPen,
+  Search,
+  Save,
+  Pencil,
+  Trash2,
+  Bookmark,
+  BookmarkCheck,
+  FileText,
+  BookOpen,
+  GraduationCap,
+  Database,
+  Zap,
+  Globe,
+  ExternalLink,
+  Sparkles,
+} from "lucide-react";
+import { useDashboard } from "@/store";
+import {
+  NeuCard,
+  NeuButton,
+  NeuBadge,
+  NeuInput,
+  SectionHeader,
+  EmptyState,
+} from "@/components/ui";
+import type { Note, Resource } from "@/lib/types";
+import { format, parseISO } from "date-fns";
+import { cs } from "date-fns/locale";
+
+type SortMode = "recent" | "alpha" | "pinned";
+
+const sortOptions: { value: SortMode; label: string }[] = [
+  { value: "recent", label: "Nejnovější" },
+  { value: "alpha", label: "Abecedně" },
+  { value: "pinned", label: "Připnuté první" },
+];
+
+const resourceIcons: Record<Resource["kind"], typeof FileText> = {
+  paper: FileText,
+  book: BookOpen,
+  course: GraduationCap,
+  dataset: Database,
+  tool: Zap,
+  link: Globe,
+};
+
+const resourceLabels: Record<Resource["kind"], string> = {
+  paper: "Publikace",
+  book: "Kniha",
+  course: "Kurz",
+  dataset: "Dataset",
+  tool: "Nástroj",
+  link: "Odkaz",
+};
+
+export default function ResearchPage() {
+  const notes = useDashboard((s) => s.notes);
+  const resources = useDashboard((s) => s.resources);
+  const addNote = useDashboard((s) => s.addNote);
+  const updateNote = useDashboard((s) => s.updateNote);
+  const deleteNote = useDashboard((s) => s.deleteNote);
+  const togglePin = useDashboard((s) => s.togglePin);
+
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [tagsInput, setTagsInput] = useState("");
+  const [query, setQuery] = useState("");
+  const [sortMode, setSortMode] = useState<SortMode>("recent");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+  const [editingContent, setEditingContent] = useState("");
+
+  const filtered = notes.filter((n) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      n.title.toLowerCase().includes(q) ||
+      n.content.toLowerCase().includes(q) ||
+      n.tags.some((t) => t.toLowerCase().includes(q))
+    );
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortMode === "alpha") return a.title.localeCompare(b.title, "cs");
+    if (sortMode === "pinned") {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return b.date.localeCompare(a.date);
+    }
+    return b.date.localeCompare(a.date);
+  });
+
+  const handleSave = () => {
+    if (!title.trim()) return alert("Vyplň název poznámky");
+    addNote({
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      content: content.trim(),
+      date: new Date().toISOString(),
+      tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+      pinned: false,
+    });
+    setTitle("");
+    setContent("");
+    setTagsInput("");
+  };
+
+  const startEdit = (note: Note) => {
+    setEditingId(note.id);
+    setEditingTitle(note.title);
+    setEditingContent(note.content);
+  };
+
+  return (
+    <div>
+      <SectionHeader
+        eyebrow="LABORATOŘ POZNÁMEK"
+        title="Výzkum"
+        sub="Poznámky, myšlenky a zdroje na jednom místě"
+        icon={NotebookPen}
+      />
+
+      <NeuCard variant="raised-lg" className="mb-6 p-6">
+        <div className="flex flex-col gap-3">
+          <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} />
+          <textarea
+            className="nm-input p-4 w-full resize-none"
+            rows={3}
+            placeholder="Obsah poznámky..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+          <NeuInput
+            placeholder="tagy, oddělené čárkou"
+            value={tagsInput}
+            onChange={setTagsInput}
+          />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-[var(--nm-muted)]">
+              Tip: poznámky se ukládají lokálně
+            </span>
+            <NeuButton variant="primary" icon={Save} onClick={handleSave}>
+              Uložit poznámku
+            </NeuButton>
+          </div>
+        </div>
+      </NeuCard>
+
+      <div className="flex flex-wrap gap-3 mb-6">
+        <NeuInput
+          icon={Search}
+          placeholder="Hledat v poznámkách..."
+          value={query}
+          onChange={setQuery}
+          className="w-64"
+        />
+        <div className="flex gap-2">
+          {sortOptions.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setSortMode(opt.value)}
+              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
+                sortMode === opt.value ? "pressed text-indigo-600" : ""
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {sorted.length === 0 ? (
+        <EmptyState icon={NotebookPen} text="Žádné poznámky nenalezeny" />
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence>
+            {sorted.map((note) => {
+              const isEditing = editingId === note.id;
+              return (
+                <motion.div
+                  key={note.id}
+                  layout
+                  initial={{ y: 14, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ scale: 0.95, opacity: 0 }}
+                >
+                  <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
+                    <div className="flex items-center">
+                      {note.pinned ? (
+                        <BookmarkCheck size={16} className="text-indigo-500" />
+                      ) : (
+                        <Bookmark size={16} className="text-[var(--nm-muted)]" />
+                      )}
+                      <button
+                        type="button"
+                        title="Připnout/Odepnout"
+                        onClick={() => togglePin(note.id)}
+                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        {note.pinned ? (
+                          <BookmarkCheck size={14} />
+                        ) : (
+                          <Bookmark size={14} />
+                        )}
+                      </button>
+                    </div>
+
+                    {isEditing ? (
+                      <div className="flex flex-col gap-2">
+                        <NeuInput
+                          value={editingTitle}
+                          onChange={setEditingTitle}
+                          placeholder="Název poznámky"
+                        />
+                        <textarea
+                          className="nm-input p-4 w-full resize-none"
+                          rows={3}
+                          value={editingContent}
+                          onChange={(e) => setEditingContent(e.target.value)}
+                        />
+                        <div className="flex gap-2">
+                          <NeuButton
+                            size="sm"
+                            variant="primary"
+                            icon={Save}
+                            onClick={() => {
+                              updateNote(note.id, {
+                                title: editingTitle,
+                                content: editingContent,
+                              });
+                              setEditingId(null);
+                            }}
+                          >
+                            Uložit
+                          </NeuButton>
+                          <NeuButton size="sm" onClick={() => setEditingId(null)}>
+                            Zrušit
+                          </NeuButton>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <h3 className="text-base font-semibold">{note.title}</h3>
+                        <p className="text-sm text-[var(--nm-muted)] line-clamp-4">
+                          {note.content}
+                        </p>
+                        <p className="text-[10px] text-[var(--nm-muted)]">
+                          {format(parseISO(note.date), "d. MMMM yyyy", { locale: cs })}
+                        </p>
+                        {note.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {note.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="nm-pill px-2.5 py-0.5 text-[10px]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(note)}
+                        className="nm-btn p-1.5 rounded-lg"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
+                        }}
+                        className="nm-btn p-1.5 rounded-lg"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </NeuCard>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+      )}
+
+      <NeuCard variant="raised-lg" className="mt-8 p-6">
+        <div className="flex items-center gap-2 mb-1">
+          <Sparkles size={16} className="text-indigo-500" />
+          <h3 className="font-semibold">Odkazovaná literatura a zdroje</h3>
+        </div>
+        <p className="text-xs text-[var(--nm-muted)] mb-4">
+          Rychlý přístup ke klíčovým publikacím a datasetům
+        </p>
+        <div className="flex gap-4 overflow-x-auto pb-2">
+          {resources.map((resource) => {
+            const Icon = resourceIcons[resource.kind];
+            return (
+              <div
+                key={resource.id}
+                className="nm-raised-sm rounded-2xl p-4 min-w-[180px] flex flex-col gap-2"
+              >
+                <div className="flex items-start">
+                  <div className="nm-raised-sm w-11 h-11 rounded-xl flex items-center justify-center">
+                    <Icon size={18} className="text-indigo-500" />
+                  </div>
+                  <NeuBadge tone="indigo" className="ml-auto">
+                    {resourceLabels[resource.kind]}
+                  </NeuBadge>
+                </div>
+                <p className="text-sm font-semibold">{resource.title}</p>
+                {resource.url ? (
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] text-indigo-500 flex items-center gap-1 hover:underline"
+                  >
+                    <ExternalLink size={11} />
+                    Otevřít
+                  </a>
+                ) : (
+                  <span className="text-[10px] text-[var(--nm-muted)]">Bez odkazu</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </NeuCard>
+    </div>
+  );
+}
