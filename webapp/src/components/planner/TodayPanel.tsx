@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useDashboard, selectTaskStats } from "@/store";
+import { useShallow } from "zustand/react/shallow";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { quoteOfDay } from "@/lib/planner/quotes";
 import { FocusTimer } from "./FocusTimer";
@@ -10,7 +11,7 @@ import { PlayCircle, CrosshairIcon, ArrowRight } from "@/lib/icons";
 export function TodayPanel() {
   const tasks = useDashboard((s) => s.tasks);
   const toggleTask = useDashboard((s) => s.toggleTask);
-  const stats = useDashboard(selectTaskStats);
+  const stats = useDashboard(useShallow(selectTaskStats));
   const today = format(new Date(), "yyyy-MM-dd");
   const todayTasks = tasks.filter((t) => !t.done && (!t.due || t.due <= today)).slice(0, 5);
   const overdue = tasks.filter((t) => t.due && !t.done && t.due < today);
