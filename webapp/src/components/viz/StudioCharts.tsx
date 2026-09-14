@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine } from "recharts";
 import {
   hawkingTemperature, MSUN, bptEfficiency, schwarzschildRadius, transitDepthPpm,
@@ -21,8 +21,17 @@ function Card({ title, sub, children }: { title: string; sub: string; children: 
 }
 const logTicks = [1e-3, 1e-2, 1e-1, 1, 10, 100, 1000];
 
-export default function StudioCharts({ id, mapped }: { id: string; mapped: ParamMap }) {
-  const d = useMemo(() => build(id, mapped), [id, mapped]);
+const MAX_POINTS = 300;
+
+/** Prevzorkuj rady na max 300 bodu (recharts vykon). */
+function capRows<T extends Record<string, number>>(rows: T[]): T[] {
+  if (rows.length <= MAX_POINTS) return rows;
+  const step = Math.ceil(rows.length / MAX_POINTS);
+  return rows.filter((_, i) => i % step === 0).slice(0, MAX_POINTS);
+}
+
+function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
+  const d = useMemo(() => build(id, mapped).map((s) => ({ ...s, rows: capRows(s.rows) })), [id, mapped]);
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {d.map((s) => (
@@ -35,7 +44,7 @@ export default function StudioCharts({ id, mapped }: { id: string; mapped: Param
             <Legend wrapperStyle={{ fontSize: 11 }} />
             {s.refY !== undefined && <ReferenceLine y={s.refY} stroke="#94a3b8" strokeDasharray="4 4" />}
             {s.lines.map((l) => (
-              <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} dot={false} strokeWidth={2} />
+              <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} dot={false} strokeWidth={2} isAnimationActive={false} />
             ))}
           </LineChart>
         </Card>
@@ -142,3 +151,6 @@ function build(id: string, m: ParamMap): Built[] {
 export { warpEnergyExact };
 void AU;
 void schwarzschildRadius;
+
+const StudioCharts = memo(StudioChartsInner);
+export default StudioCharts;

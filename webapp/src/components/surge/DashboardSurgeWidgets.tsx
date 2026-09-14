@@ -1,0 +1,39 @@
+import { useMemo, useState } from "react";
+import { NeuCard, NeuInput, NeuButton } from "@/components/ui";
+import { scoreObserving, quoteForDate, apodArchiveUrl } from "@/lib/surge";
+
+export function WeatherScoringWidget() {
+  const [cloud, setCloud] = useState("20");
+  const [wind, setWind] = useState("12");
+  const [hum, setHum] = useState("55");
+  const [temp, setTemp] = useState("8");
+  const [seeing, setSeeing] = useState("3");
+  const r = useMemo(() => scoreObserving({ cloudPct: Number(cloud) || 0, windKmh: Number(wind) || 0, humidityPct: Number(hum) || 0, tempC: Number(temp) || 0, seeing: Number(seeing) || 3 }), [cloud, wind, hum, temp, seeing]);
+  return (
+    <NeuCard className="p-6">
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">POCASI PRO POZOROVANI</p>
+      <h2 className="mt-1 text-lg font-extrabold">Skóre noci: {r.score} / 100 — {r.grade}</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-5">
+        <NeuInput label="Oblačnost %" value={cloud} onChange={(v) => setCloud(v)} />
+        <NeuInput label="Vítr km/h" value={wind} onChange={(v) => setWind(v)} />
+        <NeuInput label="Vlhkost %" value={hum} onChange={(v) => setHum(v)} />
+        <NeuInput label="Teplota °C" value={temp} onChange={(v) => setTemp(v)} />
+        <NeuInput label="Seeing 1–5" value={seeing} onChange={(v) => setSeeing(v)} />
+      </div>
+      <p className="mt-2 text-sm"><b>{r.advice}</b></p>
+      <ul className="mt-1 text-xs text-[var(--nm-muted)]">{r.breakdown.map((b) => <li key={b}>{b}</li>)}</ul>
+    </NeuCard>
+  );
+}
+
+export function QuoteApodWidget() {
+  const today = useMemo(() => new Date(), []);
+  const q = quoteForDate(today);
+  return (
+    <NeuCard className="p-6">
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">INSPIRACE DNE</p>
+      <blockquote className="mt-2 text-sm italic">„{q.text}“ <span className="not-italic text-xs text-[var(--nm-muted)]">— {q.author}</span></blockquote>
+      <a href={apodArchiveUrl(today)} target="_blank" rel="noreferrer"><NeuButton className="mt-3">APOD dneška ↗</NeuButton></a>
+    </NeuCard>
+  );
+}

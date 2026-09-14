@@ -1,21 +1,30 @@
-import { useState } from "react";
-import { Atom, ArrowsLeftRight, Calculator } from "@phosphor-icons/react";
+import { Suspense, lazy, useState } from "react";
+import { Atom, ArrowsLeftRight, Calculator, MoonStars, ChartLine } from "@phosphor-icons/react";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import ConstantsPanel from "@/components/lab/ConstantsPanel";
 import UnitConverter from "@/components/lab/UnitConverter";
-import BlackbodyChart from "@/components/lab/BlackbodyChart";
+import { Skeleton } from "@/components/ui/Skeleton";
+const BlackbodyChart = lazy(() => import("@/components/lab/BlackbodyChart"));
+import { NightPlannerPanel } from "@/components/surge/NightPlannerPanel";
+import { EphemerisPanel } from "@/components/surge/EphemerisPanel";
+import { SatellitePanel } from "@/components/surge/SatellitePanel";
+import { SnrCalculator } from "@/components/surge/SnrCalculator";
+import { SpectralLinesPanel } from "@/components/surge/SpectralLinesPanel";
+import { LightcurveLab } from "@/components/surge/LightcurveLab";
 import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
 import { cn } from "@/lib/cn";
 
-type Tab = "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "spektrum";
+type Tab = "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "pozorovani" | "analyza" | "spektrum";
 
 const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
   { id: "konstanty", label: "Konstanty", icon: Atom },
   { id: "prevodnik", label: "Převodník", icon: ArrowsLeftRight },
   { id: "kalkulacky", label: "Kalkulačky", icon: Calculator },
   { id: "workbench", label: "Workbench", icon: Calculator },
+  { id: "pozorovani", label: "Pozorování", icon: MoonStars },
+  { id: "analyza", label: "Analýza dat", icon: ChartLine },
   { id: "spektrum", label: "Černé těleso", icon: Atom },
 ];
 
@@ -66,12 +75,26 @@ export default function LabPage() {
           <WorkbenchCalcs />
         </div>
       )}
+      {tab === "pozorovani" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <NightPlannerPanel />
+          <EphemerisPanel />
+          <SatellitePanel />
+          <SnrCalculator />
+        </div>
+      )}
+      {tab === "analyza" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <SpectralLinesPanel />
+          <LightcurveLab />
+        </div>
+      )}
       {tab === "spektrum" && (
         <NeuCard className="p-5 flex flex-col gap-3">
           <h3 className="display font-bold text-base">Planckovo záření černého tělesa</h3>
           <p className="mono text-xs rounded-lg px-3 py-2 bg-black/5">B(λ,T) = (2hc²/λ⁵) / (e^(hc/λkT) − 1)</p>
           <p className="text-xs text-[var(--nm-muted)]">Porovnej až tři teploty. Vhodné pro odhad barvy hvězd, prachového kontinua i CMB (2,725 K — zadej ručně).</p>
-          <BlackbodyChart />
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}><BlackbodyChart /></Suspense>
         </NeuCard>
       )}
     </div>

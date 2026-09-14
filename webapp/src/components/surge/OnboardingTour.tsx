@@ -1,0 +1,48 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { NeuCard, NeuButton } from "@/components/ui";
+import { TOUR_STEPS, SHORTCUTS, isTourDone, markTourDone, pwaReadiness } from "@/lib/surge";
+import type { PwaCheck } from "@/lib/surge";
+
+export function OnboardingTour() {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  useEffect(() => { if (!isTourDone()) setOpen(true); }, []);
+  if (!open) return <NeuButton size="sm" onClick={() => { setOpen(true); setStep(0); }}>Spustit průvodce</NeuButton>;
+  const s = TOUR_STEPS[step];
+  return (
+    <NeuCard className="p-6">
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">PRUVODCE ({step + 1}/{TOUR_STEPS.length})</p>
+      <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
+      <p className="mt-1 text-sm">{s.text}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {step > 0 && <NeuButton size="sm" onClick={() => setStep(step - 1)}>Zpět</NeuButton>}
+        {step < TOUR_STEPS.length - 1 && <NeuButton size="sm" onClick={() => setStep(step + 1)}>Další</NeuButton>}
+        {step === TOUR_STEPS.length - 1 && <Link to={s.target}><NeuButton size="sm">Vyzkoušet</NeuButton></Link>}
+        <NeuButton size="sm" onClick={() => { markTourDone(); setOpen(false); }}>Ukončit</NeuButton>
+      </div>
+    </NeuCard>
+  );
+}
+
+export function ShortcutsHelpSurge() {
+  return (
+    <NeuCard className="p-6">
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">KLAVESOVE ZKRATKY</p>
+      <ul className="mt-2 space-y-1 text-sm">{SHORTCUTS.map((s) => <li key={s.keys}><code className="nm-inset rounded-lg px-2 py-0.5 mono text-xs">{s.keys}</code> — {s.action}</li>)}</ul>
+    </NeuCard>
+  );
+}
+
+export function PwaCheckPanel() {
+  const [checks, setChecks] = useState<PwaCheck[]>([]);
+  return (
+    <NeuCard className="p-6">
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">PWA / OFFLINE</p>
+      <h2 className="mt-1 text-lg font-extrabold">Kontrola offline připravenosti</h2>
+      <NeuButton className="mt-3" size="sm" onClick={() => { void pwaReadiness().then(setChecks); }}>Zkontrolovat</NeuButton>
+      <ul className="mt-2 space-y-1 text-sm">{checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} <b>{c.label}:</b> {c.hint}</li>)}</ul>
+      {checks.length === 0 && <p className="mt-2 text-xs text-[var(--nm-muted)]">Manifest už je v projektu — ověř i service worker pro plný offline režim.</p>}
+    </NeuCard>
+  );
+}

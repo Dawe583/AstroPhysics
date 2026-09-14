@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { COSMO_PRESETS, scaleFactor } from "@/lib/viz/cosmology";
 
-export default function CosmologyGraph() {
+function CosmologyGraphInner() {
   const [om, setOm] = useState(0.3);
   const [ol, setOl] = useState(0.7);
-  const custom = useMemo(() => scaleFactor(om, ol), [om, ol]);
+  const custom = useMemo(() => scaleFactor(om, ol, 120), [om, ol]);
   const merged = useMemo(() => {
     const series = COSMO_PRESETS.map((p) => ({ ...p, data: scaleFactor(p.om, p.ol, 120) }));
     return scaleFactor(om, ol, 120).map((pt, i) => {
@@ -33,12 +33,15 @@ export default function CosmologyGraph() {
             <Tooltip />
             <Legend wrapperStyle={{ fontSize: 11 }} />
             {COSMO_PRESETS.map((p) => (
-              <Line key={p.name} type="monotone" dataKey={p.name} stroke={p.color} dot={false} strokeWidth={1.5} opacity={0.75} />
+              <Line key={p.name} type="monotone" dataKey={p.name} stroke={p.color} dot={false} strokeWidth={1.5} opacity={0.75} isAnimationActive={false} />
             ))}
-            <Line type="monotone" dataKey="vlastní" stroke="#0ea5e9" dot={false} strokeWidth={2.5} />
+            <Line type="monotone" dataKey="vlastní" stroke="#0ea5e9" dot={false} strokeWidth={2.5} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
     </div>
   );
 }
+
+const CosmologyGraph = memo(CosmologyGraphInner);
+export default CosmologyGraph;

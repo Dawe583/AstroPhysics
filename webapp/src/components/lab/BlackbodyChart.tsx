@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceDot,
 } from "recharts";
 import { sampleBlackbody, wienPeak } from "@/lib/astro/spectra";
 import { NumField } from "./CalcCard";
 
-export default function BlackbodyChart() {
+function BlackbodyChartInner() {
   const [t1, setT1] = useState("5778");
   const [t2, setT2] = useState("10000");
   const [t3, setT3] = useState("3000");
@@ -43,7 +43,7 @@ export default function BlackbodyChart() {
             <Tooltip formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
             <Legend />
             {temps.map((t, i) => (
-              <Line key={i} type="monotone" dataKey={`T${i}`} name={`${t} K`} stroke={colors[i]} dot={false} strokeWidth={2} />
+              <Line key={i} type="monotone" dataKey={`T${i}`} name={`${t} K`} stroke={colors[i]} dot={false} strokeWidth={2} isAnimationActive={false} />
             ))}
             {(() => {
               const t = parseFloat(t1);
@@ -62,3 +62,6 @@ export default function BlackbodyChart() {
     </div>
   );
 }
+
+const BlackbodyChart = memo(BlackbodyChartInner);
+export default BlackbodyChart;
