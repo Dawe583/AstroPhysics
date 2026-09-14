@@ -26,6 +26,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { TaskKanban, ShortcutsHelp } from "@/components/planner";
+import { WeeklyReview } from "@/components/planner/WeeklyReview";
 import { download } from "@/lib/utils";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
@@ -170,6 +171,8 @@ export default function TasksPage() {
         <StatCard label="Po termínu" value={overdueCount} sub="zpožděné" icon={Lightning} tone="orange" delay={0.1} />
         <StatCard label="Celkem" value={total} sub="všech úkolů" icon={ListChecks} tone="blue" delay={0.15} />
       </div>
+
+      <WeeklyReview tasks={tasks} />
 
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
         <NeuInput
@@ -403,7 +406,7 @@ export default function TasksPage() {
       ))}
 
       <NeuCard variant="raised" className="mt-6 p-6">
-        <h3 className="mb-3 font-semibold">Průběh dneška</h3>
+        <h3 className="mb-3 font-semibold">Celkový průběh úkolů</h3>
         <NeuProgress value={percent} showLabel />
         <p className="mt-1 text-xs text-[var(--nm-muted)]">
           {`${doneCount} z ${total} úkolů splněno`}

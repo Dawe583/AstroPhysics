@@ -1,4 +1,4 @@
-// Efemeridy mini: vychod/zapad Slunce a Mesice + viditelnost planet (zjednodusene).
+// Hrubý sluneční model a obecné poznámky; bez efemerid Měsíce a planet.
 
 export interface RiseSet {
   rise: string;
@@ -18,6 +18,7 @@ function sunDecl(doy: number): number {
 
 /** Zjednoduseny vychod/zapad Slunce pro zem. sirku/delku. Vraci casy UTC. */
 export function sunRiseSet(date: Date, latDeg: number, lonDeg: number): RiseSet {
+  if (!Number.isFinite(date.getTime()) || !Number.isFinite(latDeg) || Math.abs(latDeg) > 90 || !Number.isFinite(lonDeg) || Math.abs(lonDeg) > 180) return { rise: "—", set: "—", note: "Zkontroluj datum a souřadnice." };
   const midnight = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const start = Date.UTC(date.getUTCFullYear(), 0, 0);
   const doy = Math.floor((midnight.getTime() - start) / 86400000);
@@ -34,33 +35,12 @@ export function sunRiseSet(date: Date, latDeg: number, lonDeg: number): RiseSet 
   const noon = 12 - lonDeg / 15;
   const rise = new Date(midnight.getTime() + (noon - hHours) * 3600000);
   const set = new Date(midnight.getTime() + (noon + hHours) * 3600000);
-  return { rise: fmtTime(rise), set: fmtTime(set), note: `Deklinace Slunce ${(dec * 180 / Math.PI).toFixed(1)}°. Zjednoduseny model.` };
+  return { rise: fmtTime(rise), set: fmtTime(set), note: `Deklinace Slunce ${(dec * 180 / Math.PI).toFixed(1)}°. Hrubý model bez rovnice času (odchylka samotné rovnice času až asi 16 minut), terénu a aktuální refrakce.` };
 }
 
-/** Velmi hruby odhad vychodu/zapadu Mesice: posun ~50 min denne dle veku Mesice. */
-export function moonRiseSet(date: Date, latDeg: number, lonDeg: number): RiseSet {
-  const sun = sunRiseSet(date, latDeg, lonDeg);
-  if (sun.rise === "—") return { rise: "—", set: "—", note: "Nelze urcit (polarni den/noc)." };
-  // vek Mesice dle referencniho nova
-  const SYNODIC = 29.530588853;
-  const ref = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
-  const d = date.getTime() / 86400000;
-  let age = (d - ref) % SYNODIC;
-  if (age < 0) age += SYNODIC;
-  const shiftMin = age * 50; // Mesic vychazi denne o ~50 min pozdeji
-  const parse = (s: string): number => {
-    const [h, m] = s.split(" ")[0].split(":").map(Number);
-    return h * 60 + m;
-  };
-  const addMin = (mins: number, extra: number): string => {
-    const t = (((mins + extra) % 1440) + 1440) % 1440;
-    return `${Math.floor(t / 60).toString().padStart(2, "0")}:${Math.floor(t % 60).toString().padStart(2, "0")} UTC`;
-  };
-  return {
-    rise: addMin(parse(sun.rise), shiftMin),
-    set: addMin(parse(sun.set), shiftMin + 720 > 1440 ? shiftMin - 720 : shiftMin),
-    note: `Odhad z veku Mesice ${age.toFixed(1)} dne. Presnost ±1 h.`,
-  };
+/** Lunar rise/set needs orbital coordinates; phase alone cannot determine it. */
+export function moonRiseSet(_date: Date, _latDeg: number, _lonDeg: number): RiseSet {
+  return { rise: "—", set: "—", note: "Časy Měsíce nejsou vypočteny. Fáze nestačí k určení východu a západu." };
 }
 
 export interface PlanetVisibility {
@@ -69,22 +49,13 @@ export interface PlanetVisibility {
   tip: string;
 }
 
-/** Ilustrativni viditelnost planet: cyklicky model dle dne v roce (neni presna efemerida). */
-export function planetVisibility(date: Date): PlanetVisibility[] {
-  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
-  const doy = Math.floor((date.getTime() - start) / 86400000);
-  const label = (f: number): string =>
-    f < 0.25 ? "Ranni obloha" : f < 0.5 ? "Celooblohovy vecer" : f < 0.75 ? "Vecerni obloha" : "Slabe pozorovatelna";
-
-  const cycDefs: { planet: string; period: number; offset: number; tip: string }[] = [
-    { planet: "Merkur", period: 116, offset: 10, tip: "Hledej tesne po zapadu Slunce u obzoru." },
-    { planet: "Venuse", period: 584, offset: 100, tip: "Nejjasnejsi objekt po Slunci a Mesici." },
-    { planet: "Mars", period: 780, offset: 200, tip: "Cerveny kotoucek; opozice cca kazdych 26 mesicu." },
-    { planet: "Jupiter", period: 399, offset: 50, tip: "Galileovske mesice i malym dalekohledem." },
-    { planet: "Saturn", period: 378, offset: 300, tip: "Prstenec viditelny od ~30× zvetseni." },
+/** General observing notes, not date-specific planetary ephemerides. */
+export function planetVisibility(_date: Date): PlanetVisibility[] {
+  return [
+    { planet: "Merkur", status: "Viditelnost nevypočtena", tip: "Pozoruj jen při bezpečné úhlové vzdálenosti od Slunce." },
+    { planet: "Venuše", status: "Viditelnost nevypočtena", tip: "Velmi jasná planeta; aktuální polohu ověř v efemeridě." },
+    { planet: "Mars", status: "Viditelnost nevypočtena", tip: "Opozice nastává přibližně každých 26 měsíců." },
+    { planet: "Jupiter", status: "Viditelnost nevypočtena", tip: "Galileovské měsíce ukáže i malý dalekohled." },
+    { planet: "Saturn", status: "Viditelnost nevypočtena", tip: "Vzhled prstenců závisí na jejich sklonu vůči Zemi." },
   ];
-  return cycDefs.map((p) => {
-    const f = ((doy + p.offset) % p.period) / p.period;
-    return { planet: p.planet, status: label(f), tip: p.tip };
-  });
 }

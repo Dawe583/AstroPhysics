@@ -22,6 +22,7 @@ export interface ObservingScore {
 
 /** Skoruje podminky 0..100. Vahy: oblacnost 45, vitr 20, vlhkost 15, teplota 10, seeing 10. */
 export function scoreObserving(c: ObservingConditions): ObservingScore {
+  if (![c.cloudPct, c.windKmh, c.humidityPct, c.tempC, c.seeing].every(Number.isFinite) || c.cloudPct < 0 || c.cloudPct > 100 || c.windKmh < 0 || c.humidityPct < 0 || c.humidityPct > 100 || c.seeing < 1 || c.seeing > 5) return { score: 0, grade: "Neplatné vstupy", advice: "Zkontroluj rozsahy počasí a seeing 1–5.", breakdown: [] };
   const cloudScore = Math.max(0, 100 - c.cloudPct * 1.4);
   const windScore = Math.max(0, 100 - Math.max(0, c.windKmh - 10) * 5);
   const humScore = Math.max(0, 100 - Math.max(0, c.humidityPct - 60) * 2.5);
@@ -41,7 +42,7 @@ export function scoreObserving(c: ObservingConditions): ObservingScore {
   let advice: string;
   if (score >= 80) {
     grade = "Vyborne";
-    advice = "Jdi ven — idealni noc pro deep-sky i planety.";
+    advice = "Zadané počasí vypadá příznivě; ověř tmu a místní podmínky.";
   } else if (score >= 60) {
     grade = "Dobre";
     advice = "Pozorovatelne. Zamer se na jasnejsi cile.";
@@ -52,14 +53,17 @@ export function scoreObserving(c: ObservingConditions): ObservingScore {
     grade = "Nevhodne";
     advice = "Radeji zpracuj data nebo planuj dalsi noc.";
   }
-  return { score, grade, advice, breakdown };
+  if (c.cloudPct >= 90) {
+    return { score: Math.min(score, 20), grade: "Zataženo", advice: "Oblačnost brání většině pozorování. Skóre je jen heuristika, ne předpověď.", breakdown };
+  }
+  return { score, grade, advice: `${advice} Orientační heuristika; nezohledňuje soumrak, Měsíc ani světelné znečištění.`, breakdown };
 }
 
 const QUOTES: { text: string; author: string }[] = [
   { text: "Vesmir je v nas. Jsme zpusob, jakym vesmir pozna sam sebe.", author: "Carl Sagan" },
   { text: "Nekde neco neuveritelneho ceka, az to objevi.", author: "Carl Sagan" },
   { text: "Hvezdy se nedaji koupit, ale daji se pozorovat.", author: "Lidove" },
-  { text: "Kazdy atom v tvem tele pochazi z hvezdy, ktera explodovala.", author: "Lawrence Krauss" },
+  { text: "Mnoho těžších prvků v našem těle vzniklo ve hvězdách; většina vodíku pochází z raného vesmíru.", author: "Redakční poznámka" },
   { text: "Astronomie nuti dusi hledet vzhuru.", author: "Platon" },
   { text: "Veda neni jen disciplina rozumu, ale i romantiky a vase.", author: "Stephen Hawking" },
   { text: "Tma noci odhaluje svetlo hvezd.", author: "Neznamy" },
@@ -73,17 +77,13 @@ export function quoteForDate(date: Date): { text: string; author: string } {
 
 /** Odkaz na APOD pro dane datum (format YYYY-MM-DD). */
 export function apodUrl(date: Date): string {
-  const y = date.getUTCFullYear().toString().slice(2);
-  const m = (date.getUTCMonth() + 1).toString().padStart(2, "0");
-  const d = date.getUTCDate().toString().padStart(2, "0");
-  return `https://apod.nasa.gov/apod/astropix.html`;
-  void y; void m; void d;
+  return apodArchiveUrl(date);
 }
 
 /** Primy odkaz na APOD archiv pro konkretni den. */
 export function apodArchiveUrl(date: Date): string {
-  const y = date.getFullYear();
-  const m = (date.getMonth() + 1).toString().padStart(2, "0");
-  const d = date.getDate().toString().padStart(2, "0");
+  const y = date.getUTCFullYear();
+  const m = (date.getUTCMonth() + 1).toString().padStart(2, "0");
+  const d = date.getUTCDate().toString().padStart(2, "0");
   return `https://apod.nasa.gov/apod/ap${y.toString().slice(2)}${m}${d}.html`;
 }
