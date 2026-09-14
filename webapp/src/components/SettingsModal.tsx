@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useDashboard } from "@/store";
-import type { DashboardState } from "@/store";
+import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
 import {
   DownloadSimple,
@@ -15,8 +14,6 @@ import {
   type Icon,
 } from "@/lib/icons";
 import { springTap } from "@/lib/motion";
-
-const STORAGE_KEY = "astrophysics-dashboard-v2";
 
 const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
 
@@ -50,17 +47,7 @@ export function SettingsBody() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleExport = () => {
-    const data = useDashboard.getState();
-    const payload = {
-      weeks: data.weeks,
-      projects: data.projects,
-      notes: data.notes,
-      tasks: data.tasks,
-      resources: data.resources,
-      roadmap: data.roadmap,
-      dark: data.dark,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const blob = new Blob([exportState()], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -72,15 +59,11 @@ export function SettingsBody() {
   const handleImportFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const parsed: unknown = JSON.parse(String(reader.result));
-        if (parsed && typeof parsed === "object" && Array.isArray((parsed as DashboardState).weeks)) {
-          useDashboard.setState(parsed as never);
-        } else {
-          alert("Neplatný formát souboru: očekávám JSON s polem weeks.");
-        }
-      } catch {
-        alert("Import se nezdařil: soubor není platný JSON.");
+      const result = importState(String(reader.result));
+      if (result.ok) {
+        alert("Import proběhl v pořádku.");
+      } else {
+        alert(result.error ?? "Import se nezdařil.");
       }
     };
     reader.readAsText(file);
@@ -88,8 +71,7 @@ export function SettingsBody() {
 
   const handleReset = () => {
     if (!window.confirm("Opravdu resetovat VŠECHNA data?")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    window.location.reload();
+    resetAll();
   };
 
   return (

@@ -6,10 +6,15 @@ import type {
   ProjectStatus,
   Note,
   Task,
+  TaskStatus,
   Resource,
   RoadmapStage,
   Priority,
+  MonthlyGoal,
+  Habit,
 } from "@/lib/types";
+import { taskKanban } from "@/lib/types";
+import type { DiaryEntry, LibraryItem, Observation } from "@/lib/research/types";
 
 export interface DashboardState {
   weeks: Week[];
@@ -36,9 +41,37 @@ export interface DashboardState {
   deleteResource: (id: string) => void;
   toggleStage: (id: string) => void;
   toggleTheme: () => void;
+  // --- Planner rozsireni (aditivni, puvodni API zachovano) ---
+  monthlyGoals: MonthlyGoal[];
+  habits: Habit[];
+  moveWeek: (id: number, dir: 1 | -1) => void;
+  setTaskStatus: (id: string, status: TaskStatus) => void;
+  setTaskProject: (id: string, projectId: string | undefined) => void;
+  bulkSetTasksDone: (ids: string[], done: boolean) => void;
+  deleteTasks: (ids: string[]) => void;
+  importTasks: (tasks: Task[]) => void;
+  addGoal: (g: MonthlyGoal) => void;
+  toggleGoal: (id: string) => void;
+  bumpGoal: (id: string, by: number) => void;
+  deleteGoal: (id: string) => void;
+  addHabit: (h: Habit) => void;
+  toggleHabitDay: (id: string, day: string) => void;
+  deleteHabit: (id: string) => void;
+  // --- Knowledge-Hub rozsireni (aditivni, puvodni API zachovano) ---
+  diary: DiaryEntry[];
+  library: LibraryItem[];
+  observations: Observation[];
+  addDiary: (d: DiaryEntry) => void;
+  deleteDiary: (id: string) => void;
+  addLibraryItem: (i: LibraryItem) => void;
+  updateLibraryItem: (id: string, patch: Partial<LibraryItem>) => void;
+  deleteLibraryItem: (id: string) => void;
+  addObservation: (o: Observation) => void;
+  deleteObservation: (id: string) => void;
 }
 
-const STORAGE_KEY = "astrophysics-dashboard-v2";
+export const STORAGE_KEY = "astrophysics-dashboard-v3";
+const LEGACY_STORAGE_KEY = "astrophysics-dashboard-v2";
 
 const seedWeeks: Week[] = [
   {
@@ -330,6 +363,23 @@ const seedRoadmap: RoadmapStage[] = [
   },
 ];
 
+const seedGoals: MonthlyGoal[] = [];
+const seedHabits: Habit[] = [];
+
+const seedLibrary: LibraryItem[] = [
+  {
+    id: "lib-seed-1",
+    title: "Planck 2018 results. VI. Cosmological parameters",
+    authors: "Planck Collaboration",
+    year: "2020",
+    kind: "paper",
+    arxiv: "1807.06209",
+    doi: "10.1051/0004-6361/201833910",
+    status: "to-read",
+    rating: 0,
+  },
+];
+
 const seedState: DashboardState = {
   weeks: seedWeeks,
   projects: seedProjects,
@@ -337,6 +387,11 @@ const seedState: DashboardState = {
   tasks: seedTasks,
   resources: seedResources,
   roadmap: seedRoadmap,
+  monthlyGoals: seedGoals,
+  habits: seedHabits,
+  diary: [],
+  library: seedLibrary,
+  observations: [],
   dark: false,
   toggleWeek: () => {},
   setWeekStatus: () => {},
@@ -355,6 +410,26 @@ const seedState: DashboardState = {
   deleteResource: () => {},
   toggleStage: () => {},
   toggleTheme: () => {},
+  moveWeek: () => {},
+  setTaskStatus: () => {},
+  setTaskProject: () => {},
+  bulkSetTasksDone: () => {},
+  deleteTasks: () => {},
+  importTasks: () => {},
+  addGoal: () => {},
+  toggleGoal: () => {},
+  bumpGoal: () => {},
+  deleteGoal: () => {},
+  addHabit: () => {},
+  toggleHabitDay: () => {},
+  deleteHabit: () => {},
+  addDiary: () => {},
+  deleteDiary: () => {},
+  addLibraryItem: () => {},
+  updateLibraryItem: () => {},
+  deleteLibraryItem: () => {},
+  addObservation: () => {},
+  deleteObservation: () => {},
 };
 
 const nextWeekStatus = (status: WeekStatus): WeekStatus =>
@@ -403,6 +478,11 @@ interface PersistedState {
   tasks: Task[];
   resources: Resource[];
   roadmap: RoadmapStage[];
+  monthlyGoals: MonthlyGoal[];
+  habits: Habit[];
+  diary: DiaryEntry[];
+  library: LibraryItem[];
+  observations: Observation[];
   dark: boolean;
 }
 
@@ -494,7 +574,7 @@ const hydrateNote = (value: unknown): Note | null => {
 
 const hydrateTask = (value: unknown): Task | null => {
   if (!isRecord(value)) return null;
-  const { id, title, done, priority, weekId, due } = value;
+  const { id, title, done, priority, weekId, due, status, projectId } = value;
   if (
     typeof id !== "string" ||
     typeof title !== "string" ||
@@ -510,6 +590,8 @@ const hydrateTask = (value: unknown): Task | null => {
     priority,
     ...(typeof weekId === "number" ? { weekId } : {}),
     ...(typeof due === "string" ? { due } : {}),
+    ...(isOneOf(status, validTaskStatuses) ? { status } : {}),
+    ...(typeof projectId === "string" ? { projectId } : {}),
   };
 };
 
@@ -548,6 +630,109 @@ const hydrateStage = (value: unknown): RoadmapStage | null => {
   return { id, title, period, topics: [...topics], done };
 };
 
+const hydrateGoal = (value: unknown): MonthlyGoal | null => {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.id !== "string" || typeof v.title !== "string" || typeof v.month !== "string") return null;
+  if (typeof v.target !== "number" || typeof v.progress !== "number" || typeof v.done !== "boolean") return null;
+  return { id: v.id, title: v.title, month: v.month, target: v.target, progress: v.progress, done: v.done };
+};
+
+const hydrateHabit = (value: unknown): Habit | null => {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.id !== "string" || typeof v.title !== "string" || typeof v.createdAt !== "string") return null;
+  const days: Record<string, boolean> = {};
+  if (v.days && typeof v.days === "object") {
+    for (const [k, val] of Object.entries(v.days as Record<string, unknown>)) {
+      if (val === true) days[k] = true;
+    }
+  }
+  return { id: v.id, title: v.title, days, createdAt: v.createdAt };
+};
+
+const validTaskStatuses: TaskStatus[] = ["todo", "doing", "done"];
+
+const validLibStatuses: LibraryItem["status"][] = ["to-read", "reading", "done"];
+
+export function hydrateDiary(value: unknown): DiaryEntry | null {
+  if (!isRecord(value)) return null;
+  const { id, date, mood, focus, text, taskIds, weekIds } = value;
+  if (
+    typeof id !== "string" ||
+    typeof date !== "string" ||
+    typeof mood !== "number" ||
+    typeof focus !== "number" ||
+    typeof text !== "string" ||
+    !Array.isArray(taskIds) ||
+    !Array.isArray(weekIds)
+  ) {
+    return null;
+  }
+  return {
+    id,
+    date,
+    text,
+    mood: Math.max(1, Math.min(5, mood)),
+    focus: Math.max(1, Math.min(5, focus)),
+    taskIds: taskIds.filter((x): x is string => typeof x === "string"),
+    weekIds: weekIds.filter((x): x is number => typeof x === "number"),
+  };
+}
+
+export function hydrateLibrary(value: unknown): LibraryItem | null {
+  if (!isRecord(value)) return null;
+  const { id, title, authors, year, kind, doi, arxiv, url, status, rating, note } = value;
+  if (
+    typeof id !== "string" ||
+    typeof title !== "string" ||
+    typeof authors !== "string" ||
+    typeof year !== "string" ||
+    (kind !== "paper" && kind !== "book") ||
+    typeof rating !== "number" ||
+    !isOneOf(status, validLibStatuses)
+  ) {
+    return null;
+  }
+  return {
+    id,
+    title,
+    authors,
+    year,
+    kind,
+    status,
+    rating: Math.max(0, Math.min(5, rating)),
+    ...(typeof doi === "string" ? { doi } : {}),
+    ...(typeof arxiv === "string" ? { arxiv } : {}),
+    ...(typeof url === "string" ? { url } : {}),
+    ...(typeof note === "string" ? { note } : {}),
+  };
+}
+
+export function hydrateObs(value: unknown): Observation | null {
+  if (!isRecord(value)) return null;
+  const { id, date, object, telescope, conditions, result, note } = value;
+  if (
+    typeof id !== "string" ||
+    typeof date !== "string" ||
+    typeof object !== "string" ||
+    typeof telescope !== "string" ||
+    typeof conditions !== "string" ||
+    (result !== "úspěch" && result !== "částečně" && result !== "neúspěch")
+  ) {
+    return null;
+  }
+  return {
+    id,
+    date,
+    object,
+    telescope,
+    conditions,
+    result,
+    ...(typeof note === "string" ? { note } : {}),
+  };
+}
+
 const hydratePersisted = (raw: unknown): Partial<PersistedState> => {
   if (!isRecord(raw)) return {};
   const result: Partial<PersistedState> = {};
@@ -564,19 +749,36 @@ const hydratePersisted = (raw: unknown): Partial<PersistedState> => {
     result.resources = resources.map(hydrateResource).filter((r): r is Resource => r !== null);
   const roadmap = asArray<RoadmapStage>(raw.roadmap);
   if (roadmap) result.roadmap = roadmap.map(hydrateStage).filter((s): s is RoadmapStage => s !== null);
-  if (typeof raw.dark === "boolean") result.dark = raw.dark;
+  const goals = asArray<MonthlyGoal>((raw as Record<string, unknown>).monthlyGoals);
+  if (goals) result.monthlyGoals = goals.map(hydrateGoal).filter((g): g is MonthlyGoal => g !== null);
+  const habits = asArray<Habit>((raw as Record<string, unknown>).habits);
+  if (habits) result.habits = habits.map(hydrateHabit).filter((h): h is Habit => h !== null);
+  const diary = asArray<DiaryEntry>(raw.diary);
+  if (diary) result.diary = diary.map(hydrateDiary).filter((d): d is DiaryEntry => d !== null);
+  const library = asArray<LibraryItem>(raw.library);
+  if (library) result.library = library.map(hydrateLibrary).filter((l): l is LibraryItem => l !== null);
+  const observations = asArray<Observation>(raw.observations);
+  if (observations)
+    result.observations = observations.map(hydrateObs).filter((o): o is Observation => o !== null);
+  if (typeof (raw as Record<string, unknown>).dark === "boolean") result.dark = (raw as Record<string, unknown>).dark as boolean;
   return result;
 };
 
-const readPersisted = (): Partial<PersistedState> => {
+const readKey = (key: string): Partial<PersistedState> => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
     return hydratePersisted(JSON.parse(raw));
   } catch {
     return {};
   }
 };
+
+// Migrace v2 -> v3: precteme legacy klic i novy klic, nova data maji prednost.
+const readPersisted = (): Partial<PersistedState> => ({
+  ...readKey(LEGACY_STORAGE_KEY),
+  ...readKey(STORAGE_KEY),
+});
 
 export const useDashboard = create<DashboardState>()((set) => ({
   ...seedState,
@@ -629,6 +831,73 @@ export const useDashboard = create<DashboardState>()((set) => ({
       roadmap: state.roadmap.map((s) => (s.id === id ? { ...s, done: !s.done } : s)),
     })),
   toggleTheme: () => set((state) => ({ dark: !state.dark })),
+  moveWeek: (id, dir) =>
+    set((state) => {
+      const order: WeekStatus[] = ["todo", "in-progress", "done"];
+      return {
+        weeks: state.weeks.map((w) => {
+          if (w.id !== id) return w;
+          const i = order.indexOf(w.status);
+          const n = Math.max(0, Math.min(order.length - 1, i + dir));
+          return { ...w, status: order[n] };
+        }),
+      };
+    }),
+  setTaskStatus: (id, status) =>
+    set((state) => ({
+      tasks: state.tasks.map((t) =>
+        t.id === id ? { ...t, status, done: status === "done" } : t,
+      ),
+    })),
+  setTaskProject: (id, projectId) =>
+    set((state) => ({
+      tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...(projectId ? { projectId } : { projectId: undefined }) } : t)),
+    })),
+  bulkSetTasksDone: (ids, done) =>
+    set((state) => ({
+      tasks: state.tasks.map((t) =>
+        ids.includes(t.id) ? { ...t, done, status: done ? "done" : taskKanban(t) === "done" ? "todo" : taskKanban(t) } : t,
+      ),
+    })),
+  deleteTasks: (ids) => set((state) => ({ tasks: state.tasks.filter((t) => !ids.includes(t.id)) })),
+  importTasks: (incoming) =>
+    set((state) => {
+      const ids = new Set(state.tasks.map((t) => t.id));
+      const fresh = incoming.filter((t) => t && typeof t.id === "string" && typeof t.title === "string" && !ids.has(t.id));
+      return { tasks: [...state.tasks, ...fresh] };
+    }),
+  addGoal: (g) => set((state) => ({ monthlyGoals: [g, ...state.monthlyGoals] })),
+  toggleGoal: (id) =>
+    set((state) => ({
+      monthlyGoals: state.monthlyGoals.map((g) => (g.id === id ? { ...g, done: !g.done } : g)),
+    })),
+  bumpGoal: (id, by) =>
+    set((state) => ({
+      monthlyGoals: state.monthlyGoals.map((g) =>
+        g.id === id ? { ...g, progress: Math.max(0, g.progress + by), done: g.target > 0 ? g.progress + by >= g.target ? true : g.done : g.done } : g,
+      ),
+    })),
+  deleteGoal: (id) => set((state) => ({ monthlyGoals: state.monthlyGoals.filter((g) => g.id !== id) })),
+  addHabit: (h) => set((state) => ({ habits: [h, ...state.habits] })),
+  toggleHabitDay: (id, day) =>
+    set((state) => ({
+      habits: state.habits.map((h) =>
+        h.id === id ? { ...h, days: { ...h.days, [day]: !h.days[day] } } : h,
+      ),
+    })),
+  deleteHabit: (id) => set((state) => ({ habits: state.habits.filter((h) => h.id !== id) })),
+  addDiary: (d) => set((state) => ({ diary: [d, ...state.diary] })),
+  deleteDiary: (id) => set((state) => ({ diary: state.diary.filter((d) => d.id !== id) })),
+  addLibraryItem: (i) => set((state) => ({ library: [i, ...state.library] })),
+  updateLibraryItem: (id, patch) =>
+    set((state) => ({
+      library: state.library.map((x) => (x.id === id ? { ...x, ...patch } : x)),
+    })),
+  deleteLibraryItem: (id) =>
+    set((state) => ({ library: state.library.filter((x) => x.id !== id) })),
+  addObservation: (o) => set((state) => ({ observations: [o, ...state.observations] })),
+  deleteObservation: (id) =>
+    set((state) => ({ observations: state.observations.filter((o) => o.id !== id) })),
 }));
 
 const persist = (state: DashboardState) => {
@@ -640,6 +909,11 @@ const persist = (state: DashboardState) => {
       tasks: state.tasks,
       resources: state.resources,
       roadmap: state.roadmap,
+      monthlyGoals: state.monthlyGoals,
+      habits: state.habits,
+      diary: state.diary,
+      library: state.library,
+      observations: state.observations,
       dark: state.dark,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -659,3 +933,68 @@ export const initStore = (): void => {
   if (unsubscribe) unsubscribe();
   unsubscribe = useDashboard.subscribe(persist);
 };
+
+
+/** Plny export stavu jako JSON retezec (backup v Nastaveni). */
+export function exportState(): string {
+  const s = useDashboard.getState();
+  const payload: PersistedState = {
+    weeks: s.weeks,
+    projects: s.projects,
+    notes: s.notes,
+    tasks: s.tasks,
+    resources: s.resources,
+    roadmap: s.roadmap,
+    monthlyGoals: s.monthlyGoals,
+    habits: s.habits,
+    diary: s.diary,
+    library: s.library,
+    observations: s.observations,
+    dark: s.dark,
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export interface ImportResult {
+  ok: boolean;
+  error?: string;
+}
+
+/** Obnova stavu z JSON (validovano pres hydrataci). */
+export function importState(json: string): ImportResult {
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!isRecord(parsed)) return { ok: false, error: "Soubor neobsahuje objekt se stavem." };
+    const data = hydratePersisted(parsed);
+    if (Object.keys(data).length === 0)
+      return { ok: false, error: "Neplatný formát souboru: žádná rozpoznaná data." };
+    useDashboard.setState(data);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Import se nezdařil: soubor není platný JSON." };
+  }
+}
+
+/** Smaze perzistenci (v2+v3) a vrati store do vychoziho stavu. */
+export function resetAll(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+  useDashboard.setState({
+    weeks: seedWeeks.map((w) => ({ ...w })),
+    projects: seedProjects.map((p) => ({ ...p, tags: [...p.tags], links: [...p.links] })),
+    notes: seedNotes.map((n) => ({ ...n, tags: [...n.tags] })),
+    tasks: seedTasks.map((t) => ({ ...t })),
+    resources: seedResources.map((r) => ({ ...r })),
+    roadmap: seedRoadmap.map((s) => ({ ...s, topics: [...s.topics] })),
+    monthlyGoals: [],
+    habits: [],
+    diary: [],
+    library: seedLibrary.map((l) => ({ ...l })),
+    observations: [],
+    dark: false,
+  });
+}

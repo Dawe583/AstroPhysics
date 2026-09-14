@@ -7,7 +7,7 @@ import {
   ArrowClockwise,
   Check,
 } from "@/lib/icons";
-import { useDashboard } from "@/store";
+import { useDashboard, selectWeekProgress } from "@/store";
 import {
   NeuCard,
   NeuButton,
@@ -16,6 +16,9 @@ import {
   SectionHeader,
   EmptyState,
 } from "@/components/ui";
+import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
+import { logStudyActivity } from "@/lib/planner/activity";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
 
 const filters: { value: "all" | WeekStatus; label: string }[] = [
@@ -49,7 +52,17 @@ export default function StudiesPage() {
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
   const setWeekStatus = useDashboard((s) => s.setWeekStatus);
+  const moveWeek = useDashboard((s) => s.moveWeek);
+  const weekProgress = useDashboard(selectWeekProgress);
   const toggleTask = useDashboard((s) => s.toggleTask);
+  useKeyboardShortcut("alt+arrowright", () => {
+    const cur = weeks.find((w) => w.status === "in-progress") ?? weeks.find((w) => w.status === "todo");
+    if (cur) moveWeek(cur.id, 1);
+  });
+  useKeyboardShortcut("alt+arrowleft", () => {
+    const cur = [...weeks].reverse().find((w) => w.status === "in-progress") ?? [...weeks].reverse().find((w) => w.status === "done");
+    if (cur) moveWeek(cur.id, -1);
+  });
   const [filter, setFilter] = useState<"all" | WeekStatus>("all");
 
   const doneCount = weeks.filter((w) => w.status === "done").length;
@@ -82,6 +95,22 @@ export default function StudiesPage() {
           <div className="tnum mono text-3xl font-bold text-blue-500">{todoCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">K zahájení</div>
         </NeuCard>
+      </div>
+
+      <div className="mb-6 grid gap-6 lg:grid-cols-[auto_1fr_1fr]">
+        <NeuCard variant="raised" className="flex items-center justify-center p-6">
+          <ProgressRing value={weekProgress} label="celkový pokrok bloku" />
+        </NeuCard>
+        <FocusTimer />
+        <NeuCard variant="raised" className="p-6">
+          <h3 className="mb-1 font-semibold">Drag-free posun stavu</h3>
+          <p className="mb-3 text-xs text-[var(--nm-muted)]">Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.</p>
+          <p className="text-xs text-[var(--nm-muted)]">Dokončení týdne zapíše aktivitu do streaku.</p>
+        </NeuCard>
+      </div>
+
+      <div className="mb-6">
+        <StreakHeatmap weeks={weeks} onToggle={(id) => moveWeek(id, 1)} />
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -161,35 +190,44 @@ export default function StudiesPage() {
 
                     <div className="mt-auto">
                       {week.status === "todo" && (
-                        <NeuButton
-                          size="sm"
-                          variant="primary"
-                          icon={PlayCircle}
-                          onClick={() => setWeekStatus(week.id, "in-progress")}
-                          className="flex w-full justify-center"
-                        >
-                          Zahájit týden
-                        </NeuButton>
+                        <div className="flex gap-2">
+                          <NeuButton
+                            size="sm"
+                            variant="primary"
+                            icon={PlayCircle}
+                            onClick={() => setWeekStatus(week.id, "in-progress")}
+                            className="flex flex-1 justify-center"
+                          >
+                            Zahájit týden
+                          </NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, 1)} className="px-3" title="Posunout vpřed">→</NeuButton>
+                        </div>
                       )}
                       {week.status === "in-progress" && (
-                        <NeuButton
-                          size="sm"
-                          icon={CheckCircle}
-                          onClick={() => setWeekStatus(week.id, "done")}
-                          className="flex w-full justify-center"
-                        >
-                          Dokončit týden
-                        </NeuButton>
+                        <div className="flex gap-2">
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
+                          <NeuButton
+                            size="sm"
+                            icon={CheckCircle}
+                            onClick={() => { setWeekStatus(week.id, "done"); logStudyActivity(1); }}
+                            className="flex flex-1 justify-center"
+                          >
+                            Dokončit týden
+                          </NeuButton>
+                        </div>
                       )}
                       {week.status === "done" && (
-                        <NeuButton
-                          size="sm"
-                          icon={ArrowClockwise}
-                          onClick={() => setWeekStatus(week.id, "in-progress")}
-                          className="flex w-full justify-center"
-                        >
-                          Znovu otevřít
-                        </NeuButton>
+                        <div className="flex gap-2">
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
+                          <NeuButton
+                            size="sm"
+                            icon={ArrowClockwise}
+                            onClick={() => setWeekStatus(week.id, "in-progress")}
+                            className="flex flex-1 justify-center"
+                          >
+                            Znovu otevřít
+                          </NeuButton>
+                        </div>
                       )}
                     </div>
                   </NeuCard>

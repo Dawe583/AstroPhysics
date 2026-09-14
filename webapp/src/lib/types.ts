@@ -1,6 +1,7 @@
 export type ProjectStatus = "planned" | "active" | "completed" | "paused";
 export type WeekStatus = "todo" | "in-progress" | "done";
 export type Priority = "low" | "medium" | "high";
+export type TaskStatus = "todo" | "doing" | "done";
 
 export interface Week {
   id: number;
@@ -39,6 +40,10 @@ export interface Task {
   priority: Priority;
   weekId?: number;
   due?: string;
+  /** Kanban sloupec. Volitelne pro zpetnou kompatibilitu — odvozuje se z done. */
+  status?: TaskStatus;
+  /** Vazba na projekt (id z Project). */
+  projectId?: string;
 }
 
 export interface Resource {
@@ -55,4 +60,28 @@ export interface RoadmapStage {
   period: string;
   topics: string[];
   done: boolean;
+}
+
+/** Mesicni cil (rozsireni roadmapy). */
+export interface MonthlyGoal {
+  id: string;
+  title: string;
+  month: string; // "2026-09"
+  target: number; // cilova hodnota (napr. 12 pomodor)
+  progress: number; // aktualni hodnota
+  done: boolean;
+}
+
+/** Zvyk s dennim check-inem. days: mapa "yyyy-MM-dd" -> true */
+export interface Habit {
+  id: string;
+  title: string;
+  days: Record<string, boolean>;
+  createdAt: string; // ISO date
+}
+
+/** Normalizace kanban statusu z done pri starsich datech. */
+export function taskKanban(t: Task): TaskStatus {
+  if (t.status) return t.status;
+  return t.done ? "done" : "todo";
 }

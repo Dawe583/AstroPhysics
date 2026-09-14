@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CrosshairIcon,
@@ -25,6 +25,10 @@ import {
   EmptyState,
   StatCard,
 } from "@/components/ui";
+import { TaskKanban, ShortcutsHelp } from "@/components/planner";
+import { download } from "@/lib/utils";
+import { logStudyActivity } from "@/lib/planner/activity";
+import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { Task, Priority } from "@/lib/types";
 
 type FilterValue = "all" | "open" | "done" | "overdue";
@@ -58,16 +62,35 @@ const priorityBadge: Record<Priority, { tone: "neutral" | "orange"; label: strin
 export default function TasksPage() {
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
+  const projects = useDashboard((s) => s.projects);
   const addTask = useDashboard((s) => s.addTask);
   const toggleTask = useDashboard((s) => s.toggleTask);
   const deleteTask = useDashboard((s) => s.deleteTask);
+  const setTaskStatus = useDashboard((s) => s.setTaskStatus);
+  const setTaskProject = useDashboard((s) => s.setTaskProject);
+  const bulkSetTasksDone = useDashboard((s) => s.bulkSetTasksDone);
+  const deleteTasks = useDashboard((s) => s.deleteTasks);
+  const importTasks = useDashboard((s) => s.importTasks);
 
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [weekId, setWeekId] = useState<string>("");
+  const [projectId, setProjectId] = useState<string>("");
   const [due, setDue] = useState("");
   const [filter, setFilter] = useState<FilterValue>("all");
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<"list" | "kanban">("list");
+  const [weekFilter, setWeekFilter] = useState<string>("");
+  const [projectFilter, setProjectFilter] = useState<string>("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [showHelp, setShowHelp] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  useKeyboardShortcut("n", () => {
+    const ae = document.activeElement as HTMLElement | null;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return;
+    const el = document.querySelector('input[placeholder="Nový úkol..."]') as HTMLInputElement | null;
+    el?.focus();
+  });
 
   const today = format(new Date(), "yyyy-MM-dd");
   const doneCount = tasks.filter((t) => t.done).length;
@@ -80,9 +103,12 @@ export default function TasksPage() {
     if (filter === "open" && t.done) return false;
     if (filter === "done" && !t.done) return false;
     if (filter === "overdue" && !(t.due && !t.done && t.due < today)) return false;
+    if (weekFilter !== "" && String(t.weekId ?? "") !== weekFilter) return false;
+    if (projectFilter !== "" && (t.projectId ?? "") !== projectFilter) return false;
     if (q && !t.title.toLowerCase().includes(q)) return false;
     return true;
   });
+  const isDueToday = (d?: string) => d === today;
 
   const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
@@ -93,12 +119,35 @@ export default function TasksPage() {
       title: title.trim(),
       done: false,
       priority,
+      status: "todo",
       weekId: weekId === "" ? undefined : Number(weekId),
+      projectId: projectId === "" ? undefined : projectId,
       due: due || undefined,
     });
     setTitle("");
     setDue("");
   };
+
+  const handleExportTasks = () => download("ukoly-export.json", tasks);
+
+  const handleImportFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed: unknown = JSON.parse(String(reader.result));
+        const arr = Array.isArray(parsed) ? parsed : (parsed as { tasks?: unknown }).tasks;
+        if (!Array.isArray(arr)) { alert("Neplatný formát: očekávám pole úkolů."); return; }
+        const clean = arr.filter((t): t is Task =>
+          !!t && typeof (t as Task).id === "string" && typeof (t as Task).title === "string",
+        );
+        importTasks(clean);
+      } catch { alert("Import se nezdařil: neplatný JSON."); }
+    };
+    reader.readAsText(file);
+  };
+
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const handleDeleteDone = () => {
     if (window.confirm("Smazat všechny splněné úkoly?")) {
@@ -150,6 +199,7 @@ export default function TasksPage() {
             value={weekId}
             onChange={(e) => setWeekId(e.target.value)}
             className="nm-btn appearance-none bg-transparent px-3 py-1.5 text-xs"
+            title="Vazba na týden"
           >
             <option value="">— bez týdne —</option>
             {weeks.map((w) => (
@@ -164,11 +214,30 @@ export default function TasksPage() {
             weight="light"
           />
         </div>
+        <div className="relative">
+          <select
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            className="nm-btn appearance-none bg-transparent px-3 py-1.5 text-xs"
+            title="Vazba na projekt"
+          >
+            <option value="">— bez projektu —</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <CaretDown
+            size={12}
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--nm-muted)]"
+            weight="light"
+          />
+        </div>
         <input
           type="date"
           value={due}
           onChange={(e) => setDue(e.target.value)}
           className="nm-input px-3 py-2 text-xs"
+          title="Termín (due)"
         />
         <NeuButton variant="primary" icon={Plus} onClick={handleAdd}>
           Přidat
@@ -198,9 +267,43 @@ export default function TasksPage() {
         <NeuButton variant="danger" size="sm" icon={Trash} onClick={handleDeleteDone}>
           Smazat splněné
         </NeuButton>
+        <div className="flex gap-1.5">
+          <button type="button" onClick={() => setView("list")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "list" ? "pressed text-teal-700" : ""}`}>Seznam</button>
+          <button type="button" onClick={() => setView("kanban")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "kanban" ? "pressed text-teal-700" : ""}`}>Kanban</button>
+        </div>
+        <select value={weekFilter} onChange={(e) => setWeekFilter(e.target.value)} className="nm-btn bg-transparent px-2 py-1.5 text-xs" title="Filtr: týden">
+          <option value="">Všechny týdny</option>
+          {weeks.map((w) => (<option key={w.id} value={w.id}>{`T${w.number}`}</option>))}
+        </select>
+        <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="nm-btn bg-transparent px-2 py-1.5 text-xs" title="Filtr: projekt">
+          <option value="">Všechny projekty</option>
+          {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
+        </select>
       </div>
 
-      {visibleTasks.length === 0 ? (
+      {selected.length > 0 && (
+        <NeuCard variant="raised-sm" className="mb-4 flex flex-wrap items-center gap-2 p-3">
+          <span className="text-xs font-semibold">Vybráno: {selected.length}</span>
+          <NeuButton size="sm" onClick={() => { bulkSetTasksDone(selected, true); logStudyActivity(1); setSelected([]); }}>Splnit</NeuButton>
+          <NeuButton size="sm" onClick={() => { bulkSetTasksDone(selected, false); setSelected([]); }}>Znovu otevřít</NeuButton>
+          <NeuButton size="sm" variant="danger" icon={Trash} onClick={() => { if (window.confirm(`Smazat ${selected.length} úkolů?`)) { deleteTasks(selected); setSelected([]); } }}>Smazat výběr</NeuButton>
+          <NeuButton size="sm" onClick={() => setSelected([])}>Zrušit výběr</NeuButton>
+        </NeuCard>
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <NeuButton size="sm" onClick={handleExportTasks}>Export JSON</NeuButton>
+        <NeuButton size="sm" onClick={() => fileRef.current?.click()}>Import JSON</NeuButton>
+        <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImportFile(f); e.target.value = ""; }} />
+        <NeuButton size="sm" onClick={() => setShowHelp((v) => !v)} title="Klávesové zkratky (?)">?</NeuButton>
+      </div>
+      {showHelp && (<div className="mb-4"><ShortcutsHelp /></div>)}
+
+      {view === "kanban" && (
+        <div className="mb-6"><TaskKanban weekFilter={weekFilter} projectFilter={projectFilter} /></div>
+      )}
+
+      {view === "list" && (visibleTasks.length === 0 ? (
         <EmptyState text={emptyText[filter]} icon={CrosshairIcon} />
       ) : (
         <div className="space-y-3">
@@ -216,12 +319,19 @@ export default function TasksPage() {
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ opacity: 0, x: 10 }}
                 >
-                  <NeuCard variant="raised-sm" className="group flex items-center gap-4 p-4">
+                  <NeuCard variant="raised-sm" className={`group flex items-center gap-4 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(task.id)}
+                      onChange={() => toggleSelect(task.id)}
+                      title="Vybrat pro hromadnou akci"
+                      className="h-4 w-4 shrink-0 accent-teal-600"
+                    />
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.85 }}
                       transition={springTap}
-                      onClick={() => toggleTask(task.id)}
+                      onClick={() => { const wasDone = task.done; toggleTask(task.id); if (!wasDone) logStudyActivity(1); }}
                       title="Přepnout"
                       className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg"
                     >
@@ -254,6 +364,26 @@ export default function TasksPage() {
                         )}
                       </div>
                     </div>
+                    {task.projectId && (
+                      <span className="nm-pill hidden px-2.5 py-0.5 text-[10px] sm:inline" title="Propojený projekt">
+                        {projects.find((p) => p.id === task.projectId)?.name ?? task.projectId}
+                      </span>
+                    )}
+                    <select
+                      value={task.projectId ?? ""}
+                      onChange={(e) => setTaskProject(task.id, e.target.value || undefined)}
+                      className="nm-btn hidden bg-transparent px-2 py-1 text-[10px] md:block"
+                      title="Přiřadit projekt"
+                    >
+                      <option value="">— projekt —</option>
+                      {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
+                    </select>
+                    <div className="flex shrink-0 gap-1">
+                      <button type="button" title="Zpět" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
+                        onClick={() => { const cur = task.status ?? (task.done ? "done" : "todo"); setTaskStatus(task.id, cur === "done" ? "doing" : "todo"); }}>←</button>
+                      <button type="button" title="Vpřed (drag-free)" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
+                        onClick={() => { const cur = task.status ?? (task.done ? "done" : "todo"); const nxt = cur === "todo" ? "doing" : "done"; setTaskStatus(task.id, nxt); if (nxt === "done") logStudyActivity(1); }}>→</button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
@@ -270,7 +400,7 @@ export default function TasksPage() {
             })}
           </AnimatePresence>
         </div>
-      )}
+      ))}
 
       <NeuCard variant="raised" className="mt-6 p-6">
         <h3 className="mb-3 font-semibold">Průběh dneška</h3>

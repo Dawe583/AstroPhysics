@@ -4,5 +4,13 @@ export {
   selectWeekProgress,
   selectProjectStats,
   selectTaskStats,
+  exportState,
+  importState,
+  resetAll,
+  hydrateDiary,
+  hydrateLibrary,
+  hydrateObs,
+  STORAGE_KEY,
   type DashboardState,
+  type ImportResult,
 } from "./useDashboard";

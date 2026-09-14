@@ -19,6 +19,8 @@ import {
 } from "recharts";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, SectionHeader } from "@/components/ui";
+import { MonthlyGoals } from "@/components/planner";
+import { Flag } from "@/lib/icons";
 
 export default function RoadmapPage() {
   const roadmap = useDashboard((s) => s.roadmap);
@@ -228,6 +230,16 @@ export default function RoadmapPage() {
             </ResponsiveContainer>
           </NeuCard>
         </div>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <SectionHeader
+          eyebrow="CÍLE A NÁVYKY"
+          title="Měsíční cíle a habit tracker"
+          sub="Denní check-in — malé konzistentní kroky"
+          icon={Flag}
+        />
+        <MonthlyGoals />
       </div>
 
       <NeuCard variant="inset" className="p-8">

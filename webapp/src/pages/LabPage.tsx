@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { Atom, ArrowsLeftRight, Calculator } from "@phosphor-icons/react";
+import { NeuCard } from "@/components/ui/NeuCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import ConstantsPanel from "@/components/lab/ConstantsPanel";
+import UnitConverter from "@/components/lab/UnitConverter";
+import BlackbodyChart from "@/components/lab/BlackbodyChart";
+import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc } from "@/components/lab/Calculators";
+import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
+import { cn } from "@/lib/cn";
+
+type Tab = "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "spektrum";
+
+const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
+  { id: "konstanty", label: "Konstanty", icon: Atom },
+  { id: "prevodnik", label: "Převodník", icon: ArrowsLeftRight },
+  { id: "kalkulacky", label: "Kalkulačky", icon: Calculator },
+  { id: "workbench", label: "Workbench", icon: Calculator },
+  { id: "spektrum", label: "Černé těleso", icon: Atom },
+];
+
+export default function LabPage() {
+  const [tab, setTab] = useState<Tab>("kalkulacky");
+  return (
+    <div className="flex flex-col gap-5">
+      <SectionHeader
+        title="Laboratoř"
+        sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
+      />
+      <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Sekce laboratoře">
+        {TABS.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id} role="tab" aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className={cn("nm-btn px-4 py-2 text-sm font-semibold flex items-center gap-2",
+                active && "nm-inset text-[var(--nm-accent)]")}
+            >
+              <Icon size={16} /> {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === "konstanty" && (
+        <NeuCard className="p-5"><ConstantsPanel /></NeuCard>
+      )}
+      {tab === "prevodnik" && (
+        <NeuCard className="p-5"><UnitConverter /></NeuCard>
+      )}
+      {tab === "kalkulacky" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <KeplerCalc />
+          <EscapeCalc />
+          <RedshiftCalc />
+          <DistModCalc />
+          <EddingtonCalc />
+          <RocheCalc />
+          <WienCalc />
+        </div>
+      )}
+      {tab === "workbench" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <WorkbenchCalcs />
+        </div>
+      )}
+      {tab === "spektrum" && (
+        <NeuCard className="p-5 flex flex-col gap-3">
+          <h3 className="display font-bold text-base">Planckovo záření černého tělesa</h3>
+          <p className="mono text-xs rounded-lg px-3 py-2 bg-black/5">B(λ,T) = (2hc²/λ⁵) / (e^(hc/λkT) − 1)</p>
+          <p className="text-xs text-[var(--nm-muted)]">Porovnej až tři teploty. Vhodné pro odhad barvy hvězd, prachového kontinua i CMB (2,725 K — zadej ručně).</p>
+          <BlackbodyChart />
+        </NeuCard>
+      )}
+    </div>
+  );
+}

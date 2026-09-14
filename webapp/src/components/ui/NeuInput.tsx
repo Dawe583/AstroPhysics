@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -12,40 +13,54 @@ export interface NeuInputProps {
   onEnter?: () => void;
   autoFocus?: boolean;
   className?: string;
+  label?: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
 }
 
 export function NeuInput({
-  value,
-  onChange,
-  placeholder,
-  icon: IconCmp,
-  type = "text",
-  onEnter,
-  autoFocus,
-  className,
+  value, onChange, placeholder, icon: IconCmp, type = "text",
+  onEnter, autoFocus, className, label, hint, error, id, name, disabled, ariaLabel,
 }: NeuInputProps) {
+  const autoId = useId();
+  const inputId = id ?? `neu-input-${autoId}`;
+  const hintId = hint ? `${inputId}-hint` : undefined;
+  const errorId = error ? `${inputId}-error` : undefined;
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && onEnter) onEnter();
   };
   return (
-    <div className={cn("nm-input relative flex items-center gap-2", IconCmp ? "pl-10" : "pl-4", className)}>
-      {IconCmp && (
-        <IconCmp
-          size={16}
-          weight="light"
-          className="pointer-events-none absolute left-3.5 text-[var(--nm-muted)]"
-        />
+    <div className={cn("w-full", className)}>
+      {label && (
+        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-semibold text-[var(--nm-text)]">
+          {label}
+        </label>
       )}
-      <motion.input
-        whileFocus={{ scale: 1.01 }}
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        className="w-full bg-transparent py-2.5 pr-4 text-sm text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)]"
-      />
+      <div className={cn("nm-input relative flex items-center gap-2", IconCmp ? "pl-10" : "pl-4", error && "nm-input-error", disabled && "opacity-60")}>
+        {IconCmp && <IconCmp size={16} weight="light" aria-hidden="true" className="pointer-events-none absolute left-3.5 text-[var(--nm-muted)]" />}
+        <motion.input
+          whileFocus={{ scale: 1.005 }}
+          id={inputId}
+          name={name}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          disabled={disabled}
+          aria-label={ariaLabel ?? label}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="w-full bg-transparent py-2.5 pr-4 text-sm text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)]"
+        />
+      </div>
+      {hint && !error && <p id={hintId} className="mt-1.5 text-xs text-[var(--nm-muted)]">{hint}</p>}
+      {error && <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
     </div>
   );
 }

@@ -34,6 +34,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { OrbitSystem } from "@/components/widgets";
+import { TodayPanel } from "@/components/planner";
 
 export default function OverviewPage() {
   const weeks = useDashboard((s) => s.weeks);
@@ -106,6 +107,10 @@ export default function OverviewPage() {
           </div>
           <OrbitSystem />
         </NeuCard>
+      </motion.div>
+
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-8">
+        <TodayPanel />
       </motion.div>
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1}>

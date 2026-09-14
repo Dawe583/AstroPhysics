@@ -14,7 +14,14 @@ import {
   Globe,
   ArrowSquareOut,
   Sparkle,
+  Calendar,
+  Crosshair,
 } from "@/lib/icons";
+import NotesTools from "@/components/research/NotesTools";
+import DiaryPanel from "@/components/research/DiaryPanel";
+import LibraryPanel from "@/components/research/LibraryPanel";
+import ExternalsPanel from "@/components/research/ExternalsPanel";
+import ObsLogPanel from "@/components/research/ObsLogPanel";
 import type { Icon } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
@@ -46,6 +53,16 @@ const resourceIcons: Record<Resource["kind"], Icon> = {
   link: Globe,
 };
 
+type Tab = "poznamky" | "denik" | "knihovna" | "zdroje" | "pozorovani";
+
+const tabs: { value: Tab; label: string; icon: Icon }[] = [
+  { value: "poznamky", label: "Poznámky", icon: NotePencilIcon },
+  { value: "denik", label: "Deník", icon: Calendar },
+  { value: "knihovna", label: "Knihovna", icon: BookIcon },
+  { value: "zdroje", label: "Externí zdroje", icon: Globe },
+  { value: "pozorovani", label: "Pozorování", icon: Crosshair },
+];
+
 const resourceLabels: Record<Resource["kind"], string> = {
   paper: "Publikace",
   book: "Kniha",
@@ -71,8 +88,11 @@ export default function ResearchPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
   const [editingContent, setEditingContent] = useState("");
+  const [tab, setTab] = useState<Tab>("poznamky");
+  const [tagFilter, setTagFilter] = useState("");
 
   const filtered = notes.filter((n) => {
+    if (tagFilter && !n.tags.includes(tagFilter)) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -121,6 +141,32 @@ export default function ResearchPage() {
         icon={NotePencilIcon}
       />
 
+      <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Výzkumné prostředí">
+        {tabs.map((tb) => (
+          <button
+            key={tb.value}
+            type="button"
+            role="tab"
+            aria-selected={tab === tb.value}
+            onClick={() => setTab(tb.value)}
+            className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
+              tab === tb.value ? "pressed text-teal-700" : ""
+            }`}
+          >
+            <tb.icon size={14} weight="light" />
+            {tb.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "denik" && <DiaryPanel />}
+      {tab === "knihovna" && <LibraryPanel />}
+      {tab === "zdroje" && <ExternalsPanel />}
+      {tab === "pozorovani" && <ObsLogPanel />}
+
+      {tab === "poznamky" && (
+      <>
+      <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex flex-col gap-3">
           <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} />
@@ -333,6 +379,8 @@ export default function ResearchPage() {
           })}
         </div>
       </NeuCard>
+      </>
+      )}
     </div>
   );
 }
