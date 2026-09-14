@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { initStore } from "@/store";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const OverviewPage = lazy(() => import("@/pages/OverviewPage"));
@@ -32,26 +33,28 @@ function PageFallback() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route element={<LayoutPage />}>
-            <Route index element={<OverviewPage />} />
-            <Route path="studies" element={<StudiesPage />} />
-            <Route path="projects" element={<ProjectsPage />} />
-            <Route path="research" element={<ResearchPage />} />
-            <Route path="tasks" element={<TasksPage />} />
-            <Route path="resources" element={<ResourcesPage />} />
-            <Route path="roadmap" element={<RoadmapPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            <Route path="lab" element={<LabPage />} />
-            <Route path="viz" element={<VizPage />} />
-            <Route path="ladder" element={<LadderPage />} />
-            <Route path="learn" element={<LearnPage />} />
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route element={<LayoutPage />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="studies" element={<StudiesPage />} />
+              <Route path="projects" element={<ProjectsPage />} />
+              <Route path="research" element={<ResearchPage />} />
+              <Route path="tasks" element={<TasksPage />} />
+              <Route path="resources" element={<ResourcesPage />} />
+              <Route path="roadmap" element={<RoadmapPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="lab" element={<LabPage />} />
+              <Route path="viz" element={<VizPage />} />
+              <Route path="ladder" element={<LadderPage />} />
+              <Route path="learn" element={<LearnPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

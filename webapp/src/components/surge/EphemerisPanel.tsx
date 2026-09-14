@@ -4,11 +4,11 @@ import { sunRiseSet, moonRiseSet, planetVisibility } from "@/lib/surge";
 
 export function EphemerisPanel() {
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
-  const [lat, setLat] = useState("49.8");
-  const [lon, setLon] = useState("15.5");
+  const [lat, setLat] = useState("50.08");
+  const [lon, setLon] = useState("14.44");
   const date = useMemo(() => new Date(dateStr + "T12:00:00Z"), [dateStr]);
-  const la = Number(lat.replace(",", ".")) || 0;
-  const lo = Number(lon.replace(",", ".")) || 0;
+  const la = lat.trim() ? Number(lat.replace(",", ".")) : Number.NaN;
+  const lo = lon.trim() ? Number(lon.replace(",", ".")) : Number.NaN;
   const sun = sunRiseSet(date, la, lo);
   const moon = moonRiseSet(date, la, lo);
   const planets = planetVisibility(date);
@@ -20,14 +20,14 @@ export function EphemerisPanel() {
         <label className="text-sm">Datum<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>
         <NeuInput label="Šířka (°)" value={lat} onChange={(v) => setLat(v)} />
         <NeuInput label="Délka (°E)" value={lon} onChange={(v) => setLon(v)} />
-        <div className="flex items-end"><NeuButton onClick={() => { setLat("49.8"); setLon("15.5"); }}>Praha</NeuButton></div>
+        <div className="flex items-end"><NeuButton onClick={() => { setLat("50.08"); setLon("14.44"); }}>Praha</NeuButton></div>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <div className="nm-inset rounded-2xl p-4 text-sm"><b>☀️ Slunce:</b> východ {sun.rise} · západ {sun.set}<br /><span className="text-xs text-[var(--nm-muted)]">{sun.note}</span></div>
-        <div className="nm-inset rounded-2xl p-4 text-sm"><b>🌙 Měsíc (odhad):</b> východ {moon.rise} · západ {moon.set}<br /><span className="text-xs text-[var(--nm-muted)]">{moon.note}</span></div>
+        <div className="nm-inset rounded-2xl p-4 text-sm"><b>🌙 Měsíc:</b> východ {moon.rise} · západ {moon.set}<br /><span className="text-xs text-[var(--nm-muted)]">{moon.note}</span></div>
       </div>
       <ul className="mt-3 space-y-1.5 text-sm">{planets.map((p) => <li key={p.planet} className="nm-inset rounded-xl px-3 py-2"><b>{p.planet}:</b> {p.status} <span className="text-xs text-[var(--nm-muted)]">— {p.tip}</span></li>)}</ul>
-      <p className="mt-2 text-xs text-[var(--nm-muted)]">Zjednodušený model pro rychlé plánování. Pro přesnou pointaci použij plnou efemeridu.</p>
+      <p className="mt-2 text-xs text-[var(--nm-muted)]">Slunce: hrubý odhad v UTC pro rovný obzor, ne přesná efemerida. Časy Měsíce a aktuální viditelnost planet zde nepočítáme.</p>
     </NeuCard>
   );
 }

@@ -68,7 +68,8 @@ function hourAngleDeg(latDeg: number, decDeg: number, altDeg: number): number | 
   const dec = (decDeg * Math.PI) / 180;
   const alt = (altDeg * Math.PI) / 180;
   const cosH = (Math.sin(alt) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
-  if (cosH < -1 || cosH > 1) return null;
+  if (cosH < -1) return 180; // Sun stays above the threshold.
+  if (cosH > 1) return 0; // Sun stays below the threshold.
   return (Math.acos(cosH) * 180) / Math.PI;
 }
 
@@ -77,28 +78,24 @@ function startOfDayUTC(date: Date): Date {
 }
 
 /** Vypocet astronomicke noci pro danou zemepisnou sirku. Zjednoduseny model (bez rovnice casu). */
-export function astroNight(date: Date, latDeg: number): TwilightTimes {
+export function astroNight(date: Date, latDeg: number, lonDeg = 0): TwilightTimes {
+  if (!Number.isFinite(date.getTime()) || !Number.isFinite(latDeg) || Math.abs(latDeg) > 90 || !Number.isFinite(lonDeg) || Math.abs(lonDeg) > 180) return { astroDusk: null, astroDawn: null, astroNightHours: Number.NaN, whiteNight: false };
   const midnight = startOfDayUTC(date);
   const start = Date.UTC(date.getUTCFullYear(), 0, 0);
   const doy = Math.floor((midnight.getTime() - start) / 86400000);
   const dec = sunDeclination(doy);
   const h = hourAngleDeg(latDeg, dec, -18);
-  if (h === null) {
-    // Slunce neklesne pod -18 deg -> bila noc (leto ve vysokych sirkach)
-    // nebo polarni noc/pol. den se zde zjednodusuje na 0/24 podle deklinace
-    const polarDay = latDeg > 0 ? dec > 0 : dec < 0;
+  if (h === 0 || h === 180 || h === null) {
     return {
       astroDusk: null,
       astroDawn: null,
-      astroNightHours: 0,
-      whiteNight: polarDay,
+      astroNightHours: h === 0 ? 24 : 0,
+      whiteNight: h === 180,
     };
   }
-  // Slunecni pulnoc ~ 00:00 UTC korigovana jen zemepisnou delkou? Drzime se zjednoduseni: 12h +/- H.
-  // H ve stupnich -> hodiny: H/15. Vecerni soumrak = 12 + H/15 ... posuneme na nocni okno:
-  // astronomicky soumrak vecer = 24 - (12 - H/15)... jednoduse: dusk = 12:00 + H/15, dawn = 36:00 - H/15 (druhy den rano)
-  const duskH = 12 + h / 15;
-  const dawnH = 36 - h / 15;
+  // Evening and following morning, corrected for east longitude.
+  const duskH = 12 - lonDeg / 15 + h / 15;
+  const dawnH = 36 - lonDeg / 15 - h / 15;
   const dusk = new Date(midnight.getTime() + duskH * 3600000);
   const dawn = new Date(midnight.getTime() + dawnH * 3600000);
   const hours = Math.max(0, (dawn.getTime() - dusk.getTime()) / 3600000);
@@ -139,7 +136,7 @@ export function recommendTargets(date: Date, illumination: number): TargetTip[] 
               { name: "M33 Trojuhelnik", kind: "galaxie", reason: "Tmava podzimni obloha preje galaxiim." },
               { name: "Chi+h Persei", kind: "dvojita hvezdokupa", reason: "Podzimni klasika pro maly dalekohled." },
             ];
-  if (dark) return [{ name: "Slabe deep-sky dle seznamu vyse", kind: "tip", reason: "Mesic nerusi — vyuzij tmavou oblohu." }, ...seasonal];
+  if (dark) return [{ name: "Slabe deep-sky dle seznamu vyse", kind: "tip", reason: "Nízké osvětlení Měsíce; tmu ověř podle jeho výšky, soumraku a místních podmínek." }, ...seasonal];
   return [
     { name: "Mesic — kratery u terminatoru", kind: "Mesic", reason: "Pri velkem Mesici pozoruj stiny u rozhrani svetla." },
     { name: "Dvojhvezdy (Albireo, Epsilon Lyrae)", kind: "dvojhvezdy", reason: "Jasne cile odolne vuci mesicnimu svitu." },

@@ -5,18 +5,20 @@ import { moonInfo, astroNight, recommendTargets } from "@/lib/surge";
 export function NightPlannerPanel() {
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [lat, setLat] = useState("49.8");
+  const [lon, setLon] = useState("15.5");
   const date = useMemo(() => new Date(dateStr + "T12:00:00Z"), [dateStr]);
-  const latNum = Number(lat.replace(",", ".")) || 49.8;
+  const latNum = lat.trim() ? Number(lat.replace(",", ".")) : Number.NaN;
   const moon = moonInfo(date);
-  const night = astroNight(date, latNum);
+  const night = astroNight(date, latNum, lon.trim() ? Number(lon.replace(",", ".")) : Number.NaN);
   const tips = recommendTargets(date, moon.illumination);
   return (
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">NOCNI PLANOVAC</p>
       <h2 className="mt-1 text-xl font-extrabold">Naplánuj pozorovací noc</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <label className="text-sm">Datum<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>
         <NeuInput label="Zeměpisná šířka (°)" value={lat} onChange={(v) => setLat(v)} />
+        <NeuInput label="Zeměpisná délka (°E)" value={lon} onChange={setLon} />
         <div className="flex items-end"><NeuButton onClick={() => { setDateStr(new Date().toISOString().slice(0, 10)); }}>Dnes</NeuButton></div>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -27,13 +29,14 @@ export function NightPlannerPanel() {
         </div>
         <div className="nm-inset rounded-2xl p-4">
           <p className="text-xs font-bold text-[var(--nm-muted)]">ASTRONOMICKÁ NOC (−18°)</p>
-          {night.whiteNight ? <p className="mt-1 font-bold">Bílá noc — Slunce neklesne dost hluboko.</p> : <p className="mt-1 text-sm">Soumrak: {night.astroDusk?.toISOString().slice(11, 16)} UTC<br />Rozednění: {night.astroDawn?.toISOString().slice(11, 16)} UTC<br /><b>{night.astroNightHours.toFixed(1)} h tmy</b></p>}
+          {!Number.isFinite(night.astroNightHours) ? <p>Zkontroluj datum a souřadnice.</p> : night.astroNightHours === 24 ? <p>Slunce zůstává pod −18° celý den (24 h tmy).</p> : night.whiteNight ? <p className="mt-1 font-bold">Bílá noc — Slunce neklesne dost hluboko.</p> : <p className="mt-1 text-sm">Soumrak: {night.astroDusk?.toISOString().slice(0, 16).replace("T", " ")} UTC<br />Rozednění: {night.astroDawn?.toISOString().slice(0, 16).replace("T", " ")} UTC<br /><b>{night.astroNightHours.toFixed(1)} h tmy</b></p>}
         </div>
         <div className="nm-inset rounded-2xl p-4">
-          <p className="text-xs font-bold text-[var(--nm-muted)]">DOPORUČENÉ CÍLE</p>
+          <p className="text-xs font-bold text-[var(--nm-muted)]">SEZÓNNÍ TIPY PRO STŘEDNÍ EVROPU</p>
           <ul className="mt-1 space-y-1 text-sm">{tips.map((t) => <li key={t.name}><b>{t.name}</b> <span className="text-xs text-[var(--nm-muted)]">({t.kind}) — {t.reason}</span></li>)}</ul>
         </div>
       </div>
+      <p className="mt-3 text-xs text-[var(--nm-muted)]">Orientační model: fáze z průměrného lunárního cyklu, ne přesná efemerida. Soumrak bez rovnice času (ta může posunout časy asi o 16 minut). Tipy neověřují výšku cílů ani Měsíce nad obzorem.</p>
     </NeuCard>
   );
 }
