@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#e8ebf2" />
+    <meta name="theme-color" content="#e8ebf2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)" />
+    <script>
+      try {
+        var t = localStorage.getItem("astrophysics-theme");
+        if (!t) { try { var d = localStorage.getItem("astrophysics-dashboard-v2"); if (d && JSON.parse(d).dark) t = "dark"; } catch (e) {} }
+        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+      } catch (e) { document.documentElement.dataset.theme = "light"; }
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>AstroPhysics Study Lab</title>
     <meta name="description" content="Offline studijní dashboard pro astrofyziku — roadmapa, projekty, výzkum a zdroje." />

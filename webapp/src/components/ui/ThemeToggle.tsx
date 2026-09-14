@@ -1,0 +1,27 @@
+import { motion } from "framer-motion";
+import { MoonStars, Sun } from "@/lib/icons";
+import { useDashboard } from "@/store";
+import { NeuTooltip } from "./NeuTooltip";
+
+export function ThemeToggle() {
+  const dark = useDashboard((s) => s.dark);
+  const toggleTheme = useDashboard((s) => s.toggleTheme);
+  return (
+    <NeuTooltip content={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}>
+      <motion.button
+        type="button"
+        onClick={toggleTheme}
+        title="Přepnout motiv"
+        aria-label={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}
+        aria-pressed={dark}
+        whileTap={{ scale: 0.9, rotate: 12 }}
+        transition={{ type: "spring", stiffness: 500, damping: 28 }}
+        className="nm-btn p-2.5 text-[var(--nm-text)]"
+      >
+        <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="block">
+          {dark ? <MoonStars size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+        </motion.span>
+      </motion.button>
+    </NeuTooltip>
+  );
+}

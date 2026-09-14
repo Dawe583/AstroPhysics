@@ -1,29 +1,117 @@
 @import "tailwindcss";
 @import "./styles/neumorphism.css";
 
+/* ===== Cosmic Neumorphism Pro — tokens ===== */
 :root {
   --nm-bg: #e8ebf2;
   --nm-surface: #eef1f7;
+  --nm-surface-2: #e2e7f1;
   --nm-text: #2c3040;
   --nm-muted: #7b8194;
   --nm-shadow-dark: rgba(163, 177, 198, 0.6);
   --nm-shadow-light: rgba(255, 255, 255, 0.9);
+  --nm-dark: rgba(154, 166, 190, 0.55);
+  --nm-light: rgba(255, 255, 255, 0.95);
   --nm-accent: #0ea5a4;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "Space Mono", monospace;
+  --nm-accent-strong: #0d9488;
+  --nm-accent-soft: rgba(14, 165, 164, 0.12);
+  --nm-blue: #3b82f6;
+  --nm-green: #10b981;
+  --nm-orange: #f59e0b;
+  --nm-red: #ef4444;
+  --nm-violet: #8b5cf6;
+  --nm-ring: rgba(14, 165, 164, 0.45);
+  --nm-glass: rgba(255, 255, 255, 0.55);
+  --nm-glass-border: rgba(255, 255, 255, 0.65);
+  --nm-glow: 0 0 24px rgba(14, 165, 164, 0.35);
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --nm-bg: #0f1420;
+  --nm-surface: #171e2e;
+  --nm-surface-2: #1f2940;
+  --nm-text: #e6ebf5;
+  --nm-muted: #8b96b0;
+  --nm-shadow-dark: rgba(0, 0, 0, 0.55);
+  --nm-shadow-light: rgba(255, 255, 255, 0.07);
+  --nm-dark: rgba(0, 0, 0, 0.5);
+  --nm-light: rgba(255, 255, 255, 0.08);
+  --nm-accent: #2dd4bf;
+  --nm-accent-strong: #5eead4;
+  --nm-accent-soft: rgba(45, 212, 191, 0.14);
+  --nm-ring: rgba(45, 212, 191, 0.55);
+  --nm-glass: rgba(23, 30, 46, 0.6);
+  --nm-glass-border: rgba(255, 255, 255, 0.1);
+  --nm-glow: 0 0 28px rgba(45, 212, 191, 0.35);
+  color-scheme: dark;
 }
 
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  background: radial-gradient(1200px 800px at 20% -10%, rgba(14,165,164,0.06), transparent 60%), var(--nm-bg);
+  font-family: var(--font-display);
+  background:
+    radial-gradient(1200px 800px at 20% -10%, rgba(14,165,164,0.08), transparent 60%),
+    radial-gradient(900px 600px at 90% 10%, rgba(139,92,246,0.07), transparent 60%),
+    var(--nm-bg);
   color: var(--nm-text);
+  transition: background-color 0.35s ease, color 0.35s ease;
+  min-height: 100vh;
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 700px at 15% -10%, rgba(45,212,191,0.12), transparent 60%),
+    radial-gradient(900px 700px at 85% 0%, rgba(139,92,246,0.14), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(59,130,246,0.1), transparent 60%),
+    var(--nm-bg);
 }
 
 .display { font-family: var(--font-display); letter-spacing: -0.02em; }
 .mono { font-family: var(--font-mono); }
 .tnum { font-variant-numeric: tabular-nums; }
 .text-balance { text-wrap: balance; }
+
+::selection { background: var(--nm-accent-soft); color: var(--nm-text); }
+
+/* Accessible focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--nm-accent);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed; top: -100px; left: 1rem; z-index: 100;
+  background: var(--nm-surface); color: var(--nm-text);
+  padding: 0.6rem 1rem; border-radius: 0.75rem;
+  box-shadow: 4px 4px 10px var(--nm-dark);
+  transition: top 0.2s ease;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Cosmic helpers */
+.nm-glass {
+  background: var(--nm-glass);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid var(--nm-glass-border);
+}
+.nm-glow { box-shadow: var(--nm-glow); }
+.nm-gradient-text {
+  background: linear-gradient(135deg, var(--nm-accent-strong), var(--nm-accent), var(--nm-violet));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.nm-divider {
+  height: 1px; border: 0;
+  background: linear-gradient(90deg, transparent, var(--nm-dark), transparent);
+}
+@media (max-width: 640px) {
+  .display { letter-spacing: -0.01em; }
+}

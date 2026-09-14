@@ -7,6 +7,7 @@ Repozitář je navržený jako dlouhodobý pracovní prostor: každý projekt m�
 ## Začni zde
 
 - [Interaktivní dashboard](dashboard/index.html) — offline přehled roadmapy, 12týdenního plánu a projektů.
+- [Study Lab webapp](webapp/) — React + TypeScript dashboard (`npm run dev` ve `webapp/`): studium, projekty, výzkum (deník, knihovna, pozorování), úkoly-kanban, zdroje, roadmapa, **Laboratoř** (fyzikální kalkulačky, konstanty, Planck, tab **Workbench**), **Viz lab** (orbitální simulátor, H-R diagram, světelné křivky, spektra, kosmologie, tab **Studio**), **Žebříček vzdáleností** (5 příček paralaxa → Hubbleův tok + 11 kontrol) a **Učení** (kvízy s SRS, glosář EN+CS, zoo částic, osa času). Data lokálně (localStorage `astrophysics-dashboard-v3`, SRS `astrophysics.srs.v1`), export/import JSON v Nastavení.
 - [Roadmapa](docs/roadmap.md) — bakalářská, magisterská a PhD/frontier cesta.
 - [12týdenní plán](docs/weekly-plan.md) — konkrétní první studijní blok.
 - [První notebook](notebooks/week01_physics_foundations.ipynb) — diagnostika, jednotky, numerická derivace, integrace, Monte Carlo a ODE.

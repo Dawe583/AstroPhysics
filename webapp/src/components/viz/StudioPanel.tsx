@@ -1,0 +1,100 @@
+import { useMemo, useState } from "react";
+import { getPreset, STUDIO_PRESETS, defaultRaw, mappedParams, displayParam, type ParamMap } from "@/lib/studio/presets";
+import { cn } from "@/lib/cn";
+
+export default function StudioPanel({ onParams }: { onParams: (id: string, mapped: ParamMap) => void }) {
+  const [sel, setSel] = useState(STUDIO_PRESETS[0].id);
+  const preset = getPreset(sel);
+  const [raw, setRaw] = useState<ParamMap>(() => defaultRaw(STUDIO_PRESETS[0]));
+
+  const mapped = useMemo(() => mappedParams(preset, raw), [preset, raw]);
+  const rows = useMemo(() => preset.verify(mapped), [preset, mapped]);
+  const allOK = rows.every((r) => r.ok);
+
+  const pick = (id: string) => {
+    const p = getPreset(id);
+    setSel(id);
+    const r = defaultRaw(p);
+    setRaw(r);
+    onParams(id, mappedParams(p, r));
+  };
+
+  const json = useMemo(() => {
+    const params = Object.fromEntries(Object.entries(mapped).map(([k, v]) => [k, Number(v.toPrecision(8))]));
+    return JSON.stringify({ scene: sel, params }, null, 2);
+  }, [sel, mapped]);
+
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(json); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    catch { setCopied(false); }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="nm-card p-5">
+        <h3 className="font-bold mb-1">Simulation Studio</h3>
+        <p className="text-sm text-[var(--nm-muted)] mb-3">Dvanáct presetů, živá verifikace. Vyber scénu a hýbej posuvníky.</p>
+        <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Presety">
+          {STUDIO_PRESETS.map((p) => (
+            <button key={p.id} role="tab" aria-selected={sel === p.id}
+              onClick={() => pick(p.id)}
+              className={cn("nm-btn px-3 py-1.5 text-xs", sel === p.id && "nm-inset font-bold")}>{p.title}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="nm-card p-5">
+        <h4 className="font-bold">{preset.title}</h4>
+        <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
+        <div className="flex flex-col gap-4">
+          {preset.params.map((d) => (
+            <div key={d.key}>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="text-[var(--nm-muted)]">{d.label}</span>
+                <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
+              </div>
+              {d.choices ? (
+                <div className="flex gap-2">
+                  {d.choices.map((c, i) => (
+                    <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }}
+                      className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
+                  ))}
+                </div>
+              ) : (
+                <input type="range" className="w-full" min={d.min} max={d.max} step={d.step}
+                  value={raw[d.key] ?? d.value}
+                  onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="nm-card p-5">
+        <p className="font-mono text-[11px] tracking-widest text-[var(--nm-muted)] mb-3">LIVE VERIFICATION — ČISTÁ MATEMATIKA, PŘEPOČET PŘI KAŽDÉM POHYBU</p>
+        <div className="flex flex-col gap-3">
+          {rows.map((r) => (
+            <div key={r.name} className="border-b border-black/5 pb-2">
+              <div className="flex justify-between items-start gap-2">
+                <span className="text-sm font-semibold">{r.name}</span>
+                <span className={cn("font-mono text-[10px] font-bold px-2 py-0.5 rounded-full nm-inset",
+                  r.ok ? "text-green-700" : "text-red-700")}>{r.ok ? "PASS" : "FAIL"}</span>
+              </div>
+              <div className="font-mono text-[11px] text-[var(--nm-muted)]">očekáváno: {r.expect}</div>
+              <div className="font-mono text-xs">{r.actual}</div>
+              {r.detail && <div className="text-xs text-[var(--nm-muted)]">{r.detail}</div>}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-3 mt-4 flex-wrap">
+          <span className={cn("nm-inset rounded-full px-3 py-1 text-xs font-bold", allOK ? "text-green-700" : "text-red-700")}>
+            {allOK ? `Vše drží pro ${preset.title} při těchto parametrech` : "Aspoň jedna identita selhává — čti která, výše"}
+          </span>
+          <button onClick={copy} className="nm-btn px-3 py-1.5 text-xs font-mono">{copied ? "Zkopírováno ✓" : "Copy JSON"}</button>
+        </div>
+        <pre className="font-mono text-[11px] mt-3 p-3 nm-inset rounded-lg overflow-auto">{json}</pre>
+      </div>
+    </div>
+  );
+}

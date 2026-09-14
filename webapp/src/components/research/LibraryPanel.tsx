@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { useDashboard } from "@/store";
+import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
+import { FloppyDisk, Trash, BookIcon, ArrowSquareOut } from "@/lib/icons";
+import type { LibraryStatus, LibraryKind } from "@/lib/research/types";
+import { toBibTeX } from "@/lib/research/citations";
+import { buildArxivIdUrl } from "@/lib/research/externals";
+
+const statusLabels: Record<LibraryStatus, string> = { "to-read": "K přečtení", reading: "Čtu", done: "Hotovo" };
+const statusTones: Record<LibraryStatus, "neutral" | "blue" | "green"> = { "to-read": "neutral", reading: "blue", done: "green" };
+
+export default function LibraryPanel() {
+  const library = useDashboard((s) => s.library);
+  const addLibraryItem = useDashboard((s) => s.addLibraryItem);
+  const updateLibraryItem = useDashboard((s) => s.updateLibraryItem);
+  const deleteLibraryItem = useDashboard((s) => s.deleteLibraryItem);
+  const [fTitle, setFTitle] = useState("");
+  const [fAuthors, setFAuthors] = useState("");
+  const [fYear, setFYear] = useState("");
+  const [fKind, setFKind] = useState<LibraryKind>("paper");
+  const [fDoi, setFDoi] = useState("");
+  const [fArxiv, setFArxiv] = useState("");
+  const [fStatus, setFStatus] = useState<LibraryStatus>("to-read");
+  const [fRating, setFRating] = useState(0);
+  const [filter, setFilter] = useState<"all" | LibraryStatus>("all");
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const save = () => {
+    if (!fTitle.trim()) { alert("Vyplň název"); return; }
+    addLibraryItem({
+      id: crypto.randomUUID(), title: fTitle.trim(), authors: fAuthors.trim() || "Neznámý autor",
+      year: fYear.trim(), kind: fKind, doi: fDoi.trim() || undefined, arxiv: fArxiv.trim() || undefined,
+      status: fStatus, rating: fRating,
+    });
+    setFTitle(""); setFAuthors(""); setFYear(""); setFDoi(""); setFArxiv(""); setFRating(0);
+  };
+
+  const copyBib = async (id: string, bib: string) => {
+    try { await navigator.clipboard.writeText(bib); setCopied(id); setTimeout(() => setCopied(null), 1500); }
+    catch { alert(bib); }
+  };
+
+  const shown = library.filter((i) => (filter === "all" ? true : i.status === filter));
+
+  return (
+    <div>
+      <NeuCard variant="raised-lg" className="mb-6 p-6">
+        <div className="grid gap-3 md:grid-cols-2">
+          <NeuInput placeholder="Název *" value={fTitle} onChange={setFTitle} />
+          <NeuInput placeholder="Autoři (např. Novák, Svoboda)" value={fAuthors} onChange={setFAuthors} />
+          <NeuInput placeholder="Rok (např. 2024)" value={fYear} onChange={setFYear} />
+          <div className="flex gap-2">
+            {(["paper", "book"] as LibraryKind[]).map((k) => (
+              <button key={k} type="button" onClick={() => setFKind(k)}
+                className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fKind === k ? "pressed text-teal-700" : ""}`}>
+                {k === "paper" ? "Článek" : "Kniha"}
+              </button>
+            ))}
+            <label className="flex items-center gap-1 text-xs ml-auto">Hodnocení:
+              <select value={fRating} onChange={(e) => setFRating(Number(e.target.value))} className="nm-input px-2 py-1 text-sm">
+                {[0, 1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r === 0 ? "—" : "★".repeat(r)}</option>)}
+              </select>
+            </label>
+          </div>
+          <NeuInput placeholder="DOI (např. 10.1051/0004-6361/…)" value={fDoi} onChange={setFDoi} />
+          <NeuInput placeholder="arXiv ID (např. 2401.12345)" value={fArxiv} onChange={setFArxiv} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => (
+            <button key={s} type="button" onClick={() => setFStatus(s)}
+              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fStatus === s ? "pressed text-teal-700" : ""}`}>
+              {statusLabels[s]}
+            </button>
+          ))}
+          <NeuButton variant="primary" icon={FloppyDisk} onClick={save} className="ml-auto">Přidat do knihovny</NeuButton>
+        </div>
+      </NeuCard>
+
+      <div className="flex gap-2 mb-4">
+        {(["all", "to-read", "reading", "done"] as const).map((f) => (
+          <button key={f} type="button" onClick={() => setFilter(f)}
+            className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-teal-700" : ""}`}>
+            {f === "all" ? `Vše (${library.length})` : statusLabels[f]}
+          </button>
+        ))}
+      </div>
+
+      {shown.length === 0 ? (
+        <EmptyState icon={BookIcon} text="Knihovna je prázdná. Přidej první paper nebo knihu." />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {shown.map((i) => {
+            const link = i.doi ? `https://doi.org/${i.doi}` : i.arxiv ? buildArxivIdUrl(i.arxiv) : i.url;
+            return (
+              <NeuCard key={i.id} variant="raised" className="p-5 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <NeuBadge tone={statusTones[i.status]}>{statusLabels[i.status]}</NeuBadge>
+                  <NeuBadge tone="neutral">{i.kind === "paper" ? "Článek" : "Kniha"}</NeuBadge>
+                  {i.rating > 0 && <span className="text-xs text-amber-500">{"★".repeat(i.rating)}</span>}
+                  <button type="button" title="Smazat" onClick={() => { if (window.confirm("Smazat záznam?")) deleteLibraryItem(i.id); }}
+                    className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
+                </div>
+                <h3 className="font-semibold text-sm">{i.title}</h3>
+                <p className="text-xs text-[var(--nm-muted)]">{i.authors}{i.year ? ` · ${i.year}` : ""}</p>
+                {(i.doi || i.arxiv) && (
+                  <p className="text-[11px] text-[var(--nm-muted)] font-mono break-all">
+                    {i.doi ? `DOI: ${i.doi}` : ""}{i.doi && i.arxiv ? " · " : ""}{i.arxiv ? `arXiv: ${i.arxiv}` : ""}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {link && (
+                    <a href={link} target="_blank" rel="noopener noreferrer"
+                      className="text-[11px] text-teal-600 flex items-center gap-1 hover:underline">
+                      <ArrowSquareOut size={11} weight="light" /> Otevřít {i.doi ? "DOI" : i.arxiv ? "arXiv" : "odkaz"}
+                    </a>
+                  )}
+                  <button type="button" onClick={() => copyBib(i.id, toBibTeX(i))}
+                    className="nm-btn rounded-full px-3 py-1 text-[11px] font-semibold">
+                    {copied === i.id ? "Zkopírováno ✓" : "Kopírovat BibTeX"}
+                  </button>
+                  <select value={i.status} onChange={(e) => updateLibraryItem(i.id, { status: e.target.value as LibraryStatus })}
+                    className="nm-input px-2 py-1 text-[11px] ml-auto">
+                    {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}
+                  </select>
+                </div>
+              </NeuCard>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

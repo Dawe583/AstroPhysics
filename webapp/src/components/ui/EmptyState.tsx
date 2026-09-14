@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
+import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface EmptyStateProps {
@@ -7,18 +9,21 @@ export interface EmptyStateProps {
   text: string;
   action?: ReactNode;
   className?: string;
+  title?: string;
 }
 
-export function EmptyState({ icon: IconCmp, text, action, className }: EmptyStateProps) {
+export function EmptyState({ icon: IconCmp, text, action, className, title }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
+    <motion.div variants={fadeUp} initial="hidden" animate="show" role="status"
+      className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
       {IconCmp && (
-        <div className="nm-raised-sm flex h-12 w-12 items-center justify-center rounded-full">
+        <div className="nm-raised-sm flex h-12 w-12 items-center justify-center rounded-full" aria-hidden="true">
           <IconCmp size={22} weight="thin" className="text-[var(--nm-muted)]" />
         </div>
       )}
+      {title && <h3 className="display text-base font-bold text-[var(--nm-text)]">{title}</h3>}
       <p className="max-w-[45ch] text-sm text-[var(--nm-muted)]">{text}</p>
       {action}
-    </div>
+    </motion.div>
   );
 }

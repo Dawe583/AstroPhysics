@@ -17,6 +17,12 @@ AstroPhysics Study Lab je offline-first studijní dashboard pro astrofyziku v el
 - **Výzkumné poznámky** — rychlé zápisky s tagy a možností připnutí
 - **Úkoly s prioritami a termíny** — správa TODO s low/medium/high prioritou a hlídáním termínů
 - **Knihovna zdrojů** — paper/y, knihy, kurzy, datasety a nástroje na jednom místě
+- **Laboratoř (Lab)** — fyzikální kalkulačky (Kepler, úniková rychlost, rudý posuv, modul vzdálenosti, Eddington, Roche, Wien), převodník jednotek, tabulka konstant, Planckův graf černého tělesa a **Workbench** (tab s pokročilými pracovními výpočty)
+- **Viz lab** — interaktivní vizualizace: orbitální simulátor (canvas N-těles), H-R diagram, analyzátor tranzitní křivky, explorer spektra, graf expanze vesmíru a **Studio** (tab s presety černá díra / exoplaneta / galaxie + grafy)
+- **Žebříček vzdáleností (Ladder)** — 5 příček od paralaxy přes cefeidy, SNe Ia a Tully-Fisher až k Hubbleovu toku, živé kalkulačky, Planck vs SH0ES karta, 11 kontrol `runLadderChecks()` a citované zdroje
+- **Učení (Learn)** — kvízy s SRS opakováním (91 karet: definice, vzorce, koncepty), glosář EN+CS (46 pojmů), zoo částic (PDG 2024), osa času (28 milníků) a koncepty s prolinky na žebříček a laboratoř
+- **Výzkumné prostředí** — deník s náladou/focusem, knihovna s BibTeX exportem, externí zdroje (arXiv/ADS), log pozorování
+- **Plánování** — kanban úkolů, měsíční cíle, habit tracker, focus timer, streak heatmapa
 - **Dlouhodobá roadmapa s timelinem** — fáze studia na měsíce a roky dopředu
 - **Statistiky a grafy** — vizualizace pokroku a produktivity
 - **Command palette ⌘K** — rychlé vyhledávání a navigace klávesnicí
@@ -35,7 +41,7 @@ AstroPhysics Study Lab je offline-first studijní dashboard pro astrofyziku v el
 | Zustand | 5 | Stav aplikace |
 | Recharts | 3 | Grafy |
 | React Router | 7 | Směrování |
-| Lucide React | 1 | Ikony |
+| Phosphor Icons | 2 | Ikony |
 | date-fns | 4 | Práce s daty |
 
 ## Vývoj
@@ -69,12 +75,23 @@ Deploy na **Vercel**:
 webapp/
 ├── src/
 │   ├── components/
-│   │   ├── ui/
-│   │   ├── layout/
-│   │   └── widgets/
-│   ├── pages/
-│   ├── store/
+│   │   ├── ui/          design system (NeuCard, NeuButton, NeuModal, NeuTabs…)
+│   │   ├── layout/      Shell, Topbar, CommandPalette (⌘K)
+│   │   ├── widgets/     dashboard widgety
+│   │   ├── lab/         kalkulačky, převodník, konstanty, Planck graf
+│   │   ├── viz/         OrbitSimulator, HrDiagram, LightCurve, Spectrum, Cosmology
+│   │   ├── planner/     kanban, cíle, návyky, focus timer
+│   │   └── research/    deník, knihovna, externí zdroje, log pozorování
+│   ├── pages/           /, /studies, /projects, /research, /tasks, /resources,
+│   │                    /roadmap, /lab (tab Workbench), /viz (tab Studio),
+│   │                    /ladder, /learn, /settings
+│   ├── store/           zustand useDashboard (perzistence klíč v3, migrace z v2)
 │   ├── lib/
+│   │   ├── astro/       konstanty, jednotky, orbital, kosmologie, fotometrie, spektra, ladder
+│   │   ├── learn/       glosář, quizbank (91 karet), SRS, částice, timeline
+│   │   ├── viz/         výpočetní funkce pro vizualizace
+│   │   ├── planner/     aktivita, citáty
+│   │   └── research/    markdown-lite, citace, BibTeX, hubStore-shim
 │   └── styles/
 ├── public/
 └── index.html
@@ -82,7 +99,7 @@ webapp/
 
 ## Data
 
-Všechna data se ukládají do `localStorage` pod klíčem `astrophysics-dashboard-v2`. Zálohu i obnovu dat provedete přes export/import JSON v nastavení aplikace.
+Všechna data se ukládají do `localStorage` pod klíčem `astrophysics-dashboard-v3` (starší `v2` se při startu automaticky migruje). Zálohu i obnovu celého stavu provedete přes export/import JSON v nastavení aplikace, případně přes `exportState()` / `importState()` / `resetAll()` ve storu.
 
 ## Licence
 
