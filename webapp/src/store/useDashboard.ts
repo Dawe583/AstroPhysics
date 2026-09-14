@@ -380,6 +380,28 @@ const seedLibrary: LibraryItem[] = [
   },
 ];
 
+let seedCache: Pick<DashboardState, "weeks" | "projects" | "notes" | "tasks" | "resources" | "roadmap" | "monthlyGoals" | "habits" | "diary" | "library" | "observations" | "dark"> | null = null;
+
+/** Lina inicializace seed dat — vytvori se az pri prvnim pouziti store, pak z cache. */
+function getSeedData() {
+  if (seedCache) return seedCache;
+  seedCache = {
+    weeks: seedWeeks,
+    projects: seedProjects,
+    notes: seedNotes,
+    tasks: seedTasks,
+    resources: seedResources,
+    roadmap: seedRoadmap,
+    monthlyGoals: seedGoals,
+    habits: seedHabits,
+    diary: [],
+    library: seedLibrary,
+    observations: [],
+    dark: false,
+  };
+  return seedCache;
+}
+
 const seedState: DashboardState = {
   weeks: seedWeeks,
   projects: seedProjects,
@@ -900,7 +922,7 @@ export const useDashboard = create<DashboardState>()((set) => ({
     set((state) => ({ observations: state.observations.filter((o) => o.id !== id) })),
 }));
 
-const persist = (state: DashboardState) => {
+const persistNow = (state: DashboardState) => {
   try {
     const payload: PersistedState = {
       weeks: state.weeks,
@@ -922,12 +944,27 @@ const persist = (state: DashboardState) => {
   }
 };
 
+// Debounce zapisu do localStorage (150 ms) — omezuje IO pri rychlych zmenach stavu.
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingState: DashboardState | null = null;
+const persist = (state: DashboardState) => {
+  pendingState = state;
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    if (pendingState) persistNow(pendingState);
+    pendingState = null;
+  }, 150);
+};
+
 let storeInitialized = false;
 let unsubscribe: (() => void) | null = null;
 
 export const initStore = (): void => {
   if (storeInitialized) return;
   storeInitialized = true;
+  // Lazy seed inicializace: zahrej cache, aby prvni cteni bylo levne a jednorazove.
+  void getSeedData();
   const persisted = readPersisted();
   useDashboard.setState(persisted);
   if (unsubscribe) unsubscribe();

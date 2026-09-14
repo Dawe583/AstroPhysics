@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
 
-export default function HrDiagram() {
+function HrDiagramInner() {
   const [filter, setFilter] = useState<string>("all");
   const [showSynth, setShowSynth] = useState(true);
   const data = useMemo(() => {
     const synth = showSynth ? [...mainSequence(), ...giants(), ...dwarfs()] : [];
-    return [...STAR_PRESETS.map((s) => ({ ...s, named: true })), ...synth.map((s) => ({ ...s, named: false }))];
+    return [...STAR_PRESETS.map((s) => ({ ...s, named: true })), ...synth.map((s) => ({ ...s, named: false }))].slice(0, 300);
   }, [showSynth]);
   const filtered = filter === "all" ? data : data.filter((d) => d.cls === filter);
   const named = data.filter((d) => (d as { named?: boolean }).named);
@@ -34,7 +34,7 @@ export default function HrDiagram() {
               labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as StarDatum & { named?: boolean }).name) : "")}
             />
             {(["main", "giant", "dwarf"] as const).map((c) => (
-              <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} />
+              <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} isAnimationActive={false} />
             ))}
           </ScatterChart>
         </ResponsiveContainer>
@@ -47,3 +47,6 @@ export default function HrDiagram() {
     </div>
   );
 }
+
+const HrDiagram = memo(HrDiagramInner);
+export default HrDiagram;

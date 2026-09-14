@@ -1,13 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { presetSolar, presetCustom, stepBodies, totalEnergy, totalAngularMomentum, type BodyState, type Integrator } from "@/lib/viz/orbits";
 
-export default function OrbitSimulator() {
+const MAX_TRAIL = 300;
+
+function OrbitSimulatorInner() {
   const [preset, setPreset] = useState<"solar" | "custom">("solar");
   const [ecc, setEcc] = useState(0.2);
   const [method, setMethod] = useState<Integrator>("rk4");
   const [speed, setSpeed] = useState(1);
   const [showTrail, setShowTrail] = useState(true);
-  const [playing, setPlaying] = useState(true);
+  const prefersReduced = useMemo(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
+  const [playing, setPlaying] = useState(!prefersReduced);
   const [bodies, setBodies] = useState<BodyState[]>(() => presetSolar(0.2));
   const [energy, setEnergy] = useState(0);
   const [angMom, setAngMom] = useState(0);
@@ -15,26 +21,55 @@ export default function OrbitSimulator() {
   const trailsRef = useRef<Map<string, { x: number; y: number }[]>>(new Map());
   const bodiesRef = useRef(bodies);
   bodiesRef.current = bodies;
+  const showTrailRef = useRef(showTrail);
+  showTrailRef.current = showTrail;
 
-  useMemo(() => { setBodies(preset === "solar" ? presetSolar(ecc) : presetCustom(ecc)); trailsRef.current.clear(); }, [preset, ecc]);
+  // Preset / excentricita: bez side-effectu v renderu, pres useEffect.
+  useEffect(() => {
+    bodiesRef.current = preset === "solar" ? presetSolar(ecc) : presetCustom(ecc);
+    trailsRef.current.clear();
+    setBodies([...bodiesRef.current]);
+  }, [preset, ecc]);
+
+  const stats = useMemo(
+    () => ({ energy, angMom }),
+    [energy, angMom],
+  );
 
   useEffect(() => {
     let raf = 0;
+    let frame = 0;
+    let running = true;
+    const onVis = () => {
+      if (document.hidden) {
+        running = false;
+        cancelAnimationFrame(raf);
+      } else if (playing && !running) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
     const loop = () => {
+      if (!running) return;
       if (playing) {
+        frame += 1;
         const dt = 0.02 * speed;
         for (let s = 0; s < 3; s++) bodiesRef.current = stepBodies(bodiesRef.current, dt, method);
-        setBodies([...bodiesRef.current]);
-        setEnergy(totalEnergy(bodiesRef.current));
-        setAngMom(totalAngularMomentum(bodiesRef.current));
-        if (showTrail) {
+        if (showTrailRef.current) {
           for (const b of bodiesRef.current) {
             const tr = trailsRef.current.get(b.name) ?? [];
             tr.push({ ...b.pos });
-            if (tr.length > 400) tr.shift();
+            if (tr.length > MAX_TRAIL) tr.splice(0, tr.length - MAX_TRAIL);
             trailsRef.current.set(b.name, tr);
           }
-        } else trailsRef.current.clear();
+        } else if (trailsRef.current.size > 0) trailsRef.current.clear();
+        // Throttle React stavu: energie/moment max ~4 Hz, tela ~30 fps.
+        if (frame % 2 === 0) setBodies([...bodiesRef.current]);
+        if (frame % 15 === 0) {
+          setEnergy(totalEnergy(bodiesRef.current));
+          setAngMom(totalAngularMomentum(bodiesRef.current));
+        }
       }
       draw();
       raf = requestAnimationFrame(loop);
@@ -44,34 +79,35 @@ export default function OrbitSimulator() {
       if (!cv) return;
       const ctx = cv.getContext("2d");
       if (!ctx) return;
-      const W = (cv.width = cv.clientWidth * 2);
+      const cssW = cv.clientWidth || 600;
+      const W = (cv.width = Math.min(1600, cssW * 2));
       const H = (cv.height = 520);
       ctx.fillStyle = "#0b1020";
       ctx.fillRect(0, 0, W, H);
       const cx = W / 2, cy = H / 2, scale = 4.2;
-      // mřížka
+      // mrizka
       ctx.strokeStyle = "rgba(148,163,184,0.12)";
       ctx.lineWidth = 1;
       for (let gx = cx % 60; gx < W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
       for (let gy = cy % 60; gy < H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-      // dráhy
+      // drahy
       for (const b of bodiesRef.current) {
         const tr = trailsRef.current.get(b.name);
         if (tr && tr.length > 1) {
           ctx.strokeStyle = b.color + "aa";
           ctx.lineWidth = 2;
           ctx.beginPath();
-          tr.forEach((p, i) => {
-            const X = cx + p.x * scale, Y = cy + p.y * scale;
+          tr.forEach((pt, i) => {
+            const X = cx + pt.x * scale, Y = cy + pt.y * scale;
             if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
           });
           ctx.stroke();
         }
       }
-      // tělesa
+      // telesa
       for (const b of bodiesRef.current) {
         const X = cx + b.pos.x * scale, Y = cy + b.pos.y * scale;
-        const r = b.name === "Slunce" || b.name === "Hvězda" ? 16 : 8;
+        const r = b.name === "Slunce" || b.name === "Hv\u011bzda" ? 16 : 8;
         const grad = ctx.createRadialGradient(X, Y, 1, X, Y, r * 2);
         grad.addColorStop(0, b.color);
         grad.addColorStop(1, "transparent");
@@ -85,8 +121,12 @@ export default function OrbitSimulator() {
       }
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, speed, method, showTrail]);
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [playing, speed, method]);
 
   return (
     <div className="nm-card p-5">
@@ -116,9 +156,12 @@ export default function OrbitSimulator() {
       </div>
       <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }} />
       <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
-        <div className="nm-inset rounded-xl p-3">Celková energie <b className="mono">E = {energy.toFixed(2)}</b></div>
-        <div className="nm-inset rounded-xl p-3">Moment hybnosti <b className="mono">L = {angMom.toFixed(2)}</b></div>
+        <div className="nm-inset rounded-xl p-3">Celková energie <b className="mono">E = {stats.energy.toFixed(2)}</b></div>
+        <div className="nm-inset rounded-xl p-3">Moment hybnosti <b className="mono">L = {stats.angMom.toFixed(2)}</b></div>
       </div>
     </div>
   );
 }
+
+const OrbitSimulator = memo(OrbitSimulatorInner);
+export default OrbitSimulator;

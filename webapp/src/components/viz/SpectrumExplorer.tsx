@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { SPEC_LINES, synthSpectrum, wienPeakNm } from "@/lib/viz/spectrum";
 
-export default function SpectrumExplorer() {
+function SpectrumExplorerInner() {
   const [T, setT] = useState(5778);
   const [enabled, setEnabled] = useState<string[]>(SPEC_LINES.map((l) => l.name));
   const lines = useMemo(() => SPEC_LINES.filter((l) => enabled.includes(l.name)), [enabled]);
@@ -32,7 +32,7 @@ export default function SpectrumExplorer() {
             <XAxis dataKey="nm" tick={{ fontSize: 11 }} unit=" nm" domain={[350, 750]} type="number" />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(2)} />
             <Tooltip formatter={(v) => [(v as number).toFixed(3), "intenzita"]} labelFormatter={(l) => `${l} nm`} />
-            <Area type="monotone" dataKey="intensity" stroke="#f59e0b" fill="#f59e0b55" strokeWidth={2} dot={false} />
+            <Area type="monotone" dataKey="intensity" stroke="#f59e0b" fill="#f59e0b55" strokeWidth={2} dot={false} isAnimationActive={false} />
             {lines.map((l) => (
               <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "#22c55e" : "#ef4444"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />
             ))}
@@ -42,3 +42,6 @@ export default function SpectrumExplorer() {
     </div>
   );
 }
+
+const SpectrumExplorer = memo(SpectrumExplorerInner);
+export default SpectrumExplorer;

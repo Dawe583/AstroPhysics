@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot } from "recharts";
 import { synthLightCurve, detectDips, fitDepth, estimatePeriod } from "@/lib/viz/lightcurve";
 
-export default function LightCurveAnalyzer() {
+function LightCurveAnalyzerInner() {
   const [depth, setDepth] = useState(0.02);
   const [period, setPeriod] = useState(40);
   const [noise, setNoise] = useState(0.003);
@@ -28,7 +28,7 @@ export default function LightCurveAnalyzer() {
             <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: "čas", position: "insideBottomRight", fontSize: 11 }} />
             <YAxis domain={[1 - depth * 2.5, 1 + depth]} tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(3)} />
             <Tooltip formatter={(v) => [(v as number).toFixed(4), "tok"]} labelFormatter={(l) => `t = ${l}`} />
-            <Line type="monotone" dataKey="flux" stroke="#3b82f6" dot={false} strokeWidth={1.6} />
+            <Line type="monotone" dataKey="flux" stroke="#3b82f6" dot={false} strokeWidth={1.6} isAnimationActive={false} />
             {dipDots.map((p) => (
               <ReferenceDot key={p.t} x={p.t} y={p.flux} r={3} fill="#ef4444" stroke="none" />
             ))}
@@ -44,3 +44,6 @@ export default function LightCurveAnalyzer() {
     </div>
   );
 }
+
+const LightCurveAnalyzer = memo(LightCurveAnalyzerInner);
+export default LightCurveAnalyzer;

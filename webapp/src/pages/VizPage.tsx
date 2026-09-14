@@ -1,13 +1,15 @@
-import { useMemo, useState } from "react";
-import OrbitSimulator from "@/components/viz/OrbitSimulator";
-import HrDiagram from "@/components/viz/HrDiagram";
-import LightCurveAnalyzer from "@/components/viz/LightCurveAnalyzer";
-import SpectrumExplorer from "@/components/viz/SpectrumExplorer";
-import CosmologyGraph from "@/components/viz/CosmologyGraph";
-import StudioPanel from "@/components/viz/StudioPanel";
-import StudioCharts from "@/components/viz/StudioCharts";
+import { Suspense, lazy, useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio/presets";
 import { cn } from "@/lib/cn";
+
+const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
+const HrDiagram = lazy(() => import("@/components/viz/HrDiagram"));
+const LightCurveAnalyzer = lazy(() => import("@/components/viz/LightCurveAnalyzer"));
+const SpectrumExplorer = lazy(() => import("@/components/viz/SpectrumExplorer"));
+const CosmologyGraph = lazy(() => import("@/components/viz/CosmologyGraph"));
+const StudioPanel = lazy(() => import("@/components/viz/StudioPanel"));
+const StudioCharts = lazy(() => import("@/components/viz/StudioCharts"));
 
 const TABS = [
   { id: "orbits", label: "Dráhy" },
@@ -19,6 +21,15 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
+
+function ChartFallback() {
+  return (
+    <div className="flex flex-col gap-2" role="status" aria-label="Načítání grafu">
+      <Skeleton className="h-6 w-48" />
+      <Skeleton className="h-64 w-full" />
+    </div>
+  );
+}
 
 export default function VizPage() {
   const [tab, setTab] = useState<TabId>("orbits");
@@ -41,12 +52,14 @@ export default function VizPage() {
           </button>
         ))}
       </div>
-      {tab === "orbits" && <OrbitSimulator />}
-      {tab === "hr" && <HrDiagram />}
-      {tab === "lc" && <LightCurveAnalyzer />}
-      {tab === "spec" && <SpectrumExplorer />}
-      {tab === "cosmo" && <CosmologyGraph />}
-      {tab === "studio" && <StudioTab />}
+      <Suspense fallback={<ChartFallback />}>
+        {tab === "orbits" && <OrbitSimulator />}
+        {tab === "hr" && <HrDiagram />}
+        {tab === "lc" && <LightCurveAnalyzer />}
+        {tab === "spec" && <SpectrumExplorer />}
+        {tab === "cosmo" && <CosmologyGraph />}
+        {tab === "studio" && <StudioTab />}
+      </Suspense>
     </div>
   );
 }
