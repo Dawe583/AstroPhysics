@@ -11,7 +11,7 @@ import { EphemerisPanel } from "@/components/surge/EphemerisPanel";
 import { SatellitePanel } from "@/components/surge/SatellitePanel";
 import { SnrCalculator } from "@/components/surge/SnrCalculator";
 import { SpectralLinesPanel } from "@/components/surge/SpectralLinesPanel";
-import { LightcurveLab } from "@/components/surge/LightcurveLab";
+const LightcurveLab = lazy(() => import("@/components/surge/LightcurveLab").then((m) => ({ default: m.LightcurveLab })));
 import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
 import { cn } from "@/lib/cn";
@@ -86,7 +86,7 @@ export default function LabPage() {
       {tab === "analyza" && (
         <div className="grid gap-4 md:grid-cols-2">
           <SpectralLinesPanel />
-          <LightcurveLab />
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}><LightcurveLab /></Suspense>
         </div>
       )}
       {tab === "spektrum" && (

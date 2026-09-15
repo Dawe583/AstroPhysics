@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
-import { fadeUp, transitionSmooth } from "@/lib/motion";
+import { fadeUp, transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface StatCardProps {
@@ -30,16 +30,18 @@ const toneBg: Record<NonNullable<StatCardProps["tone"]>, string> = {
 };
 
 export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", delay = 0, className, trend, glow = false }: StatCardProps) {
+  const canHover = useCanHover();
   return (
     <motion.div
       variants={fadeUp} initial="hidden" animate="show" custom={delay}
-      transition={{ ...transitionSmooth, delay }}
-      whileHover={{ y: -3 }}
+      whileHover={canHover ? { y: -3 } : undefined}
+      transition={transitionHover}
       role="group" aria-label={`${label}: ${value}`}
+      data-depth={glow ? 2 : 1}
       className={cn(glow ? "nm-glow-card" : "nm-raised", "flex flex-col gap-4 p-6", className)}
     >
       <div className="flex items-center justify-between">
-        <div className={cn("nm-raised-sm flex h-11 w-11 items-center justify-center rounded-[0.9rem]", toneBg[tone])}>
+        <div className={cn("nm-raised-sm flex h-11 w-11 items-center justify-center rounded-[12px]", toneBg[tone])}>
           <IconCmp size={20} weight="light" aria-hidden="true" className={toneColor[tone]} />
         </div>
         {trend && (

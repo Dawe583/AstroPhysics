@@ -22,8 +22,23 @@ function drawFrame(
   }
 }
 
+function isMobileViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    window.innerWidth < 640 ||
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
+function effectiveDensity(base: number): number {
+  // Mobil: max 40 hvezd (60 FPS cil).
+  if (isMobileViewport()) return Math.min(base, 40);
+  return base;
+}
+
 function makeStars(w: number, h: number, density: number): Star[] {
-  const n = Math.min(density, Math.floor((w * h) / 16000));
+  const eff = effectiveDensity(density);
+  const n = Math.min(eff, Math.floor((w * h) / 16000));
   return Array.from({ length: n }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
@@ -53,7 +68,7 @@ function StarfieldInner({ density = 90 }: { density?: number }) {
     };
     resize();
 
-    // Staticky snimek pri prefers-reduced-motion (zadna smycka).
+    // reduced-motion = 1 staticky snimek, zadna smycka.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       drawFrame(ctx, stars, w, h, 0);
       const roStatic = new ResizeObserver(resize);
@@ -73,21 +88,36 @@ function StarfieldInner({ density = 90 }: { density?: number }) {
     let t = 0;
     let last = 0;
     let running = true;
+    let visible = true; // IntersectionObserver: pauza mimo viewport
+
+    const kick = () => {
+      if (running && visible) {
+        last = performance.now();
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(tick);
+      }
+    };
 
     const onVis = () => {
       running = !document.hidden;
-      if (running) {
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
-      } else {
-        cancelAnimationFrame(raf);
-      }
+      if (running && visible) kick();
+      else cancelAnimationFrame(raf);
     };
     document.addEventListener("visibilitychange", onVis);
 
+    // Pauza kdyz canvas neni ve viewportu (scroll mimo, sheet pres).
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        if (visible && running) kick();
+        else cancelAnimationFrame(raf);
+      },
+      { threshold: 0 },
+    );
+    io.observe(canvas);
+
     const tick = (now: number) => {
-      if (!running) return;
-      // Throttle na ~60 fps: preskoc snimek kdyz prisel prilis brzy.
+      if (!running || !visible || document.hidden) return;
       if (now - last < 16) {
         raf = requestAnimationFrame(tick);
         return;
@@ -111,6 +141,7 @@ function StarfieldInner({ density = 90 }: { density?: number }) {
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);

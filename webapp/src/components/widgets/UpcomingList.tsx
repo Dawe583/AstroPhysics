@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { itemVariants, listVariants } from "@/lib/motion";
+import { itemVariants, useStagger } from "@/lib/motion";
 import { CaretRight } from "@/lib/icons";
 import type { IconType } from "@/lib/icons";
 
@@ -19,10 +19,11 @@ const toneColors: Record<NonNullable<UpcomingListProps["items"][number]["tone"]>
 };
 
 export function UpcomingList({ items }: UpcomingListProps) {
+  const stagger = useStagger();
   return (
     <motion.div
       className="flex flex-col gap-2"
-      variants={listVariants}
+      variants={stagger}
       initial="hidden"
       animate="show"
     >

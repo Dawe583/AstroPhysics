@@ -15,10 +15,10 @@ export function ThemeToggle() {
         aria-label={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}
         aria-pressed={dark}
         whileTap={{ scale: 0.9, rotate: 12 }}
-        transition={{ type: "spring", stiffness: 500, damping: 28 }}
+        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
         className="nm-btn p-2.5 text-[var(--nm-text)]"
       >
-        <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="block">
+        <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }} className="block">
           {dark ? <MoonStars size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
         </motion.span>
       </motion.button>

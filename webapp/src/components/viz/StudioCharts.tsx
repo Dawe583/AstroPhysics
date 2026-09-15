@@ -33,7 +33,7 @@ function capRows<T extends Record<string, number>>(rows: T[]): T[] {
 function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
   const d = useMemo(() => build(id, mapped).map((s) => ({ ...s, rows: capRows(s.rows) })), [id, mapped]);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="ap-charts grid gap-4 md:grid-cols-2">
       {d.map((s) => (
         <Card key={s.title} title={s.title} sub={s.sub}>
           <LineChart data={s.rows} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>

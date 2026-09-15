@@ -1,0 +1,10 @@
+[    1307ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5199/node_modules/.vite/deps/react-dom_client.js?v=2ca5b9ef:14335
+[    1990ms] [ERROR] %o
+
+%s
+
+%s
+ SyntaxError: The requested module '/src/lib/motion.ts' does not provide an export named 'transitionHover' The above error occurred in one of your React components. React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary. @ http://localhost:5199/node_modules/.vite/deps/react-dom_client.js?v=2ca5b9ef:5273
+[   31564ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5199/node_modules/.vite/deps/react-dom_client.js?v=2ca5b9ef:14335
+[   59179ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5199/node_modules/.vite/deps/react-dom_client.js?v=2ca5b9ef:14335
+[  144567ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5199/@vite/client:1002

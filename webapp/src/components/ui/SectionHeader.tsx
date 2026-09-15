@@ -32,7 +32,7 @@ export function SectionHeader({ eyebrow, title, sub, subtitle, icon: IconCmp, ri
           </span>
         )}
         <h2 className="display flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--nm-text)] sm:text-3xl">
-          {IconCmp && <IconCmp size={26} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />}
+          {IconCmp && <IconCmp size={24} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />}
           {title}
         </h2>
         {desc && <p className="text-balance mt-2 max-w-[65ch] text-sm text-[var(--nm-muted)] sm:text-[15px]">{desc}</p>}

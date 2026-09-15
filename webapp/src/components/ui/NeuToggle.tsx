@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { springTap } from "@/lib/motion";
+import { transitionHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuToggleProps {
@@ -28,7 +28,7 @@ export function NeuToggle({ checked, onChange, label, className }: NeuToggleProp
         <motion.span
           className="nm-toggle-thumb block size-5"
           animate={{ x: checked ? 20 : 0 }}
-          transition={springTap}
+          transition={transitionHover}
         />
       </span>
       {label && <span className="text-sm text-[var(--nm-text)]">{label}</span>}

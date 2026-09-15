@@ -12,7 +12,7 @@ import {
   CaretDown,
   MagnifyingGlass,
 } from "@/lib/icons";
-import { springTap } from "@/lib/motion";
+import { fade200, springTap } from "@/lib/motion";
 import { format } from "date-fns";
 import { useDashboard } from "@/store";
 import {
@@ -165,7 +165,7 @@ export default function TasksPage() {
         icon={CrosshairIcon}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
         <StatCard label="Splněno" value={doneCount} sub="hotovo" icon={CheckCircle} tone="green" delay={0} />
         <StatCard label="Otevřené" value={openCount} sub="k vyřešení" icon={CrosshairIcon} tone="orange" delay={0.05} />
         <StatCard label="Po termínu" value={overdueCount} sub="zpožděné" icon={Lightning} tone="orange" delay={0.1} />
@@ -309,7 +309,7 @@ export default function TasksPage() {
       {view === "list" && (visibleTasks.length === 0 ? (
         <EmptyState text={emptyText[filter]} icon={CrosshairIcon} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 cv-list">
           <AnimatePresence mode="popLayout">
             {visibleTasks.map((task: Task) => {
               const badge = priorityBadge[task.priority];
@@ -321,6 +321,7 @@ export default function TasksPage() {
                   initial={{ x: -10, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ opacity: 0, x: 10 }}
+                  transition={fade200}
                 >
                   <NeuCard variant="raised-sm" className={`group flex items-center gap-4 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
                     <input

@@ -18,7 +18,7 @@ export function EmptyState({ icon: IconCmp, text, action, className, title }: Em
       className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
       {IconCmp && (
         <div className="nm-raised-sm flex h-12 w-12 items-center justify-center rounded-full" aria-hidden="true">
-          <IconCmp size={22} weight="thin" className="text-[var(--nm-muted)]" />
+          <IconCmp size={20} weight="thin" className="text-[var(--nm-muted)]" />
         </div>
       )}
       {title && <h3 className="display text-base font-bold text-[var(--nm-text)]">{title}</h3>}

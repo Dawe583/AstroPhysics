@@ -90,7 +90,7 @@ function QuizTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
           { l: "Streak", v: `${store.streakDays}`, s: "dní v řadě" },
@@ -138,7 +138,7 @@ function QuizTab() {
                   {current.equation}
                 </p>
               )}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {GRADES.map((g) => (
                   <NeuButton key={g.id} size="sm" onClick={() => grade(g.id)} title={g.hint}>
                     {g.label}
@@ -239,7 +239,7 @@ function ZooTab() {
       {[1, 2, 3].map((g, gi) => (
         <div key={g}>
           <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Generace {["I", "II", "III"][gi]}</h4>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {labels.map((k, ri) => {
               const col = cols[gi];
               const p: Particle | undefined = k === "upQuark" ? col.upQuark : k === "downQuark" ? col.downQuark : k === "chargedLepton" ? col.chargedLepton : col.neutrino;
@@ -256,7 +256,7 @@ function ZooTab() {
       ))}
       <div>
         <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Bosony</h4>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {bosons.map((p) => <ParticleCell key={p.id} p={p} onOpen={setOpen} />)}
         </div>
       </div>
@@ -280,7 +280,7 @@ function ZooTab() {
         {open && (
           <div className="space-y-2 text-sm">
             <div className="text-center text-4xl font-bold text-[var(--nm-accent)]">{displaySymbol(open)}</div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
               <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="tnum text-right">{massDisplay(open)}{open.massNote ? ` (${open.massNote})` : ""}</dd>
               <dt className="text-[var(--nm-muted)]">Náboj</dt><dd className="tnum text-right">{chargeDisplay(open)} e</dd>
               <dt className="text-[var(--nm-muted)]">Spin</dt><dd className="tnum text-right">{spinDisplay(open)}</dd>

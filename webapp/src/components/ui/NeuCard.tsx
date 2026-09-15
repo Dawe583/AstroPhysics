@@ -1,10 +1,14 @@
 import type { ReactNode, CSSProperties, KeyboardEvent } from "react";
 import { motion } from "framer-motion";
-import { transitionSmooth } from "@/lib/motion";
+import { transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuCardProps {
   variant?: "raised" | "raised-sm" | "raised-lg" | "inset" | "inset-sm" | "glass" | "glow";
+  /** Prepsani vrstvy hloubky L0-L4 (default dle varianty). */
+  depth?: 0 | 1 | 2 | 3 | 4;
+  /** Zkratka pro depth=2 (aktivni + glow). */
+  glow?: boolean;
   className?: string;
   children?: ReactNode;
   onClick?: () => void;
@@ -15,16 +19,29 @@ export interface NeuCardProps {
 }
 
 const variantMap: Record<string, string> = {
-  raised: "nm-raised rounded-[1.25rem]",
-  "raised-sm": "nm-raised-sm rounded-[0.75rem]",
-  inset: "nm-inset rounded-[1rem]",
-  "inset-sm": "nm-inset-sm rounded-[0.5rem]",
+  raised: "nm-raised rounded-[20px]",
+  "raised-sm": "nm-raised-sm rounded-[12px]",
+  "raised-lg": "nm-raised-lg rounded-[20px]",
+  inset: "nm-inset rounded-[16px]",
+  "inset-sm": "nm-inset-sm rounded-[12px]",
   glass: "nm-glass-card",
   glow: "nm-glow-card",
 };
 
+const variantDepth: Record<string, 0 | 1 | 2 | 3 | 4> = {
+  raised: 1,
+  "raised-sm": 1,
+  "raised-lg": 1,
+  inset: 0,
+  "inset-sm": 0,
+  glass: 3,
+  glow: 2,
+};
+
 export function NeuCard({
   variant = "raised",
+  depth,
+  glow = false,
   className,
   children,
   onClick,
@@ -35,11 +52,13 @@ export function NeuCard({
 }: NeuCardProps) {
   const classes = cn(variantMap[variant] ?? variantMap.raised, onClick && "w-full cursor-pointer text-left", className);
   const mergedStyle: CSSProperties = { ...(padding ? { padding } : {}), ...style };
+  const resolvedDepth = depth ?? (glow ? 2 : variantDepth[variant] ?? 1);
+  const canHover = useCanHover();
 
   const inner =
     variant === "raised-lg" ? (
-      <div className="rounded-[2rem] bg-[rgba(255,255,255,0.25)] p-1.5 ring-1 ring-[rgba(154,166,190,0.25)] dark:bg-[rgba(255,255,255,0.04)]">
-        <div className="rounded-[calc(2rem_-_0.375rem)] bg-[var(--nm-surface)]" style={{ boxShadow: "12px 12px 24px var(--nm-dark), -12px -12px 24px var(--nm-light)" }}>
+      <div className="rounded-[20px] bg-[rgba(255,255,255,0.25)] p-1.5 ring-1 ring-[rgba(154,166,190,0.25)] dark:bg-[rgba(255,255,255,0.04)]">
+        <div className="rounded-[16px] bg-[var(--nm-surface)]" style={{ boxShadow: "var(--shadow-l1)" }}>
           {children}
         </div>
       </div>
@@ -58,10 +77,10 @@ export function NeuCard({
         onClick={onClk}
         onKeyDown={onKey}
         aria-label={ariaLabel}
-        whileHover={hoverable ? { scale: 1.015, y: -3 } : { scale: 1.01 }}
+        data-depth={resolvedDepth}
+        whileHover={!canHover ? undefined : hoverable ? { scale: 1.015, y: -3 } : { scale: 1.01 }}
         whileTap={{ scale: 0.97 }}
-        whileFocus={{ scale: 1.01 }}
-        transition={transitionSmooth}
+        transition={transitionHover}
         className={classes}
         style={mergedStyle}
       >
@@ -70,7 +89,15 @@ export function NeuCard({
     );
   }
   return (
-    <motion.div whileHover={hoverable ? { y: -3 } : undefined} transition={transitionSmooth} className={classes} style={mergedStyle} aria-label={ariaLabel} role={ariaLabel ? "region" : undefined}>
+    <motion.div
+      whileHover={canHover && hoverable ? { y: -3 } : undefined}
+      transition={transitionHover}
+      className={classes}
+      style={mergedStyle}
+      data-depth={resolvedDepth}
+      aria-label={ariaLabel}
+      role={ariaLabel ? "region" : undefined}
+    >
       {inner}
     </motion.div>
   );

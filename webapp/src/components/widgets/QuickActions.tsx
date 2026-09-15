@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { springTap } from "@/lib/motion";
+import { springTap, useCanHover } from "@/lib/motion";
 import { DownloadSimple, UploadSimple, Sun, GearIcon } from "@/lib/icons";
 import type { IconType } from "@/lib/icons";
 
@@ -9,6 +9,7 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ onToggleTheme, onOpenSettings }: QuickActionsProps) {
+  const canHover = useCanHover();
   const actions: { label: string; icon: IconType; onClick: () => void }[] = [
     {
       label: "Exportovat",
@@ -31,7 +32,7 @@ export function QuickActions({ onToggleTheme, onOpenSettings }: QuickActionsProp
           type="button"
           className="nm-btn flex flex-col items-center gap-2 rounded-2xl p-4 text-xs font-semibold"
           onClick={action.onClick}
-          whileHover={{ y: -2 }}
+          whileHover={canHover ? { y: -2 } : undefined}
           whileTap={{ scale: 0.97 }}
           transition={springTap}
         >

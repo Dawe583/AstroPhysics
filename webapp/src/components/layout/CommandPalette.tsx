@@ -25,7 +25,7 @@ import {
   Sun,
   UploadSimple,
 } from "@/lib/icons";
-import { itemVariants, listVariants, springTap, transitionSmooth } from "@/lib/motion";
+import { itemVariants, transitionOpen, useStagger } from "@/lib/motion";
 
 type PaletteAction = () => void;
 
@@ -43,6 +43,7 @@ export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const stagger = useStagger();
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const toggleTheme = useDashboard((s) => s.toggleTheme);
@@ -189,17 +190,17 @@ export default function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={transitionSmooth}
+          transition={transitionOpen}
           onClick={close}
-          className="fixed inset-0 z-50 bg-[rgba(44,52,64,0.28)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
+          data-depth="scrim" className="fixed inset-0 z-[var(--z-palette)] bg-[rgba(44,52,64,0.28)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
         >
           <motion.div
             initial={{ y: -18, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -14, opacity: 0, scale: 0.98 }}
-            transition={springTap}
+            transition={transitionOpen}
             onClick={(e) => e.stopPropagation()}
-            className="nm-raised-lg w-[92vw] max-w-xl p-2"
+            data-depth={4} className="nm-raised-lg w-[92vw] max-w-xl p-2"
           >
             <div className="nm-inset rounded-2xl flex items-center gap-3 px-4 py-3.5">
               <MagnifyingGlass size={17} className="text-[var(--nm-muted)] shrink-0" />
@@ -221,7 +222,7 @@ export default function CommandPalette() {
             <motion.div
               initial="hidden"
               animate="show"
-              variants={listVariants}
+              variants={stagger}
               className="mt-2 max-h-72 overflow-y-auto p-1"
             >
               {groups.map(({ group, items: groupItems }, groupIdx) => {
@@ -247,7 +248,7 @@ export default function CommandPalette() {
                         )}
                       >
                         <Icon
-                          size={16}
+                          size={17}
                           className={cn(
                             "shrink-0",
                             active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"

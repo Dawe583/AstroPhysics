@@ -60,7 +60,7 @@ export function OrbitSystem() {
       <motion.div
         className="nm-raised-sm flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full"
         animate={{ y: [0, -9, 0] }}
-        transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
+        transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
       >
         <Planet size={32} weight="duotone" color="#0d9488" />
       </motion.div>

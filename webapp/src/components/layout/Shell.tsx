@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -12,6 +12,8 @@ import { cn } from "@/lib/cn";
 import { useDashboard } from "@/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
 import CommandPalette from "./CommandPalette";
+import DockBar from "./DockBar";
+import MenuSheet from "./MenuSheet";
 import { Starfield } from "@/components/ui";
 
 interface NavItem { to: string; label: string; icon: IconType; }
@@ -33,38 +35,34 @@ const NAV_ITEMS: NavItem[] = [
 
 function navCls(active: boolean) {
   return cn(
-    "flex items-center justify-center rounded-full transition-all duration-200",
+    "relative flex items-center justify-center rounded-full transition-[transform,opacity,background-color] duration-200",
     active ? "nm-inset text-[var(--nm-accent)]" : "text-[var(--nm-muted)] hover:bg-white/60 dark:hover:bg-white/10"
+  );
+}
+
+function ActiveDot({ visible }: { visible: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute bottom-1 h-1 w-1 rounded-full bg-[var(--nm-accent)] transition-opacity duration-150",
+        visible ? "opacity-100" : "opacity-0"
+      )}
+    />
   );
 }
 
 function FloatingNavDesktop() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Hlavní navigace" className="nm-glass fixed left-6 top-1/2 z-40 hidden w-[68px] -translate-y-1/2 flex-col gap-1 rounded-full p-2 lg:flex">
+    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass fixed left-6 top-1/2 hidden w-[68px] -translate-y-1/2 flex-col gap-1 rounded-full p-2 lg:flex">
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.to;
         const Icon = item.icon;
         return (
-          <NavLink key={item.to} to={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11")}>
+          <NavLink key={item.to} to={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11 flex-col")}>
             <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden="true" />
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-}
-
-function FloatingNavMobile() {
-  const { pathname } = useLocation();
-  return (
-    <nav aria-label="Hlavní navigace" className="nm-glass fixed bottom-5 left-1/2 z-40 flex max-w-[94vw] -translate-x-1/2 gap-1 overflow-x-auto rounded-full p-1.5 lg:hidden">
-      {NAV_ITEMS.map((item) => {
-        const active = pathname === item.to;
-        const Icon = item.icon;
-        return (
-          <NavLink key={item.to} to={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-10 w-10 shrink-0")}>
-            <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden="true" />
+            <ActiveDot visible={active} />
           </NavLink>
         );
       })}
@@ -76,6 +74,16 @@ export default function Shell() {
   const { pathname } = useLocation();
   const dark = useDashboard((s) => s.dark);
   const pageTitle = pageTitleFromPath(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleMenu = useCallback(() => setMenuOpen((v) => !v), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => {
+    try {
+      const show = localStorage.getItem("nm-show-depth") === "1";
+      document.documentElement.dataset.showDepth = show ? "true" : "false";
+    } catch { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -93,6 +101,11 @@ export default function Shell() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Zavri sheet pri navigaci (mobil)
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   return (
     <div className="min-h-screen">
       <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
@@ -100,9 +113,10 @@ export default function Shell() {
       <Starfield />
       <Topbar title={pageTitle} />
       <FloatingNavDesktop />
-      <FloatingNavMobile />
-      <main id="main-content" tabIndex={-1} className="relative z-10 pb-24 pl-5 pt-2 sm:pl-6 lg:pb-10 lg:pl-24">
-        <motion.div key={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      <DockBar open={menuOpen} onToggle={toggleMenu} />
+      <MenuSheet open={menuOpen} onClose={closeMenu} />
+      <main id="main-content" tabIndex={-1} className="relative pb-[var(--dock-h,96px)] pl-5 pt-2 sm:pl-6 lg:pb-10 lg:pl-24" style={{ zIndex: "var(--z-content)" }}>
+        <motion.div key={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
           <Outlet />
         </motion.div>
       </main>
