@@ -62,6 +62,7 @@ export default function CommandPalette() {
       { label: "Žebříček vzdáleností", group: "Stránky", icon: ListChecks, action: () => navigate("/ladder") },
       { label: "Učení", group: "Stránky", icon: GraduationCapIcon, action: () => navigate("/learn") },
       { label: "Nastavení", group: "Stránky", icon: GearIcon, action: () => navigate("/settings") },
+      { label: "Instalace", group: "Stránky", icon: DownloadSimple, action: () => navigate("/install") },
       { label: "Přepnout motiv", group: "Akce", icon: Sun, action: toggleTheme },
       {
         label: "Začít fokus (25 min)",

@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const DMG_URL = "https://github.com/Dawe583/AstroPhysics/releases/latest/download/AstroLab-macOS.dmg";
 
 async function waitForApp(page: import("@playwright/test").Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -87,9 +91,86 @@ test("math: research markdown renders valid TeX and keeps malformed TeX readable
 });
 
 
+test.describe("install", () => {
+  test("iPhone Safari shows permanent Add to Home Screen PWA guide", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "platform", { value: "iPhone", configurable: true });
+    });
+
+    await waitForApp(page, "/install");
+    await expect(page.getByRole("heading", { name: /Instalace AstroLab/ })).toBeVisible();
+    await expect(page.getByText(/permanentní Safari PWA/i)).toBeVisible();
+    await expect(page.getByText(/Sdílet/)).toBeVisible();
+    await expect(page.getByText(/Přidat na plochu/)).toBeVisible();
+    await expect(page.getByText(/nativní Swift|automatick/i)).toHaveCount(0);
+  });
+
+  test("standalone display mode shows installed confirmation", async ({ page }) => {
+    await page.addInitScript(() => {
+      const realMatchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) => {
+        if (query === "(display-mode: standalone)") {
+          return {
+            matches: true,
+            media: query,
+            onchange: null,
+            addListener: () => undefined,
+            removeListener: () => undefined,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+            dispatchEvent: () => false,
+          } as MediaQueryList;
+        }
+        return realMatchMedia(query);
+      };
+    });
+
+    await waitForApp(page, "/install");
+    await expect(page.getByText(/AstroLab je nainstalovaný/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Nainstalovat AstroLab/i })).toHaveCount(0);
+  });
+
+  test("Chromium beforeinstallprompt action calls prompt", async ({ page }) => {
+    await waitForApp(page, "/install");
+    await page.evaluate(() => {
+      const event = new Event("beforeinstallprompt", { cancelable: true }) as Event & {
+        prompt: () => Promise<{ outcome: string; platform: string }>;
+        userChoice: Promise<{ outcome: string; platform: string }>;
+      };
+      event.prompt = async () => {
+        (window as typeof window & { __astrolabPromptCalled?: boolean }).__astrolabPromptCalled = true;
+        return { outcome: "accepted", platform: "web" };
+      };
+      event.userChoice = Promise.resolve({ outcome: "accepted", platform: "web" });
+      window.dispatchEvent(event);
+    });
+
+    const installButton = page.getByRole("button", { name: /Nainstalovat AstroLab/i });
+    await expect(installButton).toBeVisible();
+    await installButton.click();
+    await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __astrolabPromptCalled?: boolean }).__astrolabPromptCalled))).toBe(true);
+  });
+
+  test("DMG and legacy download links use Dawe583 and never David2398", async ({ page }) => {
+    await waitForApp(page, "/install");
+    await expect(page.locator(`a[href="${DMG_URL}"]`)).toHaveCount(1);
+    await expect(page.getByText("David2398")).toHaveCount(0);
+
+    const legacyHtml = readFileSync(fileURLToPath(new URL("../../download/index.html", import.meta.url)), "utf8");
+    expect(legacyHtml).toContain("https://astro-physics.vercel.app/install");
+    expect(legacyHtml).toContain("https://github.com/Dawe583/AstroPhysics");
+    expect(legacyHtml).not.toContain("David2398");
+  });
+});
+
+
 const CURRENT_ROUTES = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
-  "/roadmap", "/lab", "/viz", "/ladder", "/learn", "/settings",
+  "/roadmap", "/lab", "/viz", "/ladder", "/learn", "/settings", "/install",
 ] as const;
 const VIEWPORT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440] as const;
 
@@ -190,7 +271,7 @@ async function auditLayout(page: import("@playwright/test").Page) {
   });
 }
 
-test.describe("layout: current 12-route responsive matrix", () => {
+test.describe("layout: current 13-route responsive matrix", () => {
   for (const route of CURRENT_ROUTES) {
     test(`${route} has no page escape and keeps action targets at 44px`, async ({ page }) => {
       test.setTimeout(60_000);

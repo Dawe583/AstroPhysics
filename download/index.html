@@ -4,56 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#6366f1">
-<title>AstroLab — Stáhnout bez App Storu</title>
-<meta name="description" content="Nainstaluj si AstroPhysics Study Lab bez Apple Developer účtu: iPhone PWA, macOS PWA/ZIP, web demo.">
+<meta http-equiv="refresh" content="0;url=https://astro-physics.vercel.app/install">
+<title>AstroLab — instalace</title>
+<meta name="description" content="AstroLab má trvalou instalační stránku pro Safari PWA a macOS DMG.">
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1420;color:#e8ebf2;margin:0;padding:0}
-.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
-.hero{text-align:center;padding:32px 0}h1{font-size:34px;margin:0 0 8px}.sub{color:#a5b4fc;font-size:17px}.badge{display:inline-block;background:#6366f1;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
-.card{background:#1a2233;border:1px solid #2b3650;border-radius:16px;padding:20px}.card h2{margin:0 0 8px;font-size:20px}.card p,.card li{font-size:15px;line-height:1.55;color:#cdd6ea}
-.btn{display:inline-block;background:#6366f1;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:600;margin-top:12px}.btn.ghost{background:transparent;border:1px solid #6366f1}
-ol{padding-left:20px;margin:8px 0}code{background:#0b0f1a;padding:2px 6px;border-radius:6px;font-size:13px}
-.qr{background:#fff;padding:8px;border-radius:12px;display:inline-block;margin-top:8px}.note{font-size:13px;color:#8b96b0;margin-top:24px;text-align:center}
-footer{text-align:center;margin-top:32px;font-size:13px;color:#8b96b0}
+*{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1420;color:#e8ebf2}.card{max-width:680px;border:1px solid #2b3650;border-radius:24px;background:#1a2233;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.28)}h1{margin:0 0 12px;font-size:30px}p{line-height:1.6;color:#cdd6ea}.btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;border-radius:999px;background:#6366f1;color:#fff;padding:12px 18px;text-decoration:none;font-weight:700}.muted{font-size:14px;color:#8b96b0}a{color:#a5b4fc}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="hero">
-<span class="badge">BEZ Xcode • BEZ App Storu • BEZ 99 $/rok</span>
-<h1>🛰 AstroLab — stáhni si aplikaci</h1>
-<p class="sub">AstroPhysics Study Lab jako PWA. Funguje offline, instalace za minutu.</p>
-</div>
-<div class="grid">
-<section class="card">
-<h2>📱 iPhone: Přidat na plochu (PWA)</h2>
-<ol>
-<li>Otevři v <b>Safari</b> demo adresu níže.</li>
-<li>Ťukni <b>Sdílet → Přidat na plochu</b> (Share → Add to Home Screen).</li>
-<li>Potvrď <b>Přidat</b> — ikona AstroLab se objeví na ploše a běží fullscreen + offline.</li>
-</ol>
-<div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://astro-physics.vercel.app" alt="QR na web demo" width="140" height="140" loading="lazy"></div>
-<p><a class="btn" href="https://astro-physics.vercel.app">Otevřít v Safari</a></p>
-<p class="note" style="text-align:left">Tip: musí to být Safari, ne Chrome. QR namiř foťákem.</p>
-</section>
-<section class="card">
-<h2>💻 macOS: PWA / ZIP webu</h2>
-<p><b>Možnost A — PWA (doporučeno):</b> otevři demo v Chromu/Edge → ikona Instalovat v adresním řádku → Instalovat.</p>
-<p><b>Možnost B — ZIP:</b> stáhni balíček z GitHub Releases, rozbal a otevři <code>index.html</code>, nebo složku přetáhni do VS Code + <code>npx serve</code>.</p>
-<p><a class="btn" href="https://github.com/David2398/AstroPhysics/releases">Stáhnout .zip (Releases)</a></p>
-<p class="note" style="text-align:left">Nativní Tauri/Electron balíček až později — není potřeba.</p>
-</section>
-<section class="card">
-<h2>🌐 Web demo: Otevřít online</h2>
-<p>Okamžité vyzkoušení v prohlížeči, nic se neinstaluje. Plná roadmapa, projekty a zdroje. Offline režim se aktivuje po první návštěvě (service worker).</p>
-<p><a class="btn ghost" href="https://astro-physics.vercel.app">Otevřít demo</a></p>
-<p class="note" style="text-align:left">URL si změň na vlastní Vercel doménu po deployi.</p>
-</section>
-</div>
-<p class="note">Žádné .ipa, žádný TestFlight — dokud nebude Apple Developer účet, nic takového nehledej. Tato stránka má <span id="s">…</span> kB.</p>
-<footer>AstroPhysics Study Lab • PWA hub • <a style="color:#a5b4fc" href="https://github.com/David2398/AstroPhysics">GitHub</a></footer>
-</div>
-<script>try{document.getElementById('s').textContent=(document.documentElement.outerHTML.length/1024).toFixed(1)}catch(e){}</script>
+<main class="card">
+<h1>AstroLab instalace se přesunula</h1>
+<p>Aktuální a pravdivé instrukce pro iPhone Safari PWA, desktopovou PWA a macOS DMG jsou na nasazené trase <strong>/install</strong>.</p>
+<p><a class="btn" href="https://astro-physics.vercel.app/install">Otevřít instalační centrum</a></p>
+<p class="muted">Zdrojový repozitář: <a href="https://github.com/Dawe583/AstroPhysics">github.com/Dawe583/AstroPhysics</a>. Publikace macOS DMG release assetu je samostatné schválení.</p>
+</main>
 </body>
 </html>

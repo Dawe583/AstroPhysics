@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { ROUTES_12, collectConsoleErrors } from "./helpers";
+import { ROUTES_13, collectConsoleErrors } from "./helpers";
 
-// (1) vsech 12 rout se nacte bez console error
-for (const route of ROUTES_12) {
+// (1) vsech 13 rout se nacte bez console error
+for (const route of ROUTES_13) {
   test(`route ${route} loads without console/page errors`, async ({ page }) => {
     const { errors, pageErrors } = await collectConsoleErrors(page);
     await page.goto(route, { waitUntil: "domcontentloaded" });

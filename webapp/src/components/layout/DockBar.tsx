@@ -5,7 +5,7 @@ import type { IconType } from "@/lib/icons";
 import {
   ChartBar, BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon,
+  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple,
 } from "@/lib/icons";
 import { SquaresFour, X } from "@phosphor-icons/react";
 import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
-/** Vsech 12 sekci — jeden zdroj pravdy pro dock i sheet. */
+/** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/", label: "Prehled", icon: ChartBar },
   { to: "/studies", label: "Studium", icon: BookIcon },
@@ -27,6 +27,7 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/ladder", label: "Zebricek", icon: ListChecks },
   { to: "/learn", label: "Uceni", icon: GraduationCapIcon },
   { to: "/settings", label: "Nastaveni", icon: GearIcon },
+  { to: "/install", label: "Instalace", icon: DownloadSimple },
 ];
 
 const DEFAULT_DOCK = ["/", "/studies", "/tasks", "/lab"];
