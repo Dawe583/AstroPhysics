@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { NeuCard, NeuInput, NeuButton } from "@/components/ui";
+import { NeuCard, NeuInput } from "@/components/ui";
 import { scoreObserving, quoteForDate, apodArchiveUrl } from "@/lib/surge";
 
 export function WeatherScoringWidget() {
@@ -33,7 +33,7 @@ export function QuoteApodWidget() {
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">INSPIRACE DNE</p>
       <blockquote className="mt-2 text-sm italic">„{q.text}“ <span className="not-italic text-xs text-[var(--nm-muted)]">— {q.author}</span></blockquote>
-      <a href={apodArchiveUrl(today)} target="_blank" rel="noreferrer"><NeuButton className="mt-3">APOD dneška ↗</NeuButton></a>
+      <a href={apodArchiveUrl(today)} target="_blank" rel="noreferrer" className="nm-btn mt-3 inline-flex items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-medium">APOD dneška ↗</a>
     </NeuCard>
   );
 }

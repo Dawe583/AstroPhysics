@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useDashboard, selectTaskStats } from "@/store";
 import { useShallow } from "zustand/react/shallow";
-import { NeuCard, NeuButton } from "@/components/ui";
+import { NeuCard } from "@/components/ui";
 import { quoteOfDay } from "@/lib/planner/quotes";
 import { FocusTimer } from "./FocusTimer";
 import { PlayCircle, CrosshairIcon, ArrowRight } from "@/lib/icons";
@@ -42,14 +42,18 @@ export function TodayPanel() {
               ))}
             </ul>
           )}
-          <Link to="/tasks"><NeuButton size="sm" className="mt-3" iconRight={ArrowRight}>Otevřít úkoly</NeuButton></Link>
+          <Link to="/tasks" className="nm-btn mt-3 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium">
+            <span>Otevřít úkoly</span><ArrowRight size={17} weight="bold" aria-hidden="true" />
+          </Link>
         </div>
         <div>
           <FocusTimer compact />
         </div>
         <div className="flex flex-col gap-3">
           <blockquote className="nm-inset-sm rounded-xl p-4 text-sm italic text-[var(--nm-text)]">„{quote}“<div className="mt-1 text-[10px] not-italic text-[var(--nm-muted)]">citát dne</div></blockquote>
-          <Link to="/studies"><NeuButton size="sm" variant="primary" icon={PlayCircle} className="justify-center">Rychlý start: pokračovat ve studiu</NeuButton></Link>
+          <Link to="/studies" className="nm-btn nm-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold">
+            <PlayCircle size={17} weight="bold" aria-hidden="true" /><span>Rychlý start: pokračovat ve studiu</span>
+          </Link>
         </div>
       </div>
     </NeuCard>

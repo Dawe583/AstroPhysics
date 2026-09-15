@@ -28,13 +28,14 @@ export function MathFormula({ tex, display = false, className, label }: MathForm
     return (
       <Tag
         className={baseClassName}
+        data-local-scroll={display ? "true" : undefined}
         aria-label={label}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   } catch {
     return (
-      <Tag className={baseClassName} aria-label={label}>
+      <Tag className={baseClassName} data-local-scroll={display ? "true" : undefined} aria-label={label}>
         <span className="math-formula-fallback">{tex}</span>
       </Tag>
     );

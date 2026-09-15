@@ -188,7 +188,7 @@ export function SettingsBody() {
           href="https://github.com/Dawe583/AstroPhysics"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
+          className="control-target inline-flex items-center gap-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
         >
           <Planet className="size-4" weight="bold" />
           github.com/Dawe583/AstroPhysics

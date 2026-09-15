@@ -347,7 +347,7 @@ export default function ResearchPage() {
         <p className="text-xs text-[var(--nm-muted)] mb-4">
           Rychlý přístup ke klíčovým publikacím a datasetům
         </p>
-        <div className="flex gap-4 overflow-x-auto pb-2">
+        <div data-local-scroll className="flex gap-4 overflow-x-auto pb-2">
           {resources.map((resource) => {
             const Icon = resourceIcons[resource.kind];
             return (
@@ -369,7 +369,7 @@ export default function ResearchPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-teal-600 flex items-center gap-1 hover:underline"
+                    className="control-target inline-flex items-center gap-1 text-[11px] text-teal-600 hover:underline"
                   >
                     <ArrowSquareOut size={11} weight="light" />
                     Otevřít

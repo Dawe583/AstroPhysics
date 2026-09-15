@@ -29,7 +29,7 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Z√°lo≈
     }
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} data-depth={0} className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
+    <div role="tablist" aria-label={ariaLabel} data-depth={0} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === active;
         const Icon = t.icon;
