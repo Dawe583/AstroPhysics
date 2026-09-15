@@ -239,7 +239,7 @@ export default function TasksPage() {
           type="date"
           value={due}
           onChange={(e) => setDue(e.target.value)}
-          className="nm-input px-3 py-2 text-xs"
+          className="nm-input min-h-11 px-3 py-2 text-xs"
           title="Termín (due)"
         />
         <NeuButton variant="primary" icon={Plus} onClick={handleAdd}>
@@ -324,13 +324,15 @@ export default function TasksPage() {
                   transition={fade200}
                 >
                   <NeuCard variant="raised-sm" className={`task-row group flex flex-wrap items-center gap-3 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(task.id)}
-                      onChange={() => toggleSelect(task.id)}
-                      title="Vybrat pro hromadnou akci"
-                      className="h-4 w-4 shrink-0 accent-teal-600"
-                    />
+                    <label className="control-target flex shrink-0 cursor-pointer items-center justify-center rounded-xl" title="Vybrat pro hromadnou akci">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(task.id)}
+                        onChange={() => toggleSelect(task.id)}
+                        className="h-4 w-4 accent-teal-600"
+                      />
+                      <span className="sr-only">Vybrat {task.title} pro hromadnou akci</span>
+                    </label>
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.85 }}

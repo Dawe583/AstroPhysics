@@ -94,7 +94,7 @@ const CURRENT_ROUTES = [
 const VIEWPORT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440] as const;
 
 type LayoutDefect = { selector: string; left: number; right: number; width: number };
-type SmallButton = { label: string; width: number; height: number };
+type SmallTarget = { label: string; selector: string; width: number; height: number };
 
 async function auditLayout(page: import("@playwright/test").Page) {
   return page.evaluate(() => {
@@ -120,9 +120,14 @@ async function auditLayout(page: import("@playwright/test").Page) {
       let ancestor = element.parentElement;
       while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
         const overflowX = getComputedStyle(ancestor).overflowX;
-        if ((overflowX === "auto" || overflowX === "scroll") && ancestor.scrollWidth > ancestor.clientWidth + 1) {
+        if (["auto", "scroll", "hidden", "clip"].includes(overflowX)) {
+          const approved = ancestor.matches('[data-local-scroll], .math-formula--display, .ap-table-scroll, .ap-charts');
           const rect = ancestor.getBoundingClientRect();
-          return rect.left >= -1 && rect.right <= viewportWidth + 1;
+          return approved
+            && (overflowX === "auto" || overflowX === "scroll")
+            && ancestor.scrollWidth > ancestor.clientWidth + 1
+            && rect.left >= -1
+            && rect.right <= viewportWidth + 1;
         }
         ancestor = ancestor.parentElement;
       }
@@ -131,26 +136,40 @@ async function auditLayout(page: import("@playwright/test").Page) {
 
     const overflow: LayoutDefect[] = [];
     for (const element of document.body.querySelectorAll("*:not(svg *)")) {
-      if (!isVisible(element) || element.closest('[aria-hidden="true"], .katex-mathml')) continue;
+      if (!isVisible(element) || element.closest('.katex-mathml')) continue;
       const rect = element.getBoundingClientRect();
       if ((rect.left < -1 || rect.right > viewportWidth + 1) && !hasApprovedScroller(element)) {
         overflow.push({ selector: selectorFor(element), left: rect.left, right: rect.right, width: rect.width });
       }
     }
 
-    const smallButtons: SmallButton[] = [];
-    for (const button of document.querySelectorAll("button")) {
-      if (!isVisible(button)) continue;
-      const rect = button.getBoundingClientRect();
-      if (rect.width < 43.5 || rect.height < 43.5) {
-        smallButtons.push({
-          label: button.getAttribute("aria-label") || button.getAttribute("title") || button.textContent?.trim() || "button",
+    const smallTargets: SmallTarget[] = [];
+    const actionable = [
+      "button", "a[href]:not([data-inline-link])", "input:not([type=hidden])", "select", "textarea",
+      '[role="button"]', '[role="link"]', '[role="switch"]', '[role="checkbox"]',
+    ].join(",");
+    for (const control of document.querySelectorAll(actionable)) {
+      if (!isVisible(control)) continue;
+      const input = control instanceof HTMLInputElement ? control : null;
+      const target = input && (input.type === "checkbox" || input.type === "radio")
+        ? input.labels?.[0] ?? input
+        : control;
+      const rect = target.getBoundingClientRect();
+      const textEntry = control instanceof HTMLTextAreaElement
+        || (input !== null && ["text", "search", "email", "url", "tel", "password", "number", "date", "time", "datetime-local", "month", "week"].includes(input.type));
+      if ((!textEntry && rect.width < 43.5) || rect.height < 43.5) {
+        smallTargets.push({
+          label: control.getAttribute("aria-label") || control.getAttribute("title") || control.textContent?.trim() || selectorFor(control),
+          selector: selectorFor(control),
           width: rect.width,
           height: rect.height,
         });
       }
     }
-    return { overflow, smallButtons };
+    const nestedInteractive = Array.from(document.querySelectorAll(
+      'a[href] button, button a[href], a[href] a[href], button button, [role="button"] button, button [role="button"]',
+    )).map(selectorFor);
+    return { overflow, smallTargets, nestedInteractive };
   });
 }
 
@@ -163,50 +182,88 @@ test.describe("layout: current 12-route responsive matrix", () => {
         await waitForApp(page, route);
         const result = await auditLayout(page);
         expect(result.overflow, `${route} @ ${width}px escaped descendants`).toEqual([]);
-        expect(result.smallButtons, `${route} @ ${width}px undersized action buttons`).toEqual([]);
+        expect(result.smallTargets, `${route} @ ${width}px undersized actionable targets`).toEqual([]);
+        expect(result.nestedInteractive, `${route} @ ${width}px nested interactive elements`).toEqual([]);
       }
     });
   }
 });
 
-test("button: shared nm-btn exposes physical, keyboard and reduced-motion states", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await waitForApp(page, "/");
-  const button = page.locator(".nm-btn:not(:disabled)").first();
-  await expect(button).toBeVisible();
+test("button: shared nm-btn proves normal, reduced, disabled and loading behavior", async ({ page }) => {
+  await page.goto("/e2e/fixtures/neu-button.html", { waitUntil: "domcontentloaded" });
+  const normal = page.getByRole("button", { name: "Normal action" });
+  await expect(normal).toBeVisible();
 
-  const resting = await button.evaluate((element) => {
+  const resting = await normal.evaluate((element) => {
     const style = getComputedStyle(element);
-    return { boxShadow: style.boxShadow, transform: style.transform };
+    return { boxShadow: style.boxShadow, transform: style.transform, transitionDuration: style.transitionDuration };
   });
   expect(resting.boxShadow).not.toBe("none");
+  expect(Math.max(...resting.transitionDuration.split(",").map((value) => parseFloat(value) || 0))).toBeGreaterThan(0);
 
-  await button.focus();
-  const focused = await button.evaluate((element) => {
+  await normal.focus();
+  await expect(normal).toBeFocused();
+  const focused = await normal.evaluate((element) => {
     const style = getComputedStyle(element);
     return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
   });
   expect(focused.outlineStyle).not.toBe("none");
   expect(parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
 
-  const box = await button.boundingBox();
+  const box = await normal.boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.down();
-  const pressed = await button.evaluate((element) => {
+  await page.waitForTimeout(200);
+  const pressed = await normal.evaluate((element) => {
     const style = getComputedStyle(element);
     return { boxShadow: style.boxShadow, transform: style.transform };
   });
   await page.mouse.up();
   expect(pressed.transform).not.toBe(resting.transform);
   expect(pressed.boxShadow).not.toBe(resting.boxShadow);
+  await expect(page.getByTestId("normal-count")).toHaveText("1");
 
-  const reducedDuration = await button.evaluate((element) =>
+  const disabled = page.getByRole("button", { name: "Disabled action" });
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute("aria-disabled", "true");
+  const disabledStyle = await disabled.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
+  expect(disabledStyle.opacity).toBeLessThan(1);
+  expect(disabledStyle.cursor).toBe("not-allowed");
+  await disabled.evaluate((element: HTMLButtonElement) => element.click());
+  await expect(page.getByTestId("disabled-count")).toHaveText("0");
+
+  const loading = page.getByRole("button", { name: /Loading action/ });
+  await expect(loading).toBeDisabled();
+  await expect(loading).toHaveAttribute("aria-busy", "true");
+  await expect(loading.locator('[aria-hidden="true"]')).toBeVisible();
+  const loadingStyle = await loading.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
+  expect(loadingStyle.opacity).toBeLessThan(1);
+  expect(loadingStyle.cursor).toBe("not-allowed");
+  await loading.evaluate((element: HTMLButtonElement) => element.click());
+  await expect(page.getByTestId("loading-count")).toHaveText("0");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducedDuration = await normal.evaluate((element) =>
     Math.max(...getComputedStyle(element).transitionDuration.split(",").map((value) => parseFloat(value) || 0)),
   );
-  expect(reducedDuration).toBeLessThanOrEqual(0.1);
+  expect(reducedDuration).toBe(0);
+  const reducedResting = await normal.evaluate((element) => ({
+    boxShadow: getComputedStyle(element).boxShadow,
+    transform: getComputedStyle(element).transform,
+  }));
+  const reducedBox = await normal.boundingBox();
+  expect(reducedBox).not.toBeNull();
+  await page.mouse.move(reducedBox!.x + reducedBox!.width / 2, reducedBox!.y + reducedBox!.height / 2);
+  await page.mouse.down();
+  const reducedPressed = await normal.evaluate((element) => ({
+    boxShadow: getComputedStyle(element).boxShadow,
+    transform: getComputedStyle(element).transform,
+  }));
+  await page.mouse.up();
+  expect(reducedPressed.boxShadow).not.toBe(reducedResting.boxShadow);
+  expect(reducedPressed.transform).not.toBe(reducedResting.transform);
 });
-
 
 test("layout: spectral lines keeps a semantic desktop table and labelled mobile rows", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });

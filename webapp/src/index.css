@@ -180,10 +180,6 @@ pre { overflow-x: auto; }
 .cv-list > * { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 /* will-change JEN behem animace (trida .animating). */
 .animating { will-change: transform, opacity; }
-/* Hover efekty jen na zarizenich s mysi. */
-@media (hover: none) {
-  .nm-btn:hover:not(:disabled) { transform: none; }
-}
 /* Mobil: zadny stagger, kratsi prechody. */
 @media (max-width: 640px) {
   .page-transition { animation-duration: 280ms !important; }
@@ -257,7 +253,7 @@ pre { overflow-x: auto; }
 
 
 /* ===== RESPONSIVE LAYOUT + PRECISION CONTROLS ===== */
-main, main > *, .page-stack, .content-grid, .content-grid > *, .grid > * { min-width: 0; }
+main, main > *, .page-stack, .content-grid, .content-grid > * { min-width: 0; }
 .today-panel .mt-4.grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) {
   .today-panel .mt-4.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -269,79 +265,15 @@ main, main > *, .page-stack, .content-grid, .content-grid > *, .grid > * { min-w
 }
 .content-grid { display: grid; min-width: 0; }
 .content-grid > * { min-width: 0; }
-.table-shell {
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-main p, main a, main li { overflow-wrap: anywhere; }
 select, textarea, input { max-width: 100%; }
 select { min-height: 44px; }
+input.nm-input, textarea.nm-input, input[type="range"] { min-height: 44px; }
+label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-width: 44px; min-height: 44px; }
+.skip-link { min-height: 44px; display: inline-flex; align-items: center; }
+.today-panel p, .today-panel li, .task-row p, .task-metadata, .research-sort, .settings-page { overflow-wrap: anywhere; }
 
 /* One shared 44px physical contract. Specialized buttons can keep their shape. */
 button, .control-target { min-width: 44px; min-height: 44px; }
-.nm-btn {
-  max-width: 100%;
-  min-width: 44px;
-  min-height: 44px;
-  background: var(--nm-btn-face);
-  border: 1px solid color-mix(in srgb, var(--nm-text) 10%, transparent);
-  box-shadow: var(--nm-btn-shadow);
-  transform: translateY(0);
-  transition:
-    transform var(--dur-150) var(--ease-out-expo),
-    box-shadow var(--dur-150) var(--ease-out-expo),
-    background-color var(--dur-150) var(--ease-out-expo);
-}
-.nm-btn > span { min-width: 0; }
-.nm-btn-primary {
-  background: var(--nm-accent);
-  border-color: color-mix(in srgb, var(--nm-accent) 70%, var(--nm-text));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.35),
-    inset 0 -1px 0 rgba(0,0,0,0.2),
-    var(--nm-btn-contact-shadow),
-    var(--nm-glow-soft);
-}
-.nm-btn-danger { color: var(--nm-red); }
-.nm-btn-ghost {
-  background: color-mix(in srgb, var(--nm-btn-face) 28%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 35%, transparent),
-    0 3px 0 color-mix(in srgb, var(--nm-text) 12%, transparent);
-}
-@media (hover: hover) {
-  .nm-btn:hover:not(:disabled) {
-    box-shadow: var(--nm-btn-shadow);
-    transform: translateY(-1px);
-  }
-  .nm-btn-primary:hover:not(:disabled) {
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.4),
-      inset 0 -1px 0 rgba(0,0,0,0.2),
-      var(--nm-btn-contact-shadow),
-      var(--nm-glow);
-  }
-  .nm-btn-ghost:hover:not(:disabled) {
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
-      0 4px 0 color-mix(in srgb, var(--nm-text) 14%, transparent);
-  }
-}
-.nm-btn:active:not(:disabled), .nm-btn.pressed {
-  box-shadow: var(--nm-btn-pressed-shadow);
-  transform: translateY(2px);
-}
-.nm-btn:focus-visible {
-  outline: 3px solid var(--nm-accent);
-  outline-offset: 3px;
-}
-.nm-btn:disabled, .nm-btn[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.52;
-  transform: none;
-}
-
 /* Audited narrow layouts: collapse content, then wrap metadata/actions. */
 .today-panel { min-width: 0; }
 .today-panel > * { min-width: 0; }
@@ -355,9 +287,4 @@ button, .control-target { min-width: 44px; min-height: 44px; }
   .today-panel > .nm-raised-lg { padding: 20px; }
   .settings-page .justify-between { align-items: flex-start; flex-wrap: wrap; }
   .settings-page .justify-between > button { margin-left: auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nm-btn { transition: none !important; }
-  .nm-btn:hover:not(:disabled) { transform: translateY(0); }
-  .nm-btn:active:not(:disabled), .nm-btn.pressed { transform: translateY(2px); }
 }
