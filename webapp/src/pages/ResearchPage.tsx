@@ -136,7 +136,7 @@ export default function ResearchPage() {
   };
 
   return (
-    <div>
+    <div className="min-w-0">
       <SectionHeader
         eyebrow="LABORATOŘ POZNÁMEK"
         title="Výzkum"
@@ -186,7 +186,7 @@ export default function ResearchPage() {
             value={tagsInput}
             onChange={setTagsInput}
           />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-[var(--nm-muted)]">
               Tip: poznámky se ukládají lokálně
             </span>
@@ -197,15 +197,15 @@ export default function ResearchPage() {
         </div>
       </NeuCard>
 
-      <div className="flex flex-wrap gap-3 mb-6">
+      <div className="research-sort mb-6 flex flex-wrap gap-3">
         <NeuInput
           icon={MagnifyingGlass}
           placeholder="Hledat v poznámkách..."
           value={query}
           onChange={setQuery}
-          className="w-64"
+          className="w-full sm:w-64"
         />
-        <div className="flex gap-2">
+        <div className="research-sort flex gap-2">
           {sortOptions.map((opt) => (
             <button
               key={opt.value}
@@ -224,7 +224,7 @@ export default function ResearchPage() {
       {sorted.length === 0 ? (
         <EmptyState icon={NotePencilIcon} text="Žádné poznámky nenalezeny" />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="content-grid grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
             {sorted.map((note) => {
               const isEditing = editingId === note.id;
@@ -238,24 +238,40 @@ export default function ResearchPage() {
                   transition={fade200}
                 >
                   <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
-                    <div className="flex items-center">
+                    <div className="flex flex-wrap items-center gap-1">
                       {note.pinned ? (
                         <Bookmark size={16} className="text-teal-600" weight="fill" />
                       ) : (
                         <Bookmark size={16} className="text-[var(--nm-muted)]" weight="light" />
                       )}
-                      <button
-                        type="button"
-                        title="Připnout/Odepnout"
-                        onClick={() => togglePin(note.id)}
-                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        {note.pinned ? (
-                          <Bookmark size={14} weight="fill" />
-                        ) : (
-                          <Bookmark size={14} weight="light" />
-                        )}
-                      </button>
+                      <div className="ml-auto flex flex-wrap justify-end gap-1">
+                        <button
+                          type="button"
+                          title="Připnout/Odepnout"
+                          onClick={() => togglePin(note.id)}
+                          className="nm-btn rounded-lg p-1.5"
+                        >
+                          {note.pinned ? <Bookmark size={14} weight="fill" /> : <Bookmark size={14} weight="light" />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Upravit poznámku ${note.title}`}
+                          onClick={() => startEdit(note)}
+                          className="nm-btn rounded-lg p-1.5"
+                        >
+                          <Pencil size={13} weight="light" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Smazat poznámku ${note.title}`}
+                          onClick={() => {
+                            if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
+                          }}
+                          className="nm-btn rounded-lg p-1.5"
+                        >
+                          <Trash size={13} weight="light" />
+                        </button>
+                      </div>
                     </div>
 
                     {isEditing ? (
@@ -315,24 +331,6 @@ export default function ResearchPage() {
                       </>
                     )}
 
-                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(note)}
-                        className="nm-btn p-1.5 rounded-lg"
-                      >
-                        <Pencil size={13} weight="light" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
-                        }}
-                        className="nm-btn p-1.5 rounded-lg"
-                      >
-                        <Trash size={13} weight="light" />
-                      </button>
-                    </div>
                   </NeuCard>
                 </motion.div>
               );

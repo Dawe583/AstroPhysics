@@ -181,11 +181,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-label={open ? "Zavrit menu" : "Otevrit menu"}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
-        className="mx-1 flex h-14 w-14 min-h-[44px] min-w-[44px] -translate-y-2 items-center justify-center rounded-full text-white"
-        style={{
-          background: "linear-gradient(135deg, var(--nm-accent-2, #14b8a6), var(--nm-accent) 55%, var(--nm-violet))",
-          boxShadow: "0 6px 20px rgba(14,165,164,0.5), 0 2px 8px rgba(0,0,0,0.25)",
-        }}
+        className="nm-btn nm-btn-primary mx-1 flex h-14 w-14 relative -top-2 items-center justify-center rounded-full text-white"
       >
         <motion.span
           aria-hidden="true"

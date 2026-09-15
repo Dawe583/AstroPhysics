@@ -157,7 +157,7 @@ export default function TasksPage() {
   };
 
   return (
-    <div>
+    <div className="min-w-0">
       <SectionHeader
         eyebrow="PRODUCTIVITY"
         title="Úkoly"
@@ -176,7 +176,7 @@ export default function TasksPage() {
 
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
         <NeuInput
-          className="min-w-[200px] flex-1"
+          className="min-w-0 basis-full sm:min-w-[200px] sm:flex-1"
           value={title}
           onChange={setTitle}
           placeholder="Nový úkol..."
@@ -197,11 +197,11 @@ export default function TasksPage() {
             </button>
           ))}
         </div>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <select
             value={weekId}
             onChange={(e) => setWeekId(e.target.value)}
-            className="nm-btn appearance-none bg-transparent px-3 py-1.5 text-xs"
+            className="nm-btn w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
             title="Vazba na týden"
           >
             <option value="">— bez týdne —</option>
@@ -217,11 +217,11 @@ export default function TasksPage() {
             weight="light"
           />
         </div>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="nm-btn appearance-none bg-transparent px-3 py-1.5 text-xs"
+            className="nm-btn w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
             title="Vazba na projekt"
           >
             <option value="">— bez projektu —</option>
@@ -261,7 +261,7 @@ export default function TasksPage() {
           </button>
         ))}
         <NeuInput
-          className="ml-auto w-48"
+          className="w-full sm:ml-auto sm:w-48"
           value={query}
           onChange={setQuery}
           placeholder="Hledat..."
@@ -323,7 +323,7 @@ export default function TasksPage() {
                   exit={{ opacity: 0, x: 10 }}
                   transition={fade200}
                 >
-                  <NeuCard variant="raised-sm" className={`group flex items-center gap-4 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
+                  <NeuCard variant="raised-sm" className={`task-row group flex flex-wrap items-center gap-3 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
                     <input
                       type="checkbox"
                       checked={selected.includes(task.id)}
@@ -349,7 +349,7 @@ export default function TasksPage() {
                       >
                         {task.title}
                       </p>
-                      <div className="mt-1 flex items-center gap-2">
+                      <div className="task-metadata mt-1 flex items-center gap-2">
                         <NeuBadge tone={badge.tone}>{badge.label}</NeuBadge>
                         {task.weekId !== undefined && (
                           <span className="nm-pill px-2.5 py-0.5 text-[10px]">
@@ -382,7 +382,7 @@ export default function TasksPage() {
                       <option value="">— projekt —</option>
                       {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                     </select>
-                    <div className="flex shrink-0 gap-1">
+                    <div className="task-actions flex shrink-0 gap-1">
                       <button type="button" title="Zpět" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
                         onClick={() => { const cur = task.status ?? (task.done ? "done" : "todo"); setTaskStatus(task.id, cur === "done" ? "doing" : "todo"); }}>←</button>
                       <button type="button" title="Vpřed (drag-free)" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
@@ -394,7 +394,7 @@ export default function TasksPage() {
                         if (window.confirm("Smazat úkol?")) deleteTask(task.id);
                       }}
                       title="Smazat"
-                      className="nm-btn rounded-lg p-2 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="nm-btn rounded-lg p-2"
                     >
                       <Trash size={14} className="text-red-500" weight="light" />
                     </button>

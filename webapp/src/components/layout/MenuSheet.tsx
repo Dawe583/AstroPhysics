@@ -30,7 +30,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label="Menu"
-          className="nm-glass fixed inset-x-0 bottom-0 mx-auto w-full max-w-[520px] overflow-hidden rounded-t-[28px] border-x border-t border-white/20 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
+          className="nm-glass fixed inset-x-0 bottom-0 mx-auto w-full min-w-0 max-w-[520px] overflow-hidden rounded-t-[28px] border-x border-t border-white/20 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
           <div className="flex items-center justify-center py-2" aria-hidden="true">
@@ -42,7 +42,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
               <button
                 type="button"
                 aria-label="Zavřít menu"
-                className="nm-inset-sm flex size-11 items-center justify-center rounded-full text-[var(--nm-muted)]"
+                className="nm-btn nm-btn-ghost flex size-11 items-center justify-center rounded-full text-[var(--nm-muted)]"
               >
                 <X size={20} weight="bold" aria-hidden="true" />
               </button>
@@ -54,7 +54,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
                 const active = pathname === item.to;
                 const Icon = item.icon;
                 return (
-                  <li key={item.to}>
+                  <li key={item.to} className="min-w-0">
                     <NavLink
                       to={item.to}
                       onClick={onClose}

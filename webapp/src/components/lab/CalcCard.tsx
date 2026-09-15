@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { FloppyDisk, Check } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import { NeuCard } from "@/components/ui/NeuCard";
+import { NeuButton } from "@/components/ui/NeuButton";
 import { MathFormula } from "@/components/ui/MathFormula";
 
 interface CalcCardProps {
@@ -39,10 +40,14 @@ export default function CalcCard({ title, formula, explanation, resultText, note
       {resultText && (
         <p className="text-sm font-semibold text-[var(--nm-accent)]" aria-live="polite">{resultText}</p>
       )}
-      <button onClick={save} className="nm-btn px-3 py-2 text-xs font-semibold flex items-center gap-2 self-start">
-        {saved ? <Check size={15} /> : <FloppyDisk size={15} />}
+      <NeuButton
+        size="sm"
+        icon={saved ? Check : FloppyDisk}
+        onClick={save}
+        className="self-start"
+      >
         {saved ? "Uloženo do poznámek" : "Uložit do poznámky"}
-      </button>
+      </NeuButton>
     </NeuCard>
   );
 }
