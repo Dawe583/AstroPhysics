@@ -328,6 +328,14 @@ function TimelineTab() {
                 </div>
                 <h5 className="mt-1 text-sm font-semibold text-[var(--nm-text)]">{e.title}</h5>
                 <p className="mt-0.5 text-[13px] text-[var(--nm-muted)]">{e.text}</p>
+                {e.equation && (
+                  <MathFormula
+                    tex={e.equation}
+                    display
+                    className="mt-2 text-[13px]"
+                    label={`Rovnice časové osy: ${e.title}`}
+                  />
+                )}
               </NeuCard>
             ))}
           </div>
@@ -352,7 +360,7 @@ function ConceptsTab() {
             <h4 className="text-sm font-semibold text-[var(--nm-text)]">{c.front}</h4>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--nm-muted)]">{c.back}</p>
             {c.equation && (
-              <p className="tnum mt-2 rounded-lg bg-black/[0.04] px-3 py-1.5 text-center text-[13px] dark:bg-white/[0.06]">{c.equation}</p>
+              <MathFormula tex={c.equation} display className="mt-2 text-[13px]" label={`Rovnice konceptu: ${c.front}`} />
             )}
           </NeuCard>
         ))}

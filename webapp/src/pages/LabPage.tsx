@@ -5,6 +5,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import ConstantsPanel from "@/components/lab/ConstantsPanel";
 import UnitConverter from "@/components/lab/UnitConverter";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MathFormula } from "@/components/ui/MathFormula";
 const BlackbodyChart = lazy(() => import("@/components/lab/BlackbodyChart"));
 import { NightPlannerPanel } from "@/components/surge/NightPlannerPanel";
 import { EphemerisPanel } from "@/components/surge/EphemerisPanel";
@@ -92,7 +93,12 @@ export default function LabPage() {
       {tab === "spektrum" && (
         <NeuCard className="p-5 flex flex-col gap-3">
           <h3 className="display font-bold text-base">Planckovo záření černého tělesa</h3>
-          <p className="mono text-xs rounded-lg px-3 py-2 bg-black/5">B(λ,T) = (2hc²/λ⁵) / (e^(hc/λkT) − 1)</p>
+          <MathFormula
+            tex="B(\lambda,T)=\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)}-1}"
+            display
+            className="text-xs"
+            label="Planckův zákon černého tělesa"
+          />
           <p className="text-xs text-[var(--nm-muted)]">Porovnej až tři teploty. Vhodné pro odhad barvy hvězd, prachového kontinua i CMB (2,725 K — zadej ručně).</p>
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><BlackbodyChart /></Suspense>
         </NeuCard>

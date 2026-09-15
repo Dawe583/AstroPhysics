@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { presetSolar, presetCustom, stepBodies, totalEnergy, totalAngularMomentum, type BodyState, type Integrator } from "@/lib/viz/orbits";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 const MAX_TRAIL = 300;
 
@@ -157,7 +158,7 @@ function OrbitSimulatorInner() {
       <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }} />
       <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
         <div className="nm-inset rounded-xl p-3">Celková energie <b className="mono">E = {stats.energy.toFixed(2)}</b></div>
-        <div className="nm-inset rounded-xl p-3">Moment hybnosti <b className="mono">L = {stats.angMom.toFixed(2)}</b></div>
+        <div className="nm-inset rounded-xl p-3">Moment hybnosti <MathFormula tex="L=\sum_i m_i(r_i\times v_i)" label="Moment hybnosti L" /> <b className="mono">{stats.angMom.toFixed(2)}</b></div>
       </div>
     </div>
   );

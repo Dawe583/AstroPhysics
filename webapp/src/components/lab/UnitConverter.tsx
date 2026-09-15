@@ -3,6 +3,7 @@ import {
   convertLength, convertMass, jyToAbMag, abMagToJy, magDiffToFluxRatio,
   type LengthUnit, type MassUnit,
 } from "@/lib/astro/units";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 const LENGTHS: LengthUnit[] = ["m", "km", "AU", "ly", "pc"];
 const MASSES: MassUnit[] = ["kg", "g", "Msun", "Mearth", "Mjup"];
@@ -56,7 +57,12 @@ export default function UnitConverter() {
           <input value={jy} onChange={(e) => setJy(e.target.value)} type="number" step="any" className={inp} aria-label="Tok v Jy" />
         </label>
         <p className="mono text-sm font-semibold">= {magOut} mag (AB)</p>
-        <p className="text-[11px] text-[var(--nm-muted)]">m<sub>AB</sub> = −2,5·log₁₀(F<sub>Jy</sub>) + 8,90 · poměr toků z Δm: {safe(() => magDiffToFluxRatio(5))} pro Δm = 5 (100×).</p>
+        <p className="text-[11px] text-[var(--nm-muted)]">
+          <MathFormula tex="m_{\mathrm{AB}}=-2{,}5\log_{10}(F_{\mathrm{Jy}})+8{,}90" label="AB magnituda relation" />
+          {" · poměr toků "}
+          <MathFormula tex="F_1/F_2=10^{0{,}4\Delta m}" label="AB flux ratio relation" />
+          {`: ${safe(() => magDiffToFluxRatio(5))} pro Δm = 5 (100×).`}
+        </p>
         <p className="text-[11px] text-[var(--nm-muted)]">Kontrola: 0 mag = {abMagToJy(0).toPrecision(6)} Jy.</p>
       </div>
     </div>
