@@ -125,7 +125,7 @@ Commit: `feat: complete LaTeX coverage across science tools`.
 
 **Files:**
 - Modify: `webapp/src/styles/tokens.css`
-- Modify: `webapp/src/styles/index.css`
+- Modify: `webapp/src/index.css`
 - Modify: `webapp/src/components/ui/NeuButton.tsx`
 - Modify: `webapp/src/components/layout/Shell.tsx`
 - Modify: `webapp/src/components/layout/DockBar.tsx`
@@ -145,7 +145,7 @@ Commit: `feat: complete LaTeX coverage across science tools`.
 
 - [ ] **Step 1: Add failing design-system and matrix tests**
 
-For all 13 routes, inspect descendant rectangles at 320, 360, 390, 768, 1024, 1280 and 1440 px and fail when an element escapes the viewport without an approved `overflow-x:auto|scroll` ancestor. This must detect defects even if the root is clipped. Assert visible action buttons have at least 44 px in both dimensions. Assert `.nm-btn` has a non-`none` box shadow, a visible `:focus-visible` outline, and a changed transform/shadow while pressed.
+For the current 12 routes, inspect descendant rectangles at 320, 360, 390, 768, 1024, 1280 and 1440 px and fail when an element escapes the viewport without an approved `overflow-x:auto|scroll` ancestor. Task 4 extends the same matrix to the thirteenth `/install` route. This must detect defects even if the root is clipped. Assert visible action buttons have at least 44 px in both dimensions. Assert `.nm-btn` has a non-`none` box shadow, a visible `:focus-visible` outline, and a changed transform/shadow while pressed.
 
 - [ ] **Step 2: Verify RED**
 
