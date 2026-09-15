@@ -1,69 +1,53 @@
-import { motion } from "framer-motion";
-import { transitionSmooth } from "@/lib/motion";
 import { Planet } from "@/lib/icons";
 
-const orbitSpins = [
-  { key: 1, dur: 16, cls: "w-2.5 h-2.5", grad: false, radius: 88 },
-  { key: 2, dur: 24, cls: "w-2 h-2", grad: false, radius: 120 },
-  { key: 3, dur: 32, cls: "w-3.5 h-3.5", grad: true, radius: 152 },
+const orbitDots = [
+  { top: "17%", left: "50%", size: 8, tone: "var(--nm-accent)" },
+  { top: "52%", left: "84%", size: 6, tone: "var(--nm-blue)" },
+  { top: "78%", left: "29%", size: 10, tone: "var(--nm-accent-strong)" },
 ];
 
-const ticks = [
-  "left-1/2 top-0 -translate-x-1/2",
-  "left-1/2 top-full -translate-x-1/2 -translate-y-full",
-  "left-0 top-1/2 -translate-y-1/2",
-  "left-full top-1/2 -translate-y-1/2",
-];
-
+/** Static hero instrument. It is deliberately animation-free and fully clipped. */
 export function OrbitSystem() {
   return (
-    <motion.div
-      className="relative flex h-72 w-72 items-center justify-center"
-      initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={transitionSmooth}
-    >
-      <div
-        className="absolute h-56 w-56 rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(14,165,164,0.5), transparent 70%)" }}
-      />
-      <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(13,148,136,0.16)]" />
-      <div className="absolute left-1/2 top-1/2 h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(13,148,136,0.12)]">
-        {ticks.map((t) => (
-          <span key={t} className={`absolute h-px w-px rounded-full bg-teal-500/30 ${t}`} />
-        ))}
+    <div className="instrument-frame flex items-center justify-center" aria-hidden="true">
+      <div className="absolute inset-x-5 top-4 flex items-center justify-between font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--nm-muted)]">
+        <span>Orbital telemetry</span>
+        <span className="text-[var(--nm-accent)]">Nominal</span>
       </div>
-      <motion.div
-        className="absolute left-1/2 top-1/2 h-[19rem] w-[19rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[rgba(13,148,136,0.10)]"
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 90, ease: "linear" }}
-      />
-      {orbitSpins.map(({ key, dur, cls, grad, radius }) => (
-        <motion.div
-          key={key}
-          className="absolute inset-0"
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: dur, ease: "linear" }}
-        >
-          <div
-            className="absolute left-1/2 top-1/2"
-            style={{ transform: `translate(-50%, -50%) translateY(-${radius}px)` }}
-          >
-            <div
-              className={`nm-raised-sm rounded-full ${cls}`}
-              style={grad ? { background: "linear-gradient(135deg, #0d9488, #14b8a6)" } : undefined}
-            />
-            <span className="absolute left-0 top-1/2 -ml-1 h-1 w-1 -translate-y-1/2 rounded-full bg-[rgba(14,165,164,0.4)]" />
-          </div>
-        </motion.div>
+
+      <div className="absolute left-4 top-1/2 h-px w-[calc(100%-2rem)] bg-[color-mix(in_srgb,var(--nm-text)_7%,transparent)]" />
+      <div className="absolute left-1/2 top-12 h-[calc(100%-6rem)] w-px bg-[color-mix(in_srgb,var(--nm-text)_7%,transparent)]" />
+
+      <div className="absolute size-[72%] rounded-full border border-[color-mix(in_srgb,var(--nm-accent)_16%,transparent)]" />
+      <div className="absolute size-[54%] rounded-full border border-dashed border-[color-mix(in_srgb,var(--nm-accent)_20%,transparent)]" />
+      <div className="absolute size-[35%] rounded-full border border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)]" />
+
+      {orbitDots.map((dot) => (
+        <span
+          key={`${dot.top}-${dot.left}`}
+          className="absolute rounded-full"
+          style={{
+            top: dot.top,
+            left: dot.left,
+            width: dot.size,
+            height: dot.size,
+            background: dot.tone,
+            boxShadow: `0 0 0 4px color-mix(in srgb, ${dot.tone} 12%, transparent), 0 4px 12px color-mix(in srgb, ${dot.tone} 38%, transparent)`,
+            transform: "translate(-50%, -50%)",
+          }}
+        />
       ))}
-      <motion.div
-        className="nm-raised-sm flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full"
-        animate={{ y: [0, -9, 0] }}
-        transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
-      >
-        <Planet size={32} weight="duotone" color="#0d9488" />
-      </motion.div>
-    </motion.div>
+
+      <div className="nm-raised-sm relative flex size-20 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--nm-accent)_22%,transparent)]">
+        <div className="absolute inset-2 rounded-full shadow-[inset_0_0_16px_rgba(13,148,136,0.12)]" />
+        <Planet size={34} weight="duotone" color="var(--nm-accent)" />
+      </div>
+
+      <div className="absolute inset-x-5 bottom-4 grid grid-cols-3 gap-2 font-mono text-[9px] text-[var(--nm-muted)]">
+        <span><b className="block text-[var(--nm-text)]">1.00 AU</b>radius</span>
+        <span className="text-center"><b className="block text-[var(--nm-text)]">29.8 km/s</b>velocity</span>
+        <span className="text-right"><b className="block text-[var(--nm-text)]">0.017</b>ecc.</span>
+      </div>
+    </div>
   );
 }

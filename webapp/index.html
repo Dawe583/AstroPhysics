@@ -10,7 +10,9 @@
       try {
         var t = localStorage.getItem("astrophysics-theme");
         if (!t) { try { var d = localStorage.getItem("astrophysics-dashboard-v2"); if (d && JSON.parse(d).dark) t = "dark"; } catch (e) {} }
-        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+        var dark = t === "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.classList.toggle("dark", dark);
       } catch (e) { document.documentElement.dataset.theme = "light"; }
     </script>
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -21,9 +23,6 @@
     <meta name="apple-mobile-web-app-title" content="AstroLab" />
     <title>AstroPhysics Study Lab</title>
     <meta name="description" content="Offline studijní dashboard pro astrofyziku — roadmapa, projekty, výzkum a zdroje." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>

@@ -55,16 +55,9 @@ export function NeuCard({
   const resolvedDepth = depth ?? (glow ? 2 : variantDepth[variant] ?? 1);
   const canHover = useCanHover();
 
-  const inner =
-    variant === "raised-lg" ? (
-      <div className="rounded-[20px] bg-[rgba(255,255,255,0.25)] p-1.5 ring-1 ring-[rgba(154,166,190,0.25)] dark:bg-[rgba(255,255,255,0.04)]">
-        <div className="rounded-[16px] bg-[var(--nm-surface)]" style={{ boxShadow: "var(--shadow-l1)" }}>
-          {children}
-        </div>
-      </div>
-    ) : (
-      children
-    );
+  // A single material surface is clearer than nested cards. Depth comes from
+  // the shared multi-source shadow tokens, not decorative wrappers.
+  const inner = children;
 
   if (onClick) {
     const onKey = (e: KeyboardEvent) => {

@@ -9,27 +9,35 @@
 }
 
 /* --- Raised (L1 povrch): radius 20px, stin 6/6/12 --- */
+.nm-raised,
+.nm-raised-sm,
+.nm-raised-lg {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.22), transparent 42%),
+    var(--nm-surface);
+  border: 1px solid color-mix(in srgb, white 55%, var(--nm-dark));
+  background-clip: padding-box;
+}
 .nm-raised {
-  background: var(--nm-surface);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-l1);
-  border: 1px solid rgba(255,255,255,0.35);
 }
-[data-theme="dark"] .nm-raised { border-color: rgba(255,255,255,0.06); }
 .nm-raised-sm {
-  background: var(--nm-surface);
   border-radius: var(--r-sm);
   box-shadow: var(--shadow-l1-sm);
-  border: 1px solid rgba(255,255,255,0.3);
 }
-[data-theme="dark"] .nm-raised-sm { border-color: rgba(255,255,255,0.06); }
 .nm-raised-lg {
-  background: var(--nm-surface);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-l1);
-  border: 1px solid rgba(255,255,255,0.35);
 }
-[data-theme="dark"] .nm-raised-lg { border-color: rgba(255,255,255,0.06); }
+[data-theme="dark"] .nm-raised,
+[data-theme="dark"] .nm-raised-sm,
+[data-theme="dark"] .nm-raised-lg {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.035), transparent 40%),
+    var(--nm-surface);
+  border-color: rgba(255,255,255,0.075);
+}
 
 /* --- Pressed-in (inset) surface --- */
 .nm-inset {

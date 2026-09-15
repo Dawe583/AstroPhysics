@@ -802,6 +802,15 @@ const readPersisted = (): Partial<PersistedState> => ({
   ...readKey(STORAGE_KEY),
 });
 
+const readThemePreference = (): boolean | undefined => {
+  try {
+    const theme = localStorage.getItem("astrophysics-theme");
+    if (theme === "dark") return true;
+    if (theme === "light") return false;
+  } catch { /* storage unavailable */ }
+  return undefined;
+};
+
 export const useDashboard = create<DashboardState>()((set) => ({
   ...seedState,
   toggleWeek: (id) =>
@@ -966,7 +975,11 @@ export const initStore = (): void => {
   // Lazy seed inicializace: zahrej cache, aby prvni cteni bylo levne a jednorazove.
   void getSeedData();
   const persisted = readPersisted();
-  useDashboard.setState(persisted);
+  const themePreference = readThemePreference();
+  useDashboard.setState({
+    ...persisted,
+    ...(themePreference === undefined ? {} : { dark: themePreference }),
+  });
   if (unsubscribe) unsubscribe();
   unsubscribe = useDashboard.subscribe(persist);
 };

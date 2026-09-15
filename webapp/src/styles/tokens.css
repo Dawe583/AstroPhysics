@@ -13,11 +13,11 @@
   --nm-text: #2c3040;
   --nm-muted: #61677c; /* AA 4.71:1 na --nm-bg (mereno 15.9.2026, drive #7b8194 = 3.25:1) */
 
-  /* ---- Neumorfni stiny (light: sede + bily protistin) ---- */
-  --nm-shadow-dark: rgba(163, 177, 198, 0.6);
-  --nm-shadow-light: rgba(255, 255, 255, 0.9);
-  --nm-dark: rgba(154, 166, 190, 0.55);
-  --nm-light: rgba(255, 255, 255, 0.95);
+  /* ---- Material light: cool ambient shadow + crisp top-left highlight ---- */
+  --nm-shadow-dark: rgba(92, 108, 138, 0.28);
+  --nm-shadow-light: rgba(255, 255, 255, 0.92);
+  --nm-dark: rgba(104, 121, 153, 0.28);
+  --nm-light: rgba(255, 255, 255, 0.94);
 
   /* ---- Akcenty / semantika ---- */
   --nm-accent: #0a7776; /* AA: 4.74:1 na surface + 5.37:1 pro bily text (mereno 15.9.2026, drive #0ea5a4 = 2.68:1) */
@@ -38,15 +38,48 @@
   --nm-glow-soft: 0 0 18px rgba(14, 165, 164, 0.28);
   --nm-scrim: rgba(15, 20, 32, 0.35);
 
-  /* ---- Stiny hloubky (L1/L2/L3/L4) — zadne nahodne stiny mimo tokeny ---- */
-  --shadow-l1: 6px 6px 12px var(--nm-dark), -6px -6px 12px var(--nm-light);
-  --shadow-l1-sm: 4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light);
-  --shadow-l2: 6px 6px 12px var(--nm-dark), -6px -6px 12px var(--nm-light), 0 0 18px rgba(14, 165, 164, 0.35);
-  --shadow-l3: 0 8px 24px rgba(44, 48, 64, 0.16);
-  --shadow-l4: 14px 14px 30px var(--nm-dark), -10px -10px 24px var(--nm-light);
-  --shadow-inset: inset 6px 6px 12px var(--nm-dark), inset -6px -6px 12px var(--nm-light);
-  --shadow-inset-sm: inset 3px 3px 6px var(--nm-dark), inset -3px -3px 6px var(--nm-light);
-  --shadow-input: inset 4px 4px 9px var(--nm-dark), inset -4px -4px 9px var(--nm-light);
+  /* ---- Multi-source depth: rim, contact, key light and ambient falloff ---- */
+  --shadow-l1:
+    inset 0 1px 0 rgba(255,255,255,0.88),
+    inset 0 -1px 0 rgba(112,128,158,0.12),
+    -8px -8px 20px rgba(255,255,255,0.72),
+    4px 5px 10px rgba(91,108,140,0.18),
+    16px 22px 44px -26px rgba(50,65,96,0.46);
+  --shadow-l1-sm:
+    inset 0 1px 0 rgba(255,255,255,0.82),
+    inset 0 -1px 0 rgba(112,128,158,0.1),
+    -4px -4px 10px rgba(255,255,255,0.66),
+    3px 4px 8px rgba(91,108,140,0.19),
+    10px 13px 24px -18px rgba(50,65,96,0.42);
+  --shadow-l2:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    -9px -9px 24px rgba(255,255,255,0.7),
+    5px 8px 16px rgba(67,86,120,0.22),
+    20px 28px 58px -30px rgba(34,49,80,0.5),
+    0 0 0 1px rgba(20,184,166,0.15),
+    0 0 28px rgba(14,165,164,0.2);
+  --shadow-l3:
+    inset 0 1px 0 rgba(255,255,255,0.72),
+    0 1px 2px rgba(15,23,42,0.08),
+    0 12px 30px -14px rgba(30,41,59,0.28),
+    0 28px 64px -34px rgba(15,23,42,0.34);
+  --shadow-l4:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    -12px -12px 30px rgba(255,255,255,0.62),
+    8px 12px 24px rgba(66,82,114,0.2),
+    0 34px 90px -34px rgba(15,23,42,0.55);
+  --shadow-inset:
+    inset 5px 6px 13px rgba(90,107,139,0.24),
+    inset -5px -6px 13px rgba(255,255,255,0.78),
+    inset 0 1px 2px rgba(15,23,42,0.12);
+  --shadow-inset-sm:
+    inset 3px 4px 8px rgba(90,107,139,0.22),
+    inset -3px -4px 8px rgba(255,255,255,0.72),
+    inset 0 1px 1px rgba(15,23,42,0.09);
+  --shadow-input:
+    inset 4px 5px 10px rgba(90,107,139,0.2),
+    inset -4px -5px 10px rgba(255,255,255,0.74),
+    0 1px 0 rgba(255,255,255,0.55);
 
   /* ---- Radiusy (zamknute: 12 / 16 / 20 / 999) ---- */
   --r-sm: 12px;
@@ -62,9 +95,10 @@
   --sp-6: 24px;
   --sp-8: 32px;
 
-  /* ---- Typografie ---- */
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  /* ---- Typografie: technical display + highly readable UI ---- */
+  --font-display: "Chakra Petch", "Sora", system-ui, sans-serif;
+  --font-ui: "Sora", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --fs-12: 12px;
   --fs-13: 13px;
   --fs-14: 14px;
@@ -127,14 +161,44 @@
   --nm-glow: 0 0 18px rgba(45, 212, 191, 0.35);
   --nm-glow-soft: 0 0 18px rgba(45, 212, 191, 0.3);
   --nm-scrim: rgba(0, 0, 0, 0.55);
-  --shadow-l1: 6px 6px 12px rgba(0, 0, 0, 0.5), -6px -6px 12px rgba(255, 255, 255, 0.06);
-  --shadow-l1-sm: 4px 4px 9px rgba(0, 0, 0, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.06);
-  --shadow-l2: 6px 6px 12px rgba(0, 0, 0, 0.5), 0 0 18px rgba(45, 212, 191, 0.35);
-  --shadow-l3: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-l4: 14px 14px 30px rgba(0, 0, 0, 0.55), -10px -10px 24px rgba(255, 255, 255, 0.05);
-  --shadow-inset: inset 6px 6px 12px rgba(0, 0, 0, 0.5), inset -6px -6px 12px rgba(255, 255, 255, 0.06);
-  --shadow-inset-sm: inset 3px 3px 6px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.06);
-  --shadow-input: inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.06);
+  --shadow-l1:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -1px 0 rgba(0,0,0,0.34),
+    -7px -7px 18px rgba(255,255,255,0.025),
+    5px 7px 15px rgba(0,0,0,0.46),
+    18px 25px 54px -30px rgba(0,0,0,0.9);
+  --shadow-l1-sm:
+    inset 0 1px 0 rgba(255,255,255,0.07),
+    inset 0 -1px 0 rgba(0,0,0,0.32),
+    -4px -4px 10px rgba(255,255,255,0.02),
+    3px 4px 9px rgba(0,0,0,0.42),
+    10px 14px 28px -18px rgba(0,0,0,0.9);
+  --shadow-l2:
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    5px 8px 18px rgba(0,0,0,0.5),
+    0 22px 62px -28px rgba(0,0,0,0.95),
+    0 0 0 1px rgba(45,212,191,0.16),
+    0 0 30px rgba(45,212,191,0.22);
+  --shadow-l3:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 2px 5px rgba(0,0,0,0.4),
+    0 18px 48px -20px rgba(0,0,0,0.82);
+  --shadow-l4:
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    8px 14px 30px rgba(0,0,0,0.54),
+    0 38px 100px -32px rgba(0,0,0,0.98);
+  --shadow-inset:
+    inset 6px 7px 15px rgba(0,0,0,0.58),
+    inset -5px -6px 13px rgba(255,255,255,0.045),
+    inset 0 1px 2px rgba(0,0,0,0.72);
+  --shadow-inset-sm:
+    inset 3px 4px 9px rgba(0,0,0,0.52),
+    inset -3px -4px 8px rgba(255,255,255,0.04),
+    inset 0 1px 1px rgba(0,0,0,0.62);
+  --shadow-input:
+    inset 4px 5px 11px rgba(0,0,0,0.56),
+    inset -4px -5px 10px rgba(255,255,255,0.04),
+    0 1px 0 rgba(255,255,255,0.035);
   color-scheme: dark;
 }
 

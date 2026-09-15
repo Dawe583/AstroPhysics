@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import type { ReactNode } from "react";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { cn } from "@/lib/cn";
 
 export interface NeuTooltipProps {
@@ -9,29 +9,27 @@ export interface NeuTooltipProps {
   side?: "top" | "bottom";
 }
 
+/** Accessible hover, focus and long-press tooltip powered by Radix UI. */
 export function NeuTooltip({ content, children, className, side = "top" }: NeuTooltipProps) {
-  const id = useId();
-  const [open, setOpen] = useState(false);
   return (
-    <span
-      className={cn("relative inline-flex", className)}
-      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-    >
-      <span aria-describedby={id}>{children}</span>
-      <AnimatePresence>
-        {open && (
-          <motion.span
-            id={id} role="tooltip"
-            initial={{ opacity: 0, y: side === "top" ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+    <TooltipPrimitive.Provider delayDuration={260} skipDelayDuration={120}>
+      <TooltipPrimitive.Root>
+        <TooltipPrimitive.Trigger asChild>
+          <span className={cn("inline-flex", className)}>{children}</span>
+        </TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content
+            side={side}
+            sideOffset={8}
+            collisionPadding={12}
             data-depth={4}
-            className={cn("nm-tooltip absolute left-1/2 z-[var(--z-tooltip)] -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
+            className="nm-tooltip z-[var(--z-tooltip)] animate-in fade-in-0 zoom-in-95"
           >
             {content}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </span>
+            <TooltipPrimitive.Arrow className="fill-[var(--nm-surface)]" />
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
   );
 }

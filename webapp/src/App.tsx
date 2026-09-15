@@ -1,8 +1,9 @@
 import { Suspense, lazy } from "react";
-import { initStore } from "@/store";
+import { initStore, useDashboard } from "@/store";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { Toaster } from "sonner";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const OverviewPage = lazy(() => import("@/pages/OverviewPage"));
@@ -32,6 +33,7 @@ function PageFallback() {
 }
 
 export default function App() {
+  const dark = useDashboard((state) => state.dark);
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -55,6 +57,13 @@ export default function App() {
           </Routes>
         </Suspense>
       </BrowserRouter>
+      <Toaster
+        position="top-center"
+        theme={dark ? "dark" : "light"}
+        closeButton
+        richColors
+        toastOptions={{ className: "font-[var(--font-ui)]" }}
+      />
     </ErrorBoundary>
   );
 }
