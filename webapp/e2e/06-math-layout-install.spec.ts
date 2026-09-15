@@ -117,10 +117,14 @@ async function auditLayout(page: import("@playwright/test").Page) {
       return true;
     };
     const hasApprovedScroller = (element: Element) => {
+      let current: Element = element;
       let ancestor = element.parentElement;
+      let fixedOutOfFlow = false;
       while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
+        if (getComputedStyle(current).position === "fixed") fixedOutOfFlow = true;
         const overflowX = getComputedStyle(ancestor).overflowX;
         if (["auto", "scroll", "hidden", "clip"].includes(overflowX)) {
+          if (fixedOutOfFlow) return false;
           const approved = ancestor.matches('[data-local-scroll], .math-formula--display, .ap-table-scroll, .ap-charts');
           const rect = ancestor.getBoundingClientRect();
           return approved
@@ -129,14 +133,27 @@ async function auditLayout(page: import("@playwright/test").Page) {
             && rect.left >= -1
             && rect.right <= viewportWidth + 1;
         }
+        current = ancestor;
         ancestor = ancestor.parentElement;
+      }
+      return false;
+    };
+    const isClippedByInBoundsSvgViewport = (element: Element) => {
+      if (!(element instanceof SVGElement)) return false;
+      let svg = element.parentElement?.closest("svg") ?? null;
+      while (svg) {
+        const overflowX = getComputedStyle(svg).overflowX;
+        const rect = svg.getBoundingClientRect();
+        const svgViewportFits = rect.left >= -1 && rect.right <= viewportWidth + 1;
+        if (overflowX !== "visible" && (svgViewportFits || hasApprovedScroller(svg))) return true;
+        svg = svg.parentElement?.closest("svg") ?? null;
       }
       return false;
     };
 
     const overflow: LayoutDefect[] = [];
-    for (const element of document.body.querySelectorAll("*:not(svg *)")) {
-      if (!isVisible(element) || element.closest('.katex-mathml')) continue;
+    for (const element of document.body.querySelectorAll("*")) {
+      if (!isVisible(element) || element.closest('.katex-mathml') || isClippedByInBoundsSvgViewport(element)) continue;
       const rect = element.getBoundingClientRect();
       if ((rect.left < -1 || rect.right > viewportWidth + 1) && !hasApprovedScroller(element)) {
         overflow.push({ selector: selectorFor(element), left: rect.left, right: rect.right, width: rect.width });
@@ -278,4 +295,49 @@ test("layout: spectral lines keeps a semantic desktop table and labelled mobile 
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(table).toHaveCSS("display", "table");
   await expect(table.locator("thead")).toBeVisible();
+});
+
+
+test("layout adversarial: detects visible SVG descendant escape", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await waitForApp(page, "/");
+  await page.evaluate(() => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.id = "adversarial-svg";
+    svg.setAttribute("width", "10");
+    svg.setAttribute("height", "10");
+    svg.style.cssText = "position:fixed;left:0;top:0;overflow:visible";
+    const rect = document.createElementNS(ns, "rect");
+    rect.id = "adversarial-svg-escape";
+    rect.setAttribute("x", "300");
+    rect.setAttribute("y", "0");
+    rect.setAttribute("width", "100");
+    rect.setAttribute("height", "10");
+    svg.append(rect);
+    document.body.append(svg);
+  });
+
+  const result = await auditLayout(page);
+  expect(result.overflow.map((defect) => defect.selector)).toContain("#adversarial-svg-escape");
+});
+
+test("layout adversarial: marked scroller cannot exempt fixed escape", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await waitForApp(page, "/");
+  await page.evaluate(() => {
+    const scroller = document.createElement("div");
+    scroller.dataset.localScroll = "true";
+    scroller.style.cssText = "position:fixed;left:0;top:20px;width:100px;height:40px;overflow-x:auto";
+    const wide = document.createElement("div");
+    wide.style.cssText = "width:500px;height:1px";
+    const fixed = document.createElement("div");
+    fixed.id = "adversarial-fixed-escape";
+    fixed.style.cssText = "position:fixed;left:280px;top:20px;width:100px;height:20px";
+    scroller.append(wide, fixed);
+    document.body.append(scroller);
+  });
+
+  const result = await auditLayout(page);
+  expect(result.overflow.map((defect) => defect.selector)).toContain("#adversarial-fixed-escape");
 });
