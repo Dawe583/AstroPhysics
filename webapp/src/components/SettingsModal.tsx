@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
@@ -13,7 +13,7 @@ import {
   Sparkle,
   type Icon,
 } from "@/lib/icons";
-import { springTap } from "@/lib/motion";
+import { transitionHover } from "@/lib/motion";
 
 const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
 
@@ -41,10 +41,23 @@ const ActionRow = ({
   </div>
 );
 
+export function getDepthOverlay(): boolean {
+  try {
+    return document.documentElement.dataset.showDepth === "true" || localStorage.getItem("nm-show-depth") === "1";
+  } catch { return document.documentElement.dataset.showDepth === "true"; }
+}
+
+export function setDepthOverlay(on: boolean) {
+  document.documentElement.dataset.showDepth = on ? "true" : "false";
+  try { localStorage.setItem("nm-show-depth", on ? "1" : "0"); } catch { /* ignore */ }
+}
+
 export function SettingsBody() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [showDepth, setShowDepth] = useState(false);
+  useEffect(() => { setShowDepth(getDepthOverlay()); }, []);
 
   const handleExport = () => {
     const blob = new Blob([exportState()], { type: "application/json" });
@@ -89,6 +102,22 @@ export function SettingsBody() {
             </div>
           </div>
           <NeuToggle checked={dark} onChange={() => toggleTheme()} label="Tmavý režim" />
+        </NeuCard>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
+          Debug design-systému
+        </div>
+        <NeuCard variant="inset-sm" className="flex items-center justify-between gap-4 px-5 py-4">
+          <div>
+            <div className="text-sm font-semibold text-[var(--nm-text)]">Hloubka vrstev (data-depth overlay)</div>
+            <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
+              Zvýrazní vrstvy L0–L4 barevným obrysem + štítkem. Slouží ke kontrole 3D hloubky.
+            </div>
+          </div>
+          <NeuToggle checked={showDepth} onChange={(v) => { setShowDepth(v); setDepthOverlay(v); }} label="Depth overlay" />
         </NeuCard>
       </section>
 
@@ -182,17 +211,17 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(44,52,64,0.3)] p-4 backdrop-blur-md"
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          data-depth="scrim" style={{ zIndex: "var(--z-sheet)" }} className="fixed inset-0 flex items-center justify-center bg-[rgba(44,52,64,0.3)] p-4 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
             initial={{ y: 20, opacity: 0, scale: 0.97 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 20, opacity: 0, scale: 0.97 }}
-            transition={springTap}
+            transition={transitionHover}
             onClick={(e) => e.stopPropagation()}
-            className="nm-raised-lg max-h-[85vh] w-[92vw] max-w-xl overflow-y-auto p-8"
+            data-depth={4} className="nm-raised-lg max-h-[85vh] w-[92vw] max-w-xl overflow-y-auto p-8"
           >
             <div className="mb-6 flex items-center justify-between gap-4">
               <h2 className="display text-2xl font-bold nm-gradient-text">Nastavení</h2>

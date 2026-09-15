@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
+import { transitionOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuTabItem {
@@ -28,7 +29,7 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Z√°lo≈
     }
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
+    <div role="tablist" aria-label={ariaLabel} data-depth={0} className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === active;
         const Icon = t.icon;
@@ -36,11 +37,12 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Z√°lo≈
           <button
             key={t.id} id={`neu-tab-${t.id}`} role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)} onKeyDown={(e) => onKey(e, i)}
-            className="nm-tab relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-medium"
+            data-depth={selected ? 2 : undefined}
+            className="nm-tab relative flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-medium"
           >
-            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light)" }} transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
+            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "var(--shadow-l1-sm)" }} transition={transitionOpen} />}
             <span className="relative flex items-center gap-1.5">
-              {Icon && <Icon size={15} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
+              {Icon && <Icon size={17} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
               {t.label}
               {typeof t.count === "number" && (
                 <span className="tnum mono rounded-full bg-[var(--nm-accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--nm-accent)]">{t.count}</span>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { fade200 } from "@/lib/motion";
 import {
   FolderIcon,
   MagnifyingGlass,
@@ -153,6 +154,7 @@ export default function ProjectsPage() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
+                  transition={fade200}
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-4 p-6">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -255,6 +257,7 @@ export default function ProjectsPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
+              transition={fade200}
               onClick={() => window.alert("Nový projekt — již brzy")}
               className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-teal-400 hover:text-teal-600"
             >

@@ -23,6 +23,7 @@ export {
   Crosshair,
   CrosshairIcon,
   Database,
+  DotsThree,
   DownloadSimple,
   Eye,
   Flag,

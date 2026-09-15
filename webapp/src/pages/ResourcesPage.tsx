@@ -25,6 +25,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import type { Resource } from "@/lib/types";
+import { easeOutExpo, fade200 } from "@/lib/motion";
 
 type KindFilter = "all" | Resource["kind"];
 type BadgeTone = "neutral" | "indigo" | "green" | "blue" | "orange" | "red";
@@ -168,7 +169,7 @@ export default function ResourcesPage() {
                   initial={{ y: 14, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.2, ease: easeOutExpo }}
                 >
                   <NeuCard
                     variant="raised"
@@ -232,7 +233,7 @@ export default function ResourcesPage() {
           <span className="font-semibold text-[var(--nm-text)]">
             Přidat nový zdroj
           </span>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} className="flex items-center">
+          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={fade200} className="flex items-center">
             <CaretDown className="size-4 text-[var(--nm-muted)]" weight="light" />
           </motion.span>
         </button>
@@ -242,7 +243,7 @@ export default function ResourcesPage() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.2, ease: easeOutExpo }}
               className="overflow-hidden"
             >
               <div className="p-5 pt-0 flex flex-col gap-3">

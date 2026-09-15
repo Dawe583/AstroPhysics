@@ -24,8 +24,9 @@ export function NeuTooltip({ content, children, className, side = "top" }: NeuTo
           <motion.span
             id={id} role="tooltip"
             initial={{ opacity: 0, y: side === "top" ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className={cn("nm-tooltip absolute left-1/2 z-[80] -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
+            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            data-depth={4}
+            className={cn("nm-tooltip absolute left-1/2 z-[var(--z-tooltip)] -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
           >
             {content}
           </motion.span>

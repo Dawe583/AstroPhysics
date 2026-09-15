@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { fade200 } from "@/lib/motion";
 import {
   NotePencilIcon,
   MagnifyingGlass,
@@ -234,6 +235,7 @@ export default function ResearchPage() {
                   initial={{ y: 14, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ scale: 0.95, opacity: 0 }}
+                  transition={fade200}
                 >
                   <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
                     <div className="flex items-center">

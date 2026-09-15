@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { itemVariants, listVariants, springTap } from "@/lib/motion";
+import { itemVariants, springTap, useStagger } from "@/lib/motion";
 import { CheckCircle } from "@/lib/icons";
 
 interface StudyHeatmapProps {
@@ -19,10 +19,11 @@ const statusLabels: Record<StudyHeatmapProps["weeks"][number]["status"], string>
 };
 
 export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
+  const stagger = useStagger();
   return (
     <motion.div
       className="grid grid-cols-6 gap-2"
-      variants={listVariants}
+      variants={stagger}
       initial="hidden"
       animate="show"
     >

@@ -1,4 +1,5 @@
-import { Bell, MagnifyingGlass, Planet } from "@/lib/icons";
+import { useEffect, useRef, useState } from "react";
+import { Bell, DotsThree, MagnifyingGlass, Planet } from "@/lib/icons";
 import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
 
 export function pageTitleFromPath(path: string): string {
@@ -21,34 +22,97 @@ export function pageTitleFromPath(path: string): string {
 
 interface TopbarProps { title: string; }
 
+function openPalette() {
+  window.dispatchEvent(new CustomEvent("open-command-palette"));
+}
+
 export default function Topbar({ title }: TopbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Zavri overflow menu klikem mimo / Esc
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className="nm-glass sticky top-0 z-30 border-b border-[rgba(154,166,190,0.25)]">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 lg:py-4">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <header data-depth={3} style={{ zIndex: "var(--z-topbar)" }} className="nm-glass sticky top-0 border-b border-[rgba(154,166,190,0.25)]">
+      {/* Jeden nowrap radek — nikdy 2 radky. Mobil: logo + hledat + avatar.
+          Notifikace + motiv jsou na mobilu v overflow menu, od sm primo v liste. */}
+      <div className="ap-topbar-row px-4 py-2.5 sm:px-6 lg:px-10 lg:py-3">
+        <div className="ap-truncate flex min-w-0 items-center gap-2.5">
           <span className="nm-glow-card flex h-9 w-9 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
             <Planet size={20} weight="bold" className="text-[var(--nm-accent)]" />
           </span>
-          <span className="display truncate text-lg font-bold leading-none">AstroPhysics</span>
-          <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] sm:block">study lab</span>
+          <span className="ap-truncate display text-lg font-bold leading-none">AstroPhysics</span>
+          <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] md:block">study lab</span>
         </div>
-        <div className="display hidden text-sm font-semibold text-[var(--nm-muted)] lg:block" role="status" aria-live="polite">{title}</div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="display hidden shrink-0 text-sm font-semibold text-[var(--nm-muted)] lg:block" role="status" aria-live="polite">{title}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
           <NeuTooltip content="Hledat (Ctrl+K)">
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))} title="Hledat" aria-label="Hledat" className="nm-btn p-2.5">
+            <button type="button" onClick={openPalette} title="Hledat" aria-label="Hledat" className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
               <MagnifyingGlass size={17} aria-hidden="true" />
             </button>
           </NeuTooltip>
-          <NeuTooltip content="Notifikace">
-            <button type="button" title="Notifikace" aria-label="Notifikace" className="nm-btn relative p-2.5">
-              <Bell size={17} aria-hidden="true" />
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
-            </button>
-          </NeuTooltip>
-          <ThemeToggle />
-          <div className="flex items-center gap-2 pl-1">
+          {/* Desktop: notifikace + motiv primo */}
+          <span className="hidden shrink-0 items-center gap-2 sm:contents">
+            <NeuTooltip content="Notifikace">
+              <button type="button" title="Notifikace" aria-label="Notifikace" className="nm-btn relative min-h-[44px] min-w-[44px] p-2.5">
+                <Bell size={17} aria-hidden="true" />
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
+              </button>
+            </NeuTooltip>
+            <ThemeToggle />
+          </span>
+          <span className="flex shrink-0 items-center gap-2 pl-1">
             <NeuAvatar name="Dawe Ervine" size="md" online />
             <span className="hidden text-sm font-semibold sm:block">Dawe</span>
+          </span>
+          {/* Mobil: overflow menu pro notifikace + motiv */}
+          <div ref={menuRef} className="relative shrink-0 sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Další akce"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="nm-btn min-h-[44px] min-w-[44px] p-2.5"
+            >
+              <DotsThree size={18} weight="bold" aria-hidden="true" />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label="Další akce"
+                className="nm-raised absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
+              >
+                <button
+                  type="button" role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
+                >
+                  <Bell size={17} aria-hidden="true" />
+                  Notifikace
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
+                </button>
+                <div role="menuitem" className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
+                  <ThemeToggle />
+                  Motiv
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

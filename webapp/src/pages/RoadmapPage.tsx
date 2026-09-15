@@ -8,7 +8,7 @@ import {
   GraduationCapIcon,
   RocketLaunch,
 } from "@/lib/icons";
-import { fadeUp } from "@/lib/motion";
+import { easeOutExpo, fadeUp, springTap } from "@/lib/motion";
 import {
   RadarChart,
   Radar,
@@ -35,6 +35,11 @@ export default function RoadmapPage() {
   const remainingWeeks = weeks.filter((w) => w.status !== "done").length;
   const activeProjects = projects.filter((p) => p.status === "active").length;
   const nextStage = roadmap.find((s) => !s.done);
+  // Stagger povolen jen >= 1024 px a bez reduced-motion (kap. 5.1).
+  const allowStagger =
+    typeof window !== "undefined" &&
+    window.matchMedia("(min-width: 1024px)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const weekWeight = (id: number): number => {
     const w = weeks.find((x) => x.id === id);
@@ -127,14 +132,14 @@ export default function RoadmapPage() {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.45, delay: idx * 0.05 }}
+            transition={{ duration: 0.3, ease: easeOutExpo, delay: allowStagger ? idx * 0.05 : 0 }}
           >
             <motion.div
               className="nm-raised-sm absolute left-0 top-6 z-10 flex size-12 items-center justify-center rounded-full"
               initial={{ scale: 0 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ type: "spring", stiffness: 300, damping: 16, delay: idx * 0.05 }}
+              transition={{ ...springTap, delay: allowStagger ? idx * 0.05 : 0 }}
             >
               {stage.done ? (
                 <CheckCircle
@@ -192,7 +197,7 @@ export default function RoadmapPage() {
           sub="Konkrétní kroky a přehled pokroku podle fyzikálních oblastí"
           icon={Planet}
         />
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="ap-charts grid gap-6 md:grid-cols-2">
           <NeuCard variant="raised" className="p-6">
             <div className="mb-4 flex items-center gap-2.5">
               <div className="nm-raised-sm flex size-10 items-center justify-center rounded-xl">

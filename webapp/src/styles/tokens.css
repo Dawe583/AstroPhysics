@@ -1,0 +1,217 @@
+/* ============================================================
+   DESIGN-SYSTEM v2 — tokens.css — JEDINY ZDROJ PRAVDY
+   Slucuje puvodni :root z index.css + neumorphism.css.
+   Vsechny komponenty smi pouzivat JEN tyto tokeny.
+   Hloubka: 5 vrstev L0-L4 pres [data-depth] + .depth-0..4.
+   ============================================================ */
+
+:root {
+  /* ---- Barvy: povrch / text (light) ---- */
+  --nm-bg: #e8ebf2;
+  --nm-surface: #eef1f7;
+  --nm-surface-2: #e2e7f1;
+  --nm-text: #2c3040;
+  --nm-muted: #61677c; /* AA 4.71:1 na --nm-bg (mereno 15.9.2026, drive #7b8194 = 3.25:1) */
+
+  /* ---- Neumorfni stiny (light: sede + bily protistin) ---- */
+  --nm-shadow-dark: rgba(163, 177, 198, 0.6);
+  --nm-shadow-light: rgba(255, 255, 255, 0.9);
+  --nm-dark: rgba(154, 166, 190, 0.55);
+  --nm-light: rgba(255, 255, 255, 0.95);
+
+  /* ---- Akcenty / semantika ---- */
+  --nm-accent: #0a7776; /* AA: 4.74:1 na surface + 5.37:1 pro bily text (mereno 15.9.2026, drive #0ea5a4 = 2.68:1) */
+  --nm-accent-2: #0d9488;
+  --nm-accent-strong: #0d9488;
+  --nm-accent-soft: rgba(14, 165, 164, 0.12);
+  --nm-blue: #3b82f6;
+  --nm-green: #10b981;
+  --nm-orange: #f59e0b;
+  --nm-red: #ef4444;
+  --nm-violet: #8b5cf6;
+  --nm-ring: rgba(14, 165, 164, 0.45);
+
+  /* ---- Glass / glow ---- */
+  --nm-glass: rgba(255, 255, 255, 0.55);
+  --nm-glass-border: rgba(255, 255, 255, 0.65);
+  --nm-glow: 0 0 18px rgba(14, 165, 164, 0.35);
+  --nm-glow-soft: 0 0 18px rgba(14, 165, 164, 0.28);
+  --nm-scrim: rgba(15, 20, 32, 0.35);
+
+  /* ---- Stiny hloubky (L1/L2/L3/L4) — zadne nahodne stiny mimo tokeny ---- */
+  --shadow-l1: 6px 6px 12px var(--nm-dark), -6px -6px 12px var(--nm-light);
+  --shadow-l1-sm: 4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light);
+  --shadow-l2: 6px 6px 12px var(--nm-dark), -6px -6px 12px var(--nm-light), 0 0 18px rgba(14, 165, 164, 0.35);
+  --shadow-l3: 0 8px 24px rgba(44, 48, 64, 0.16);
+  --shadow-l4: 14px 14px 30px var(--nm-dark), -10px -10px 24px var(--nm-light);
+  --shadow-inset: inset 6px 6px 12px var(--nm-dark), inset -6px -6px 12px var(--nm-light);
+  --shadow-inset-sm: inset 3px 3px 6px var(--nm-dark), inset -3px -3px 6px var(--nm-light);
+  --shadow-input: inset 4px 4px 9px var(--nm-dark), inset -4px -4px 9px var(--nm-light);
+
+  /* ---- Radiusy (zamknute: 12 / 16 / 20 / 999) ---- */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-full: 999px;
+
+  /* ---- Spacing (zamknuty: 4 / 8 / 12 / 16 / 24 / 32) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ---- Typografie ---- */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-32: 32px;
+
+  /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo) ---- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1); /* alias pro zpetnou kompatibilitu */
+  --dur-150: 150ms;
+  --dur-200: 200ms;
+  --dur-300: 300ms;
+
+  /* ---- Z-index kontrakt (pevne) ---- */
+  --z-starfield: 0;
+  --z-content: 10;
+  --z-topbar: 30;
+  --z-dock: 40;
+  --z-sheet: 50;
+  --z-palette: 60;
+  --z-toast: 70;
+  --z-tooltip: 65;
+  --z-modal: 90;
+  --z-skip: 100;
+  --page-max: 1400px;
+
+  /* ---- Safe-area + dock ---- */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --dock-h: 76px;
+
+  /* ---- Glass blur (L3 = 12px, nikdy 18px) ---- */
+  --glass-blur: 12px;
+  --glass-sat: 1.1;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --nm-bg: #0f1420;
+  --nm-surface: #171e2e;
+  --nm-surface-2: #1f2940;
+  --nm-text: #e6ebf5;
+  --nm-muted: #8b96b0;
+  --nm-shadow-dark: rgba(0, 0, 0, 0.55);
+  --nm-shadow-light: rgba(255, 255, 255, 0.07);
+  --nm-dark: rgba(0, 0, 0, 0.5);
+  --nm-light: rgba(255, 255, 255, 0.08);
+  --nm-accent: #2dd4bf;
+  --nm-accent-2: #2dd4bf;
+  --nm-accent-strong: #5eead4;
+  --nm-accent-soft: rgba(45, 212, 191, 0.14);
+  --nm-ring: rgba(45, 212, 191, 0.55);
+  --nm-glass: rgba(23, 30, 46, 0.6);
+  --nm-glass-border: rgba(255, 255, 255, 0.1);
+  --nm-glow: 0 0 18px rgba(45, 212, 191, 0.35);
+  --nm-glow-soft: 0 0 18px rgba(45, 212, 191, 0.3);
+  --nm-scrim: rgba(0, 0, 0, 0.55);
+  --shadow-l1: 6px 6px 12px rgba(0, 0, 0, 0.5), -6px -6px 12px rgba(255, 255, 255, 0.06);
+  --shadow-l1-sm: 4px 4px 9px rgba(0, 0, 0, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.06);
+  --shadow-l2: 6px 6px 12px rgba(0, 0, 0, 0.5), 0 0 18px rgba(45, 212, 191, 0.35);
+  --shadow-l3: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-l4: 14px 14px 30px rgba(0, 0, 0, 0.55), -10px -10px 24px rgba(255, 255, 255, 0.05);
+  --shadow-inset: inset 6px 6px 12px rgba(0, 0, 0, 0.5), inset -6px -6px 12px rgba(255, 255, 255, 0.06);
+  --shadow-inset-sm: inset 3px 3px 6px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.06);
+  --shadow-input: inset 4px 4px 9px rgba(0, 0, 0, 0.5), inset -4px -4px 9px rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+/* ============================================================
+   5 VRSTEV HLOUBKY L0-L4 — stin + blur + prekryv + pohyb,
+   NIKDY barvou. Plati pro light i dark.
+   L0 pozadi · L1 karty · L2 aktivni+glow · L3 topbar/dock/sheet
+   (glass blur 12px) · L4 modal + scrim
+   ============================================================ */
+
+.depth-0, [data-depth="0"] {
+  background: var(--nm-bg);
+  box-shadow: none;
+}
+
+.depth-1, [data-depth="1"] {
+  background: var(--nm-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-l1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+[data-theme="dark"] .depth-1, [data-theme="dark"] [data-depth="1"] {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.depth-2, [data-depth="2"] {
+  background: var(--nm-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-l2);
+  border: 1px solid var(--nm-ring);
+  transform: translateY(-1px);
+}
+
+.depth-3, [data-depth="3"] {
+  background: var(--nm-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--nm-glass-border);
+  box-shadow: var(--shadow-l3);
+}
+
+.depth-4, [data-depth="4"] {
+  background: var(--nm-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-l4);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+[data-theme="dark"] .depth-4, [data-theme="dark"] [data-depth="4"] {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Scrim pro L4 (modal / sheet) */
+.depth-scrim, [data-depth="scrim"] {
+  background: var(--nm-scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ============================================================
+   DEBUG OVERLAY — prepinac v Nastaveni zapisuje
+   document.documentElement.dataset.showDepth = "true".
+   Kazda vrstva dostane barevny obrys + stitek.
+   ============================================================ */
+[data-show-depth="true"] [data-depth="0"] { outline: 2px dashed #64748b; outline-offset: 2px; }
+[data-show-depth="true"] [data-depth="1"] { outline: 2px solid #3b82f6; outline-offset: 2px; }
+[data-show-depth="true"] [data-depth="2"] { outline: 2px solid #0ea5a4; outline-offset: 2px; }
+[data-show-depth="true"] [data-depth="3"] { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+[data-show-depth="true"] [data-depth="4"] { outline: 2px solid #f59e0b; outline-offset: 2px; }
+[data-show-depth="true"] [data-depth="scrim"] { outline: 2px dashed #ef4444; outline-offset: -2px; }
+[data-show-depth="true"] [data-depth]::after {
+  content: "L" attr(data-depth);
+  position: absolute;
+  top: 2px; right: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 700;
+  background: rgba(0, 0, 0, 0.65); color: #fff;
+  border-radius: 6px; padding: 1px 5px;
+  pointer-events: none; z-index: 5;
+}
+[data-show-depth="true"] [data-depth] { position: relative; }

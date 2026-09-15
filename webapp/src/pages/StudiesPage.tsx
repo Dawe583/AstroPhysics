@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { fade200 } from "@/lib/motion";
 import {
   GraduationCapIcon,
   PlayCircle,
@@ -82,7 +83,7 @@ export default function StudiesPage() {
         className="mb-6"
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <NeuCard variant="raised-sm" className="p-5">
           <div className="tnum mono text-3xl font-bold text-emerald-600">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
@@ -143,6 +144,7 @@ export default function StudiesPage() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
+                  transition={fade200}
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-3 p-6">
                     <div className="flex items-start gap-3">

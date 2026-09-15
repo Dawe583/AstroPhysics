@@ -198,7 +198,7 @@ export default function LadderPage() {
           Přepínač H₀ výše mění 5. příčku. Rozdíl {fmt(SHOES_H0 - PLANCK_H0, 2)} km/s/Mpc je {fmt(tensionPct, 1)} % —
           v tom žije celá Hubble tension.
         </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { l: "H₀ (Planck)", v: `${PLANCK_H0} ± 0,54` },
             { l: "H₀ (SH0ES)", v: `${SHOES_H0} ± 1,04` },

@@ -26,7 +26,7 @@ function BlackbodyChartInner() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {temps.map((t, i) => (
           <NumField key={i} label={`Teplota ${i + 1}`} unit="K" value={t}
             onChange={[setT1, setT2, setT3][i]} min={0} />

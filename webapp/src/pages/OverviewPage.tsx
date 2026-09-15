@@ -108,7 +108,7 @@ export default function OverviewPage() {
       </motion.div>
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1}>
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Dokončené týdny"
             value={`${doneWeeks}/12`}
@@ -151,7 +151,7 @@ export default function OverviewPage() {
       </motion.div>
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3}>
-        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        <div className="ap-charts mt-8 grid gap-6 lg:grid-cols-3">
           <NeuCard variant="raised" className="p-6 lg:col-span-2">
             <h3 className="mb-1 font-semibold text-[var(--nm-text)]">
               Týdenní pokrok
@@ -236,7 +236,7 @@ export default function OverviewPage() {
 
           <NeuCard variant="raised" className="p-6">
             <h3 className="mb-4 font-semibold text-[var(--nm-text)]">Rychlé akce</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => window.alert("Export dat najdeš v Nastavení")}
