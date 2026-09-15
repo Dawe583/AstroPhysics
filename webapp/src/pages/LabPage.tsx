@@ -32,7 +32,7 @@ const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
 export default function LabPage() {
   const [tab, setTab] = useState<Tab>("kalkulacky");
   return (
-    <div className="flex flex-col gap-5">
+    <div className="page-stack">
       <SectionHeader
         title="Laboratoř"
         sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
@@ -61,7 +61,7 @@ export default function LabPage() {
         <NeuCard className="p-5"><UnitConverter /></NeuCard>
       )}
       {tab === "kalkulacky" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <KeplerCalc />
           <EscapeCalc />
           <RedshiftCalc />
@@ -72,12 +72,12 @@ export default function LabPage() {
         </div>
       )}
       {tab === "workbench" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <WorkbenchCalcs />
         </div>
       )}
       {tab === "pozorovani" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <NightPlannerPanel />
           <EphemerisPanel />
           <SatellitePanel />
@@ -85,7 +85,7 @@ export default function LabPage() {
         </div>
       )}
       {tab === "analyza" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <SpectralLinesPanel />
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><LightcurveLab /></Suspense>
         </div>

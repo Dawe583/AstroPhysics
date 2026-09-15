@@ -107,14 +107,14 @@ export default function Shell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen min-w-0">
       <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
       <Topbar title={pageTitle} />
       <FloatingNavDesktop />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
       <MenuSheet open={menuOpen} onClose={closeMenu} />
-      <main id="main-content" tabIndex={-1} className="relative pb-[var(--dock-h,96px)] pl-5 pt-2 sm:pl-6 lg:pb-10 lg:pl-24" style={{ zIndex: "var(--z-content)" }}>
-        <motion.div key={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-6 pb-[var(--dock-h,96px)] pt-2 sm:px-8 lg:pb-10 lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
+        <motion.div key={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]">
           <Outlet />
         </motion.div>
       </main>
