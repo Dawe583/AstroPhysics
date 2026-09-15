@@ -1,0 +1,5 @@
+{
+  "defaultProvider": "tokenharbor",
+  "defaultModel": "deepseek-v4.1-flash:free",
+  "defaultThinkingLevel": "low"
+}
