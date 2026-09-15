@@ -11,6 +11,7 @@ import "@fontsource/sora/latin-ext-700.css";
 import "@fontsource/jetbrains-mono/latin-ext-400.css";
 import "@fontsource/jetbrains-mono/latin-ext-600.css";
 import "@fontsource/jetbrains-mono/latin-ext-700.css";
+import "katex/dist/katex.min.css";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(

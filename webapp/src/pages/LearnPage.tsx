@@ -5,7 +5,7 @@ import {
   ArrowClockwise, CheckCircle,
 } from "@/lib/icons";
 import {
-  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal,
+  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal, MathFormula,
 } from "@/components/ui";
 import { GLOSSARY_TERMS } from "@/lib/learn/glossary";
 import { QUIZ_CARDS, quizTopics, type QuizCard, type QuizCardKind } from "@/lib/learn/quizbank";
@@ -134,9 +134,7 @@ function QuizTab() {
                 {current.back}
               </p>
               {current.equation && (
-                <p className="tnum mt-2 rounded-xl bg-black/[0.04] px-4 py-2.5 text-center text-[15px] dark:bg-white/[0.06]">
-                  {current.equation}
-                </p>
+                <MathFormula tex={current.equation} display className="mt-2 text-[15px]" label={`Rovnice: ${current.front}`} />
               )}
               <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {GRADES.map((g) => (

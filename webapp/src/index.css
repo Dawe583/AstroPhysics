@@ -74,6 +74,35 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   height: 1px; border: 0;
   background: linear-gradient(90deg, transparent, var(--nm-dark), transparent);
 }
+
+/* Local accessible math rendering */
+.math-formula {
+  max-width: 100%;
+  min-width: 0;
+}
+.math-formula--inline {
+  display: inline;
+}
+.math-formula--display {
+  display: block;
+  padding: var(--sp-3) var(--sp-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--nm-text) 4%, transparent);
+  -webkit-overflow-scrolling: touch;
+}
+.math-formula--display > .katex-display {
+  margin: 0;
+}
+.math-formula--display .katex {
+  min-width: max-content;
+}
+.math-formula-fallback {
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Layout kontrakt: main rezerva pro dock */
 main { padding-bottom: calc(var(--dock-h) + var(--sp-6)); }
 @media (max-width: 640px) {
