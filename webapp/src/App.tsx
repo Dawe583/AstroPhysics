@@ -18,6 +18,7 @@ const LabPage = lazy(() => import("@/pages/LabPage"));
 const VizPage = lazy(() => import("@/pages/VizPage"));
 const LadderPage = lazy(() => import("@/pages/LadderPage"));
 const LearnPage = lazy(() => import("@/pages/LearnPage"));
+const InstallPage = lazy(() => import("@/pages/InstallPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 initStore();
@@ -52,6 +53,7 @@ export default function App() {
               <Route path="viz" element={<VizPage />} />
               <Route path="ladder" element={<LadderPage />} />
               <Route path="learn" element={<LearnPage />} />
+              <Route path="install" element={<InstallPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

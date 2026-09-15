@@ -5,7 +5,7 @@ import type { IconType } from "@/lib/icons";
 import {
   ChartBar, BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon,
+  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple,
 } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -30,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/ladder", label: "Žebříček", icon: ListChecks },
   { to: "/learn", label: "Učení", icon: GraduationCapIcon },
   { to: "/settings", label: "Nastavení", icon: GearIcon },
+  { to: "/install", label: "Instalace", icon: DownloadSimple },
 ];
 
 function navCls(active: boolean) {
