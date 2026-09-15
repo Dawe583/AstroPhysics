@@ -30,7 +30,7 @@ export function KeplerCalc() {
     } catch (e) { return { ok: false as const, text: e instanceof Error ? e.message : "Chyba" }; }
   }, [aAu, mMsun, periodD]);
   return (
-    <CalcCard title="Keplerův 3. zákon + orbitální rychlost" formula="T = 2π √(a³/GM),  v = √(GM/r)"
+    <CalcCard title="Keplerův 3. zákon + orbitální rychlost" formula={"T = 2\\pi\\sqrt{\\frac{a^3}{GM}},\\quad v = \\sqrt{\\frac{GM}{r}}"}
       explanation="Zadej velkou poloosu v AU a hmotnost středu v M☉. Druhý řádek počítá poloosu z periody (dny) — vhodné pro exoplanety i dvojhvězdy. Vše v SI, převod AU→m a M☉→kg probíhá uvnitř."
       resultText={res.text} noteText={`a=${aAu} AU, M=${mMsun} M☉, T_in=${periodD} d`}>
       <NumField label="Velká poloosa a" unit="AU" value={aAu} onChange={setAAu} min={0} />
@@ -50,7 +50,7 @@ export function EscapeCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [m, r]);
   return (
-    <CalcCard title="Úniková rychlost" formula="v_esc = √(2GM/R)"
+    <CalcCard title="Úniková rychlost" formula={"v_{\\mathrm{esc}} = \\sqrt{\\frac{2GM}{R}}"}
       explanation="Zadej hmotnost v M☉ a poloměr v R☉. Pro Zemi (3,0e-6 M☉; 0,00916 R☉) vyjde ≈ 11,2 km/s."
       resultText={res} noteText={`M=${m} M☉, R=${r} R☉`}>
       <NumField label="Hmotnost M" unit="M☉" value={m} onChange={setM} min={0} />
@@ -74,7 +74,7 @@ export function RedshiftCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [z, h0]);
   return (
-    <CalcCard title="Rudý posuv ↔ vzdálenost" formula="d = c·z/H₀  (malé z) ·  D_C = c/H₀ ∫₀^z dz′/E(z′) ·  D_L = (1+z)·D_C"
+    <CalcCard title="Rudý posuv ↔ vzdálenost" formula={"d = \\frac{cz}{H_0}\\;\\text{(male }z\\text{)},\\quad D_C = \\frac{c}{H_0}\\int_0^z\\frac{dz\\prime}{E(z\\prime)},\\quad D_L = (1+z)D_C"}
       explanation="Lineární Hubbleův zákon platí do z ≪ 1. Pro větší z použij numerickou ΛCDM integraci (Ωm = 0,315, ΩΛ = 0,685, lichoběžníky N=1000). H₀ nastavitelná 60–80 km/s/Mpc."
       resultText={res} noteText={`z=${z}, H0=${h0}`}>
       <NumField label="Rudý posuv z" value={z} onChange={setZ} min={0} step="0.001" />
@@ -96,7 +96,7 @@ export function DistModCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [dpc, mu]);
   return (
-    <CalcCard title="Modul vzdálenosti" formula="μ = m − M = 5·log₁₀(d_pc) − 5"
+    <CalcCard title="Modul vzdálenosti" formula={"\\mu = m - M = 5\\log_{10}(d_{\\mathrm{pc}}) - 5"}
       explanation="Vzdálenost zadávej v parsecích. Ukázka navíc přepočte zdánlivou magnitudu hvězdy s M = −4,5 a absolutní magnitudu objektu s m = 10 v téže vzdálenosti."
       resultText={res} noteText={`d=${dpc} pc, μ_in=${mu} mag`}>
       <NumField label="Vzdálenost d" unit="pc" value={dpc} onChange={setDpc} min={0} />
@@ -114,7 +114,7 @@ export function EddingtonCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [m]);
   return (
-    <CalcCard title="Eddingtonova limita" formula="L_edd ≈ 1,26×10³¹ · (M/M☉) W"
+    <CalcCard title="Eddingtonova limita" formula={"L_{\\mathrm{Edd}} \\approx 1{,}26\\times10^{31}\\left(\\frac{M}{M_\\odot}\\right)\\,\\mathrm{W}"}
       explanation="Rovnováha zářivého tlaku (thomsonův rozptyl na elektronech) a gravitace pro čistý vodík. Nad limitou hvězda odfukuje obálku — důležité pro hmotné hvězdy a akreci na kompaktní objekty."
       resultText={res} noteText={`M=${m} M☉`}>
       <NumField label="Hmotnost M" unit="M☉" value={m} onChange={setM} min={0} />
@@ -134,7 +134,7 @@ export function RocheCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [r, rhop, rhos]);
   return (
-    <CalcCard title="Rocheova mez" formula="d = R_p · (2ρ_p/ρ_s)^⅓  (tuhá) ·  ×2,44/1,26 (tekutá)"
+    <CalcCard title="Rocheova mez" formula={"d = R_p\\left(\\frac{2\\rho_p}{\\rho_s}\\right)^{1/3}\\;\\text{(tuha)},\\quad d_{\\mathrm{tekuta}} = d\\,\\frac{2{,}44}{1{,}26}"}
       explanation="Vzdálenost, uvnitř níž slapové síly roztrhají měsíc/družici. Poloměr primáru v R☉, hustoty v kg/m³. Předvolba Slunce–Země."
       resultText={res} noteText={`R=${r} R☉, ρp=${rhop}, ρs=${rhos} kg/m³`}>
       <NumField label="Poloměr primáru" unit="R☉" value={r} onChange={setR} min={0} />
@@ -153,7 +153,7 @@ export function WienCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [t]);
   return (
-    <CalcCard title="Wien + Stefan–Boltzmann" formula="λ_max = b/T ·  F = σT⁴"
+    <CalcCard title="Wien + Stefan–Boltzmann" formula={"\\lambda_{\\max} = \\frac{b}{T},\\quad F = \\sigma T^4"}
       explanation="Rychlý odhad barvy hvězdy (Wien) a vyzařovaného toku z jednotky plochy (Stefan–Boltzmann). Slunce 5778 K → ~500 nm."
       resultText={res} noteText={`T=${t} K`}>
       <NumField label="Teplota T" unit="K" value={t} onChange={setT} min={0} />

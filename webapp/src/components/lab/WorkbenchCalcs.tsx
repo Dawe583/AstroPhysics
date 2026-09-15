@@ -50,7 +50,7 @@ export function BlackHoleCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM]);
   return (
-    <CalcCard title="Černá díra — termostat" formula="r_s = 2GM/c² · T_H = ħc³/(8πGMkB) · S ∝ M² · t_evap ∝ M³"
+    <CalcCard title="Černá díra — termostat" formula={"r_s = \\frac{2GM}{c^2},\\quad T_H = \\frac{\\hbar c^3}{8\\pi GMk_B},\\quad S \\propto M^2,\\quad t_{\\mathrm{evap}} \\propto M^3"}
       explanation="Hmotnost zadej jako log₁₀(M/M☉); Hawkingova teplota klesá s hmotností, entropie roste s kvadrátem."
       resultText={res} noteText={`logM=${logM}`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} min={-2} step="0.1" />
@@ -76,7 +76,7 @@ export function NeutronStarCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, rKm]);
   return (
-    <CalcCard title="Neutronová hvězda — test stlačení" formula="kompaktnost r_s/R · ⟨ρ⟩ = 3M/4πR³ · pF = ħ(3π²ρ/mp)^⅓"
+    <CalcCard title="Neutronová hvězda — test stlačení" formula={"\\mathrm{kompaktnost}=\\frac{r_s}{R},\\quad \\langle\\rho\\rangle = \\frac{3M}{4\\pi R^3},\\quad p_F = \\hbar\\left(\\frac{3\\pi^2\\rho}{m_p}\\right)^{1/3}"}
       explanation="Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop 2,3 M☉ rozhodnou verdikt."
       resultText={res} noteText={`logM=${logM}, R=${rKm} km`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} step="0.01" />
@@ -102,7 +102,7 @@ export function AgnCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, lam]);
   return (
-    <CalcCard title="AGN — Eddingtonův rozpočet" formula="L_Edd = 4πGM·mp·c/σT · t_Sal = 450 Myr·η/λ · η(a*) = 1−E_ISCO"
+    <CalcCard title="AGN — Eddingtonův rozpočet" formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_pc}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = 450\\,\\mathrm{Myr}\\,\\frac{\\eta}{\\lambda},\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
       explanation="Akrece na supermasivní díru má strop v Eddingtonově limitě; spin určuje účinnost přeměny hmoty na světlo."
       resultText={res} noteText={`logM=${logM}, λ=${lam}`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} step="0.1" />
@@ -127,7 +127,7 @@ export function CosmoLcdmCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [z]);
   return (
-    <CalcCard title="Kosmologie — ploché ΛCDM" formula="t₀ = ∫₀¹ da/(a·H(a)) · a = 1/(1+z) · α = 4GM/(c²b)"
+    <CalcCard title="Kosmologie — ploché ΛCDM" formula={"t_0 = \\int_0^1\\frac{da}{aH(a)},\\quad a = \\frac{1}{1+z},\\quad \\alpha = \\frac{4GM}{c^2b}"}
       explanation="Planck parametry H₀=67,36 a Ωm=0,3153; kvadratura spočte věk vesmíru při daném rudém posuvu."
       resultText={res} noteText={`z=${z}`}>
       <NumField label="Rudý posuv z" value={z} onChange={setZ} min={0} step="0.01" />
@@ -153,7 +153,7 @@ export function GwCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [m1, m2, f]);
   return (
-    <CalcCard title="Gravitační vlny — chirp a strain" formula="ℳ = (m₁m₂)^⅗/(m₁+m₂)^⅕ · τ ∝ a⁴/(m²μ) · h ∝ ℳ^⅚f^⅔/D"
+    <CalcCard title="Gravitační vlny — chirp a strain" formula={"\\mathcal{M} = \\frac{(m_1m_2)^{3/5}}{(m_1+m_2)^{1/5}},\\quad \\tau \\propto \\frac{a^4}{m^2\\mu},\\quad h \\propto \\frac{\\mathcal{M}^{5/6}f^{2/3}}{D}"}
       explanation="Dvojhvězda černých děr třídy GW150914 ve 410 Mpc; křížová kotva je stáčení periastra Hulseova–Taylorova pulzaru."
       resultText={res} noteText={`m1=${m1}, m2=${m2} M☉, f=${f} Hz`}>
       <NumField label="m₁" unit="M☉" value={m1} onChange={setM1} min={0} step="0.1" />
@@ -177,7 +177,7 @@ export function RocketCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [beta, ve]);
   return (
-    <CalcCard title="Raketa — cena poloviny c" formula="R_rel = exp(artanh(β)/v_e) · R_newt = exp(β/v_e)"
+    <CalcCard title="Raketa — cena poloviny c" formula={"R_{\\mathrm{rel}} = \\exp\\left(\\frac{\\operatorname{artanh}(\\beta)}{v_e}\\right),\\quad R_{\\mathrm{newt}} = \\exp\\left(\\frac{\\beta}{v_e}\\right)"}
       explanation="Ciolkovského rovnice relativisticky i newtonovsky; výfuk zadej v km/s (chemie 4,5 · ion 30 · fúze 4000 · foton 299792)."
       resultText={res} noteText={`β=${beta}, ve=${ve} km/s`}>
       <NumField label="Cílová rychlost β" value={beta} onChange={setBeta} min={0} step="0.01" />
@@ -207,7 +207,7 @@ export function ExoCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [rpRs, logP, mStar, logL]);
   return (
-    <CalcCard title="Exoplaneta — uviděl by nás Kepler?" formula="δ = (Rp/R*)² · p = R*/a · HZ [0,95; 1,67]·√L"
+    <CalcCard title="Exoplaneta — uviděl by nás Kepler?" formula={"\\delta = \\left(\\frac{R_p}{R_*}\\right)^2,\\quad p = \\frac{R_*}{a},\\quad \\mathrm{HZ}=[0{,}95;1{,}67]\\sqrt{L}"}
       explanation="Hloubka tranzitu, RV poloviční amplituda pro planetu o hustotě Jupiteru a geometrická pravděpodobnost tranzitu."
       resultText={res} noteText={`Rp/R*=${rpRs}, logP=${logP}, M*=${mStar}, logL=${logL}`}>
       <NumField label="Rp/R*" value={rpRs} onChange={setRpRs} min={0} step="0.0001" />
@@ -232,7 +232,7 @@ export function HohmannCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [r1, r2]);
   return (
-    <CalcCard title="Dráha — Hohmannův přenos" formula="Δv₁,₂ z vis-viva · TOF = π√(a_t³/μ)"
+    <CalcCard title="Dráha — Hohmannův přenos" formula={"\\Delta v_{1,2}\\;\\text{z vis-viva},\\quad \\mathrm{TOF} = \\pi\\sqrt{\\frac{a_t^3}{\\mu}}"}
       explanation="Dvoupulzní minimum mezi kruhovými drahami kolem Země; předvolba LEO 6678 km → GEO 42164 km."
       resultText={res} noteText={`r1=${r1}, r2=${r2} km`}>
       <NumField label="Vnitřní poloměr r₁" unit="km" value={r1} onChange={setR1} min={0} step="10" />
@@ -259,7 +259,7 @@ export function DilationCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [beta, x]);
   return (
-    <CalcCard title="Dilatace — účetnictví dvojčat" formula="γ = 1/√(1−β²) · t_země = γ·t_loď · skok 2βx"
+    <CalcCard title="Dilatace — účetnictví dvojčat" formula={"\\gamma = \\frac{1}{\\sqrt{1-\\beta^2}},\\quad t_{\\mathrm{zeme}} = \\gamma t_{\\mathrm{lod}},\\quad \\mathrm{skok}=2\\beta x"}
       explanation="Zpáteční cesta s okamžitým obratem; preset β=0,6 a x=4 ly dává přesné zlomky 40/3, 32/3 a 8/3 roku."
       resultText={res} noteText={`β=${beta}, x=${x} ly`}>
       <NumField label="β = v/c" value={beta} onChange={setBeta} min={0} step="0.001" />
@@ -280,7 +280,7 @@ export function CasimirCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logD]);
   return (
-    <CalcCard title="Casimir — stlačené vakuum" formula="|F/A| = π²ħc/(240d⁴) · |E/A| = π²ħc/(720d³)"
+    <CalcCard title="Casimir — stlačené vakuum" formula={"\\left|\\frac{F}{A}\\right| = \\frac{\\pi^2\\hbar c}{240d^4},\\quad \\left|\\frac{E}{A}\\right| = \\frac{\\pi^2\\hbar c}{720d^3}"}
       explanation="Přitažlivý tlak vakua mezi vodivými deskami roste se čtvrtou mocninou zúžení mezery."
       resultText={res} noteText={`logD=${logD}`}>
       <NumField label="log₁₀(d/m)" value={logD} onChange={setLogD} step="0.01" />
@@ -304,7 +304,7 @@ export function HolographyCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, logR]);
   return (
-    <CalcCard title="Holografie — jak plná je koule?" formula="N_max = 2πRE/(ħc·ln2) · N_CMB = 3,602·nγ·V/ln2"
+    <CalcCard title="Holografie — jak plná je koule?" formula={"N_{\\max} = \\frac{2\\pi RE}{\\hbar c\\ln 2},\\quad N_{\\mathrm{CMB}} = \\frac{3{,}602\\,n_\\gamma V}{\\ln 2}"}
       explanation="Bekensteinova mez proti fotonovému obsahu z CMB; předvolba je pozorovatelný vesmír s rezervou ~34 dekád."
       resultText={res} noteText={`logM=${logM}, logR=${logR}`}>
       <NumField label="log₁₀(M/kg)" value={logM} onChange={setLogM} step="0.02" />
@@ -327,7 +327,7 @@ export function DrakeCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logL, logT]);
   return (
-    <CalcCard title="Drake — sčítání ticha" formula="N = λ·L"
+    <CalcCard title="Drake — sčítání ticha" formula={"N = \\lambda L"}
       explanation="Rovnováha rození civilizací mírou λ a jejich dožití L; klasika λ=1,5e-3/rok a L=1e4 let dává N=15."
       resultText={res} noteText={`logλ=${logL}, logL=${logT}`}>
       <NumField label="log₁₀(λ/rok)" value={logL} onChange={setLogL} step="0.01" />
