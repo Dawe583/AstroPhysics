@@ -14,7 +14,12 @@
     "qa:screenshots": "playwright test e2e/05-screenshots.spec.ts --reporter=list"
   },
   "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/sora": "^5.3.0",
+    "@number-flow/react": "^0.6.2",
     "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-tooltip": "^1.2.16",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.102.8",
     "clsx": "^2.1.1",
@@ -25,7 +30,9 @@
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3",
     "recharts": "^3.10.1",
+    "sonner": "^2.0.8",
     "tailwindcss": "^4.3.3",
+    "vaul": "^1.1.2",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

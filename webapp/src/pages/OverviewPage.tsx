@@ -32,6 +32,7 @@ import { TodayPanel } from "@/components/planner";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
+import { toast } from "sonner";
 
 export default function OverviewPage() {
   const weeks = useDashboard((s) => s.weeks);
@@ -71,15 +72,15 @@ export default function OverviewPage() {
   return (
     <div>
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="grid gap-8 p-8 md:grid-cols-[1fr_auto] md:p-10 md:items-center">
+        <NeuCard variant="raised-lg" className="grid items-center gap-8 overflow-hidden p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-12 lg:p-10">
           <div>
-            <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">
-              SOUKROMÁ STUDIJNÍ LABORATOŘ
+            <p className="mono text-[10px] font-bold tracking-[0.22em] text-[var(--nm-accent)] sm:text-[11px]">
+              ASTROPHYSICS RESEARCH SYSTEM · ONLINE
             </p>
-            <h1 className="display mt-2 text-4xl font-extrabold tracking-tight text-[var(--nm-text)] md:text-5xl">
+            <h1 className="display mt-3 max-w-3xl text-[clamp(2.25rem,6vw,4.5rem)] font-bold leading-[0.94] text-[var(--nm-text)]">
               AstroPhysics <span className="nm-gradient-text">Study Lab</span>
             </h1>
-            <p className="mt-3 max-w-md text-[var(--nm-muted)]">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
               Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -239,7 +240,7 @@ export default function OverviewPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => window.alert("Export dat najdeš v Nastavení")}
+                onClick={() => toast.info("Export dat najdeš v Nastavení")}
                 className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
               >
                 <DownloadSimple className="size-5" weight="light" />
@@ -247,7 +248,7 @@ export default function OverviewPage() {
               </button>
               <button
                 type="button"
-                onClick={() => window.alert("Import dat najdeš v Nastavení")}
+                onClick={() => toast.info("Import dat najdeš v Nastavení")}
                 className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
               >
                 <UploadSimple className="size-5" weight="light" />

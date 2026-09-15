@@ -14,7 +14,6 @@ import Topbar, { pageTitleFromPath } from "./Topbar";
 import CommandPalette from "./CommandPalette";
 import DockBar from "./DockBar";
 import MenuSheet from "./MenuSheet";
-import { Starfield } from "@/components/ui";
 
 interface NavItem { to: string; label: string; icon: IconType; }
 
@@ -87,6 +86,7 @@ export default function Shell() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", dark);
     try { localStorage.setItem("astrophysics-theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
 
@@ -109,8 +109,6 @@ export default function Shell() {
   return (
     <div className="min-h-screen">
       <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
-      <div className="nm-stars" aria-hidden="true" />
-      <Starfield />
       <Topbar title={pageTitle} />
       <FloatingNavDesktop />
       <DockBar open={menuOpen} onToggle={toggleMenu} />

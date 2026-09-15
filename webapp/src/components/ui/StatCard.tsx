@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import { fadeUp, transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import NumberFlow from "@number-flow/react";
 
 export interface StatCardProps {
   label: string;
@@ -51,7 +52,9 @@ export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", de
         )}
       </div>
       <div>
-        <div className="display tnum text-3xl font-bold tracking-tight text-[var(--nm-text)]">{value}</div>
+        <div className="display tnum text-3xl font-bold tracking-tight text-[var(--nm-text)]">
+          {typeof value === "number" ? <NumberFlow value={value} /> : value}
+        </div>
         <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--nm-muted)]">{label}</div>
         {sub && <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{sub}</div>}
       </div>
