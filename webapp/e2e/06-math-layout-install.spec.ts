@@ -35,3 +35,53 @@ test("math: lab calculator formulas render as local block KaTeX formulas", async
   await expect(formulas.first().locator(".katex-mathml")).toBeAttached();
   await expect(formulas).toHaveCount(7);
 });
+
+
+test("math: lab authored relations outside calculators render with KaTeX", async ({ page }) => {
+  await waitForApp(page, "/lab");
+
+  await page.getByRole("tab", { name: "Převodník" }).click();
+  await expect(page.locator('[aria-label="AB magnituda relation"] .katex')).toBeVisible();
+  await expect(page.locator('[aria-label="AB flux ratio relation"] .katex')).toBeVisible();
+
+  await page.getByRole("tab", { name: "Černé těleso" }).click();
+  await expect(page.locator('[aria-label="Planckův zákon černého tělesa"] .katex')).toBeVisible();
+  await expect(page.locator('[aria-label="Planckova funkce"] .katex')).toBeVisible();
+  await expect(page.locator('[aria-label="Wienův posun"] .katex')).toBeVisible();
+});
+
+test("math: visualization authored relations render with KaTeX", async ({ page }) => {
+  await waitForApp(page, "/viz");
+
+  await expect(page.locator('[aria-label="Moment hybnosti L"] .katex')).toBeVisible();
+
+  await page.getByRole("tab", { name: "Spektrum" }).click();
+  await expect(page.locator('[aria-label="Wienův posun spektra"] .katex')).toBeVisible();
+});
+
+test("math: learn timeline equations render with KaTeX", async ({ page }) => {
+  await waitForApp(page, "/learn");
+  await page.getByRole("tab", { name: "Osa" }).click();
+
+  const timelineEquations = page.locator('[aria-label^="Rovnice časové osy:"]');
+  await expect(timelineEquations).toHaveCount(4);
+  await expect(timelineEquations.first().locator(".katex")).toBeVisible();
+  await expect(timelineEquations.first().locator(".katex-mathml")).toBeAttached();
+});
+
+test("math: research markdown renders valid TeX and keeps malformed TeX readable", async ({ page }) => {
+  await waitForApp(page, "/research");
+
+  await page.getByPlaceholder("Název poznámky").fill("Math markdown coverage");
+  await page.getByPlaceholder("Obsah poznámky...").fill(
+    "Valid inline $E=mc^2$ and block $$\\lambda_{\\max}=\\frac{b}{T}$$. Bad $\\frac{1}{$. HTML <img src=x onerror=alert(1)>",
+  );
+  await page.getByRole("button", { name: "Uložit poznámku" }).click();
+  await page.getByRole("button", { name: "Náhled Markdown" }).click();
+
+  const preview = page.locator(".kh-preview");
+  await expect(preview.locator(".katex")).toHaveCount(2);
+  await expect(preview.locator(".katex-mathml").first()).toBeAttached();
+  await expect(preview).toContainText("$\\frac{1}{$");
+  await expect(preview.locator("img")).toHaveCount(0);
+});

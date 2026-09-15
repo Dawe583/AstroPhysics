@@ -1,4 +1,6 @@
-/** Markdown-lite + LaTeX-lite -> bezpečné HTML (bez závislostí). */
+import { renderToString } from "katex";
+
+/** Markdown-lite + LaTeX-lite -> bezpečné HTML. */
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -7,19 +9,44 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function renderMath(tex: string, display: boolean): string {
+  try {
+    return renderToString(tex, {
+      displayMode: display,
+      output: "htmlAndMathml",
+      throwOnError: true,
+      strict: "warn",
+      trust: false,
+    });
+  } catch {
+    const delimiters = display ? ["$$", "$$"] : ["$", "$"];
+    const blockClass = display ? " kh-tex-block" : "";
+    return `<span class="kh-tex-fallback${blockClass}">${delimiters[0]}${tex}${delimiters[1]}</span>`;
+  }
+}
+
 function inlineMd(s: string): string {
-  // s je už escapované; code span chráníme placeholdery
+  // s je už escapované; code span chráníme placeholdery.
   const codes: string[] = [];
   s = s.replace(/`([^`]+)`/g, (_m, c) => {
     codes.push(`<code class="kh-code">${c}</code>`);
     return `@@KHCODE${codes.length - 1}@@`;
   });
-  // LaTeX-lite: $...$ a $$...$$ -> zvýrazněný span (bez MathJax)
-  s = s.replace(/\$\$([^$]+)\$\$/g, (_m, c) => `<span class="kh-tex kh-tex-block">${c}</span>`);
-  s = s.replace(/\$([^$\n]+)\$/g, (_m, c) => `<span class="kh-tex">${c}</span>`);
+
+  const math: string[] = [];
+  s = s.replace(/\$\$([^$]+)\$\$/g, (_m, c) => {
+    math.push(renderMath(c, true));
+    return `@@KHMATH${math.length - 1}@@`;
+  });
+  s = s.replace(/\$([^$\n]+)\$/g, (_m, c) => {
+    math.push(renderMath(c, false));
+    return `@@KHMATH${math.length - 1}@@`;
+  });
+
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
+  s = s.replace(/@@KHMATH(\d+)@@/g, (_m, i) => math[Number(i)] ?? "");
   s = s.replace(/@@KHCODE(\d+)@@/g, (_m, i) => codes[Number(i)] ?? "");
   return s;
 }
