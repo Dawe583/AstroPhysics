@@ -1,4 +1,5 @@
 export const ASTROLAB_DMG_URL = "https://github.com/Dawe583/AstroPhysics/releases/latest/download/AstroLab-macOS.dmg";
+export const ASTROLAB_DMG_PUBLISHED = false;
 
 export interface InstallEnvironment {
   ios: boolean;
@@ -28,6 +29,6 @@ export function getInstallEnvironment(win: Window): InstallEnvironment {
     macos,
     standalone,
     safari,
-    canPrompt: !ios && !safari && !standalone,
+    canPrompt: !ios && !standalone && typeof (win as Window & { onbeforeinstallprompt?: unknown }).onbeforeinstallprompt !== "undefined",
   };
 }

@@ -10,8 +10,8 @@ import {
   RocketLaunch,
 } from "@/lib/icons";
 import type { BeforeInstallPromptEvent, InstallEnvironment } from "@/lib/install";
-import { ASTROLAB_DMG_URL, getInstallEnvironment } from "@/lib/install";
-import { NeuButton, NeuCard, SectionHeader } from "@/components/ui";
+import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, getInstallEnvironment } from "@/lib/install";
+import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 const WEB_APP_URL = "https://astro-physics.vercel.app/install";
@@ -88,24 +88,33 @@ export default function InstallPage() {
     setPromptResult(choice?.outcome === "accepted" ? "Instalace byla potvrzena." : "Instalace zůstala na později.");
     setDeferredPrompt(null);
   };
+  const promptCapability = environment.canPrompt || Boolean(deferredPrompt);
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-5xl space-y-8">
-      <SectionHeader eyebrow="DISTRIBUCE" title="Instalace AstroLab" icon={RocketLaunch} />
-
       <NeuCard variant="raised-lg" className="min-w-0 overflow-hidden p-6 sm:p-8">
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2">
               <StatusPill ok={environment.standalone}>
-                {environment.standalone ? "Spuštěno jako instalovaná aplikace" : "PWA + macOS DMG"}
+                {environment.standalone ? "Spuštěno jako instalovaná aplikace" : "PWA + DMG čeká na publikaci"}
               </StatusPill>
               <StatusPill>{VERSION}</StatusPill>
             </div>
             <div className="space-y-2">
-              <h1 className="display text-3xl font-black leading-tight text-[var(--nm-text)] sm:text-4xl">Trvalé instalační centrum pro AstroLab</h1>
+              <span className="nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#0f766e] dark:text-[#5eead4]">
+                <span className="inline-block size-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
+                DISTRIBUCE
+              </span>
+              <h1 className="display flex items-center gap-2.5 text-3xl font-black leading-tight text-[var(--nm-text)] sm:text-4xl">
+                <RocketLaunch size={28} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />
+                Instalace AstroLab
+              </h1>
               <p className="max-w-3xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
-                iPhone a iPad používají Safari PWA. Desktopové prohlížeče mohou nabídnout webovou instalaci a macOS má také připravenou DMG cestu.
+                Trvalé instalační centrum pro Safari PWA, desktopovou webovou instalaci a budoucí macOS DMG.
+              </p>
+              <p className="max-w-3xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
+                iPhone a iPad používají Safari PWA. Desktopové prohlížeče mohou nabídnout webovou instalaci, když pošlou instalační událost.
               </p>
             </div>
           </div>
@@ -133,7 +142,6 @@ export default function InstallPage() {
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <NeuButton variant="primary" size="lg" icon={DownloadSimple} onClick={runPrompt}>Nainstalovat AstroLab</NeuButton>
-            {promptResult && <span className="text-sm font-semibold text-[var(--nm-muted)]">{promptResult}</span>}
           </div>
         </Panel>
       ) : environment.ios ? (
@@ -161,22 +169,40 @@ export default function InstallPage() {
         </Panel>
       )}
 
+      {promptResult && (
+        <p data-testid="install-prompt-status" role="status" aria-live="polite" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
+          {promptResult}
+        </p>
+      )}
+
       <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         <Panel title="macOS DMG" icon={DesktopTower}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             DMG obsahuje ad-hoc podepsaný macOS wrapper. Při prvním spuštění může Gatekeeper vyžadovat Otevřít přes kontextové menu nebo dialog v Nastavení soukromí a zabezpečení.
           </p>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
-            Release asset musí existovat před veřejným nasazením této větve. Publikace release souboru je samostatné schválení.
+            DMG zatím není publikovaný. Tlačítko zůstane neaktivní, dokud schválený release asset neexistuje a nevrátí HTTP 200.
           </p>
-          <a
-            href={ASTROLAB_DMG_URL}
-            className="nm-btn nm-btn-primary inline-flex min-h-[2.75rem] max-w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            <DownloadSimple size={17} weight="bold" aria-hidden="true" />
-            Stáhnout AstroLab-macOS.dmg
-          </a>
-          <p className="break-all text-xs leading-6 text-[var(--nm-muted)]">{ASTROLAB_DMG_URL}</p>
+          {ASTROLAB_DMG_PUBLISHED ? (
+            <a
+              href={ASTROLAB_DMG_URL}
+              className="nm-btn nm-btn-primary inline-flex min-h-[2.75rem] max-w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              <DownloadSimple size={17} weight="bold" aria-hidden="true" />
+              Stáhnout AstroLab-macOS.dmg
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="nm-btn inline-flex min-h-[2.75rem] max-w-full cursor-not-allowed items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold opacity-70"
+            >
+              <DownloadSimple size={17} weight="bold" aria-hidden="true" />
+              AstroLab-macOS.dmg čeká na publikaci
+            </button>
+          )}
+          <p className="break-all text-xs leading-6 text-[var(--nm-muted)]">Budoucí ověřená adresa: {ASTROLAB_DMG_URL}</p>
         </Panel>
 
         <Panel title="Stav platformy" icon={Info}>
@@ -187,7 +213,7 @@ export default function InstallPage() {
               ["Safari", environment.safari],
               ["Standalone", environment.standalone],
               ["Prompt připraven", Boolean(deferredPrompt)],
-              ["Prompt podporován", environment.canPrompt],
+              ["Prompt podporován", promptCapability],
             ].map(([label, value]) => (
               <div key={String(label)} className="nm-inset min-w-0 rounded-2xl p-3">
                 <dt className="truncate text-xs text-[var(--nm-muted)]">{label}</dt>

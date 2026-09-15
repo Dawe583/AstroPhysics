@@ -10,6 +10,25 @@ async function waitForApp(page: import("@playwright/test").Page, route: string) 
   await expect(page.locator('#main-content [aria-label="Načítání stránky"]')).toHaveCount(0, { timeout: 15000 });
 }
 
+async function platformValue(page: import("@playwright/test").Page, label: string) {
+  return page.locator("dl > div").filter({ hasText: label }).locator("dd");
+}
+
+async function dispatchBeforeInstallPrompt(page: import("@playwright/test").Page, outcome: "accepted" | "dismissed") {
+  await page.evaluate((choiceOutcome) => {
+    const event = new Event("beforeinstallprompt", { cancelable: true }) as Event & {
+      prompt: () => Promise<{ outcome: string; platform: string }>;
+      userChoice: Promise<{ outcome: string; platform: string }>;
+    };
+    event.prompt = async () => {
+      (window as typeof window & { __astrolabPromptCalled?: string }).__astrolabPromptCalled = choiceOutcome;
+      return { outcome: choiceOutcome, platform: "web" };
+    };
+    event.userChoice = Promise.resolve({ outcome: choiceOutcome, platform: "web" });
+    window.dispatchEvent(event);
+  }, outcome);
+}
+
 test("math: learn revealed formula card renders KaTeX HTML and MathML", async ({ page }) => {
   await waitForApp(page, "/learn");
   await page.getByRole("button", { name: /^Žebříček/ }).click();
@@ -102,11 +121,12 @@ test.describe("install", () => {
     });
 
     await waitForApp(page, "/install");
-    await expect(page.getByRole("heading", { name: /Instalace AstroLab/ })).toBeVisible();
+    await expect(page.locator("#main-content h1").first()).toHaveText(/Instalace AstroLab/);
     await expect(page.getByText(/permanentní Safari PWA/i)).toBeVisible();
     await expect(page.getByText(/Sdílet/)).toBeVisible();
     await expect(page.getByText(/Přidat na plochu/)).toBeVisible();
     await expect(page.getByText(/nativní Swift|automatick/i)).toHaveCount(0);
+    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
   });
 
   test("standalone display mode shows installed confirmation", async ({ page }) => {
@@ -134,36 +154,91 @@ test.describe("install", () => {
     await expect(page.getByRole("button", { name: /Nainstalovat AstroLab/i })).toHaveCount(0);
   });
 
-  test("Chromium beforeinstallprompt action calls prompt", async ({ page }) => {
-    await waitForApp(page, "/install");
-    await page.evaluate(() => {
-      const event = new Event("beforeinstallprompt", { cancelable: true }) as Event & {
-        prompt: () => Promise<{ outcome: string; platform: string }>;
-        userChoice: Promise<{ outcome: string; platform: string }>;
-      };
-      event.prompt = async () => {
-        (window as typeof window & { __astrolabPromptCalled?: boolean }).__astrolabPromptCalled = true;
-        return { outcome: "accepted", platform: "web" };
-      };
-      event.userChoice = Promise.resolve({ outcome: "accepted", platform: "web" });
-      window.dispatchEvent(event);
+  test("Chromium support is reported only from beforeinstallprompt capability", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.onbeforeinstallprompt = null;
     });
+
+    await waitForApp(page, "/install");
+    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ano");
+    await expect(await platformValue(page, "Prompt připraven")).toHaveText("ne");
+    await expect(page.getByRole("button", { name: /Nainstalovat AstroLab/i })).toHaveCount(0);
+  });
+
+  test("unsupported Firefox-like browser and Safari report no prompt support", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:121.0) Gecko/20100101 Firefox/121.0",
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+      Object.defineProperty(window, "onbeforeinstallprompt", { value: undefined, configurable: true });
+    });
+
+    await waitForApp(page, "/install");
+    await expect(await platformValue(page, "Safari")).toHaveText("ne");
+    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
+
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+      Object.defineProperty(window, "onbeforeinstallprompt", { value: undefined, configurable: true });
+    });
+    await waitForApp(page, "/install");
+    await expect(await platformValue(page, "Safari")).toHaveText("ano");
+    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
+  });
+
+  test("beforeinstallprompt accepted feedback remains in live status after prompt clears", async ({ page }) => {
+    await waitForApp(page, "/install");
+    await dispatchBeforeInstallPrompt(page, "accepted");
 
     const installButton = page.getByRole("button", { name: /Nainstalovat AstroLab/i });
     await expect(installButton).toBeVisible();
     await installButton.click();
-    await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __astrolabPromptCalled?: boolean }).__astrolabPromptCalled))).toBe(true);
+    await expect.poll(() => page.evaluate(() => (window as typeof window & { __astrolabPromptCalled?: string }).__astrolabPromptCalled)).toBe("accepted");
+    await expect(await platformValue(page, "Prompt připraven")).toHaveText("ne");
+    await expect(page.getByTestId("install-prompt-status")).toHaveAttribute("role", "status");
+    await expect(page.getByTestId("install-prompt-status")).toContainText("Instalace byla potvrzena.");
   });
 
-  test("DMG and legacy download links use Dawe583 and never David2398", async ({ page }) => {
+  test("beforeinstallprompt dismissed feedback remains in live status after prompt clears", async ({ page }) => {
     await waitForApp(page, "/install");
-    await expect(page.locator(`a[href="${DMG_URL}"]`)).toHaveCount(1);
+    await dispatchBeforeInstallPrompt(page, "dismissed");
+
+    const installButton = page.getByRole("button", { name: /Nainstalovat AstroLab/i });
+    await expect(installButton).toBeVisible();
+    await installButton.click();
+    await expect.poll(() => page.evaluate(() => (window as typeof window & { __astrolabPromptCalled?: string }).__astrolabPromptCalled)).toBe("dismissed");
+    await expect(await platformValue(page, "Prompt připraven")).toHaveText("ne");
+    await expect(page.getByTestId("install-prompt-status")).toHaveAttribute("role", "status");
+    await expect(page.getByTestId("install-prompt-status")).toContainText("Instalace zůstala na později.");
+  });
+
+  test("unpublished DMG shows pending disabled control and no dead download link", async ({ page }) => {
+    await waitForApp(page, "/install");
+    await expect(page.locator(`a[href="${DMG_URL}"]`)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toBeDisabled();
+    await expect(page.getByText(/DMG zatím není publikovaný/i)).toBeVisible();
     await expect(page.getByText("David2398")).toHaveCount(0);
 
     const legacyHtml = readFileSync(fileURLToPath(new URL("../../download/index.html", import.meta.url)), "utf8");
     expect(legacyHtml).toContain("https://astro-physics.vercel.app/install");
     expect(legacyHtml).toContain("https://github.com/Dawe583/AstroPhysics");
     expect(legacyHtml).not.toContain("David2398");
+  });
+
+  test("install page heading order starts with a single h1 before panel h2 headings", async ({ page }) => {
+    await waitForApp(page, "/install");
+    const headings = await page.locator("#main-content h1, #main-content h2, #main-content h3").evaluateAll((els) =>
+      els.map((el) => ({ tag: el.tagName, text: el.textContent?.trim() })),
+    );
+    expect(headings[0]).toEqual({ tag: "H1", text: "Instalace AstroLab" });
+    expect(headings.filter((heading) => heading.tag === "H1")).toHaveLength(1);
+    expect(headings.slice(1).every((heading) => heading.tag !== "H1")).toBe(true);
   });
 });
 
