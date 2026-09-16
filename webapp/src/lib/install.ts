@@ -1,5 +1,5 @@
 export const ASTROLAB_DMG_URL = "https://github.com/Dawe583/AstroPhysics/releases/latest/download/AstroLab-macOS.dmg";
-export const ASTROLAB_DMG_PUBLISHED = false;
+export const ASTROLAB_DMG_PUBLISHED = true;
 export const ASTROLAB_RELEASE_VERSION = "0.2.0-beta.1";
 
 export interface InstallEnvironment {

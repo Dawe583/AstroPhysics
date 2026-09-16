@@ -218,11 +218,13 @@ test.describe("install", () => {
     await expect(page.getByTestId("install-prompt-status")).toContainText("Instalace zůstala na později.");
   });
 
-  test("unpublished DMG shows pending disabled control and no dead download link", async ({ page }) => {
+  test("published DMG exposes the verified live download anchor", async ({ page }) => {
     await waitForApp(page, "/install");
-    await expect(page.locator(`a[href="${DMG_URL}"]`)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toBeDisabled();
-    await expect(page.getByText(/DMG zatím není publikovaný/i)).toBeVisible();
+    const dmgLink = page.locator(`a[href="${DMG_URL}"]`);
+    await expect(dmgLink).toHaveCount(1);
+    await expect(dmgLink).toBeVisible();
+    await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toHaveCount(0);
+    await expect(page.getByText(/DMG zatím není publikovaný/i)).toHaveCount(0);
     await expect(page.getByText("David2398")).toHaveCount(0);
 
     const legacyHtml = readFileSync(fileURLToPath(new URL("../../download/index.html", import.meta.url)), "utf8");
