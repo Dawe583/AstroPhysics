@@ -18,7 +18,7 @@ export function OnboardingTour() {
       <div className="mt-3 flex flex-wrap gap-2">
         {step > 0 && <NeuButton size="sm" onClick={() => setStep(step - 1)}>Zpět</NeuButton>}
         {step < TOUR_STEPS.length - 1 && <NeuButton size="sm" onClick={() => setStep(step + 1)}>Další</NeuButton>}
-        {step === TOUR_STEPS.length - 1 && <Link to={s.target}><NeuButton size="sm">Vyzkoušet</NeuButton></Link>}
+        {step === TOUR_STEPS.length - 1 && <Link to={s.target} className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">Vyzkoušet</Link>}
         <NeuButton size="sm" onClick={() => { markTourDone(); setOpen(false); }}>Ukončit</NeuButton>
       </div>
     </NeuCard>

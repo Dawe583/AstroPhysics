@@ -1,17 +1,17 @@
 import { Page, expect } from "@playwright/test";
 
-export const ROUTES_12 = [
+export const ROUTES_13 = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
-  "/roadmap", "/settings", "/lab", "/viz", "/ladder", "/learn",
+  "/roadmap", "/settings", "/lab", "/viz", "/ladder", "/learn", "/install",
 ];
 
-export const NAV_LABELS_12 = [
+export const NAV_LABELS_13 = [
   "P\u0159ehled", "Studium", "Projekty", "V\u00fdzkum", "\u00dakoly",
   "Zdroje", "Roadmapa", "Laborato\u0159", "Viz lab",
-  "\u017deb\u0159\u00ed\u010dek", "U\u010den\u00ed", "Nastaven\u00ed",
+  "\u017deb\u0159\u00ed\u010dek", "U\u010den\u00ed", "Nastaven\u00ed", "Instalace",
 ];
 // human-readable (same, decoded)
-export const NAV_LABELS_CZ = ["Přehled","Studium","Projekty","Výzkum","Úkoly","Zdroje","Roadmapa","Laboratoř","Viz lab","Žebříček","Učení","Nastavení"];
+export const NAV_LABELS_CZ = ["Přehled","Studium","Projekty","Výzkum","Úkoly","Zdroje","Roadmapa","Laboratoř","Viz lab","Žebříček","Učení","Nastavení","Instalace"];
 
 export async function collectConsoleErrors(page: Page) {
   const errors: string[] = [];

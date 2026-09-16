@@ -74,7 +74,7 @@ export default function StudiesPage() {
     filter === "all" ? weeks : weeks.filter((w) => w.status === filter);
 
   return (
-    <div>
+    <div className="studies-page min-w-0">
       <SectionHeader
         eyebrow="PRVNÍ BLOK"
         title="12týdenní plán"
@@ -98,7 +98,7 @@ export default function StudiesPage() {
         </NeuCard>
       </div>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-[auto_1fr_1fr]">
+      <div className="content-grid mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
         <NeuCard variant="raised" className="flex items-center justify-center p-6">
           <ProgressRing value={weekProgress} label="celkový pokrok bloku" />
         </NeuCard>
@@ -132,7 +132,7 @@ export default function StudiesPage() {
       {visibleWeeks.length === 0 ? (
         <EmptyState text="Žádné týdny neodpovídají filtru" icon={GraduationCapIcon} />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="content-grid grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
             {visibleWeeks.map((week) => {
               const weekTasks = tasks.filter((t) => t.weekId === week.id);
@@ -147,7 +147,7 @@ export default function StudiesPage() {
                   transition={fade200}
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-3 p-6">
-                    <div className="flex items-start gap-3">
+                    <div className="flex min-w-0 flex-wrap items-start gap-3">
                       <div className="mono nm-raised-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold">
                         {week.number}
                       </div>
@@ -169,12 +169,13 @@ export default function StudiesPage() {
                             <button
                               type="button"
                               onClick={() => toggleTask(t.id)}
-                              className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
+                              aria-label={t.done ? `Označit ${t.title} jako nesplněné` : `Označit ${t.title} jako splněné`}
+                              className="nm-inset-sm control-target flex size-11 shrink-0 items-center justify-center rounded-xl"
                             >
                               {t.done && <Check size={12} className="text-teal-600" weight="bold" />}
                             </button>
                             <span
-                              className={`text-xs ${
+                              className={`min-w-0 flex-1 [overflow-wrap:anywhere] text-xs ${
                                 t.done
                                   ? "text-[var(--nm-muted)] line-through"
                                   : ""
@@ -192,7 +193,7 @@ export default function StudiesPage() {
 
                     <div className="mt-auto">
                       {week.status === "todo" && (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <NeuButton
                             size="sm"
                             variant="primary"
@@ -206,7 +207,7 @@ export default function StudiesPage() {
                         </div>
                       )}
                       {week.status === "in-progress" && (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
                           <NeuButton
                             size="sm"
@@ -219,7 +220,7 @@ export default function StudiesPage() {
                         </div>
                       )}
                       {week.status === "done" && (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
                           <NeuButton
                             size="sm"
@@ -242,7 +243,7 @@ export default function StudiesPage() {
 
       <NeuCard variant="raised-lg" className="mt-8 p-8">
         <h3 className="mb-4 font-semibold">Jak pracovat</h3>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">
               <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-teal-600">

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ListChecks, Flask, Eye, Info, CheckCircle, X } from "@/lib/icons";
-import { SectionHeader, NeuCard, NeuInput, NeuButton, NeuBadge } from "@/components/ui";
+import { SectionHeader, NeuCard, NeuInput, NeuButton, NeuBadge, MathFormula } from "@/components/ui";
 import {
   PLANCK_H0,
   SHOES_H0,
@@ -59,7 +59,7 @@ function RungShell({ n, title, range, relation, children }: { n: number; title: 
           <p className="text-xs text-[var(--nm-muted)]">{range}</p>
         </div>
       </div>
-      <p className="tnum my-3 rounded-xl bg-black/[0.04] px-4 py-2.5 text-center text-[15px] dark:bg-white/[0.06]">{relation}</p>
+      <MathFormula tex={relation} display className="my-3 text-[15px]" label={`${title}: ${relation}`} />
       {children}
     </NeuCard>
   );
@@ -124,7 +124,7 @@ export default function LadderPage() {
         icon={ListChecks}
       />
 
-      <RungShell n={1} title="Radar a paralaxa" range="AU až po ~5 kpc (Gaia 10% horizont)" relation="d [pc] = 1 / p [″]">
+      <RungShell n={1} title="Radar a paralaxa" range="AU až po ~5 kpc (Gaia 10% horizont)" relation={"d\\,[\\mathrm{pc}] = \\frac{1}{p\\,[^{\\prime\\prime}]}"}>
         <div className="flex flex-wrap gap-3">
           <NumField label="Paralaxa" unit="mas" value={parMas} onChange={setParMas} />
         </div>
@@ -136,7 +136,7 @@ export default function LadderPage() {
         <Handoff text="Žádná: definice parsecu z 1 AU. Základ, o který se opírá vše ostatní." />
       </RungShell>
 
-      <RungShell n={2} title="Cefeidy" range="10² pc až ~40 Mpc (HST)" relation="M_V = −2,81 · log₁₀(P/den) − 1,43">
+      <RungShell n={2} title="Cefeidy" range="10² pc až ~40 Mpc (HST)" relation={"M_V = -2{,}81\\,\\log_{10}(P/\\mathrm{den}) - 1{,}43"}>
         <div className="flex flex-wrap gap-3">
           <NumField label="Perioda" unit="dny" value={cepP} onChange={setCepP} />
         </div>
@@ -147,7 +147,7 @@ export default function LadderPage() {
         <Handoff text="Nulový bod z Hipparcos trigonometrických paralax — kalibrace příčkou 1 (Feast & Catchpole 1997)." />
       </RungShell>
 
-      <RungShell n={3} title="Supernovy Ia" range="10⁶ pc až D_L(z = 1,914)" relation="M_B = −19,3 (po Phillipsově korekci)">
+      <RungShell n={3} title="Supernovy Ia" range="10⁶ pc až D_L(z = 1,914)" relation={"M_B = -19{,}3\\;\\text{(po Phillipsove korekci)}"}>
         <div className="flex flex-wrap gap-3">
           <NumField label="Modul vzdálenosti μ" unit="mag" value={snMu} onChange={setSnMu} />
         </div>
@@ -160,7 +160,7 @@ export default function LadderPage() {
         <Handoff text="Kalibrace cefeidami v hostitelských galaxiích (SH0ES: M_B = −19,253 ± 0,027)." />
       </RungShell>
 
-      <RungShell n={4} title="Tully-Fisher" range="5×10⁶ až 1,5×10⁸ pc" relation="M = M_MW − 2,5·α·log₁₀(v / 220 km/s)">
+      <RungShell n={4} title="Tully-Fisher" range="5×10⁶ až 1,5×10⁸ pc" relation={"M = M_{MW} - 2{,}5\\alpha\\log_{10}(v / 220\\,\\mathrm{km\\,s^{-1}})"}>
         <div className="flex flex-wrap gap-3">
           <NumField label="Rotační rychlost" unit="km/s" value={tfV} onChange={setTfV} />
         </div>
@@ -172,7 +172,7 @@ export default function LadderPage() {
         <Handoff text="Kotva na fotometrii jedné galaxie — Mléčné dráhy (M_MW ≈ −20,94 z M_☉ a L). V tom je síla i slabina žebříčku." />
       </RungShell>
 
-      <RungShell n={5} title="Hubbleův tok" range="7×10⁷ pc až D_L(z = 6)" relation="v = H₀ · d">
+      <RungShell n={5} title="Hubbleův tok" range="7×10⁷ pc až D_L(z = 6)" relation={"v = H_0\\,d"}>
         <div className="flex flex-wrap items-end gap-3">
           <NumField label="Vzdálenost" unit="Mpc" value={hubD} onChange={setHubD} />
           <div className="flex gap-2 pb-1">

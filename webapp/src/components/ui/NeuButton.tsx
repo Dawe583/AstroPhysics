@@ -1,7 +1,5 @@
-import type { ReactNode, CSSProperties } from "react";
-import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import type { IconType } from "@/lib/icons";
-import { transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuButtonProps {
@@ -15,6 +13,7 @@ export interface NeuButtonProps {
   onClick?: () => void;
   className?: string;
   ariaLabel?: string;
+  "aria-label"?: string;
   type?: "button" | "submit" | "reset";
   title?: string;
 }
@@ -39,38 +38,30 @@ export function NeuButton({
   onClick,
   className,
   ariaLabel,
+  "aria-label": ariaLabelAttribute,
   type = "button",
   title,
 }: NeuButtonProps) {
   const isDisabled = disabled || loading;
-  const canHover = useCanHover();
   const toneClass =
-    variant === "primary" ? "nm-btn-primary font-semibold" : variant === "danger" ? "text-[var(--nm-red)]" : "text-[var(--nm-text)]";
+    variant === "primary" ? "nm-btn-primary font-semibold" : variant === "danger" ? "nm-btn-danger" : variant === "ghost" ? "nm-btn-ghost" : "text-[var(--nm-text)]";
   const shapeClass = variant === "default" || variant === "primary" ? "rounded-full" : "rounded-[12px]";
-  const overrideStyle: CSSProperties =
-    variant === "ghost" ? { boxShadow: "none", background: "transparent" } : variant === "primary" ? {} : {};
   const iconSize = ICON_SIZE[size];
 
   return (
-    <motion.button
+    <button
       type={type}
       title={title}
-      data-depth={variant === "primary" ? 2 : 1}
-      whileHover={isDisabled || !canHover ? undefined : { scale: 1.03, y: -1 }}
-      whileTap={isDisabled ? undefined : { scale: 0.97 }}
-      transition={transitionHover}
       onClick={isDisabled ? undefined : onClick}
       disabled={isDisabled}
       aria-disabled={isDisabled}
       aria-busy={loading || undefined}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? ariaLabelAttribute}
       className={cn(
         "nm-btn group inline-flex items-center justify-center font-medium",
         sizeMap[size], shapeClass, toneClass,
-        variant === "ghost" && "ring-1 ring-[rgba(154,166,190,0.35)] hover:bg-[rgba(255,255,255,0.5)]",
         className
       )}
-      style={overrideStyle}
     >
       {loading ? (
         <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
@@ -84,6 +75,6 @@ export function NeuButton({
         </span>
       )}
       {loading && <span className="sr-only">Načítání…</span>}
-    </motion.button>
+    </button>
   );
 }

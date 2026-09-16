@@ -9,6 +9,7 @@ export interface TimelineEntry {
   track: string;
   title: string;
   text: string;
+  equation?: string;
   link?: string | null;
 }
 
@@ -30,7 +31,8 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1900,
     "track": "quantum",
     "title": "Planck's quantum of action",
-    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets E = h nu.",
+    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets.",
+    "equation": "E = h\\nu",
     "link": "constants"
   },
   {
@@ -147,7 +149,8 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1970,
     "track": "bh",
     "title": "Hawking radiation",
-    "text": "Stephen Hawking: Black holes are not black. T_H = hbar c^3 / (8 pi G M k_B), and a solar-mass hole sits at 61 nanokelvin.",
+    "text": "Stephen Hawking: Black holes are not black, and a solar-mass hole sits at 61 nanokelvin.",
+    "equation": "T_H = \\frac{\\hbar c^3}{8\\pi G M k_B}",
     "link": "bh"
   },
   {
@@ -246,7 +249,8 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2010,
     "track": "gw",
     "title": "GW170817 with light",
-    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — c_gw = c to 1 part in 10^15.",
+    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — speed matched light to 1 part in 10^15.",
+    "equation": "c_{\\mathrm{gw}} = c",
     "link": "ns"
   },
   {
@@ -264,7 +268,8 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2020,
     "track": "cosmology",
     "title": "Planck final parameters",
-    "text": "Planck Collaboration: H0 = 67.36, Omega_m = 0.3153, t0 = 13.80 Gyr — the numbers this app integrates.",
+    "text": "Planck Collaboration: the numbers this app integrates.",
+    "equation": "H_0 = 67.36,\\quad \\Omega_m = 0.3153,\\quad t_0 = 13.80\\,\\mathrm{Gyr}",
     "link": "galaxies"
   },
   {

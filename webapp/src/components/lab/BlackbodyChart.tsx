@@ -4,6 +4,7 @@ import {
 } from "recharts";
 import { sampleBlackbody, wienPeak } from "@/lib/astro/spectra";
 import { NumField } from "./CalcCard";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 function BlackbodyChartInner() {
   const [t1, setT1] = useState("5778");
@@ -56,8 +57,11 @@ function BlackbodyChartInner() {
         </ResponsiveContainer>
       </div>
       <p className="text-[11px] text-[var(--nm-muted)]">
-        Planckova funkce B<sub>λ</sub>(T) = (2hc²/λ⁵) / (e<sup>hc/λkT</sup> − 1), logaritmické osy.
-        Červený bod značí Wienovo maximum první křivky (λ<sub>max</sub> = b/T).
+        Planckova funkce {" "}
+        <MathFormula tex="B_{\lambda}(T)=\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)}-1}" label="Planckova funkce" />
+        {", logaritmické osy. Červený bod značí Wienovo maximum první křivky "}
+        <MathFormula tex="\lambda_{\max}=b/T" label="Wienův posun" />
+        {"."}
       </p>
     </div>
   );

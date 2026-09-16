@@ -24,7 +24,7 @@ export function WeeklyReview({ tasks }: { tasks: Task[] }) {
             onChange={(event) => {
               if (event.target.value && event.target.validity.valid) setDate(event.target.value);
             }}
-            className="nm-input px-3 py-2 text-sm"
+            className="nm-input min-h-11 px-3 py-2 text-sm"
           />
         </label>
       </div>

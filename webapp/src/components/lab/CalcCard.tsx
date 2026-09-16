@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { FloppyDisk, Check } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import { NeuCard } from "@/components/ui/NeuCard";
+import { NeuButton } from "@/components/ui/NeuButton";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 interface CalcCardProps {
   title: string;
@@ -32,16 +34,20 @@ export default function CalcCard({ title, formula, explanation, resultText, note
   return (
     <NeuCard className="p-5 flex flex-col gap-3">
       <h3 className="display font-bold text-base">{title}</h3>
-      <p className="mono text-xs rounded-lg px-3 py-2 bg-black/5 dark:bg-white/5 overflow-x-auto">{formula}</p>
+      <MathFormula tex={formula} display className="text-xs" label={`${title} vzorec`} />
       <p className="text-xs text-[var(--nm-muted)] leading-relaxed">{explanation}</p>
       <div className="flex flex-col gap-2.5">{children}</div>
       {resultText && (
         <p className="text-sm font-semibold text-[var(--nm-accent)]" aria-live="polite">{resultText}</p>
       )}
-      <button onClick={save} className="nm-btn px-3 py-2 text-xs font-semibold flex items-center gap-2 self-start">
-        {saved ? <Check size={15} /> : <FloppyDisk size={15} />}
+      <NeuButton
+        size="sm"
+        icon={saved ? Check : FloppyDisk}
+        onClick={save}
+        className="self-start"
+      >
         {saved ? "Uloženo do poznámek" : "Uložit do poznámky"}
-      </button>
+      </NeuButton>
     </NeuCard>
   );
 }

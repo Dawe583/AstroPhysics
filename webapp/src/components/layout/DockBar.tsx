@@ -5,7 +5,7 @@ import type { IconType } from "@/lib/icons";
 import {
   ChartBar, BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon,
+  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple,
 } from "@/lib/icons";
 import { SquaresFour, X } from "@phosphor-icons/react";
 import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
-/** Vsech 12 sekci — jeden zdroj pravdy pro dock i sheet. */
+/** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/", label: "Prehled", icon: ChartBar },
   { to: "/studies", label: "Studium", icon: BookIcon },
@@ -27,6 +27,7 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/ladder", label: "Zebricek", icon: ListChecks },
   { to: "/learn", label: "Uceni", icon: GraduationCapIcon },
   { to: "/settings", label: "Nastaveni", icon: GearIcon },
+  { to: "/install", label: "Instalace", icon: DownloadSimple },
 ];
 
 const DEFAULT_DOCK = ["/", "/studies", "/tasks", "/lab"];
@@ -169,7 +170,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
     <nav
       aria-label="Mobilni navigace"
       data-testid="dock-bar"
-      className="nm-glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[min(380px,calc(100vw-24px))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
+      className="nm-glass fixed bottom-[calc(12px+var(--sab))] left-1/2 flex w-[max-content] max-w-[min(380px,calc(100vw-24px))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
       style={{ zIndex: "var(--z-dock)", boxShadow: "0 8px 24px rgba(0,0,0,0.18), var(--nm-glow)" }}
     >
       {left.map(renderItem)}
@@ -181,11 +182,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-label={open ? "Zavrit menu" : "Otevrit menu"}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
-        className="mx-1 flex h-14 w-14 min-h-[44px] min-w-[44px] -translate-y-2 items-center justify-center rounded-full text-white"
-        style={{
-          background: "linear-gradient(135deg, var(--nm-accent-2, #14b8a6), var(--nm-accent) 55%, var(--nm-violet))",
-          boxShadow: "0 6px 20px rgba(14,165,164,0.5), 0 2px 8px rgba(0,0,0,0.25)",
-        }}
+        className="nm-btn nm-btn-primary mx-1 flex h-14 w-14 relative -top-2 items-center justify-center rounded-full text-white"
       >
         <motion.span
           aria-hidden="true"
