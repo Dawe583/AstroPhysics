@@ -74,34 +74,72 @@
   background: var(--nm-surface); border-radius: calc(var(--r-lg) - 1px);
 }
 
-/* --- Interactive elements (jen transform/opacity v animaci) --- */
+/* --- Precision physical controls --- */
 .nm-btn {
-  background: var(--nm-surface);
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--nm-btn-face);
+  border: 1px solid color-mix(in srgb, var(--nm-text) 10%, transparent);
   border-radius: 0.9rem;
-  box-shadow: var(--shadow-l1-sm);
-  transition: transform var(--dur-150) var(--ease-out-expo), box-shadow var(--dur-150) var(--ease-out-expo), background var(--dur-200) var(--ease-out-expo);
-  cursor: pointer; user-select: none;
-  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: var(--nm-btn-shadow);
+  color: var(--nm-text);
+  cursor: pointer;
+  user-select: none;
+  transform: translateY(0);
+  transition:
+    transform var(--dur-150) var(--ease-out-expo),
+    box-shadow var(--dur-150) var(--ease-out-expo),
+    background-color var(--dur-150) var(--ease-out-expo);
+}
+.nm-btn > span { min-width: 0; }
+.nm-btn-primary {
+  background: var(--nm-accent);
+  border-color: color-mix(in srgb, var(--nm-accent) 70%, var(--nm-text));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.2),
+    var(--nm-btn-contact-shadow),
+    var(--nm-glow-soft);
+  color: #fff;
+}
+.nm-btn-danger { color: var(--nm-red); }
+.nm-btn-ghost {
+  background: color-mix(in srgb, var(--nm-btn-face) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 35%, transparent),
+    0 3px 0 color-mix(in srgb, var(--nm-text) 12%, transparent);
 }
 @media (hover: hover) {
   .nm-btn:hover:not(:disabled) {
-    box-shadow: var(--shadow-l1);
+    box-shadow: var(--nm-btn-shadow);
     transform: translateY(-1px);
+  }
+  .nm-btn-primary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.4),
+      inset 0 -1px 0 rgba(0,0,0,0.2),
+      var(--nm-btn-contact-shadow),
+      var(--nm-glow);
+  }
+  .nm-btn-ghost:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
+      0 4px 0 color-mix(in srgb, var(--nm-text) 14%, transparent);
   }
 }
 .nm-btn:active:not(:disabled), .nm-btn.pressed {
-  box-shadow: var(--shadow-input);
-  transform: translateY(0);
+  box-shadow: var(--nm-btn-pressed-shadow);
+  transform: translateY(2px);
 }
-.nm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.nm-btn:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: 3px; }
-.nm-btn-primary {
-  background: linear-gradient(135deg, var(--nm-accent-2), var(--nm-accent));
-  color: #fff; border: 0;
-  box-shadow: var(--shadow-l1-sm), var(--nm-glow);
+.nm-btn:focus-visible {
+  outline: 3px solid var(--nm-accent);
+  outline-offset: 3px;
 }
-@media (hover: hover) {
-  .nm-btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-l1), var(--nm-glow); }
+.nm-btn:disabled, .nm-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.52;
+  transform: none;
 }
 
 /* --- Toggle pill --- */
@@ -224,14 +262,14 @@
 /* --- Reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 100ms !important; }
+  .nm-btn { transition: none !important; }
+  .nm-btn:hover:not(:disabled) { transform: translateY(0); }
+  .nm-btn:active:not(:disabled), .nm-btn.pressed { transform: translateY(2px); }
   .nm-stars, .nm-star-canvas { animation: none; display: none; }
   .nm-skeleton::after { animation: none; }
 }
 
-.nm-btn, .nm-card, .nm-raised, .nm-raised-sm, .nm-raised-lg { transition: transform var(--dur-200) var(--ease-out-expo), box-shadow var(--dur-200) var(--ease-out-expo); }
-@media (hover: hover) {
-  .nm-btn:hover:not(:disabled) { transform: translateY(-1.5px); }
-}
+.nm-card, .nm-raised, .nm-raised-sm, .nm-raised-lg { transition: transform var(--dur-200) var(--ease-out-expo), box-shadow var(--dur-200) var(--ease-out-expo); }
 @media (max-width: 640px) {
   .nm-raised { border-radius: var(--r-md); }
   .nm-raised-lg { border-radius: var(--r-md); }

@@ -4,7 +4,7 @@ import { SettingsBody } from "@/components/SettingsModal";
 
 function SettingsPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8">
+    <div className="settings-page mx-auto w-full min-w-0 max-w-3xl space-y-8">
       <SectionHeader eyebrow="KONFIGURACE" title="Nastavení" icon={GearIcon} />
       <SettingsBody />
     </div>

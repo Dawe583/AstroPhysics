@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Toaster } from "sonner";
+import { InstallPromptProvider } from "@/lib/installPrompt";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const OverviewPage = lazy(() => import("@/pages/OverviewPage"));
@@ -18,6 +19,7 @@ const LabPage = lazy(() => import("@/pages/LabPage"));
 const VizPage = lazy(() => import("@/pages/VizPage"));
 const LadderPage = lazy(() => import("@/pages/LadderPage"));
 const LearnPage = lazy(() => import("@/pages/LearnPage"));
+const InstallPage = lazy(() => import("@/pages/InstallPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 initStore();
@@ -36,8 +38,9 @@ export default function App() {
   const dark = useDashboard((state) => state.dark);
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <Suspense fallback={<PageFallback />}>
+      <InstallPromptProvider>
+        <BrowserRouter>
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route element={<LayoutPage />}>
               <Route index element={<OverviewPage />} />
@@ -52,11 +55,13 @@ export default function App() {
               <Route path="viz" element={<VizPage />} />
               <Route path="ladder" element={<LadderPage />} />
               <Route path="learn" element={<LearnPage />} />
+              <Route path="install" element={<InstallPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Suspense>
-      </BrowserRouter>
+          </Suspense>
+        </BrowserRouter>
+      </InstallPromptProvider>
       <Toaster
         position="top-center"
         theme={dark ? "dark" : "light"}

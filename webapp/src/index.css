@@ -74,6 +74,35 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   height: 1px; border: 0;
   background: linear-gradient(90deg, transparent, var(--nm-dark), transparent);
 }
+
+/* Local accessible math rendering */
+.math-formula {
+  max-width: 100%;
+  min-width: 0;
+}
+.math-formula--inline {
+  display: inline;
+}
+.math-formula--display {
+  display: block;
+  padding: var(--sp-3) var(--sp-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--nm-text) 4%, transparent);
+  -webkit-overflow-scrolling: touch;
+}
+.math-formula--display > .katex-display {
+  margin: 0;
+}
+.math-formula--display .katex {
+  min-width: max-content;
+}
+.math-formula-fallback {
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Layout kontrakt: main rezerva pro dock */
 main { padding-bottom: calc(var(--dock-h) + var(--sp-6)); }
 @media (max-width: 640px) {
@@ -85,7 +114,7 @@ main { padding-bottom: calc(var(--dock-h) + var(--sp-6)); }
 
 
 /* ===== LAYOUT-GARDISTA (plan kap.6): dokonaly layout PC+mobil bez prekryvu ===== */
-html, body { overflow-x: clip; max-width: 100%; }
+html, body, #root { max-width: 100%; min-width: 0; }
 body { overscroll-behavior-y: none; }
 img, svg, canvas, video, pre, table { max-width: 100%; }
 pre { overflow-x: auto; }
@@ -151,10 +180,6 @@ pre { overflow-x: auto; }
 .cv-list > * { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 /* will-change JEN behem animace (trida .animating). */
 .animating { will-change: transform, opacity; }
-/* Hover efekty jen na zarizenich s mysi. */
-@media (hover: none) {
-  .nm-btn:hover:not(:disabled) { transform: none; }
-}
 /* Mobil: zadny stagger, kratsi prechody. */
 @media (max-width: 640px) {
   .page-transition { animation-duration: 280ms !important; }
@@ -224,4 +249,42 @@ pre { overflow-x: auto; }
 /* Apple-style coarse-pointer target floor. */
 @media (pointer: coarse) {
   button, [role="button"], nav a { min-width: 44px; min-height: 44px; }
+}
+
+
+/* ===== RESPONSIVE LAYOUT + PRECISION CONTROLS ===== */
+main, main > *, .page-stack, .content-grid, .content-grid > * { min-width: 0; }
+.today-panel .mt-4.grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .today-panel .mt-4.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--sp-8), 4vw, 48px);
+}
+.content-grid { display: grid; min-width: 0; }
+.content-grid > * { min-width: 0; }
+select, textarea, input { max-width: 100%; }
+select { min-height: 44px; }
+input.nm-input, textarea.nm-input, input[type="range"] { min-height: 44px; }
+label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-width: 44px; min-height: 44px; }
+.skip-link { min-height: 44px; display: inline-flex; align-items: center; }
+.today-panel p, .today-panel li, .task-row p, .task-metadata, .research-sort, .settings-page { overflow-wrap: anywhere; }
+
+/* One shared 44px physical contract. Specialized buttons can keep their shape. */
+button, .control-target { min-width: 44px; min-height: 44px; }
+/* Audited narrow layouts: collapse content, then wrap metadata/actions. */
+.today-panel { min-width: 0; }
+.today-panel > * { min-width: 0; }
+.task-row, .task-metadata, .task-actions, .research-sort { min-width: 0; flex-wrap: wrap; }
+.studies-page .grid-cols-6 { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+@media (min-width: 480px) {
+  .studies-page .grid-cols-6 { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+}
+.settings-page .justify-between > :first-child { min-width: 0; }
+@media (max-width: 479px) {
+  .today-panel > .nm-raised-lg { padding: 20px; }
+  .settings-page .justify-between { align-items: flex-start; flex-wrap: wrap; }
+  .settings-page .justify-between > button { margin-left: auto; }
 }

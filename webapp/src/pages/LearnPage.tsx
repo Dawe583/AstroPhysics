@@ -5,7 +5,7 @@ import {
   ArrowClockwise, CheckCircle,
 } from "@/lib/icons";
 import {
-  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal,
+  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal, MathFormula,
 } from "@/components/ui";
 import { GLOSSARY_TERMS } from "@/lib/learn/glossary";
 import { QUIZ_CARDS, quizTopics, type QuizCard, type QuizCardKind } from "@/lib/learn/quizbank";
@@ -134,9 +134,7 @@ function QuizTab() {
                 {current.back}
               </p>
               {current.equation && (
-                <p className="tnum mt-2 rounded-xl bg-black/[0.04] px-4 py-2.5 text-center text-[15px] dark:bg-white/[0.06]">
-                  {current.equation}
-                </p>
+                <MathFormula tex={current.equation} display className="mt-2 text-[15px]" label={`Rovnice: ${current.front}`} />
               )}
               <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {GRADES.map((g) => (
@@ -330,6 +328,14 @@ function TimelineTab() {
                 </div>
                 <h5 className="mt-1 text-sm font-semibold text-[var(--nm-text)]">{e.title}</h5>
                 <p className="mt-0.5 text-[13px] text-[var(--nm-muted)]">{e.text}</p>
+                {e.equation && (
+                  <MathFormula
+                    tex={e.equation}
+                    display
+                    className="mt-2 text-[13px]"
+                    label={`Rovnice časové osy: ${e.title}`}
+                  />
+                )}
               </NeuCard>
             ))}
           </div>
@@ -354,14 +360,14 @@ function ConceptsTab() {
             <h4 className="text-sm font-semibold text-[var(--nm-text)]">{c.front}</h4>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--nm-muted)]">{c.back}</p>
             {c.equation && (
-              <p className="tnum mt-2 rounded-lg bg-black/[0.04] px-3 py-1.5 text-center text-[13px] dark:bg-white/[0.06]">{c.equation}</p>
+              <MathFormula tex={c.equation} display className="mt-2 text-[13px]" label={`Rovnice konceptu: ${c.front}`} />
             )}
           </NeuCard>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/ladder"><NeuButton size="sm">Otevřít žebříček</NeuButton></Link>
-        <Link to="/lab"><NeuButton size="sm">Otevřít laboratoř</NeuButton></Link>
+        <Link to="/ladder" className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">Otevřít žebříček</Link>
+        <Link to="/lab" className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">Otevřít laboratoř</Link>
       </div>
     </div>
   );

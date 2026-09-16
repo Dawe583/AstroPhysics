@@ -16,6 +16,7 @@ export function pageTitleFromPath(path: string): string {
     case "/viz": return "Viz lab";
     case "/ladder": return "Žebříček vzdáleností";
     case "/learn": return "Učení";
+    case "/install": return "Instalace";
     default: return "AstroPhysics";
   }
 }

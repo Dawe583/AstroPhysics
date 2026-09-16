@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { SPEC_LINES, synthSpectrum, wienPeakNm } from "@/lib/viz/spectrum";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 function SpectrumExplorerInner() {
   const [T, setT] = useState(5778);
@@ -15,7 +16,7 @@ function SpectrumExplorerInner() {
       <p className="text-sm text-[var(--nm-muted)] mb-4">Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.</p>
       <div className="flex flex-wrap gap-4 mb-3 text-sm items-center">
         <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} /></label>
-        <span className="nm-inset rounded-full px-3 py-1 text-xs">Wien λ<sub>max</sub> ≈ {peak.toFixed(0)} nm</span>
+        <span className="nm-inset rounded-full px-3 py-1 text-xs">Wien <MathFormula tex="\lambda_{\max}=b/T" label="Wienův posun spektra" /> ≈ {peak.toFixed(0)} nm</span>
       </div>
       <div className="flex flex-wrap gap-2 mb-3 text-xs">
         {SPEC_LINES.map((l) => (

@@ -23,7 +23,6 @@ import { useDashboard } from "@/store";
 import { selectWeekProgress } from "@/store";
 import {
   NeuCard,
-  NeuButton,
   NeuProgress,
   StatCard,
 } from "@/components/ui";
@@ -70,9 +69,9 @@ export default function OverviewPage() {
   const nextStages = roadmap.filter((s) => !s.done).slice(0, 3);
 
   return (
-    <div>
+    <div className="min-w-0">
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="grid items-center gap-8 overflow-hidden p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-12 lg:p-10">
+        <NeuCard variant="raised-lg" className="content-grid grid grid-cols-1 items-center gap-8 overflow-hidden p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-12 lg:p-10">
           <div>
             <p className="mono text-[10px] font-bold tracking-[0.22em] text-[var(--nm-accent)] sm:text-[11px]">
               ASTROPHYSICS RESEARCH SYSTEM · ONLINE
@@ -84,15 +83,13 @@ export default function OverviewPage() {
               Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/studies">
-                <NeuButton variant="primary" size="lg" iconRight={ArrowRight}>
-                  Pokračovat ve studiu
-                </NeuButton>
+              <Link to="/studies" className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 font-semibold text-white">
+                <span>Pokračovat ve studiu</span>
+                <ArrowRight className="size-5 shrink-0" weight="bold" aria-hidden="true" />
               </Link>
-              <Link to="/research">
-                <NeuButton variant="ghost" size="lg" icon={NotePencilIcon}>
-                  Výzkumné poznámky
-                </NeuButton>
+              <Link to="/research" className="nm-btn nm-btn-ghost inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-xl px-7 py-3.5 text-[var(--nm-text)]">
+                <NotePencilIcon className="size-5 shrink-0" weight="bold" aria-hidden="true" />
+                <span>Výzkumné poznámky</span>
               </Link>
             </div>
           </div>
@@ -102,8 +99,8 @@ export default function OverviewPage() {
       <UnitsQuickBar />
 
 
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-8">
-        <TodayPanel />
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-8 min-w-0">
+        <div className="today-panel"><TodayPanel /></div>
       <WeatherScoringWidget />
       <QuoteApodWidget />
       </motion.div>
@@ -160,7 +157,7 @@ export default function OverviewPage() {
             <p className="mb-4 text-xs text-[var(--nm-muted)]">
               Klikni na týden pro přepnutí stavu
             </p>
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {weeks.map((week) => (
                 <button
                   key={week.id}
@@ -262,14 +259,12 @@ export default function OverviewPage() {
                 <Sun className="size-5" weight="light" />
                 Motiv
               </button>
-              <Link to="/settings" className="contents">
-                <button
-                  type="button"
-                  className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
-                >
-                  <GearIcon className="size-5" weight="light" />
-                  Nástroje
-                </button>
+              <Link
+                to="/settings"
+                className="nm-btn flex min-h-[44px] flex-col items-center justify-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
+              >
+                <GearIcon className="size-5" weight="light" aria-hidden="true" />
+                Nástroje
               </Link>
             </div>
           </NeuCard>

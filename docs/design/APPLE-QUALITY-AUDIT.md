@@ -1,6 +1,6 @@
 # AstroLab Apple-quality and web interface audit
 
-Updated: 2026-09-15. Scope: responsive web/PWA UI. A successful visual audit is not an App Store approval guarantee; a native wrapper still needs signing, privacy declarations, entitlements, review metadata, and device testing.
+Updated: 2026-09-16. Scope: responsive web/PWA UI and the ad-hoc-signed macOS wrapper. A successful visual or packaging audit is not an App Store approval or Apple-notarization guarantee; a public Apple submission still needs distribution signing, privacy declarations, entitlements, review metadata, and device testing.
 
 ## Implemented / passing
 
@@ -12,18 +12,20 @@ Updated: 2026-09-15. Scope: responsive web/PWA UI. A successful visual audit is 
 - **No autoplay hero loop**: global canvas stars and infinite orbit animation were removed from `Shell.tsx` and `OrbitSystem.tsx`.
 - **Keyboard/focus**: skip link and global `:focus-visible` ring exist. Radix Tooltip and Vaul own focus behavior for tooltip/drawer patterns.
 - **Dark/light semantics**: theme-specific tokens set `color-scheme`; native controls and system chrome can follow the active scheme.
-- **Responsive layout**: CSS Grid and mobile scroll-snap avoid JavaScript measurement. Horizontal overflow is clipped at document level.
+- **Responsive layout**: CSS Grid and mobile scroll-snap avoid JavaScript measurement. The document no longer masks overflow; descendant geometry is checked across all 13 routes at 320, 360, 390, 768, 1024, 1280 and 1440 px, with approved local scrollers for formulas, charts and genuine tables.
 - **Touch feedback**: `touch-action: manipulation` and an intentional transparent tap highlight are set.
 - **PWA metadata**: manifest includes name, short name, id, start URL, scope, standalone display, `orientation: any`, language, categories, 192/512/maskable icons, theme/background colors.
 - **Apple web app metadata**: apple touch icon, standalone-capable flags, status-bar mode and app title are present in `index.html`.
 - **Offline shell**: service worker and generated precache are part of the production build.
-- **Automated matrix**: home screenshots pass at 360, 390, 768 and 1280 px in light and dark test contexts.
+- **Automated matrix**: Home, Lab, Learn and Install screenshots pass at 320, 390, 768, 1280 and 1440 px in light and dark test contexts. Captures fix the theme and reduced-motion state, await fonts/lazy content/network idle, and use a fixed settling boundary. Targeted captures cover revealed formula, mobile table rows, keyboard focus, settled pressed-button depth, install guidance and a proven non-zero mobile safe-area offset (`--sab: 24px` yields a 36 px dock clearance).
+- **Installation center**: `/install` gives truthful Safari PWA, browser-install and macOS DMG guidance. The DMG action remains disabled until the release asset is explicitly published.
+- **macOS package**: the repository builds a universal `arm64`/`x86_64`, macOS 13+ AppKit/WKWebView wrapper with path-safe bundled-resource loading, strict ad-hoc signing, deterministic self-tests and mounted-DMG smoke tests.
 
 ## Remaining release requirements
 
 ### P0 before an App Store submission
 
-1. **Native packaging/signing**: web output alone cannot be uploaded to App Store Connect. Finish the Swift/Capacitor wrapper, bundle identifier, provisioning, entitlements, launch screen, native icons, and device builds.
+1. **Distribution signing and submission packaging**: the beta DMG wrapper is ad-hoc signed and not notarized. An App Store submission or frictionless public macOS distribution still needs the correct Apple Developer identity, provisioning/profile or Developer ID flow, entitlements, notarization where applicable, launch assets, and device builds.
 2. **Privacy manifest and policy URL**: declare collected data accurately. The current web app stores study data locally and its UI fonts are self-hosted, but the native submission still needs an accurate privacy declaration and public policy URL.
 3. **Real-device QA**: test VoiceOver, Dynamic Type/accessibility text sizes, iPhone SE, current notched iPhones, iPad split view, rotation, keyboard navigation, and offline first/second launch.
 4. **App Review completeness**: supply screenshots, description, support URL, privacy URL, age rating, export-compliance answers and reviewer notes. No code audit can fill these fields.
