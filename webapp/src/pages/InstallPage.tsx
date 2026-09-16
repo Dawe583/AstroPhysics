@@ -9,13 +9,14 @@ import {
   Info,
   RocketLaunch,
 } from "@/lib/icons";
-import type { BeforeInstallPromptEvent, InstallEnvironment } from "@/lib/install";
-import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, getInstallEnvironment } from "@/lib/install";
+import type { InstallEnvironment } from "@/lib/install";
+import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, ASTROLAB_RELEASE_VERSION, getInstallEnvironment } from "@/lib/install";
+import { useInstallPrompt } from "@/lib/installPrompt";
 import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 const WEB_APP_URL = "https://astro-physics.vercel.app/install";
-const VERSION = "AstroLab web v2.1.0";
+const VERSION = `AstroLab ${ASTROLAB_RELEASE_VERSION}`;
 
 function useInstallEnvironment() {
   const [environment, setEnvironment] = useState<InstallEnvironment>(() => getInstallEnvironment(window));
@@ -68,27 +69,9 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
 
 export default function InstallPage() {
   const environment = useInstallEnvironment();
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [promptResult, setPromptResult] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-      setPromptResult(null);
-    };
-    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
-  }, []);
-
-  const runPrompt = async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice?.catch(() => null);
-    setPromptResult(choice?.outcome === "accepted" ? "Instalace byla potvrzena." : "Instalace zůstala na později.");
-    setDeferredPrompt(null);
-  };
+  const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
   const promptCapability = environment.canPrompt || Boolean(deferredPrompt);
+  const isInstalled = environment.standalone || installed;
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-5xl space-y-8">
@@ -97,7 +80,7 @@ export default function InstallPage() {
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2">
               <StatusPill ok={environment.standalone}>
-                {environment.standalone ? "Spuštěno jako instalovaná aplikace" : "PWA + DMG čeká na publikaci"}
+                {isInstalled ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + DMG dostupné" : "PWA + DMG čeká na publikaci"}
               </StatusPill>
               <StatusPill>{VERSION}</StatusPill>
             </div>
@@ -111,7 +94,7 @@ export default function InstallPage() {
                 Instalace AstroLab
               </h1>
               <p className="max-w-3xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
-                Trvalé instalační centrum pro Safari PWA, desktopovou webovou instalaci a budoucí macOS DMG.
+                Trvalé instalační centrum pro Safari PWA, desktopovou webovou instalaci a macOS DMG.
               </p>
               <p className="max-w-3xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
                 iPhone a iPad používají Safari PWA. Desktopové prohlížeče mohou nabídnout webovou instalaci, když pošlou instalační událost.
@@ -129,7 +112,7 @@ export default function InstallPage() {
         </div>
       </NeuCard>
 
-      {environment.standalone ? (
+      {isInstalled ? (
         <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Běžíš v režimu samostatné aplikace. Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
@@ -181,7 +164,9 @@ export default function InstallPage() {
             DMG obsahuje ad-hoc podepsaný macOS wrapper. Při prvním spuštění může Gatekeeper vyžadovat Otevřít přes kontextové menu nebo dialog v Nastavení soukromí a zabezpečení.
           </p>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
-            DMG zatím není publikovaný. Tlačítko zůstane neaktivní, dokud schválený release asset neexistuje a nevrátí HTTP 200.
+            {ASTROLAB_DMG_PUBLISHED
+              ? `DMG ${ASTROLAB_RELEASE_VERSION} je publikovaný na ověřené release adrese.`
+              : "DMG zatím není publikovaný. Tlačítko zůstane neaktivní, dokud schválený release asset neexistuje a nevrátí HTTP 200."}
           </p>
           {ASTROLAB_DMG_PUBLISHED ? (
             <a
@@ -202,7 +187,9 @@ export default function InstallPage() {
               AstroLab-macOS.dmg čeká na publikaci
             </button>
           )}
-          <p className="break-all text-xs leading-6 text-[var(--nm-muted)]">Budoucí ověřená adresa: {ASTROLAB_DMG_URL}</p>
+          <p className="break-all text-xs leading-6 text-[var(--nm-muted)]">
+            {ASTROLAB_DMG_PUBLISHED ? "Ověřená adresa" : "Budoucí ověřená adresa"}: {ASTROLAB_DMG_URL}
+          </p>
         </Panel>
 
         <Panel title="Stav platformy" icon={Info}>

@@ -9,7 +9,9 @@ trap 'rm -f "$TEST_BINARY"' EXIT INT TERM
 
 "$SWIFTC" -swift-version 6 -warn-concurrency -strict-concurrency=complete -warnings-as-errors \
   -sdk "$SDK_PATH" -target "$(uname -m)-apple-macos13.0" \
+  -framework AppKit \
   "$ROOT_DIR/macos/App/ResourcePolicy.swift" \
+  "$ROOT_DIR/macos/App/BrowserServices.swift" \
   "$ROOT_DIR/macos/App/WrapperSelfTests.swift" \
   "$ROOT_DIR/macos/AppTests/main.swift" \
   -o "$TEST_BINARY"

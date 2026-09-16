@@ -60,5 +60,6 @@ grep -q '^Signature=adhoc$' <<<"$SIGNATURE_DETAILS" || { echo "AstroLab.app is n
 
 "$EXECUTABLE_PATH" --self-test
 "$EXECUTABLE_PATH" --smoke-test
+"$EXECUTABLE_PATH" --native-services-test
 
 echo "DMG smoke test passed: $BUNDLE_ID release=$RELEASE_LABEL short=$SHORT_VERSION build=$BUILD_VERSION universal=arm64+x86_64 minos=13.0"
