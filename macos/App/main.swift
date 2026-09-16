@@ -2,12 +2,22 @@ import AppKit
 import Foundation
 import WebKit
 
-private let bundledScheme = "astrolab"
-private let bundledHost = "app"
-
 private enum ResourceError {
-    static func make(_ message: String, code: Int) -> NSError {
-        NSError(
+    static func make(_ failure: BundledResourceFailure, url: URL) -> NSError {
+        let code: Int
+        let message: String
+        switch failure {
+        case .invalidOrigin:
+            code = 400
+            message = "Invalid bundled URL"
+        case .unsafePath:
+            code = 403
+            message = "Unsafe bundled path"
+        case .notFound:
+            code = 404
+            message = "Bundled resource not found: \(url.path)"
+        }
+        return NSError(
             domain: "com.dawe.astrolab.resources",
             code: code,
             userInfo: [NSLocalizedDescriptionKey: message]
@@ -15,114 +25,54 @@ private enum ResourceError {
     }
 }
 
+@MainActor
 private final class BundledResourceHandler: NSObject, WKURLSchemeHandler {
-    private let webRoot: URL
-    private let indexURL: URL
+    private let resolver: BundledResourceResolver
 
     init(webRoot: URL) {
-        self.webRoot = webRoot.standardizedFileURL.resolvingSymlinksInPath()
-        self.indexURL = self.webRoot.appendingPathComponent("index.html")
+        self.resolver = BundledResourceResolver(webRoot: webRoot)
         super.init()
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
-        guard let requestURL = urlSchemeTask.request.url,
-              requestURL.scheme?.lowercased() == bundledScheme,
-              requestURL.host?.lowercased() == bundledHost else {
-            urlSchemeTask.didFailWithError(ResourceError.make("Invalid bundled URL", code: 400))
+        guard let requestURL = urlSchemeTask.request.url else {
+            urlSchemeTask.didFailWithError(ResourceError.make(.invalidOrigin, url: URL(string: "astrolab://invalid/")!))
             return
         }
 
-        guard let requestedURL = resourceURL(for: requestURL) else {
-            urlSchemeTask.didFailWithError(ResourceError.make("Unsafe bundled path", code: 403))
-            return
+        switch resolver.resolve(requestURL) {
+        case .file(let fileURL, let mimeType):
+            send(fileURL: fileURL, mimeType: mimeType, requestURL: requestURL, to: urlSchemeTask)
+        case .historyFallback(let indexURL):
+            send(fileURL: indexURL, mimeType: "text/html", requestURL: requestURL, to: urlSchemeTask)
+        case .failure(let failure):
+            urlSchemeTask.didFailWithError(ResourceError.make(failure, url: requestURL))
         }
+    }
 
-        let fileURL: URL
-        if isRegularFile(requestedURL) {
-            fileURL = requestedURL
-        } else if shouldUseBrowserRouterFallback(for: requestURL), isRegularFile(indexURL) {
-            fileURL = indexURL
-        } else {
-            urlSchemeTask.didFailWithError(ResourceError.make("Bundled resource not found: \(requestURL.path)", code: 404))
-            return
-        }
+    func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {}
 
+    private func send(fileURL: URL, mimeType: String, requestURL: URL, to task: any WKURLSchemeTask) {
         do {
             let data = try Data(contentsOf: fileURL, options: [.mappedIfSafe])
-            let mimeType = Self.mimeType(for: fileURL.pathExtension)
-            let encoding = mimeType.hasPrefix("text/") || mimeType == "application/javascript" || mimeType == "application/json" || mimeType == "image/svg+xml" ? "utf-8" : nil
+            let textualTypes = ["application/javascript", "application/json", "application/manifest+json", "image/svg+xml"]
+            let encoding = mimeType.hasPrefix("text/") || textualTypes.contains(mimeType) ? "utf-8" : nil
             let response = URLResponse(
                 url: requestURL,
                 mimeType: mimeType,
                 expectedContentLength: data.count,
                 textEncodingName: encoding
             )
-            urlSchemeTask.didReceive(response)
-            urlSchemeTask.didReceive(data)
-            urlSchemeTask.didFinish()
+            task.didReceive(response)
+            task.didReceive(data)
+            task.didFinish()
         } catch {
-            urlSchemeTask.didFailWithError(error)
-        }
-    }
-
-    func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {}
-
-    private func resourceURL(for url: URL) -> URL? {
-        guard let encodedPath = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath,
-              let decodedPath = encodedPath.removingPercentEncoding,
-              !decodedPath.contains("\\"),
-              !decodedPath.contains("\0") else { return nil }
-
-        let components = decodedPath.split(separator: "/", omittingEmptySubsequences: true)
-        guard !components.contains(where: { $0 == "." || $0 == ".." }) else { return nil }
-
-        let relativePath = components.map(String.init).joined(separator: "/")
-        let candidate = relativePath.isEmpty
-            ? indexURL
-            : webRoot.appendingPathComponent(relativePath)
-        let resolved = candidate.standardizedFileURL.resolvingSymlinksInPath()
-        let rootPath = webRoot.path.hasSuffix("/") ? webRoot.path : webRoot.path + "/"
-        guard resolved.path == webRoot.path || resolved.path.hasPrefix(rootPath) else { return nil }
-        return resolved
-    }
-
-    private func shouldUseBrowserRouterFallback(for url: URL) -> Bool {
-        let component = url.path.split(separator: "/", omittingEmptySubsequences: true).last.map(String.init) ?? ""
-        let isExtensionless = component.isEmpty || !component.contains(".")
-        return isExtensionless && !url.path.hasPrefix("/assets/")
-    }
-
-    private func isRegularFile(_ url: URL) -> Bool {
-        var isDirectory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && !isDirectory.boolValue
-    }
-
-    private static func mimeType(for pathExtension: String) -> String {
-        switch pathExtension.lowercased() {
-        case "html": return "text/html"
-        case "css": return "text/css"
-        case "js", "mjs": return "application/javascript"
-        case "json", "map": return "application/json"
-        case "webmanifest": return "application/manifest+json"
-        case "svg": return "image/svg+xml"
-        case "png": return "image/png"
-        case "jpg", "jpeg": return "image/jpeg"
-        case "gif": return "image/gif"
-        case "webp": return "image/webp"
-        case "ico": return "image/x-icon"
-        case "woff": return "font/woff"
-        case "woff2": return "font/woff2"
-        case "ttf": return "font/ttf"
-        case "otf": return "font/otf"
-        case "wasm": return "application/wasm"
-        case "xml": return "application/xml"
-        case "txt": return "text/plain"
-        default: return "application/octet-stream"
+            task.didFailWithError(error)
         }
     }
 }
 
+@MainActor
 private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     var didFinishNavigation: ((WKWebView) -> Void)?
     var didFailNavigation: ((Error) -> Void)?
@@ -130,22 +80,22 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
     func webView(
         _ webView: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,
-        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
     ) {
         guard let url = navigationAction.request.url else {
             decisionHandler(.cancel)
             return
         }
 
-        if url.scheme?.lowercased() == bundledScheme && url.host?.lowercased() == bundledHost {
+        switch NavigationPolicy.classify(url) {
+        case .bundled:
             decisionHandler(.allow)
-            return
-        }
-
-        if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+        case .external:
             NSWorkspace.shared.open(url)
+            decisionHandler(.cancel)
+        case .disallowed:
+            decisionHandler(.cancel)
         }
-        decisionHandler(.cancel)
     }
 
     func webView(
@@ -155,10 +105,13 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard navigationAction.targetFrame == nil, let url = navigationAction.request.url else { return nil }
-        if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
-            NSWorkspace.shared.open(url)
-        } else if url.scheme?.lowercased() == bundledScheme && url.host?.lowercased() == bundledHost {
+        switch NavigationPolicy.classify(url) {
+        case .bundled:
             webView.load(navigationAction.request)
+        case .external:
+            NSWorkspace.shared.open(url)
+        case .disallowed:
+            break
         }
         return nil
     }
@@ -176,6 +129,7 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
     }
 }
 
+@MainActor
 private final class SmokeTestRunner {
     private let webView: WKWebView
     private let navigationDelegate: NavigationDelegate
@@ -242,7 +196,7 @@ private final class SmokeTestRunner {
         }
     }
 
-    private static func finish(code: Int32, message: String) -> Never {
+    nonisolated private static func finish(code: Int32, message: String) -> Never {
         let stream = code == 0 ? stdout : stderr
         fputs(message + "\n", stream)
         fflush(stream)
@@ -250,6 +204,7 @@ private final class SmokeTestRunner {
     }
 }
 
+@MainActor
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     private let smokeTest: Bool
     private var window: NSWindow?
@@ -344,6 +299,16 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(nil)
         self.window = window
         NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
+if CommandLine.arguments.contains("--self-test") {
+    do {
+        try WrapperSelfTests.run()
+        exit(0)
+    } catch {
+        fputs("AstroLab wrapper self-test failed: \(error)\n", stderr)
+        exit(1)
     }
 }
 
