@@ -13,6 +13,8 @@ scripts/test-macos-dmg.sh
 
 The build requires the Apple command-line developer tools, Swift, Node.js, and npm. It produces `artifacts/AstroLab-macOS.dmg`. Generated apps, build directories, and DMGs are not committed.
 
+Release labels accept `MAJOR.MINOR.PATCH` or `MAJOR.MINOR.PATCH-beta.N`; each core component is 0–99 and `N` is 1–99. Apple metadata stays numeric: the short version is the three-component SemVer core, and the build version is `(MAJOR × 100 + PATCH).MINOR.beta`, where a stable release uses beta number 0. This keeps the Apple build components within their 4/2/2 digit limits and makes every accepted label deterministic and unique. Thus `0.2.0-beta.1` maps to short version `0.2.0` and build version `0.2.1`; the full label remains in `AstroLabReleaseLabel`.
+
 ## Install and first launch
 
 1. Open `AstroLab-macOS.dmg`.

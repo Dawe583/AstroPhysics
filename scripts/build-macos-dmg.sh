@@ -15,7 +15,21 @@ fail() { echo "Error: $*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool not found: $1"; }
 require_file() { [[ -f "$1" ]] || fail "required file not found: $1"; }
 
-[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || fail "invalid version '$VERSION' (expected semver-like value, for example 0.2.0-beta.1)"
+if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-beta\.([1-9][0-9]?))?$ ]]; then
+  VERSION_MAJOR="${BASH_REMATCH[1]}"
+  VERSION_MINOR="${BASH_REMATCH[2]}"
+  VERSION_PATCH="${BASH_REMATCH[3]}"
+  BETA_NUMBER="${BASH_REMATCH[5]:-0}"
+else
+  fail "invalid version '$VERSION' (expected MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-beta.N, with beta N from 1 to 99)"
+fi
+for component in "$VERSION_MAJOR" "$VERSION_MINOR" "$VERSION_PATCH"; do
+  [[ "$component" == "0" || "${component:0:1}" != "0" ]] || fail "invalid version '$VERSION' (numeric components must not have leading zeroes)"
+  [[ ${#component} -le 2 ]] || fail "invalid version '$VERSION' (numeric components must be from 0 to 99)"
+done
+SHORT_VERSION="$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH"
+BUILD_MAJOR=$((10#$VERSION_MAJOR * 100 + 10#$VERSION_PATCH))
+BUILD_VERSION="$BUILD_MAJOR.$VERSION_MINOR.$BETA_NUMBER"
 
 for tool in npm xcrun lipo codesign hdiutil plutil sips iconutil; do
   require_tool "$tool"
@@ -41,6 +55,7 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 ICONSET_DIR="$BUILD_DIR/AstroLab.iconset"
 STAGE_DIR="$BUILD_DIR/dmg-root"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR/Web" "$ICONSET_DIR" "$STAGE_DIR" "$ARTIFACTS_DIR"
+rm -f "$DMG_PATH"
 
 echo "==> Installing locked web dependencies"
 (cd "$WEBAPP_DIR" && npm ci)
@@ -56,12 +71,14 @@ echo "==> Building web application"
 require_file "$DIST_DIR/index.html"
 
 echo "==> Compiling native wrapper for arm64 (macOS 13)"
-"$SWIFTC" -sdk "$SDK_PATH" -target arm64-apple-macos13.0 \
-  -framework AppKit -framework WebKit "$SOURCE_FILE" -o "$BUILD_DIR/AstroLab-arm64"
+"$SWIFTC" -swift-version 6 -warn-concurrency -strict-concurrency=complete -warnings-as-errors \
+  -sdk "$SDK_PATH" -target arm64-apple-macos13.0 \
+  -framework AppKit -framework WebKit "$ROOT_DIR"/macos/App/*.swift -o "$BUILD_DIR/AstroLab-arm64"
 
 echo "==> Compiling native wrapper for x86_64 (macOS 13)"
-"$SWIFTC" -sdk "$SDK_PATH" -target x86_64-apple-macos13.0 \
-  -framework AppKit -framework WebKit "$SOURCE_FILE" -o "$BUILD_DIR/AstroLab-x86_64"
+"$SWIFTC" -swift-version 6 -warn-concurrency -strict-concurrency=complete -warnings-as-errors \
+  -sdk "$SDK_PATH" -target x86_64-apple-macos13.0 \
+  -framework AppKit -framework WebKit "$ROOT_DIR"/macos/App/*.swift -o "$BUILD_DIR/AstroLab-x86_64"
 
 echo "==> Creating universal executable"
 lipo -create "$BUILD_DIR/AstroLab-arm64" "$BUILD_DIR/AstroLab-x86_64" -output "$MACOS_DIR/AstroLab"
@@ -70,10 +87,9 @@ lipo "$MACOS_DIR/AstroLab" -verify_arch arm64 x86_64 || fail "universal executab
 lipo -info "$MACOS_DIR/AstroLab"
 
 cp "$PLIST_TEMPLATE" "$CONTENTS_DIR/Info.plist"
-BUILD_VERSION="$(printf '%s' "$VERSION" | sed -E 's/[^0-9]+/./g; s/^\.+//; s/\.+$//; s/\.+/./g')"
-[[ -n "$BUILD_VERSION" ]] || BUILD_VERSION="1"
-plutil -replace CFBundleShortVersionString -string "$VERSION" "$CONTENTS_DIR/Info.plist"
+plutil -replace CFBundleShortVersionString -string "$SHORT_VERSION" "$CONTENTS_DIR/Info.plist"
 plutil -replace CFBundleVersion -string "$BUILD_VERSION" "$CONTENTS_DIR/Info.plist"
+plutil -replace AstroLabReleaseLabel -string "$VERSION" "$CONTENTS_DIR/Info.plist"
 plutil -lint "$CONTENTS_DIR/Info.plist"
 
 cp -R "$DIST_DIR/". "$RESOURCES_DIR/Web/"
@@ -101,6 +117,9 @@ echo "==> Applying ad-hoc signature"
 codesign --sign - --force --deep --timestamp=none "$APP_PATH"
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 codesign -d --verbose=4 "$APP_PATH" 2>&1 | grep -E '^(Identifier|Format|CodeDirectory|Signature|TeamIdentifier)='
+
+echo "==> Running deterministic native wrapper self-tests"
+"$MACOS_DIR/AstroLab" --self-test
 
 echo "==> Running bounded WKWebView smoke test"
 "$MACOS_DIR/AstroLab" --smoke-test
