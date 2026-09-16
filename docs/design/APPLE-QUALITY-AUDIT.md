@@ -17,7 +17,7 @@ Updated: 2026-09-16. Scope: responsive web/PWA UI and the ad-hoc-signed macOS wr
 - **PWA metadata**: manifest includes name, short name, id, start URL, scope, standalone display, `orientation: any`, language, categories, 192/512/maskable icons, theme/background colors.
 - **Apple web app metadata**: apple touch icon, standalone-capable flags, status-bar mode and app title are present in `index.html`.
 - **Offline shell**: service worker and generated precache are part of the production build.
-- **Automated matrix**: Home, Lab, Learn and Install screenshots pass at 320, 390, 768, 1280 and 1440 px in light and dark test contexts. Targeted captures cover revealed formula, mobile table rows, keyboard focus, pressed button depth, install guidance and the mobile dock/safe-area layout.
+- **Automated matrix**: Home, Lab, Learn and Install screenshots pass at 320, 390, 768, 1280 and 1440 px in light and dark test contexts. Captures fix the theme and reduced-motion state, await fonts/lazy content/network idle, and use a fixed settling boundary. Targeted captures cover revealed formula, mobile table rows, keyboard focus, settled pressed-button depth, install guidance and a proven non-zero mobile safe-area offset (`--sab: 24px` yields a 36 px dock clearance).
 - **Installation center**: `/install` gives truthful Safari PWA, browser-install and macOS DMG guidance. The DMG action remains disabled until the release asset is explicitly published.
 - **macOS package**: the repository builds a universal `arm64`/`x86_64`, macOS 13+ AppKit/WKWebView wrapper with path-safe bundled-resource loading, strict ad-hoc signing, deterministic self-tests and mounted-DMG smoke tests.
 
