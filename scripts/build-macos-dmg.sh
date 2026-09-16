@@ -124,6 +124,9 @@ echo "==> Running deterministic native wrapper self-tests"
 echo "==> Running bounded WKWebView smoke test"
 "$MACOS_DIR/AstroLab" --smoke-test
 
+echo "==> Running packaged WKWebView native-services test"
+"$MACOS_DIR/AstroLab" --native-services-test
+
 if command -v spctl >/dev/null 2>&1; then
   echo "==> Checking Gatekeeper assessment (rejection is expected for an ad-hoc, non-notarized app)"
   if spctl --assess --type execute --verbose=2 "$APP_PATH"; then

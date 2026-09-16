@@ -73,9 +73,21 @@ private final class BundledResourceHandler: NSObject, WKURLSchemeHandler {
 }
 
 @MainActor
-private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
+private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+    private let services: BrowserServiceCoordinator
+    private var activeDownloads: [ObjectIdentifier: WKDownload] = [:]
+    private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+    private var cancelledDownloads: Set<ObjectIdentifier> = []
     var didFinishNavigation: ((WKWebView) -> Void)?
     var didFailNavigation: ((Error) -> Void)?
+    var didFinishDownload: ((URL) -> Void)?
+    var didFailDownload: ((Error) -> Void)?
+    var didCancelDownloadDestination: ((String) -> Void)?
+
+    init(services: BrowserServiceCoordinator) {
+        self.services = services
+        super.init()
+    }
 
     func webView(
         _ webView: WKWebView,
@@ -84,6 +96,17 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
     ) {
         guard let url = navigationAction.request.url else {
             decisionHandler(.cancel)
+            return
+        }
+
+        let sourceOrigin = navigationAction.sourceFrame.securityOrigin
+        if TrustedDownloadPolicy.allows(
+            url: url,
+            sourceScheme: sourceOrigin.protocol,
+            sourceHost: sourceOrigin.host,
+            requestedByDownloadAttribute: navigationAction.shouldPerformDownload
+        ) {
+            decisionHandler(.download)
             return
         }
 
@@ -116,6 +139,84 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
         return nil
     }
 
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptAlertPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor @Sendable () -> Void
+    ) {
+        services.alert(message, completion: completionHandler)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptConfirmPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor @Sendable (Bool) -> Void
+    ) {
+        services.confirm(message, completion: completionHandler)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runOpenPanelWith parameters: WKOpenPanelParameters,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void
+    ) {
+        services.selectFiles(
+            multiple: parameters.allowsMultipleSelection,
+            directories: parameters.allowsDirectories,
+            completion: completionHandler
+        )
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        retain(download)
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        retain(download)
+    }
+
+    func download(
+        _ download: WKDownload,
+        decideDestinationUsing response: URLResponse,
+        suggestedFilename: String,
+        completionHandler: @escaping @MainActor @Sendable (URL?) -> Void
+    ) {
+        let identifier = ObjectIdentifier(download)
+        services.downloadDestination(suggestedFilename: suggestedFilename) { [weak self] destination in
+            if let destination {
+                self?.downloadDestinations[identifier] = destination
+            } else {
+                self?.cancelledDownloads.insert(identifier)
+                self?.didCancelDownloadDestination?(suggestedFilename)
+            }
+            completionHandler(destination)
+        }
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        let identifier = ObjectIdentifier(download)
+        let destination = downloadDestinations.removeValue(forKey: identifier)
+        activeDownloads.removeValue(forKey: identifier)
+        if let destination { didFinishDownload?(destination) }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        let identifier = ObjectIdentifier(download)
+        downloadDestinations.removeValue(forKey: identifier)
+        activeDownloads.removeValue(forKey: identifier)
+        if cancelledDownloads.remove(identifier) == nil {
+            didFailDownload?(error)
+        }
+    }
+
+    private func retain(_ download: WKDownload) {
+        activeDownloads[ObjectIdentifier(download)] = download
+        download.delegate = self
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         didFinishNavigation?(webView)
     }
@@ -133,7 +234,7 @@ private final class NavigationDelegate: NSObject, WKNavigationDelegate, WKUIDele
 private final class SmokeTestRunner {
     private let webView: WKWebView
     private let navigationDelegate: NavigationDelegate
-    private let routes = ["/", "/studies"]
+    private let routes = ["/", "/studies", "/lab"]
     private var routeIndex = 0
     private var routeDeadline = Date()
     private var globalTimeout: Timer?
@@ -167,10 +268,29 @@ private final class SmokeTestRunner {
 
     private func waitForReactContent(in webView: WKWebView) {
         let expectedRoute = routes[routeIndex]
+        let marker: String
+        switch expectedRoute {
+        case "/": marker = "[data-route='/'] h1"
+        case "/studies": marker = "[data-route='/studies'] .studies-page h2"
+        case "/lab": marker = "[data-route='/lab'] .math-formula--display"
+        default: marker = "[data-route='\(expectedRoute)']"
+        }
+        let formulaCheck = expectedRoute == "/lab" ? """
+          const formulas = Array.from(document.querySelectorAll('.math-formula--display[role="region"][tabindex="0"][aria-label]'));
+          const formula = formulas.find((item) => item.scrollWidth > item.clientWidth);
+          if (!formula || !formula.querySelector('.katex-mathml')) return false;
+          formula.scrollLeft = 0;
+          formula.focus();
+          formula.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          if (formula.scrollLeft <= 0) return false;
+        """ : ""
         let script = """
         (() => {
-          const root = document.getElementById('root');
-          return Boolean(root && root.children.length > 0 && document.body.innerText.trim().length > 0 && window.location.pathname === '\(expectedRoute)');
+          if (window.location.pathname !== '\(expectedRoute)') return false;
+          if (!document.querySelector("\(marker)")) return false;
+          if (document.querySelector('[role="alert"], [aria-label="Načítání stránky"]')) return false;
+          \(formulaCheck)
+          return true;
         })()
         """
         webView.evaluateJavaScript(script) { [weak self] result, error in
@@ -205,15 +325,170 @@ private final class SmokeTestRunner {
 }
 
 @MainActor
+private final class NativeServicesTestPanels: BrowserPanelServing {
+    let outputDirectory: URL
+
+    init(outputDirectory: URL) {
+        self.outputDirectory = outputDirectory
+    }
+
+    func showAlert(message: String, completion: @escaping @MainActor @Sendable () -> Void) {
+        completion()
+    }
+
+    func showConfirmation(message: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+        completion(true)
+    }
+
+    func chooseFiles(
+        allowsMultipleSelection: Bool,
+        allowsDirectories: Bool,
+        completion: @escaping @MainActor @Sendable ([URL]?) -> Void
+    ) {
+        completion(nil)
+    }
+
+    func chooseDownloadDestination(
+        suggestedFilename: String,
+        completion: @escaping @MainActor @Sendable (URL?) -> Void
+    ) {
+        if suggestedFilename == "cancel.txt" {
+            completion(nil)
+            return
+        }
+        let destination = outputDirectory.appendingPathComponent(URL(fileURLWithPath: suggestedFilename).lastPathComponent)
+        try? FileManager.default.removeItem(at: destination)
+        completion(destination)
+    }
+}
+
+@MainActor
+private final class NativeBrowserServicesTestRunner {
+    private let webView: WKWebView
+    private let navigationDelegate: NavigationDelegate
+    private let outputDirectory: URL
+    private let expected: [String: Data] = [
+        "native-backup.json": Data("{\"version\":1,\"name\":\"AstroLab\"}\n".utf8),
+        "native-notes.md": Data("# AstroLab\n\n$E=mc^2$\n".utf8),
+    ]
+    private var verified: Set<String> = []
+    private var cancellationObserved = false
+    private var started = false
+    private var timeout: Timer?
+
+    init(webView: WKWebView, navigationDelegate: NavigationDelegate, outputDirectory: URL) {
+        self.webView = webView
+        self.navigationDelegate = navigationDelegate
+        self.outputDirectory = outputDirectory
+    }
+
+    func start() {
+        navigationDelegate.didFinishNavigation = { [weak self] _ in self?.waitForApplication() }
+        navigationDelegate.didFailNavigation = { error in
+            Self.finish(code: 1, message: "Native services navigation failed: \(error.localizedDescription)")
+        }
+        navigationDelegate.didFinishDownload = { [weak self] url in self?.verifyDownload(at: url) }
+        navigationDelegate.didFailDownload = { error in
+            Self.finish(code: 1, message: "Native services download failed: \(error.localizedDescription)")
+        }
+        navigationDelegate.didCancelDownloadDestination = { [weak self] filename in
+            if filename == "cancel.txt" {
+                self?.cancellationObserved = true
+                self?.finishIfComplete()
+            }
+        }
+        timeout = Timer.scheduledTimer(withTimeInterval: 30, repeats: false) { _ in
+            Self.finish(code: 1, message: "Native services test timed out after 30 seconds")
+        }
+        let url = URL(string: "\(bundledScheme)://\(bundledHost)/")!
+        webView.load(URLRequest(url: url))
+    }
+
+    private func waitForApplication() {
+        guard !started else { return }
+        let readyScript = "Boolean(document.querySelector(\"[data-route='/'] h1\") && !document.querySelector(\"[role='alert'], [aria-label='Načítání stránky']\"))"
+        webView.evaluateJavaScript(readyScript) { [weak self] result, error in
+            guard let self else { return }
+            if error == nil, (result as? Bool) == true {
+                started = true
+                triggerExports()
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.waitForApplication() }
+        }
+    }
+
+    private func triggerExports() {
+        let script = """
+        (() => {
+          const save = (name, base64) => {
+            const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes]));
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = name;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+          };
+          save('native-backup.json', 'eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQXN0cm9MYWIifQo=');
+          setTimeout(() => save('native-notes.md', 'IyBBc3Ryb0xhYgoKJEU9bWNeMiQK'), 150);
+          setTimeout(() => save('cancel.txt', 'Y2FuY2VsCg=='), 300);
+          return true;
+        })()
+        """
+        webView.evaluateJavaScript(script) { _, error in
+            if let error {
+                Self.finish(code: 1, message: "Could not trigger packaged exports: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func verifyDownload(at url: URL) {
+        guard let expectedData = expected[url.lastPathComponent] else {
+            Self.finish(code: 1, message: "Unexpected native export: \(url.lastPathComponent)")
+        }
+        do {
+            let actual = try Data(contentsOf: url)
+            guard actual == expectedData else {
+                Self.finish(code: 1, message: "Native export bytes differed: \(url.lastPathComponent)")
+            }
+            verified.insert(url.lastPathComponent)
+            finishIfComplete()
+        } catch {
+            Self.finish(code: 1, message: "Could not read native export: \(error.localizedDescription)")
+        }
+    }
+
+    private func finishIfComplete() {
+        guard verified == Set(expected.keys), cancellationObserved else { return }
+        timeout?.invalidate()
+        try? FileManager.default.removeItem(at: outputDirectory)
+        Self.finish(code: 0, message: "AstroLab packaged WKWebView exports passed (exact JSON/Markdown bytes; cancel preserved)")
+    }
+
+    nonisolated private static func finish(code: Int32, message: String) -> Never {
+        let stream = code == 0 ? stdout : stderr
+        fputs(message + "\n", stream)
+        fflush(stream)
+        exit(code)
+    }
+}
+
+@MainActor
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     private let smokeTest: Bool
+    private let nativeServicesTest: Bool
     private var window: NSWindow?
     private var navigationDelegate: NavigationDelegate?
     private var resourceHandler: BundledResourceHandler?
     private var smokeRunner: SmokeTestRunner?
+    private var nativeServicesRunner: NativeBrowserServicesTestRunner?
 
-    init(smokeTest: Bool) {
+    init(smokeTest: Bool, nativeServicesTest: Bool) {
         self.smokeTest = smokeTest
+        self.nativeServicesTest = nativeServicesTest
         super.init()
     }
 
@@ -230,10 +505,24 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let handler = BundledResourceHandler(webRoot: webRoot)
-        let delegate = NavigationDelegate()
+        let nativeTestDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("astrolab-native-services-\(UUID().uuidString)")
+        let panels: any BrowserPanelServing
+        if nativeServicesTest {
+            do {
+                try FileManager.default.createDirectory(at: nativeTestDirectory, withIntermediateDirectories: true)
+            } catch {
+                showStartupError("Could not create native services test directory: \(error.localizedDescription)")
+                return
+            }
+            panels = NativeServicesTestPanels(outputDirectory: nativeTestDirectory)
+        } else {
+            panels = AppKitBrowserPanelService()
+        }
+        let services = BrowserServiceCoordinator(panels: panels)
+        let delegate = NavigationDelegate(services: services)
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(handler, forURLScheme: bundledScheme)
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 320, height: 900), configuration: configuration)
         webView.navigationDelegate = delegate
         webView.uiDelegate = delegate
         resourceHandler = handler
@@ -248,6 +537,17 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         if smokeTest {
             let runner = SmokeTestRunner(webView: webView, navigationDelegate: delegate)
             smokeRunner = runner
+            runner.start()
+            return
+        }
+
+        if nativeServicesTest {
+            let runner = NativeBrowserServicesTestRunner(
+                webView: webView,
+                navigationDelegate: delegate,
+                outputDirectory: nativeTestDirectory
+            )
+            nativeServicesRunner = runner
             runner.start()
             return
         }
@@ -274,8 +574,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showStartupError(_ message: String) {
-        if smokeTest {
-            fputs("Smoke test failed: \(message)\n", stderr)
+        if smokeTest || nativeServicesTest {
+            fputs("Native test failed: \(message)\n", stderr)
             exit(1)
         }
 
@@ -314,6 +614,9 @@ if CommandLine.arguments.contains("--self-test") {
 
 let application = NSApplication.shared
 application.setActivationPolicy(.regular)
-private let appDelegate = AppDelegate(smokeTest: CommandLine.arguments.contains("--smoke-test"))
+private let appDelegate = AppDelegate(
+    smokeTest: CommandLine.arguments.contains("--smoke-test"),
+    nativeServicesTest: CommandLine.arguments.contains("--native-services-test")
+)
 application.delegate = appDelegate
 application.run()

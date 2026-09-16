@@ -19,7 +19,7 @@ Release labels accept `MAJOR.MINOR.PATCH` or `MAJOR.MINOR.PATCH-beta.N`; each co
 
 1. Open `AstroLab-macOS.dmg`.
 2. Drag AstroLab to Applications.
-3. Because this free build is ad-hoc signed rather than Apple-notarized, macOS Gatekeeper can reject a normal first launch. In Finder, Control-click AstroLab, choose **Open**, then choose **Open** again. Do not bypass other system security controls.
+3. Because this free build is ad-hoc signed rather than Apple-notarized, macOS Gatekeeper can reject a normal first launch. In Finder, Control-click AstroLab, choose **Open**, then choose **Open** again. If current macOS still blocks it, open **System Settings → Privacy & Security**, choose **Open Anyway** for AstroLab, then confirm **Open**. Never disable Gatekeeper or other system security controls.
 
 `spctl` rejection is expected for this ad-hoc-signed, non-notarized build. It is not a compilation or packaging failure. The build and smoke scripts still require a valid strict ad-hoc code signature.
 

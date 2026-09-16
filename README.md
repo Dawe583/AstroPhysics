@@ -30,6 +30,10 @@ Notebook otevři v Jupyteru a spusť buď celý, nebo po buňkách. Pro rychlou 
 PYTHONPATH=src python3 -m pytest
 ```
 
+## Instalace AstroLab
+
+Na iPhonu a iPadu použij Safari → Sdílet → Přidat na plochu. macOS beta je ad-hoc podepsaná a není Apple-notarizovaná. Po zkopírování aplikace z DMG do Aplikací ji při prvním spuštění otevři přes Control-klik → **Otevřít**. Pokud macOS tuto volbu nepovolí, otevři **Nastavení systému → Soukromí a zabezpečení**, u blokované aplikace zvol **Přesto otevřít / Open Anyway** a potvrď **Otevřít**. Gatekeeper ani jiné systémové zabezpečení nevypínej.
+
 ## Principy
 
 1. Nejprve etablovaná matematika a fyzika, potom specializace a až nakonec frontier témata.

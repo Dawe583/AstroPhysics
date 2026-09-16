@@ -116,3 +116,18 @@ enum NavigationPolicy {
         return .disallowed
     }
 }
+
+
+enum TrustedDownloadPolicy {
+    static func allows(
+        url: URL,
+        sourceScheme: String,
+        sourceHost: String,
+        requestedByDownloadAttribute: Bool
+    ) -> Bool {
+        requestedByDownloadAttribute
+            && sourceScheme.lowercased() == bundledScheme
+            && sourceHost.lowercased() == bundledHost
+            && url.scheme?.lowercased() == "blob"
+    }
+}
