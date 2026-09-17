@@ -2,7 +2,12 @@ import math
 
 import pytest
 
-from astrophysics_week01 import central_difference, monte_carlo_pi, rk4_step, trapezoid_integral
+from astrophysics_week01 import (
+    central_difference,
+    monte_carlo_pi,
+    rk4_step,
+    trapezoid_integral,
+)
 
 
 def test_central_difference_quadratic():
@@ -11,7 +16,15 @@ def test_central_difference_quadratic():
 
 
 def test_trapezoid_integral_sine():
-    assert trapezoid_integral(math.sin, 0.0, math.pi, n=2000) == pytest.approx(2.0, rel=1e-7)
+    n = 2000
+    estimate = trapezoid_integral(math.sin, 0.0, math.pi, n=n)
+    refined = trapezoid_integral(math.sin, 0.0, math.pi, n=2 * n)
+    error = abs(estimate - 2.0)
+    refined_error = abs(refined - 2.0)
+    error_bound = math.pi**3 / (12 * n**2)
+    assert 0 < error <= error_bound
+    assert refined_error <= error_bound / 4
+    assert error / refined_error == pytest.approx(4.0, rel=1e-5)
 
 
 def test_rk4_exponential_growth():

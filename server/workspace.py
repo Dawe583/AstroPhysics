@@ -1,0 +1,185 @@
+"""Versioned workspace snapshot sync endpoints."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import desc, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session as OrmSession
+
+from .deps import get_current_user, get_db
+from .models import User, WorkspaceSnapshot
+
+workspace_router = APIRouter(prefix="/api/workspace", tags=["workspace"])
+
+_SLOT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_MAX_PAYLOAD_BYTES = 512 * 1024
+_DEFAULT_HISTORY_LIMIT = 20
+_MAX_HISTORY_LIMIT = 100
+
+
+class SnapshotSaveRequest(BaseModel):
+    base_version: int | None = None
+    payload: Any
+
+
+class SnapshotLatestResponse(BaseModel):
+    slot: str
+    version: int
+    payload: Any
+    created_at: str
+
+
+class SnapshotSaveResponse(BaseModel):
+    slot: str
+    version: int
+    created_at: str
+
+
+class SnapshotHistoryItem(BaseModel):
+    version: int
+    size: int
+    created_at: str
+
+
+class SnapshotHistoryResponse(BaseModel):
+    slot: str
+    snapshots: list[SnapshotHistoryItem]
+
+
+def _validate_slot(value: str) -> str:
+    slot = value.strip()
+    if not 1 <= len(slot) <= 64 or not _SLOT_RE.fullmatch(slot):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "Invalid workspace slot"
+        )
+    return slot
+
+
+def _iso(created_at: datetime) -> str:
+    return created_at.isoformat()
+
+
+def _latest_snapshot(
+    db: OrmSession, user_id: Any, slot: str
+) -> WorkspaceSnapshot | None:
+    return db.scalar(
+        select(WorkspaceSnapshot)
+        .where(
+            WorkspaceSnapshot.user_id == user_id,
+            WorkspaceSnapshot.slot == slot,
+        )
+        .order_by(desc(WorkspaceSnapshot.version))
+        .limit(1)
+    )
+
+
+@workspace_router.get("/{slot}/latest")
+def read_latest_snapshot(
+    slot: str,
+    user: User = Depends(get_current_user),
+    db: OrmSession = Depends(get_db),
+) -> SnapshotLatestResponse:
+    slot = _validate_slot(slot)
+    current = _latest_snapshot(db, user.id, slot)
+    if current is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No snapshot found")
+    return SnapshotLatestResponse(
+        slot=slot,
+        version=current.version,
+        payload=json.loads(current.payload),
+        created_at=_iso(current.created_at),
+    )
+
+
+@workspace_router.put(
+    "/{slot}",
+    status_code=status.HTTP_201_CREATED,
+    response_model=None,
+)
+def save_snapshot(
+    slot: str,
+    body: SnapshotSaveRequest,
+    user: User = Depends(get_current_user),
+    db: OrmSession = Depends(get_db),
+) -> SnapshotSaveResponse | JSONResponse:
+    slot = _validate_slot(slot)
+    data = json.dumps(body.payload, separators=(",", ":")).encode("utf-8")
+    if len(data) > _MAX_PAYLOAD_BYTES:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Payload too large")
+    current = _latest_snapshot(db, user.id, slot)
+    if current is None:
+        if body.base_version is not None:
+            return JSONResponse(
+                status_code=status.HTTP_409_CONFLICT,
+                content={"detail": "Slot does not exist", "current_version": None},
+            )
+        version = 1
+    else:
+        if body.base_version != current.version:
+            return JSONResponse(
+                status_code=status.HTTP_409_CONFLICT,
+                content={
+                    "detail": "Version conflict",
+                    "current_version": current.version,
+                },
+            )
+        version = current.version + 1
+    db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        current = _latest_snapshot(db, user.id, slot)
+        current_version = current.version if current is not None else None
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "detail": "Version conflict",
+                "current_version": current_version,
+            },
+        )
+    db.expire_all()
+    created = _latest_snapshot(db, user.id, slot)
+    if created is None:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Snapshot missing")
+    return SnapshotSaveResponse(
+        slot=slot, version=version, created_at=_iso(created.created_at)
+    )
+
+
+@workspace_router.get("/{slot}/history")
+def read_snapshot_history(
+    slot: str,
+    limit: int = _DEFAULT_HISTORY_LIMIT,
+    user: User = Depends(get_current_user),
+    db: OrmSession = Depends(get_db),
+) -> SnapshotHistoryResponse:
+    slot = _validate_slot(slot)
+    rows = db.scalars(
+        select(WorkspaceSnapshot)
+        .where(
+            WorkspaceSnapshot.user_id == user.id,
+            WorkspaceSnapshot.slot == slot,
+        )
+        .order_by(desc(WorkspaceSnapshot.version))
+        .limit(min(max(limit, 1), _MAX_HISTORY_LIMIT))
+    ).all()
+    return SnapshotHistoryResponse(
+        slot=slot,
+        snapshots=[
+            SnapshotHistoryItem(
+                version=row.version,
+                size=len(row.payload),
+                created_at=_iso(row.created_at),
+            )
+            for row in rows
+        ],
+    )

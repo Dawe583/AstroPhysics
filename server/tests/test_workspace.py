@@ -1,0 +1,212 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from server.app import create_app
+from server.settings import Settings
+
+
+def make_client(env: dict[str, str] | None = None) -> TestClient:
+    settings = Settings.from_env(
+        {
+            "DATABASE_URL": "sqlite:///:memory:",
+            **(env or {}),
+            "COOKIE_SECURE": "false",
+        }
+    )
+    return TestClient(create_app(settings))
+
+
+@pytest.fixture()
+def client():
+    with make_client({"REGISTRATION_ENABLED": "true"}) as c:
+        yield c
+
+
+def register_and_get_client(client: TestClient, email: str) -> None:
+    response = client.post(
+        "/api/auth/register", json={"email": email, "password": "longenough1"}
+    )
+    assert response.status_code == 201, response.text
+
+
+def save(client: TestClient, slot: str, base_version: int | None, payload: dict):
+    return client.put(
+        f"/api/workspace/{slot}",
+        json={"base_version": base_version, "payload": payload},
+    )
+
+
+def test_latest_requires_session(client):
+    response = client.get("/api/workspace/main/latest")
+    assert response.status_code == 401
+
+
+def test_save_requires_session(client):
+    response = client.put(
+        "/api/workspace/main", json={"base_version": None, "payload": {}}
+    )
+    assert response.status_code == 401
+
+
+def test_history_requires_session(client):
+    response = client.get("/api/workspace/main/history")
+    assert response.status_code == 401
+
+
+def test_save_and_fetch_latest_roundtrip(client):
+    register_and_get_client(client, "ws@example.com")
+    saved = save(client, "main", None, {"stars": 42})
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["slot"] == "main"
+    assert saved.json()["version"] == 1
+    assert "created_at" in saved.json()
+
+    latest = client.get("/api/workspace/main/latest")
+    assert latest.status_code == 200
+    body = latest.json()
+    assert body["slot"] == "main"
+    assert body["version"] == 1
+    assert body["payload"] == {"stars": 42}
+    assert body["created_at"] == saved.json()["created_at"]
+
+
+def test_second_save_with_correct_base_version_bumps_version(client):
+    register_and_get_client(client, "bump@example.com")
+    first = save(client, "main", None, {"stars": 1})
+    assert first.status_code == 201
+    second = save(client, "main", 1, {"stars": 2})
+    assert second.status_code == 201, second.text
+    assert second.json()["version"] == 2
+    latest = client.get("/api/workspace/main/latest")
+    assert latest.json()["version"] == 2
+    assert latest.json()["payload"] == {"stars": 2}
+
+
+def test_stale_base_version_conflicts_with_current_version(client):
+    register_and_get_client(client, "stale@example.com")
+    assert save(client, "main", None, {"stars": 1}).status_code == 201
+    assert save(client, "main", 1, {"stars": 2}).status_code == 201
+    stale = save(client, "main", 1, {"stars": 3})
+    assert stale.status_code == 409
+    assert stale.json()["current_version"] == 2
+
+
+def test_first_save_on_existing_slot_with_base_version_none_conflicts(client):
+    register_and_get_client(client, "nocreate@example.com")
+    assert save(client, "main", None, {"stars": 1}).status_code == 201
+    conflict = save(client, "main", None, {"stars": 2})
+    assert conflict.status_code == 409
+    assert conflict.json()["current_version"] == 1
+
+
+def test_base_version_on_missing_slot_conflicts(client):
+    register_and_get_client(client, "ghost@example.com")
+    response = save(client, "ghost", 7, {"stars": 0})
+    assert response.status_code == 409
+    assert response.json()["current_version"] is None
+
+
+def test_latest_missing_slot_returns_404(client):
+    register_and_get_client(client, "empty@example.com")
+    response = client.get("/api/workspace/nothing/latest")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No snapshot found"}
+
+
+def test_invalid_slots_rejected(client):
+    register_and_get_client(client, "slots@example.com")
+    for slot in ["%20%20", "a" * 65, "bad slot", "bad!slot"]:
+        assert client.get(f"/api/workspace/{slot}/latest").status_code == 422
+        assert save(client, slot, None, {}).status_code == 422
+    assert client.get("/api/workspace/a%20b/latest").status_code == 422
+    ok = save(client, "A-Z.09._-", None, {})
+    assert ok.status_code == 201, ok.text
+
+
+def test_payload_too_large_rejected(client):
+    register_and_get_client(client, "big@example.com")
+    big_payload = {"blob": "x" * (512 * 1024)}
+    response = save(client, "main", None, big_payload)
+    assert response.status_code == 413
+    latest = client.get("/api/workspace/main/latest")
+    assert latest.status_code == 404
+
+
+def test_payload_json_serialization_roundtrip(client):
+    register_and_get_client(client, "json@example.com")
+    payload = {"nested": {"list": [1, 2.5, None, True]}, "text": "héllo ☃"}
+    saved = save(client, "main", None, payload)
+    assert saved.status_code == 201
+    latest = client.get("/api/workspace/main/latest")
+    assert latest.json()["payload"] == payload
+
+
+def test_history_lists_versions_desc(client):
+    register_and_get_client(client, "hist@example.com")
+    for version in range(1, 6):
+        response = save(
+            client, "main", None if version == 1 else version - 1, {"v": version}
+        )
+        assert response.status_code == 201
+    history = client.get("/api/workspace/main/history")
+    assert history.status_code == 200
+    body = history.json()
+    assert body["slot"] == "main"
+    versions = [item["version"] for item in body["snapshots"]]
+    assert versions == [5, 4, 3, 2, 1]
+    assert all(
+        item["size"] == len(json.dumps({"v": v}, separators=(",", ":")).encode())
+        for v, item in zip([1, 2, 3, 4, 5], reversed(body["snapshots"]), strict=True)
+    )
+    assert all("payload" not in item for item in body["snapshots"])
+    assert all("created_at" in item for item in body["snapshots"])
+
+
+def test_history_limit_clamped(client):
+    register_and_get_client(client, "clamp@example.com")
+    for version in range(1, 6):
+        response = save(
+            client, "main", None if version == 1 else version - 1, {"v": version}
+        )
+        assert response.status_code == 201
+    two = client.get("/api/workspace/main/history?limit=2").json()["snapshots"]
+    assert [item["version"] for item in two] == [5, 4]
+    assert len(client.get("/api/workspace/main/history").json()["snapshots"]) == 5
+    huge = client.get("/api/workspace/main/history?limit=1000").json()["snapshots"]
+    assert len(huge) == 5
+    zero = client.get("/api/workspace/main/history?limit=0").json()["snapshots"]
+    assert [item["version"] for item in zero] == [5]
+    negative = client.get("/api/workspace/main/history?limit=-5").json()["snapshots"]
+    assert len(negative) == 1
+
+
+def test_version_counters_isolated_between_slots(client):
+    register_and_get_client(client, "iso@example.com")
+    assert save(client, "alpha", None, {"slot": "alpha"}).status_code == 201
+    assert save(client, "beta", None, {"slot": "beta"}).status_code == 201
+    assert save(client, "alpha", 1, {"slot": "alpha2"}).json()["version"] == 2
+    assert save(client, "beta", 1, {"slot": "beta2"}).json()["version"] == 2
+    assert client.get("/api/workspace/alpha/latest").json()["payload"] == {
+        "slot": "alpha2"
+    }
+    assert client.get("/api/workspace/beta/latest").json()["payload"] == {
+        "slot": "beta2"
+    }
+
+
+def test_snapshots_isolated_between_users(client):
+    register_and_get_client(client, "user-a@example.com")
+    client.post("/api/auth/logout")
+    register_and_get_client(client, "user-b@example.com")
+    assert save(client, "shared", None, {"owner": "b"}).status_code == 201
+    client.post("/api/auth/logout")
+    client.post(
+        "/api/auth/login",
+        json={"email": "user-a@example.com", "password": "longenough1"},
+    )
+    assert save(client, "shared", None, {"owner": "a"}).status_code == 201
+    latest = client.get("/api/workspace/shared/latest")
+    assert latest.json()["version"] == 1
+    assert latest.json()["payload"] == {"owner": "a"}

@@ -15,3 +15,5 @@ htmlcov/
 # Keep data directory structure, ignore generated datasets
 data/*
 !data/.gitkeep
+.vercel
+*.sqlite3

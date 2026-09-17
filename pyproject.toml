@@ -2,6 +2,10 @@
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+packages = ["server", "astrophysics_week01", "astrophysics_lab"]
+package-dir = { server = "server", astrophysics_week01 = "src/astrophysics_week01", astrophysics_lab = "src/astrophysics_lab" }
+
 [project]
 name = "astrophysics-week01"
 version = "0.1.0"
@@ -9,7 +13,22 @@ description = "Week 1 foundations project for the AstroPhysics study lab"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "scipy>=1.12", "matplotlib>=3.8", "astropy>=6.0"]
 
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "pytest>=8.0", "sqlalchemy>=2.0,<3", "argon2-cffi>=23.1", "psycopg[binary]>=3.2"]
+server-check = ["ruff>=0.9", "mypy>=1.14"]
+
+[project.scripts]
+astrophysics-server = "server.main:main"
+
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "PL", "RET", "SIM", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI dependency injection requires call defaults (Depends/Cookie); HTTP
+# status codes and validation boundaries are domain vocabulary, not magic.
+"server/**" = ["B008", "PLR2004"]
