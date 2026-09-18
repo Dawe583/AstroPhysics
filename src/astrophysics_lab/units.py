@@ -9,8 +9,6 @@ sane ranges) so web-Lab calculators get the same validation as Python.
 """
 from __future__ import annotations
 
-from typing import Union
-
 import astropy.units as u
 import numpy as np
 from astropy.units import Quantity

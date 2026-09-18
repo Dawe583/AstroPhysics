@@ -5,9 +5,9 @@ These are the reference numbers the notebook
 If a web formula changes, update it here first so pytest catches the drift.
 """
 import astropy.units as u
-import astrophysics_lab as lab
 import pytest
 
+import astrophysics_lab as lab
 from astrophysics_lab import constants as C
 from astrophysics_lab import cosmology as K
 from astrophysics_lab import orbital as O

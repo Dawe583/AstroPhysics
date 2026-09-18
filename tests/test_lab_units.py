@@ -4,7 +4,6 @@ import pytest
 
 from astrophysics_lab import units as U
 
-
 ONE_KM_IN_METERS = 1000.0
 
 def test_as_quantity_plain_and_quantity():
