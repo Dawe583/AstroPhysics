@@ -1,6 +1,7 @@
 """Cosmology: Hubble law, Hubble time, critical density, comoving distance."""
-import pytest
 import astropy.units as u
+import pytest
+
 from astrophysics_lab import cosmology as K
 
 
@@ -39,7 +40,6 @@ def test_comoving_distance_zero_and_small_z():
     d0 = K.comoving_distance(0.0, 70.0)
     assert d0.value == pytest.approx(0.0, abs=1e-12)
     # small z: d_C ~= c*z/H0
-    import numpy as np
     c = 299792458.0
     h0_si = 70.0 * 1000.0 / 3.0856775814913673e22
     expect_mpc = c * 0.01 / h0_si / 3.0856775814913673e22

@@ -16,7 +16,7 @@ export function bibKey(authors: string, year: number): string {
 }
 
 function esc(s: string): string {
-  return s.replace(/([{}])/g, "\$1");
+  return s.replace(/([{}])/g, "$1");
 }
 
 /** Sestavi .bib zaznam typu @article. */

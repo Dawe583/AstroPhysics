@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
+import { AccountSection } from "@/components/AccountSection";
+import { fetchSession } from "@/lib/sync/auth";
+import { resetSyncState } from "@/lib/sync/syncStore";
 import {
   DownloadSimple,
   UploadSimple,
@@ -11,9 +14,11 @@ import {
   Database,
   X,
   Sparkle,
+  UserCircle,
   type Icon,
 } from "@/lib/icons";
 import { transitionHover } from "@/lib/motion";
+import type { SessionUser } from "@/lib/sync/auth";
 
 const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
 
@@ -56,8 +61,22 @@ export function SettingsBody() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [showDepth, setShowDepth] = useState(false);
-  useEffect(() => { setShowDepth(getDepthOverlay()); }, []);
+  const [showDepth, setShowDepth] = useState(getDepthOverlay);
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
+
+  const connect = () => {
+    void fetchSession()
+      .then((found) => {
+        if (found !== null) resetSyncState();
+        setUser(found);
+        setSessionChecked(true);
+      })
+      .catch(() => {
+        setUser(null);
+        setSessionChecked(true);
+      });
+  };
 
   const handleExport = () => {
     const blob = new Blob([exportState()], { type: "application/json" });
@@ -119,6 +138,22 @@ export function SettingsBody() {
           </div>
           <NeuToggle checked={showDepth} onChange={(v) => { setShowDepth(v); setDepthOverlay(v); }} label="Depth overlay" />
         </NeuCard>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <UserCircle className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
+          Účet a synchronizace
+        </div>
+        <AccountSection
+          user={user}
+          sessionChecked={sessionChecked}
+          onUserChange={(next) => {
+            if (next === null) resetSyncState();
+            setUser(next);
+          }}
+          onConnect={connect}
+        />
       </section>
 
       <section className="space-y-4">

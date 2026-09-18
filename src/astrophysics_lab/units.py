@@ -10,11 +10,12 @@ sane ranges) so web-Lab calculators get the same validation as Python.
 from __future__ import annotations
 
 from typing import Union
-import numpy as np
+
 import astropy.units as u
+import numpy as np
 from astropy.units import Quantity
 
-NumberOrQuantity = Union[float, int, np.ndarray, Quantity]
+NumberOrQuantity = float | int | np.ndarray | Quantity
 
 
 def as_quantity(value: NumberOrQuantity, unit: u.Unit | str, name: str) -> Quantity:
@@ -39,7 +40,9 @@ def as_quantity(value: NumberOrQuantity, unit: u.Unit | str, name: str) -> Quant
         try:
             return value.to(target)
         except Exception as exc:
-            raise ValueError(f"{name}: cannot convert {value.unit} to {target}") from exc
+            raise ValueError(
+                f"{name}: cannot convert {value.unit} to {target}"
+            ) from exc
     arr = np.asanyarray(value, dtype=float)
     return Quantity(arr, target)
 

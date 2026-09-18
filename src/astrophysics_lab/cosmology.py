@@ -16,13 +16,18 @@ or Quantities of speed.
 """
 from __future__ import annotations
 
-import numpy as np
 import astropy.units as u
+import numpy as np
 from astropy.units import Quantity
 from scipy import integrate
 
 from . import constants as C
-from .units import NumberOrQuantity, as_quantity, hubble_constant_to_si, require_positive
+from .units import (
+    NumberOrQuantity,
+    as_quantity,
+    hubble_constant_to_si,
+    require_positive,
+)
 
 _MPC_SI = 3.0856775814913673e22  # m
 
@@ -72,8 +77,10 @@ def hubble_distance(velocity: NumberOrQuantity,
     """
     h0_si = np.asanyarray(hubble_constant_to_si(hubble_constant), dtype=float)
     require_positive(h0_si, "hubble_constant")
-    v_si = np.asanyarray(as_quantity(velocity, u.km / u.s, "velocity").to_value(u.m / u.s),
-                         dtype=float)
+    v_si = np.asanyarray(
+        as_quantity(velocity, u.km / u.s, "velocity").to_value(u.m / u.s),
+        dtype=float,
+    )
     require_positive(v_si, "velocity")
     d_m = v_si / h0_si
     return Quantity(np.asanyarray(d_m) / _MPC_SI, u.Mpc)
@@ -142,7 +149,9 @@ def comoving_distance(redshift: NumberOrQuantity,
         if zi == 0:
             out[i] = 0.0
         else:
-            out[i] = integrate.quad(_e_inv, 0.0, float(zi), limit=100)[0] * dh_m / _MPC_SI
+            out[i] = (
+                integrate.quad(_e_inv, 0.0, float(zi), limit=100)[0] * dh_m / _MPC_SI
+            )
     return Quantity(out, u.Mpc)
 
 

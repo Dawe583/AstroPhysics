@@ -12,19 +12,40 @@ All science functions accept plain SI floats or astropy Quantities,
 validate limits (raising :class:`ValueError`), and document the exact
 formula so the web Lab and this backend stay cross-checked.
 """
-from . import constants, units, orbital, cosmology, photometry
-from .orbital import kepler_period, kepler_semimajor_axis, escape_velocity, circular_velocity
-from .cosmology import hubble_velocity, hubble_distance, hubble_time, critical_density, comoving_distance
-from .photometry import (distance_modulus, distance_from_modulus, absolute_magnitude,
-                         apparent_magnitude, planck_radiance, stefan_boltzmann_luminosity,
-                         eddington_luminosity)
+from . import constants, cosmology, orbital, photometry, units
+from .cosmology import (
+                         comoving_distance,
+                         critical_density,
+                         hubble_distance,
+                         hubble_time,
+                         hubble_velocity,
+)
+from .orbital import (
+                         circular_velocity,
+                         escape_velocity,
+                         kepler_period,
+                         kepler_semimajor_axis,
+)
+from .photometry import (
+                         absolute_magnitude,
+                         apparent_magnitude,
+                         distance_from_modulus,
+                         distance_modulus,
+                         eddington_luminosity,
+                         planck_radiance,
+                         stefan_boltzmann_luminosity,
+)
 
 __all__ = [
     "constants", "units", "orbital", "cosmology", "photometry",
-    "kepler_period", "kepler_semimajor_axis", "escape_velocity", "circular_velocity",
-    "hubble_velocity", "hubble_distance", "hubble_time", "critical_density", "comoving_distance",
-    "distance_modulus", "distance_from_modulus", "absolute_magnitude",
-    "apparent_magnitude", "planck_radiance", "stefan_boltzmann_luminosity",
+    "kepler_period", "kepler_semimajor_axis",
+    "escape_velocity", "circular_velocity",
+    "hubble_velocity", "hubble_distance", "hubble_time",
+    "critical_density", "comoving_distance",
+    "distance_modulus", "distance_from_modulus",
+    "absolute_magnitude",
+    "apparent_magnitude", "planck_radiance",
+    "stefan_boltzmann_luminosity",
     "eddington_luminosity",
 ]
 

@@ -1,15 +1,17 @@
 """Unit normalisation and limit checks."""
-import numpy as np
-import pytest
 import astropy.units as u
+import pytest
+
 from astrophysics_lab import units as U
 
 
+ONE_KM_IN_METERS = 1000.0
+
 def test_as_quantity_plain_and_quantity():
-    q = U.as_quantity(1000.0, u.m, "x")
-    assert q.value == 1000.0 and q.unit == u.m
+    q = U.as_quantity(ONE_KM_IN_METERS, u.m, "x")
+    assert q.value == ONE_KM_IN_METERS and q.unit == u.m
     q2 = U.as_quantity(1.0 * u.km, u.m, "x")
-    assert q2.value == pytest.approx(1000.0)
+    assert q2.value == pytest.approx(ONE_KM_IN_METERS)
 
 
 def test_as_quantity_bad_conversion():

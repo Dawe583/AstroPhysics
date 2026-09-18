@@ -4,10 +4,14 @@ These are the reference numbers the notebook
 ``notebooks/week13_lab_crosscheck.ipynb`` and any web Lab page must reproduce.
 If a web formula changes, update it here first so pytest catches the drift.
 """
-import pytest
 import astropy.units as u
+import astrophysics_lab as lab
+import pytest
+
 from astrophysics_lab import constants as C
-from astrophysics_lab import orbital as O, cosmology as K, photometry as P
+from astrophysics_lab import cosmology as K
+from astrophysics_lab import orbital as O
+from astrophysics_lab import photometry as P
 
 WEB_LAB_REFERENCE = {
     "earth_period_days": 365.256,
@@ -21,7 +25,7 @@ WEB_LAB_REFERENCE = {
 
 def test_earth_period_matches_web():
     T = O.kepler_period(C.AU_SI, C.M_SUN_SI).to_value(u.day)
-    assert T == pytest.approx(WEB_LAB_REFERENCE["earth_period_days"], rel=1e-3)
+    assert pytest.approx(WEB_LAB_REFERENCE["earth_period_days"], rel=1e-3) == T
 
 
 def test_earth_escape_matches_web():
@@ -42,11 +46,10 @@ def test_hubble_matches_web():
 
 def test_eddington_matches_web():
     L = P.eddington_luminosity(C.M_SUN_SI).value
-    assert L == pytest.approx(WEB_LAB_REFERENCE["eddington_sun_W"], rel=2e-2)
+    assert pytest.approx(WEB_LAB_REFERENCE["eddington_sun_W"], rel=2e-2) == L
 
 
 def test_package_imports():
-    import astrophysics_lab as lab
     assert lab.__version__ == "0.1.0"
     for fn in ("kepler_period", "escape_velocity", "hubble_velocity",
                "distance_modulus", "planck_radiance", "eddington_luminosity"):

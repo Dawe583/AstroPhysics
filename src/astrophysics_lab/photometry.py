@@ -15,8 +15,8 @@ floats in metres or Quantities; temperatures in kelvin.
 """
 from __future__ import annotations
 
-import numpy as np
 import astropy.units as u
+import numpy as np
 from astropy.units import Quantity
 
 from . import constants as C

@@ -11,6 +11,8 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Same-origin API vždy ze sítě (žádné cacheování sezení/verzí).
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   // Runtime cache pro Google Fonts (stale-while-revalidate)
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
     e.respondWith(caches.open(CACHE).then(async (c) => {

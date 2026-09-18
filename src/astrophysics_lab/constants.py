@@ -12,7 +12,6 @@ locks the SI values so the web calculators and this backend cannot drift apart.
 from __future__ import annotations
 
 import astropy.constants as _ac
-import astropy.units as u
 
 # --- Fundamental constants (SI floats) ---
 G_SI: float = float(_ac.G.value)        # m^3 kg^-1 s^-2

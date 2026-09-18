@@ -1,0 +1,100 @@
+/** Workspace sync store: manual remote snapshot push/pull for the dashboard state. */
+
+import { exportState, importState } from "@/store";
+import { api, ApiError, NetworkError } from "./client";
+
+export const SYNC_SLOT = "main";
+const MAX_REMOTE_BYTES = 512 * 1024;
+
+export type SyncFailure =
+  | { ok: false; reason: "conflict"; currentVersion: number | null }
+  | { ok: false; reason: "too-large" }
+  | { ok: false; reason: "network" }
+  | { ok: false; reason: "error"; message: string };
+
+export type PushResult = { ok: true; version: number } | SyncFailure;
+export type PullResult =
+  | { ok: true; applied: boolean; version: number | null }
+  | SyncFailure;
+
+let remoteVersion: number | null = null;
+let generation = 0;
+
+export function resetSyncState(): void {
+  generation += 1;
+  remoteVersion = null;
+}
+
+export function getSyncGeneration(): number {
+  return generation;
+}
+
+export function isGenerationCurrent(myGeneration: number): boolean {
+  return myGeneration === generation;
+}
+
+export async function pullLatest(): Promise<PullResult> {
+  const myGeneration = generation;
+  let remote;
+  try {
+    remote = await api.latestSnapshot(SYNC_SLOT);
+  } catch (err) {
+    if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
+    if (err instanceof NetworkError) return { ok: false, reason: "network" };
+    if (err instanceof ApiError) {
+      return { ok: false, reason: "error", message: `Chyba ${err.status}` };
+    }
+    return { ok: false, reason: "error", message: "Stažení ze serveru se nezdařilo." };
+  }
+  if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
+  if (remote === null) {
+    return { ok: true, applied: false, version: null };
+  }
+  const result = importState(JSON.stringify(remote.payload));
+  if (!result.ok) {
+    return {
+      ok: false,
+      reason: "error",
+      message: result.error ?? "Data na serveru mají neplatný formát.",
+    };
+  }
+  remoteVersion = remote.version;
+  return { ok: true, applied: true, version: remote.version };
+}
+
+export async function pushSnapshot(): Promise<PushResult> {
+  const myGeneration = generation;
+  const json = exportState();
+  let parsedPayload: unknown;
+  try {
+    parsedPayload = JSON.parse(json);
+  } catch {
+    return { ok: false, reason: "error", message: "Lokální data nelze serializovat." };
+  }
+  if (new TextEncoder().encode(json).byteLength > MAX_REMOTE_BYTES) {
+    return { ok: false, reason: "too-large" };
+  }
+  try {
+    const saved = await api.saveSnapshot(SYNC_SLOT, remoteVersion, parsedPayload);
+    if (!isGenerationCurrent(myGeneration)) {
+      return { ok: false, reason: "error", message: "" };
+    }
+    remoteVersion = saved.version;
+    return { ok: true, version: saved.version };
+  } catch (err) {
+    if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
+    const current = api.conflictVersion(err);
+    if (err instanceof ApiError && err.status === 409) {
+      return { ok: false, reason: "conflict", currentVersion: current };
+    }
+    if (err instanceof NetworkError) return { ok: false, reason: "network" };
+    if (err instanceof ApiError) {
+      return { ok: false, reason: "error", message: `Chyba ${err.status}` };
+    }
+    return { ok: false, reason: "error", message: "Uložení na server se nezdařilo." };
+  }
+}
+
+export async function restoreRemoteAfterConflict(version: number): Promise<void> {
+  remoteVersion = version;
+}

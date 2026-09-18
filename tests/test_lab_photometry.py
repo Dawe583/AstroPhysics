@@ -1,7 +1,8 @@
 """Photometry and radiation: distance modulus, Planck, Eddington."""
+import astropy.units as u
 import numpy as np
 import pytest
-import astropy.units as u
+
 from astrophysics_lab import constants as C
 from astrophysics_lab import photometry as P
 
@@ -35,7 +36,10 @@ def test_planck_sun_peak_order_of_magnitude():
     lam, T = 500e-9, 5778.0
     expect = (2*h*c**2/lam**5) / (np.exp(h*c/(lam*k*T)) - 1)
     assert B.value == pytest.approx(expect, rel=1e-9)
-    assert 1e13 < B.value < 1e14
+    # Planck radiance at 500nm, 5778K is ~2.6e13
+    PLANCK_500NM_5778K_MIN = 1e13
+    PLANCK_500NM_5778K_MAX = 1e14
+    assert PLANCK_500NM_5778K_MIN < B.value < PLANCK_500NM_5778K_MAX
 
 
 def test_planck_wien_peak_hotter_is_bluer_and_brighter():

@@ -13,8 +13,8 @@ Every function accepts plain SI floats (``a`` in m, ``M`` in kg, ``T`` in s,
 """
 from __future__ import annotations
 
-import numpy as np
 import astropy.units as u
+import numpy as np
 from astropy.units import Quantity
 
 from . import constants as C
@@ -141,4 +141,9 @@ def circular_velocity(mass: NumberOrQuantity, radius: NumberOrQuantity) -> Quant
     return Quantity(v, u.m / u.s)
 
 
-__all__ = ["kepler_period", "kepler_semimajor_axis", "escape_velocity", "circular_velocity"]
+__all__ = [
+    "kepler_period",
+    "kepler_semimajor_axis",
+    "escape_velocity",
+    "circular_velocity",
+]

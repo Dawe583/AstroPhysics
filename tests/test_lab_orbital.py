@@ -1,7 +1,8 @@
 """Orbital mechanics: Kepler, escape, circular velocity."""
+import astropy.units as u
 import numpy as np
 import pytest
-import astropy.units as u
+
 from astrophysics_lab import constants as C
 from astrophysics_lab import orbital as O
 
