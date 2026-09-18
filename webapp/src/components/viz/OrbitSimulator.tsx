@@ -165,4 +165,4 @@ function OrbitSimulatorInner() {
 }
 
 const OrbitSimulator = memo(OrbitSimulatorInner);
-export default OrbitSimulator;
+export default React.memo(OrbitSimulator;);

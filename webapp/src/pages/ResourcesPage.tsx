@@ -61,7 +61,7 @@ const tabs: { key: KindFilter; label: string; icon: Icon }[] = [
 const pressedShadow =
   "inset 3px 3px 6px var(--nm-shadow-dark), inset -3px -3px 6px var(--nm-shadow-light)";
 
-export default function ResourcesPage() {
+export default React.memo(function ResourcesPage() {);
   const resources = useDashboard((s) => s.resources);
   const addResource = useDashboard((s) => s.addResource);
   const deleteResource = useDashboard((s) => s.deleteResource);

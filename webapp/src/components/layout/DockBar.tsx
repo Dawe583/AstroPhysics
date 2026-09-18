@@ -117,7 +117,7 @@ interface DockBarProps {
   randomMode?: boolean;
 }
 
-export default function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
+export default React.memo(function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {);
   const { pathname } = useLocation();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 

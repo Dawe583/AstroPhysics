@@ -336,7 +336,7 @@ export function DrakeCalc() {
   );
 }
 
-export default function WorkbenchCalcs() {
+export default React.memo(function WorkbenchCalcs() {);
   return (
     <>
       <BlackHoleCalc />

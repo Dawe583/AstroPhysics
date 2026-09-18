@@ -39,7 +39,7 @@ interface PaletteItem {
 
 const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
 
-export default function CommandPalette() {
+export default React.memo(function CommandPalette() {);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);

@@ -270,4 +270,4 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
   );
 }
 
-export default SettingsModal;
+export default React.memo(SettingsModal;);

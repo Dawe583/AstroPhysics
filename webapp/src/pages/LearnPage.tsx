@@ -375,7 +375,7 @@ function ConceptsTab() {
 
 // ---------- Stránka ----------
 
-export default function LearnPage() {
+export default React.memo(function LearnPage() {);
   const [tab, setTab] = useState("quiz");
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 pb-24">

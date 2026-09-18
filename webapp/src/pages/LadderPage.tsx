@@ -94,7 +94,7 @@ function ResultLine({ label, value, check }: { label: string; value: string; che
   );
 }
 
-export default function LadderPage() {
+export default React.memo(function LadderPage() {);
   const [parMas, setParMas] = useState("100");
   const [cepP, setCepP] = useState("10");
   const [snMu, setSnMu] = useState("35");
