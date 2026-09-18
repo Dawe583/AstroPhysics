@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {memo, useEffect, useMemo, useState} from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
@@ -375,7 +375,7 @@ function ConceptsTab() {
 
 // ---------- Stránka ----------
 
-export default React.memo(function LearnPage() {);
+function LearnPage() {
   const [tab, setTab] = useState("quiz");
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 pb-24">
@@ -404,3 +404,5 @@ export default React.memo(function LearnPage() {);
     </div>
   );
 }
+
+export default memo(LearnPage);

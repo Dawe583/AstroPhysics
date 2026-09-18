@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {memo, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { fade200 } from "@/lib/motion";
 import {
@@ -53,7 +53,7 @@ const priorityDot: Record<string, { cls: string; title: string }> = {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
-export default React.memo(function ProjectsPage() {);
+function ProjectsPage() {
   const projects = useDashboard((s) => s.projects);
   const setProjectStatus = useDashboard((s) => s.setProjectStatus);
   const setProjectProgress = useDashboard((s) => s.setProjectProgress);
@@ -273,3 +273,5 @@ export default React.memo(function ProjectsPage() {);
     </div>
   );
 }
+
+export default memo(ProjectsPage);

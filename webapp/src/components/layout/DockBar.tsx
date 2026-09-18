@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {memo, useEffect, useMemo, useState} from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -117,7 +117,7 @@ interface DockBarProps {
   randomMode?: boolean;
 }
 
-export default React.memo(function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {);
+function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
   const { pathname } = useLocation();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
@@ -198,3 +198,5 @@ export default React.memo(function DockBar({ open, onToggle, randomMode = false 
     </nav>
   );
 }
+
+export default memo(DockBar);

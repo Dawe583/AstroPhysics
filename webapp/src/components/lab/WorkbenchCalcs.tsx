@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import {memo, useMemo, useState} from "react";
 import CalcCard, { NumField } from "./CalcCard";
 import {
   schwarzschildRadius, hawkingTemperature, bekensteinHawkingEntropy,
@@ -336,7 +336,7 @@ export function DrakeCalc() {
   );
 }
 
-export default React.memo(function WorkbenchCalcs() {);
+function WorkbenchCalcs() {
   return (
     <>
       <BlackHoleCalc />
@@ -354,3 +354,5 @@ export default React.memo(function WorkbenchCalcs() {);
     </>
   );
 }
+
+export default memo(WorkbenchCalcs);

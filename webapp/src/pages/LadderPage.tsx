@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import {memo, useMemo, useState} from "react";
 import { ListChecks, Flask, Eye, Info, CheckCircle, X } from "@/lib/icons";
 import { SectionHeader, NeuCard, NeuInput, NeuButton, NeuBadge, MathFormula } from "@/components/ui";
 import {
@@ -94,7 +94,7 @@ function ResultLine({ label, value, check }: { label: string; value: string; che
   );
 }
 
-export default React.memo(function LadderPage() {);
+function LadderPage() {
   const [parMas, setParMas] = useState("100");
   const [cepP, setCepP] = useState("10");
   const [snMu, setSnMu] = useState("35");
@@ -248,3 +248,5 @@ export default React.memo(function LadderPage() {);
     </div>
   );
 }
+
+export default memo(LadderPage);

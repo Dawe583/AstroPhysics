@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import {memo, useCallback, useEffect, useState} from "react";
 import {
   AppleLogo,
   Browser,
@@ -67,7 +67,7 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
   );
 }
 
-export default React.memo(function InstallPage() {);
+function InstallPage() {
   const environment = useInstallEnvironment();
   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
   const promptCapability = environment.canPrompt || Boolean(deferredPrompt);
@@ -220,3 +220,5 @@ export default React.memo(function InstallPage() {);
     </div>
   );
 }
+
+export default memo(InstallPage);

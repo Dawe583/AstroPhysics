@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {memo, useEffect, useMemo, useRef, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useDashboard } from "@/store";
@@ -39,7 +39,7 @@ interface PaletteItem {
 
 const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
 
-export default React.memo(function CommandPalette() {);
+function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -277,3 +277,5 @@ export default React.memo(function CommandPalette() {);
     </AnimatePresence>
   );
 }
+
+export default memo(CommandPalette);

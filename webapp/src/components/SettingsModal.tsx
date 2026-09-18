@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
@@ -270,4 +270,4 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
   );
 }
 
-export default React.memo(SettingsModal;);
+export default memo(SettingsModal);

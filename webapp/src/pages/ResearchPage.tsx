@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {memo, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { fade200 } from "@/lib/motion";
 import {
@@ -75,7 +75,7 @@ const resourceLabels: Record<Resource["kind"], string> = {
   link: "Odkaz",
 };
 
-export default React.memo(function ResearchPage() {);
+function ResearchPage() {
   const notes = useDashboard((s) => s.notes);
   const resources = useDashboard((s) => s.resources);
   const addNote = useDashboard((s) => s.addNote);
@@ -387,3 +387,5 @@ export default React.memo(function ResearchPage() {);
     </div>
   );
 }
+
+export default memo(ResearchPage);

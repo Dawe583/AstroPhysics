@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import {memo, useRef, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CrosshairIcon,
@@ -60,7 +60,7 @@ const priorityBadge: Record<Priority, { tone: "neutral" | "orange"; label: strin
   low: { tone: "neutral", label: "Nízká" },
 };
 
-export default React.memo(function TasksPage() {);
+function TasksPage() {
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
   const projects = useDashboard((s) => s.projects);
@@ -418,3 +418,5 @@ export default React.memo(function TasksPage() {);
     </div>
   );
 }
+
+export default memo(TasksPage);
