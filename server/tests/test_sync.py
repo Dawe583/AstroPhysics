@@ -73,7 +73,8 @@ def test_save_and_latest_success(client, registered_user):
     data = save_resp.json()
     assert data["slot"] == slot
     assert data["version"] == 1
-    assert data["payload"] == payload
+    assert "created_at" in data
+    # SnapshotSaveResponse does not echo payload back
 
     # Fetch latest
     latest_resp = client.get(
