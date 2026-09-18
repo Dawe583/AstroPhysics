@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, BookIcon, ArrowSquareOut } from "@/lib/icons";
@@ -9,7 +9,7 @@ import { buildArxivIdUrl } from "@/lib/research/externals";
 const statusLabels: Record<LibraryStatus, string> = { "to-read": "K přečtení", reading: "Čtu", done: "Hotovo" };
 const statusTones: Record<LibraryStatus, "neutral" | "blue" | "green"> = { "to-read": "neutral", reading: "blue", done: "green" };
 
-export default function LibraryPanel() {
+function LibraryPanel() {
   const library = useDashboard((s) => s.library);
   const addLibraryItem = useDashboard((s) => s.addLibraryItem);
   const updateLibraryItem = useDashboard((s) => s.updateLibraryItem);
@@ -130,4 +130,6 @@ export default function LibraryPanel() {
       )}
     </div>
   );
+
+export default memo(LibraryPanel);
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
 import { EmptyState, NeuCard } from "@/components/ui";
 import type { Task } from "@/lib/types";

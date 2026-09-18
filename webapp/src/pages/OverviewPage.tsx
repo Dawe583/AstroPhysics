@@ -14,7 +14,7 @@ import {
   Sparkle,
 } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, memo } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const OverviewCharts = lazy(() => import("@/components/widgets/OverviewCharts"));
@@ -33,7 +33,7 @@ import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
 import { toast } from "sonner";
 
-export default function OverviewPage() {
+function OverviewPage() {
   const weeks = useDashboard((s) => s.weeks);
   const notes = useDashboard((s) => s.notes);
   const roadmap = useDashboard((s) => s.roadmap);
@@ -273,4 +273,6 @@ export default function OverviewPage() {
           <OnboardingTour />
 </div>
   );
+
+export default memo(OverviewPage);
 }

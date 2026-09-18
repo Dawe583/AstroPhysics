@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuButton, NeuInput } from "@/components/ui";
 import MarkdownPreview from "./MarkdownPreview";
