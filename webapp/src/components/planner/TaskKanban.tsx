@@ -9,7 +9,7 @@ const COLS: { id: TaskStatus; title: string }[] = [
   { id: "done", title: "Hotovo" },
 ];
 
-function TaskKanban(
+export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string; projectFilter?: string }) {
   const tasks = useDashboard((s) => s.tasks);
   const setTaskStatus = useDashboard((s) => s.setTaskStatus);
 
@@ -54,6 +54,4 @@ function TaskKanban(
       })}
     </div>
   );
-
-export default memo(TaskKanban);
 }

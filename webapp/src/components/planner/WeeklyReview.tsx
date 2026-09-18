@@ -3,7 +3,7 @@ import { addDays, format, startOfWeek } from "date-fns";
 import { EmptyState, NeuCard } from "@/components/ui";
 import type { Task } from "@/lib/types";
 
-function WeeklyReview(
+export function WeeklyReview({ tasks }: { tasks: Task[] }) {
   const [date, setDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const start = startOfWeek(new Date(`${date}T12:00:00`), { weekStartsOn: 1 });
   const end = addDays(start, 6);
@@ -64,6 +64,4 @@ function WeeklyReview(
       </details>
     </NeuCard>
   );
-
-export default memo(WeeklyReview);
 }

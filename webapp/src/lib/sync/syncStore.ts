@@ -4,7 +4,7 @@ import { exportState, importState } from "@/store";
 import { api, ApiError, NetworkError } from "./client";
 
 export const SYNC_SLOT = "main";
-const MAX_REMOTE_BYTES = 512 * 1024;
+export const MAX_REMOTE_BYTES = 512 * 1024;
 
 export type SyncFailure =
   | { ok: false; reason: "conflict"; currentVersion: number | null }

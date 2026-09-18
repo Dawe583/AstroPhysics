@@ -5,7 +5,7 @@ import MarkdownPreview from "./MarkdownPreview";
 import { DownloadSimple, UploadSimple, Sparkle } from "@/lib/icons";
 import { exportNotes, readFileAsText, markdownToNotes } from "@/lib/research/noteFile";
 
-function NotesTools(
+export default function NotesTools({ tagFilter, onTagFilter }: { tagFilter: string; onTagFilter: (v: string) => void }) {
   const notes = useDashboard((s) => s.notes);
   const addNote = useDashboard((s) => s.addNote);
   const [showPreview, setShowPreview] = useState(false);
@@ -64,6 +64,4 @@ function NotesTools(
       )}
     </div>
   );
-
-export default memo(NotesTools);
 }

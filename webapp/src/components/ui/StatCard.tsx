@@ -17,17 +17,17 @@ export interface StatCardProps {
 }
 
 const toneColor: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  indigo: "text-[#0ea5a4] dark:text-[#2dd4bf]",
-  green: "text-[#10b981]",
-  blue: "text-[#3b82f6]",
-  orange: "text-[#f59e0b]",
+  indigo: "text-[var(--nm-tone-indigo)]",
+  green: "text-[var(--nm-tone-green)]",
+  blue: "text-[var(--nm-tone-blue)]",
+  orange: "text-[var(--nm-tone-orange)]",
 };
 
 const toneBg: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  indigo: "bg-[rgba(14,165,164,0.1)]",
-  green: "bg-[rgba(16,185,129,0.1)]",
-  blue: "bg-[rgba(59,130,246,0.1)]",
-  orange: "bg-[rgba(245,158,11,0.12)]",
+  indigo: "bg-[var(--nm-tone-indigo-soft)]",
+  green: "bg-[var(--nm-tone-green-soft)]",
+  blue: "bg-[var(--nm-tone-blue-soft)]",
+  orange: "bg-[var(--nm-tone-orange-soft)]",
 };
 
 export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", delay = 0, className, trend, glow = false }: StatCardProps) {
@@ -46,7 +46,7 @@ export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", de
           <IconCmp size={20} weight="light" aria-hidden="true" className={toneColor[tone]} />
         </div>
         {trend && (
-          <span className={cn("tnum mono rounded-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[rgba(16,185,129,0.12)] text-[#10b981]" : "bg-[rgba(239,68,68,0.1)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
+          <span className={cn("tnum mono rounded-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
             {trend.up ? "▲ " : "▼ "}{trend.value}
           </span>
         )}

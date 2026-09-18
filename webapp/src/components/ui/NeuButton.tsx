@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { memo } from "react";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 
@@ -28,7 +27,7 @@ const sizeMap: Record<NonNullable<NeuButtonProps["size"]>, string> = {
   lg: "px-7 py-3.5 text-base gap-2.5 min-h-[3.25rem]",
 };
 
-function NeuButtonInner({
+export function NeuButton({
   variant = "default",
   size = "md",
   icon: IconCmp,
@@ -78,7 +77,4 @@ function NeuButtonInner({
       {loading && <span className="sr-only">Načítání…</span>}
     </button>
   );
-
 }
-
-export const NeuButton = memo(NeuButtonInner);

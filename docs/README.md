@@ -10,7 +10,11 @@ docs/
 ├── api/
 │   ├── index.md           — přehled všech rozhraní (server + client)
 │   ├── server.md          — FastAPI backend: auth, workspace, chybové kódy
-│   └── client.md          — TypeScript client: api, syncStore, auth
+│   ├── client.md          — TypeScript client: api, syncStore, auth
+│   ├── python/
+│   │   └── python-api.md  — Python astrophysics_lab: constants, units, orbital, cosmology, photometry
+│   └── typescript/
+│       └── typescript-api.md — TypeScript webapp/src/lib/astro/: orbital, cosmology, photometry, ladder, exo, gw, blackholes, compact, quantum, rockets
 ├── guides/
 │   ├── user/
 │   │   ├── getting-started.md   — rychlý start, instalace, data
@@ -58,6 +62,8 @@ docs/
 | Sekce | Stav | Poznámka |
 |---|---|---|
 | API reference (server + client) | ✅ hotovo | automaticky odvozeno ze zdrojáků |
+| API reference (Python) | ✅ hotovo | constants, units, orbital, cosmology, photometry |
+| API reference (TypeScript) | ✅ hotovo | orbital, cosmology, photometry, ladder, exo, gw, blackholes, compact, quantum, rockets |
 | Uživatelské průvodce | ✅ hotovo | 15 stránek, instalace, sync |
 | Architektura | ✅ hotovo | mapa, datový model, science layer |
 | Vývoj / CI-CD | ✅ hotovo | setup, testy, QA gate, release |

@@ -13,7 +13,7 @@ function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function ObsLogPanel() {
+export default function ObsLogPanel() {
   const obs = useDashboard((s) => s.observations);
   const addObs = useDashboard((s) => s.addObservation);
   const deleteObs = useDashboard((s) => s.deleteObservation);
@@ -88,6 +88,4 @@ function ObsLogPanel() {
 function safeFmt(iso: string): string {
   try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale: cs }); }
   catch { return iso; }
-
-export default memo(ObsLogPanel);
 }
