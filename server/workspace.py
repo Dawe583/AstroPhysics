@@ -40,6 +40,7 @@ class SnapshotLatestResponse(BaseModel):
 class SnapshotSaveResponse(BaseModel):
     slot: str
     version: int
+    payload: Any
     created_at: str
 
 
@@ -151,7 +152,7 @@ def save_snapshot(
     if created is None:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Snapshot missing")
     return SnapshotSaveResponse(
-        slot=slot, version=version, created_at=_iso(created.created_at)
+        slot=slot, version=version, payload=json.loads(created.payload), created_at=_iso(created.created_at)
     )
 
 
