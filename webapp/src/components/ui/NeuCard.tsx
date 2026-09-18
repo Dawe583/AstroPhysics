@@ -1,4 +1,5 @@
 import type { ReactNode, CSSProperties, KeyboardEvent } from "react";
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -38,7 +39,7 @@ const variantDepth: Record<string, 0 | 1 | 2 | 3 | 4> = {
   glow: 2,
 };
 
-export function NeuCard({
+function NeuCardInner({
   variant = "raised",
   depth,
   glow = false,
@@ -95,3 +96,5 @@ export function NeuCard({
     </motion.div>
   );
 }
+
+export const NeuCard = memo(NeuCardInner);

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { memo } from "react";
 import { format } from "date-fns";
 import { cs } from "date-fns/locale";
 import { useDashboard, selectTaskStats } from "@/store";
@@ -8,7 +9,7 @@ import { quoteOfDay } from "@/lib/planner/quotes";
 import { FocusTimer } from "./FocusTimer";
 import { PlayCircle, CrosshairIcon, ArrowRight } from "@/lib/icons";
 
-export function TodayPanel() {
+function TodayPanel() {
   const tasks = useDashboard((s) => s.tasks);
   const toggleTask = useDashboard((s) => s.toggleTask);
   const stats = useDashboard(useShallow(selectTaskStats));
@@ -58,4 +59,6 @@ export function TodayPanel() {
       </div>
     </NeuCard>
   );
+
+export default memo(TodayPanel);
 }

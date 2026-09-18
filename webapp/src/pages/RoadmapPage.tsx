@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { memo } from "react";
 import {
   Spiral,
   CheckCircle,
@@ -22,7 +23,7 @@ import { NeuCard, NeuButton, SectionHeader } from "@/components/ui";
 import { MonthlyGoals } from "@/components/planner";
 import { Flag } from "@/lib/icons";
 
-export default function RoadmapPage() {
+function RoadmapPage() {
   const roadmap = useDashboard((s) => s.roadmap);
   const weeks = useDashboard((s) => s.weeks);
   const projects = useDashboard((s) => s.projects);
@@ -258,4 +259,6 @@ export default function RoadmapPage() {
       </NeuCard>
     </div>
   );
+
+export default memo(RoadmapPage);
 }
