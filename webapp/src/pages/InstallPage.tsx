@@ -67,7 +67,7 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
   );
 }
 
-export default function InstallPage() {
+export default React.memo(function InstallPage() {);
   const environment = useInstallEnvironment();
   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
   const promptCapability = environment.canPrompt || Boolean(deferredPrompt);

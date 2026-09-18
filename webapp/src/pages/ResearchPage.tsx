@@ -75,7 +75,7 @@ const resourceLabels: Record<Resource["kind"], string> = {
   link: "Odkaz",
 };
 
-export default function ResearchPage() {
+export default React.memo(function ResearchPage() {);
   const notes = useDashboard((s) => s.notes);
   const resources = useDashboard((s) => s.resources);
   const addNote = useDashboard((s) => s.addNote);

@@ -53,7 +53,7 @@ const priorityDot: Record<string, { cls: string; title: string }> = {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
-export default function ProjectsPage() {
+export default React.memo(function ProjectsPage() {);
   const projects = useDashboard((s) => s.projects);
   const setProjectStatus = useDashboard((s) => s.setProjectStatus);
   const setProjectProgress = useDashboard((s) => s.setProjectProgress);

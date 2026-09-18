@@ -49,7 +49,7 @@ const rules = [
   "API klíče a tajemství nikdy necommituj.",
 ];
 
-export default function StudiesPage() {
+export default React.memo(function StudiesPage() {);
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
   const setWeekStatus = useDashboard((s) => s.setWeekStatus);
