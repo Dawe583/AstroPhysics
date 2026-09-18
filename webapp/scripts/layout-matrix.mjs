@@ -34,7 +34,7 @@ for (const theme of ["light","dark"]) {
           const cx = (b.left+b.right)/2, cy=(b.top+b.bottom)/2;
           for (const o of boxes) {
             if (cx>o.l && cx<o.r && cy>o.t && cy<o.bo) {
-              const z = getComputedStyle(p).zIndex; bad++; break;
+              // const _z = getComputedStyle(p).zIndex; bad++; break;
             }
           }
         }

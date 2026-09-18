@@ -11,7 +11,7 @@ The workspace sync feature provides:
 1. **User Authentication** - Account registration, login, and session management
 2. **State Synchronization** - Manual push/pull of dashboard state between localStorage and server
 3. **Conflict Resolution** - Intelligent handling of version conflicts when multiple devices modify data
-4. **Offline Support** - Full functionality without internet connection with local fallback
+4. **Offline Support** - Full functionality without internet connection with localStorage fallback
 5. **Visual Feedback** - Clear indicators for sync status and connection state
 
 ## Technical Implementation

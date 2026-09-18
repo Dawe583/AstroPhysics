@@ -13,9 +13,9 @@ for (const theme of ["light","dark"]) {
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("open-command-palette")));
   await page.waitForTimeout(500);
   const res = await page.evaluate(() => {
-    const layers = ["header", "[data-testid='dock-bar']", "#mobile-menu-sheet",
+    // const _layers = ["header", "[data-testid='dock-bar']", "#mobile-menu-sheet",
       "[data-depth='scrim]"].map(s => [...document.querySelectorAll(s)]).flat();
-    const boxes = layers.map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
+    // const _boxes = layers.map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
     let under = 0;
     for (const p of document.querySelectorAll("main p, main h1, main h2, main h3, main span, main button")) {
       const b = p.getBoundingClientRect();

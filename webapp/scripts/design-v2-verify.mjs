@@ -35,7 +35,7 @@ page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + 
 
 await page.goto(APP_URL, { waitUntil: "networkidle" });
 await page.waitForTimeout(1500);
-try { await page.waitForSelector("main h1, main h2, main [role=\"group\"]", { timeout: 15000 }); } catch (e) { console.log("WARN: skutecny obsah se neobjevil, pokracuji"); }
+try { await page.waitForSelector("main h1, main h2, main [role=\"group\"]", { timeout: 15000 }); } catch { console.log("WARN: skutecny obsah se neobjevil, pokracuji"); }
 await page.waitForTimeout(1200);
 
 async function probe(theme) {
