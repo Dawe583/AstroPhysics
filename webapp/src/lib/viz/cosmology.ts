@@ -30,5 +30,5 @@ export const COSMO_PRESETS: CosmoPreset[] = [
   { name: "ΛCDM (0.3 / 0.7)", om: 0.3, ol: 0.7, color: "#3b82f6" },
   { name: "Hmota (1.0 / 0.0)", om: 1.0, ol: 0.0, color: "#ef4444" },
   { name: "Prázdný (0.0 / 0.0)", om: 0.0, ol: 0.0, color: "#94a3b8" },
-  { name: "De Sitter (0.0 / 1.0)", om: 0.0, ol: 1.0, color: "#22c55e" },
+  { name: "De Sitter (0.0 / 1.0)", om: 0.0, ol: 1.0, color: "#8b5cf6" },
 ];

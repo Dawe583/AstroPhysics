@@ -230,7 +230,7 @@ export default function RoadmapPage() {
                 <PolarGrid stroke="rgba(163,177,198,0.5)" />
                 <PolarAngleAxis dataKey="oblast" tick={{ fontSize: 11, fill: "#7b8194" }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                <Radar dataKey="pokrok" stroke="#0ea5a4" fill="#0ea5a4" fillOpacity={0.25} />
+                <Radar dataKey="pokrok" stroke="var(--nm-accent)" fill="var(--nm-accent)" fillOpacity={0.25} />
               </RadarChart>
             </ResponsiveContainer>
           </NeuCard>

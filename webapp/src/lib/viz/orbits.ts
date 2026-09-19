@@ -135,7 +135,7 @@ export function presetCustom(ecc: number): BodyState[] {
   return [
     { name: "Hvězda", color: "#f59e0b", mass: M, pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 } },
     {
-      name: "Planeta b", color: "#22c55e", mass: 1.2,
+      name: "Planeta b", color: "#8b5cf6", mass: 1.2,
       pos: { x: 45, y: 0 },
       vel: { x: 0, y: circularVelocity(M, 45) * Math.sqrt(Math.max(0.05, 1 - ecc)) },
     },

@@ -25,7 +25,7 @@ function LightcurveLabInner() {
               <XAxis dataKey="t" tick={{ fontSize: 11 }} />
               <YAxis domain={["auto", "auto"]} reversed tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="mag" stroke="#0ea5a4" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="mag" stroke="var(--nm-accent)" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

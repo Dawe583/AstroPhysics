@@ -34,7 +34,7 @@ export default function SpectrumExplorer() {
             <Tooltip formatter={(v) => [(v as number).toFixed(3), "intenzita"]} labelFormatter={(l) => `${l} nm`} />
             <Area type="monotone" dataKey="intensity" stroke="#f59e0b" fill="#f59e0b55" strokeWidth={2} dot={false} />
             {lines.map((l) => (
-              <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "#22c55e" : "#ef4444"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />
+              <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "#8b5cf6" : "#ef4444"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />
             ))}
           </AreaChart>
         </ResponsiveContainer>
