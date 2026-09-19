@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuInput } from "@/components/ui";
 import { scoreObserving, quoteForDate, apodArchiveUrl } from "@/lib/surge";
 
-export function WeatherScoringWidget() {
+function WeatherScoringWidgetInner() {
   const [cloud, setCloud] = useState("20");
   const [wind, setWind] = useState("12");
   const [hum, setHum] = useState("55");
@@ -33,7 +34,10 @@ export function QuoteApodWidget() {
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">INSPIRACE DNE</p>
       <blockquote className="mt-2 text-sm italic">„{q.text}“ <span className="not-italic text-xs text-[var(--nm-muted)]">— {q.author}</span></blockquote>
-      <a href={apodArchiveUrl(today)} target="_blank" rel="noreferrer" className="nm-btn mt-3 inline-flex items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-medium">APOD dneška ↗</a>
+      <a href={apodArchiveUrl(today)} target="_blank" rel="noreferrer" className="nm-btn mt-3 inline-flex min-h-[44px] items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-medium">APOD dneška ↗</a>
     </NeuCard>
   );
+
 }
+
+export const WeatherScoringWidget = memo(WeatherScoringWidgetInner);

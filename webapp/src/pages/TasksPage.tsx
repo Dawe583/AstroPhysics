@@ -1,4 +1,4 @@
-import {memo, useRef, useState} from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CrosshairIcon,
@@ -12,7 +12,7 @@ import {
   CaretDown,
   MagnifyingGlass,
 } from "@/lib/icons";
-import { fade200, springTap } from "@/lib/motion";
+import { springTap } from "@/lib/motion";
 import { format } from "date-fns";
 import { useDashboard } from "@/store";
 import {
@@ -26,7 +26,6 @@ import {
   StatCard,
 } from "@/components/ui";
 import { TaskKanban, ShortcutsHelp } from "@/components/planner";
-import { WeeklyReview } from "@/components/planner/WeeklyReview";
 import { download } from "@/lib/utils";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
@@ -60,7 +59,7 @@ const priorityBadge: Record<Priority, { tone: "neutral" | "orange"; label: strin
   low: { tone: "neutral", label: "Nízká" },
 };
 
-function TasksPage() {
+export default function TasksPage() {
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
   const projects = useDashboard((s) => s.projects);
@@ -157,7 +156,7 @@ function TasksPage() {
   };
 
   return (
-    <div className="min-w-0">
+    <div>
       <SectionHeader
         eyebrow="PRODUCTIVITY"
         title="Úkoly"
@@ -165,18 +164,16 @@ function TasksPage() {
         icon={CrosshairIcon}
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard label="Splněno" value={doneCount} sub="hotovo" icon={CheckCircle} tone="green" delay={0} />
         <StatCard label="Otevřené" value={openCount} sub="k vyřešení" icon={CrosshairIcon} tone="orange" delay={0.05} />
         <StatCard label="Po termínu" value={overdueCount} sub="zpožděné" icon={Lightning} tone="orange" delay={0.1} />
         <StatCard label="Celkem" value={total} sub="všech úkolů" icon={ListChecks} tone="blue" delay={0.15} />
       </div>
 
-      <WeeklyReview tasks={tasks} />
-
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
         <NeuInput
-          className="min-w-0 basis-full sm:min-w-[200px] sm:flex-1"
+          className="min-w-[200px] flex-1"
           value={title}
           onChange={setTitle}
           placeholder="Nový úkol..."
@@ -201,7 +198,7 @@ function TasksPage() {
           <select
             value={weekId}
             onChange={(e) => setWeekId(e.target.value)}
-            className="nm-btn w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
+            className="nm-btn min-h-[44px] w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
             title="Vazba na týden"
           >
             <option value="">— bez týdne —</option>
@@ -221,7 +218,7 @@ function TasksPage() {
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="nm-btn w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
+            className="nm-btn min-h-[44px] w-full appearance-none bg-transparent px-3 py-1.5 text-xs"
             title="Vazba na projekt"
           >
             <option value="">— bez projektu —</option>
@@ -239,7 +236,7 @@ function TasksPage() {
           type="date"
           value={due}
           onChange={(e) => setDue(e.target.value)}
-          className="nm-input min-h-11 px-3 py-2 text-xs"
+          className="nm-input px-3 py-2 text-xs"
           title="Termín (due)"
         />
         <NeuButton variant="primary" icon={Plus} onClick={handleAdd}>
@@ -261,7 +258,7 @@ function TasksPage() {
           </button>
         ))}
         <NeuInput
-          className="w-full sm:ml-auto sm:w-48"
+          className="ml-auto w-48"
           value={query}
           onChange={setQuery}
           placeholder="Hledat..."
@@ -274,11 +271,11 @@ function TasksPage() {
           <button type="button" onClick={() => setView("list")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "list" ? "pressed text-teal-700" : ""}`}>Seznam</button>
           <button type="button" onClick={() => setView("kanban")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "kanban" ? "pressed text-teal-700" : ""}`}>Kanban</button>
         </div>
-        <select value={weekFilter} onChange={(e) => setWeekFilter(e.target.value)} className="nm-btn bg-transparent px-2 py-1.5 text-xs" title="Filtr: týden">
+        <select value={weekFilter} onChange={(e) => setWeekFilter(e.target.value)} className="nm-btn min-h-[44px] w-full bg-transparent px-2 py-1.5 text-xs sm:w-auto" title="Filtr: týden">
           <option value="">Všechny týdny</option>
           {weeks.map((w) => (<option key={w.id} value={w.id}>{`T${w.number}`}</option>))}
         </select>
-        <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="nm-btn bg-transparent px-2 py-1.5 text-xs" title="Filtr: projekt">
+        <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="nm-btn min-h-[44px] w-full bg-transparent px-2 py-1.5 text-xs sm:w-auto" title="Filtr: projekt">
           <option value="">Všechny projekty</option>
           {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
         </select>
@@ -309,7 +306,7 @@ function TasksPage() {
       {view === "list" && (visibleTasks.length === 0 ? (
         <EmptyState text={emptyText[filter]} icon={CrosshairIcon} />
       ) : (
-        <div className="space-y-3 cv-list">
+        <div className="space-y-3">
           <AnimatePresence mode="popLayout">
             {visibleTasks.map((task: Task) => {
               const badge = priorityBadge[task.priority];
@@ -321,17 +318,16 @@ function TasksPage() {
                   initial={{ x: -10, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ opacity: 0, x: 10 }}
-                  transition={fade200}
                 >
-                  <NeuCard variant="raised-sm" className={`task-row group flex flex-wrap items-center gap-3 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
-                    <label className="control-target flex shrink-0 cursor-pointer items-center justify-center rounded-xl" title="Vybrat pro hromadnou akci">
+                  <NeuCard variant="raised-sm" className={`group flex items-center gap-4 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
+                    <label className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center" title="Vybrat pro hromadnou akci">
                       <input
                         type="checkbox"
                         checked={selected.includes(task.id)}
                         onChange={() => toggleSelect(task.id)}
+                        aria-label="Vybrat pro hromadnou akci"
                         className="h-4 w-4 accent-teal-600"
                       />
-                      <span className="sr-only">Vybrat {task.title} pro hromadnou akci</span>
                     </label>
                     <motion.button
                       type="button"
@@ -351,7 +347,7 @@ function TasksPage() {
                       >
                         {task.title}
                       </p>
-                      <div className="task-metadata mt-1 flex items-center gap-2">
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
                         <NeuBadge tone={badge.tone}>{badge.label}</NeuBadge>
                         {task.weekId !== undefined && (
                           <span className="nm-pill px-2.5 py-0.5 text-[10px]">
@@ -384,7 +380,7 @@ function TasksPage() {
                       <option value="">— projekt —</option>
                       {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                     </select>
-                    <div className="task-actions flex shrink-0 gap-1">
+                    <div className="flex shrink-0 gap-1">
                       <button type="button" title="Zpět" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
                         onClick={() => { const cur = task.status ?? (task.done ? "done" : "todo"); setTaskStatus(task.id, cur === "done" ? "doing" : "todo"); }}>←</button>
                       <button type="button" title="Vpřed (drag-free)" className="nm-btn rounded-lg px-2 py-1 text-[11px]"
@@ -396,7 +392,7 @@ function TasksPage() {
                         if (window.confirm("Smazat úkol?")) deleteTask(task.id);
                       }}
                       title="Smazat"
-                      className="nm-btn rounded-lg p-2"
+                      className="nm-btn rounded-lg p-2 opacity-0 transition-opacity group-hover:opacity-100"
                     >
                       <Trash size={14} className="text-red-500" weight="light" />
                     </button>
@@ -409,7 +405,7 @@ function TasksPage() {
       ))}
 
       <NeuCard variant="raised" className="mt-6 p-6">
-        <h3 className="mb-3 font-semibold">Celkový průběh úkolů</h3>
+        <h3 className="mb-3 font-semibold">Průběh dneška</h3>
         <NeuProgress value={percent} showLabel />
         <p className="mt-1 text-xs text-[var(--nm-muted)]">
           {`${doneCount} z ${total} úkolů splněno`}
@@ -418,5 +414,3 @@ function TasksPage() {
     </div>
   );
 }
-
-export default memo(TasksPage);

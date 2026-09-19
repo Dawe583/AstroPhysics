@@ -1,10 +1,11 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import {
-  convertLength, convertMass, jyToAbMag, abMagToJy, magDiffToFluxRatio,
+  convertLength, convertMass, jyToAbMag, abMagToJy,
   type LengthUnit, type MassUnit,
 } from "@/lib/astro/units";
-import { MathFormula } from "@/components/ui/MathFormula";
 
+import { MathFormula } from "@/components/ui/MathFormula";
 const LENGTHS: LengthUnit[] = ["m", "km", "AU", "ly", "pc"];
 const MASSES: MassUnit[] = ["kg", "g", "Msun", "Mearth", "Mjup"];
 
@@ -13,7 +14,7 @@ function safe(fn: () => number): string {
   catch (e) { return e instanceof Error ? e.message : "Chyba"; }
 }
 
-export default function UnitConverter() {
+function UnitConverterInner() {
   const [len, setLen] = useState("1");
   const [fromL, setFromL] = useState<LengthUnit>("pc");
   const [toL, setToL] = useState<LengthUnit>("ly");
@@ -57,14 +58,13 @@ export default function UnitConverter() {
           <input value={jy} onChange={(e) => setJy(e.target.value)} type="number" step="any" className={inp} aria-label="Tok v Jy" />
         </label>
         <p className="mono text-sm font-semibold">= {magOut} mag (AB)</p>
-        <p className="text-[11px] text-[var(--nm-muted)]">
-          <MathFormula tex="m_{\mathrm{AB}}=-2{,}5\log_{10}(F_{\mathrm{Jy}})+8{,}90" label="AB magnituda relation" />
-          {" · poměr toků "}
-          <MathFormula tex="F_1/F_2=10^{0{,}4\Delta m}" label="AB flux ratio relation" />
-          {`: ${safe(() => magDiffToFluxRatio(5))} pro Δm = 5 (100×).`}
-        </p>
+        <MathFormula tex="m_{AB} = -2.5\\log_{10}(F_{Jy}) + 8.90" label="AB magnituda relation" />
+        <MathFormula tex="F_1/F_2 = 10^{-0.4\\Delta m}" label="AB flux ratio relation" />
         <p className="text-[11px] text-[var(--nm-muted)]">Kontrola: 0 mag = {abMagToJy(0).toPrecision(6)} Jy.</p>
       </div>
     </div>
   );
+
 }
+
+export default memo(UnitConverterInner);

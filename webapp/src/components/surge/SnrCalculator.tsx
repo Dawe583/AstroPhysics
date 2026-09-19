@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuInput } from "@/components/ui";
 import { calcSnr, exposureForSnr } from "@/lib/surge";
@@ -5,7 +6,7 @@ import { calcSnr, exposureForSnr } from "@/lib/surge";
 const parseNumber = (value: string) => value.trim() ? Number(value.replace(",", ".")) : Number.NaN;
 const formatNumber = (value: number, digits: number) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 
-export function SnrCalculator() {
+function SnrCalculatorInner() {
   const [mag, setMag] = useState("18");
   const [m0, setM0] = useState("20");
   const [exp, setExp] = useState("60");
@@ -34,4 +35,7 @@ export function SnrCalculator() {
       <p className="mt-1 text-xs text-[var(--nm-muted)]">Modelová expozice pro SNR 10 v jednom snímku: {Number.isFinite(need) ? need.toPrecision(3) : "—"} s.</p>
     </NeuCard>
   );
+
 }
+
+export const SnrCalculator = memo(SnrCalculatorInner);

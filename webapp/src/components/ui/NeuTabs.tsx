@@ -1,6 +1,6 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
-import { transitionOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuTabItem {
@@ -18,7 +18,7 @@ export interface NeuTabsProps {
   ariaLabel?: string;
 }
 
-export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Záložky" }: NeuTabsProps) {
+function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložky" }: NeuTabsProps) {
   const onKey = (e: React.KeyboardEvent, idx: number) => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
@@ -29,7 +29,7 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Zálo�
     }
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} data-depth={0} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
+    <div role="tablist" aria-label={ariaLabel} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === active;
         const Icon = t.icon;
@@ -37,12 +37,11 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Zálo�
           <button
             key={t.id} id={`neu-tab-${t.id}`} role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)} onKeyDown={(e) => onKey(e, i)}
-            data-depth={selected ? 2 : undefined}
-            className="nm-tab relative flex min-h-[44px] shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-medium"
+            className="nm-tab relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-medium"
           >
-            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "var(--shadow-l1-sm)" }} transition={transitionOpen} />}
+            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light)" }} transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
             <span className="relative flex items-center gap-1.5">
-              {Icon && <Icon size={17} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
+              {Icon && <Icon size={15} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
               {t.label}
               {typeof t.count === "number" && (
                 <span className="tnum mono rounded-full bg-[var(--nm-accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--nm-accent)]">{t.count}</span>
@@ -53,4 +52,7 @@ export function NeuTabs({ tabs, active, onChange, className, ariaLabel = "Zálo�
       })}
     </div>
   );
+
 }
+
+export const NeuTabs = memo(NeuTabsInner);

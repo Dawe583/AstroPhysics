@@ -1,6 +1,5 @@
-import {memo, useState} from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { fade200 } from "@/lib/motion";
 import {
   GraduationCapIcon,
   PlayCircle,
@@ -49,7 +48,7 @@ const rules = [
   "API klíče a tajemství nikdy necommituj.",
 ];
 
-function StudiesPage() {
+export default function StudiesPage() {
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
   const setWeekStatus = useDashboard((s) => s.setWeekStatus);
@@ -74,7 +73,7 @@ function StudiesPage() {
     filter === "all" ? weeks : weeks.filter((w) => w.status === filter);
 
   return (
-    <div className="studies-page min-w-0">
+    <div>
       <SectionHeader
         eyebrow="PRVNÍ BLOK"
         title="12týdenní plán"
@@ -83,7 +82,7 @@ function StudiesPage() {
         className="mb-6"
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-3 gap-4">
         <NeuCard variant="raised-sm" className="p-5">
           <div className="tnum mono text-3xl font-bold text-emerald-600">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
@@ -98,7 +97,7 @@ function StudiesPage() {
         </NeuCard>
       </div>
 
-      <div className="content-grid mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr_1fr]">
         <NeuCard variant="raised" className="flex items-center justify-center p-6">
           <ProgressRing value={weekProgress} label="celkový pokrok bloku" />
         </NeuCard>
@@ -132,7 +131,7 @@ function StudiesPage() {
       {visibleWeeks.length === 0 ? (
         <EmptyState text="Žádné týdny neodpovídají filtru" icon={GraduationCapIcon} />
       ) : (
-        <div className="content-grid grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
             {visibleWeeks.map((week) => {
               const weekTasks = tasks.filter((t) => t.weekId === week.id);
@@ -144,10 +143,9 @@ function StudiesPage() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={fade200}
                 >
                   <NeuCard variant="raised" className="flex h-full flex-col gap-3 p-6">
-                    <div className="flex min-w-0 flex-wrap items-start gap-3">
+                    <div className="flex items-start gap-3">
                       <div className="mono nm-raised-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold">
                         {week.number}
                       </div>
@@ -169,13 +167,12 @@ function StudiesPage() {
                             <button
                               type="button"
                               onClick={() => toggleTask(t.id)}
-                              aria-label={t.done ? `Označit ${t.title} jako nesplněné` : `Označit ${t.title} jako splněné`}
-                              className="nm-inset-sm control-target flex size-11 shrink-0 items-center justify-center rounded-xl"
+                              className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
                             >
                               {t.done && <Check size={12} className="text-teal-600" weight="bold" />}
                             </button>
                             <span
-                              className={`min-w-0 flex-1 [overflow-wrap:anywhere] text-xs ${
+                              className={`text-xs ${
                                 t.done
                                   ? "text-[var(--nm-muted)] line-through"
                                   : ""
@@ -193,7 +190,7 @@ function StudiesPage() {
 
                     <div className="mt-auto">
                       {week.status === "todo" && (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex gap-2">
                           <NeuButton
                             size="sm"
                             variant="primary"
@@ -207,7 +204,7 @@ function StudiesPage() {
                         </div>
                       )}
                       {week.status === "in-progress" && (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex gap-2">
                           <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
                           <NeuButton
                             size="sm"
@@ -220,7 +217,7 @@ function StudiesPage() {
                         </div>
                       )}
                       {week.status === "done" && (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex gap-2">
                           <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
                           <NeuButton
                             size="sm"
@@ -243,7 +240,7 @@ function StudiesPage() {
 
       <NeuCard variant="raised-lg" className="mt-8 p-8">
         <h3 className="mb-4 font-semibold">Jak pracovat</h3>
-        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">
               <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-teal-600">
@@ -257,5 +254,3 @@ function StudiesPage() {
     </div>
   );
 }
-
-export default memo(StudiesPage);

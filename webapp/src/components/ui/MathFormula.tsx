@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { renderToString } from "katex";
 import { cn } from "@/lib/cn";
 
@@ -8,7 +9,7 @@ interface MathFormulaProps {
   label?: string;
 }
 
-export function MathFormula({ tex, display = false, className, label }: MathFormulaProps) {
+function MathFormulaInner({ tex, display = false, className, label }: MathFormulaProps) {
   const Tag = display ? "div" : "span";
   const baseClassName = cn(
     "math-formula",
@@ -54,4 +55,7 @@ export function MathFormula({ tex, display = false, className, label }: MathForm
       </Tag>
     );
   }
+
 }
+
+export const MathFormula = memo(MathFormulaInner);

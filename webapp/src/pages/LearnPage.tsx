@@ -1,11 +1,11 @@
-import {memo, useEffect, useMemo, useState} from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
   ArrowClockwise, CheckCircle,
 } from "@/lib/icons";
 import {
-  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal, MathFormula,
+  SectionHeader, NeuCard, NeuTabs, NeuInput, NeuButton, NeuBadge, NeuModal,
 } from "@/components/ui";
 import { GLOSSARY_TERMS } from "@/lib/learn/glossary";
 import { QUIZ_CARDS, quizTopics, type QuizCard, type QuizCardKind } from "@/lib/learn/quizbank";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/learn/particles";
 import { timelineByDecade, timelineTracks, TRACK_LABELS } from "@/lib/learn/timeline";
 
+import { MathFormula } from "@/components/ui/MathFormula";
 const KIND_LABEL: Record<QuizCardKind, string> = {
   definition: "Definice",
   formula: "Vzorec",
@@ -90,7 +91,7 @@ function QuizTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-3">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
           { l: "Streak", v: `${store.streakDays}`, s: "dní v řadě" },
@@ -134,9 +135,9 @@ function QuizTab() {
                 {current.back}
               </p>
               {current.equation && (
-                <MathFormula tex={current.equation} display className="mt-2 text-[15px]" label={`Rovnice: ${current.front}`} />
+                <MathFormula tex={current.equation} display className="mt-2 text-[15px]" label={`Vzorec: ${current.front}`} />
               )}
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {GRADES.map((g) => (
                   <NeuButton key={g.id} size="sm" onClick={() => grade(g.id)} title={g.hint}>
                     {g.label}
@@ -237,7 +238,7 @@ function ZooTab() {
       {[1, 2, 3].map((g, gi) => (
         <div key={g}>
           <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Generace {["I", "II", "III"][gi]}</h4>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {labels.map((k, ri) => {
               const col = cols[gi];
               const p: Particle | undefined = k === "upQuark" ? col.upQuark : k === "downQuark" ? col.downQuark : k === "chargedLepton" ? col.chargedLepton : col.neutrino;
@@ -254,7 +255,7 @@ function ZooTab() {
       ))}
       <div>
         <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Bosony</h4>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {bosons.map((p) => <ParticleCell key={p.id} p={p} onOpen={setOpen} />)}
         </div>
       </div>
@@ -278,7 +279,7 @@ function ZooTab() {
         {open && (
           <div className="space-y-2 text-sm">
             <div className="text-center text-4xl font-bold text-[var(--nm-accent)]">{displaySymbol(open)}</div>
-            <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
               <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="tnum text-right">{massDisplay(open)}{open.massNote ? ` (${open.massNote})` : ""}</dd>
               <dt className="text-[var(--nm-muted)]">Náboj</dt><dd className="tnum text-right">{chargeDisplay(open)} e</dd>
               <dt className="text-[var(--nm-muted)]">Spin</dt><dd className="tnum text-right">{spinDisplay(open)}</dd>
@@ -329,12 +330,7 @@ function TimelineTab() {
                 <h5 className="mt-1 text-sm font-semibold text-[var(--nm-text)]">{e.title}</h5>
                 <p className="mt-0.5 text-[13px] text-[var(--nm-muted)]">{e.text}</p>
                 {e.equation && (
-                  <MathFormula
-                    tex={e.equation}
-                    display
-                    className="mt-2 text-[13px]"
-                    label={`Rovnice časové osy: ${e.title}`}
-                  />
+                  <MathFormula tex={e.equation} display className="mt-2 text-[13px]" label={`Rovnice časové osy: ${e.title}`} />
                 )}
               </NeuCard>
             ))}
@@ -360,14 +356,14 @@ function ConceptsTab() {
             <h4 className="text-sm font-semibold text-[var(--nm-text)]">{c.front}</h4>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--nm-muted)]">{c.back}</p>
             {c.equation && (
-              <MathFormula tex={c.equation} display className="mt-2 text-[13px]" label={`Rovnice konceptu: ${c.front}`} />
+              <MathFormula tex={c.equation} display className="mt-2 text-[13px]" label={`Vzorec: ${c.front}`} />
             )}
           </NeuCard>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/ladder" className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">Otevřít žebříček</Link>
-        <Link to="/lab" className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">Otevřít laboratoř</Link>
+        <Link to="/ladder"><NeuButton size="sm">Otevřít žebříček</NeuButton></Link>
+        <Link to="/lab"><NeuButton size="sm">Otevřít laboratoř</NeuButton></Link>
       </div>
     </div>
   );
@@ -375,7 +371,7 @@ function ConceptsTab() {
 
 // ---------- Stránka ----------
 
-function LearnPage() {
+export default function LearnPage() {
   const [tab, setTab] = useState("quiz");
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 pb-24">
@@ -404,5 +400,3 @@ function LearnPage() {
     </div>
   );
 }
-
-export default memo(LearnPage);

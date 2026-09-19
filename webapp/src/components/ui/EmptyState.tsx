@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { memo } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
@@ -12,7 +13,7 @@ export interface EmptyStateProps {
   title?: string;
 }
 
-export function EmptyState({ icon: IconCmp, text, action, className, title }: EmptyStateProps) {
+function EmptyStateInner({ icon: IconCmp, text, action, className, title }: EmptyStateProps) {
   return (
     <motion.div variants={fadeUp} initial="hidden" animate="show" role="status"
       className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
@@ -26,4 +27,7 @@ export function EmptyState({ icon: IconCmp, text, action, className, title }: Em
       {action}
     </motion.div>
   );
+
 }
+
+export const EmptyState = memo(EmptyStateInner);

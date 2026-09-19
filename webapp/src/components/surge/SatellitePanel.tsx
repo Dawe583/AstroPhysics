@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { NeuCard } from "@/components/ui";
 import { ISS_PRESET, EXTRA_PRESETS, orbitalPeriodMin, orbitalVelocityKmS, orbitsPerDay } from "@/lib/surge";
 
 const ALL = [ISS_PRESET, ...EXTRA_PRESETS];
 
-export function SatellitePanel() {
+function SatellitePanelInner() {
   const [idx, setIdx] = useState(0);
   const sat = ALL[idx];
   const period = orbitalPeriodMin(sat.altitudeKm);
@@ -24,4 +24,7 @@ export function SatellitePanel() {
       <p className="mt-2 text-xs text-[var(--nm-muted)]">Výška {sat.altitudeKm} km a sklon jsou ilustrativní, nikoli aktuální údaje. Doba oběhu není předpověď přeletu. Živé sledování ani časy, výšky či viditelnost přeletů zde nepočítáme. Pro pozorování použij aktuální orbitální data a svou polohu např. na heavens-above.com.</p>
     </NeuCard>
   );
+
 }
+
+export const SatellitePanel = memo(SatellitePanelInner);

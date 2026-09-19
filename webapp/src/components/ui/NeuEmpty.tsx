@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { memo } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
@@ -12,7 +13,7 @@ export interface NeuEmptyProps {
   className?: string;
 }
 
-export function NeuEmpty({ icon: IconCmp, title, text, action, className }: NeuEmptyProps) {
+function NeuEmptyInner({ icon: IconCmp, title, text, action, className }: NeuEmptyProps) {
   return (
     <motion.div
       variants={fadeUp} initial="hidden" animate="show"
@@ -29,4 +30,7 @@ export function NeuEmpty({ icon: IconCmp, title, text, action, className }: NeuE
       {action && <div className="mt-1">{action}</div>}
     </motion.div>
   );
+
 }
+
+export const NeuEmpty = memo(NeuEmptyInner);

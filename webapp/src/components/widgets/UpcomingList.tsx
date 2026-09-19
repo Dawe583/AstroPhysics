@@ -1,5 +1,6 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
-import { itemVariants, useStagger } from "@/lib/motion";
+import { itemVariants, listVariants } from "@/lib/motion";
 import { CaretRight } from "@/lib/icons";
 import type { IconType } from "@/lib/icons";
 
@@ -18,12 +19,11 @@ const toneColors: Record<NonNullable<UpcomingListProps["items"][number]["tone"]>
   green: "#10b981",
 };
 
-export function UpcomingList({ items }: UpcomingListProps) {
-  const stagger = useStagger();
+function UpcomingListInner({ items }: UpcomingListProps) {
   return (
     <motion.div
       className="flex flex-col gap-2"
-      variants={stagger}
+      variants={listVariants}
       initial="hidden"
       animate="show"
     >
@@ -43,4 +43,7 @@ export function UpcomingList({ items }: UpcomingListProps) {
       ))}
     </motion.div>
   );
+
 }
+
+export const UpcomingList = memo(UpcomingListInner);

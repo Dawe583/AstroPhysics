@@ -196,7 +196,7 @@ function ResourcesPage() {
                         href={r.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="nm-btn px-4 py-2 rounded-xl text-xs font-semibold text-teal-600 flex items-center gap-2 self-start"
+                        className="nm-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-teal-600"
                       >
                         <ArrowSquareOut size={13} weight="light" />
                         Otevřít zdroj

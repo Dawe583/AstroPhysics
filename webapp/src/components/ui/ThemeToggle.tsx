@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { MoonStars, Sun } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import { NeuTooltip } from "./NeuTooltip";
 
-export function ThemeToggle() {
+function ThemeToggleInner() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   return (
@@ -24,4 +25,7 @@ export function ThemeToggle() {
       </motion.button>
     </NeuTooltip>
   );
+
 }
+
+export const ThemeToggle = memo(ThemeToggleInner);

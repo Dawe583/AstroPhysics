@@ -1,10 +1,11 @@
-import { memo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
+import { LanguageSelector } from "@/components/ui/LanguageSelector";
+import { HighContrastToggle } from "@/components/ui/HighContrastToggle";
+import { PWAInstallBanner } from "@/components/ui/PWAInstallBanner";
 import { AccountSection } from "@/components/AccountSection";
-import { fetchSession } from "@/lib/sync/auth";
-import { resetSyncState } from "@/lib/sync/syncStore";
 import {
   DownloadSimple,
   UploadSimple,
@@ -12,13 +13,22 @@ import {
   Sun,
   Planet,
   Database,
+  Bell,
   X,
   Sparkle,
-  UserCircle,
   type Icon,
 } from "@/lib/icons";
 import { transitionHover } from "@/lib/motion";
-import type { SessionUser } from "@/lib/sync/auth";
+import { useI18n } from "@/lib/i18n";
+import { fetchSession, type SessionUser } from "@/lib/sync/auth";
+import {
+  isPushSupported,
+  getNotificationPermission,
+  requestNotificationPermission,
+  subscribeToPush,
+  unsubscribeFromPush,
+  getExistingSubscription,
+} from "@/lib/push";
 
 const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
 
@@ -57,26 +67,92 @@ export function setDepthOverlay(on: boolean) {
   try { localStorage.setItem("nm-show-depth", on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+function NotificationsSection() {
+  const { t } = useI18n();
+  const [supported, setSupported] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>("default");
+  const [subscribed, setSubscribed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (!isPushSupported()) return;
+    setSupported(true);
+    setPermission(getNotificationPermission());
+    getExistingSubscription().then((sub) => setSubscribed(Boolean(sub)));
+  }, []);
+
+  const handleToggle = async (on: boolean) => {
+    if (!supported) return;
+    setBusy(true);
+    try {
+      if (on) {
+        let perm = permission;
+        if (perm !== "granted") {
+          perm = await requestNotificationPermission();
+          setPermission(perm);
+        }
+        if (perm === "granted") {
+          const sub = await subscribeToPush();
+          setSubscribed(Boolean(sub));
+        }
+      } else {
+        await unsubscribeFromPush();
+        setSubscribed(false);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!mounted) return null;
+
+  const denied = permission === "denied";
+
+  return (
+    <div className="space-y-4">
+      <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-[var(--nm-text)]">
+            {t("Notifikace")}
+          </div>
+          <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
+            {!supported
+              ? "Push notifikace nejsou v tomto prohlížeči podporovány."
+              : denied
+                ? "Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče."
+                : "Dostávejte upozornění na nové úlohy a události."}
+          </div>
+        </div>
+        <NeuToggle
+          checked={supported && permission === "granted" && subscribed}
+          onChange={handleToggle}
+          disabled={!supported || denied || busy}
+          label={t("Notifikace")}
+        />
+      </NeuCard>
+      <PWAInstallBanner />
+    </div>
+  );
+}
+
 export function SettingsBody() {
+  const { t } = useI18n();
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [showDepth, setShowDepth] = useState(getDepthOverlay);
+  const [showDepth, setShowDepth] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
-
-  const connect = () => {
-    void fetchSession()
-      .then((found) => {
-        if (found !== null) resetSyncState();
-        setUser(found);
-        setSessionChecked(true);
-      })
-      .catch(() => {
-        setUser(null);
-        setSessionChecked(true);
-      });
-  };
+  useEffect(() => { setShowDepth(getDepthOverlay()); }, []);
+  useEffect(() => {
+    let live = true;
+    fetchSession()
+      .then((u) => { if (live) setUser(u); })
+      .finally(() => { if (live) setSessionChecked(true); });
+    return () => { live = false; };
+  }, []);
 
   const handleExport = () => {
     const blob = new Blob([exportState()], { type: "application/json" });
@@ -102,7 +178,7 @@ export function SettingsBody() {
   };
 
   const handleReset = () => {
-    if (!window.confirm("Opravdu resetovat VŠECHNA data?")) return;
+    if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
     resetAll();
   };
 
@@ -113,15 +189,17 @@ export function SettingsBody() {
           <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Vzhled
         </div>
-        <NeuCard variant="inset-sm" className="flex items-center justify-between gap-4 px-5 py-4">
-          <div>
-            <div className="text-sm font-semibold text-[var(--nm-text)]">Tmavý režim (beta)</div>
+        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Tmavý režim (beta)")}</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              Design je optimalizovaný pro světlý vzhled — tmavý režim je experimentální.
+              {t("Design je optimalizovaný pro světlý vzhled — tmavý režim je experimentální.")}
             </div>
           </div>
-          <NeuToggle checked={dark} onChange={() => toggleTheme()} label="Tmavý režim" />
+          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={t("Tmavý režim (beta)")} />
         </NeuCard>
+        <LanguageSelector />
+        <HighContrastToggle />
       </section>
 
       <section className="space-y-4">
@@ -129,11 +207,11 @@ export function SettingsBody() {
           <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Debug design-systému
         </div>
-        <NeuCard variant="inset-sm" className="flex items-center justify-between gap-4 px-5 py-4">
-          <div>
-            <div className="text-sm font-semibold text-[var(--nm-text)]">Hloubka vrstev (data-depth overlay)</div>
+        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Hloubka vrstev (data-depth overlay)")}</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              Zvýrazní vrstvy L0–L4 barevným obrysem + štítkem. Slouží ke kontrole 3D hloubky.
+              {t("Zvýrazní vrstvy L0–L4 barevným obrysem + štítkem. Slouží ke kontrole 3D hloubky.")}
             </div>
           </div>
           <NeuToggle checked={showDepth} onChange={(v) => { setShowDepth(v); setDepthOverlay(v); }} label="Depth overlay" />
@@ -142,17 +220,22 @@ export function SettingsBody() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <UserCircle className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          Účet a synchronizace
+          <Bell className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
+          {t("Notifikace")}
+        </div>
+        <NotificationsSection />
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+          <Planet className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
+          Účet
         </div>
         <AccountSection
           user={user}
           sessionChecked={sessionChecked}
-          onUserChange={(next) => {
-            if (next === null) resetSyncState();
-            setUser(next);
-          }}
-          onConnect={connect}
+          onUserChange={setUser}
+          onConnect={() => setSessionChecked(true)}
         />
       </section>
 
@@ -164,13 +247,13 @@ export function SettingsBody() {
         <NeuCard className="space-y-5 px-5 py-5">
           <ActionRow
             icon={DownloadSimple}
-            title="Exportovat data"
+            title={t("Exportovat data")}
             description="Stáhne JSON se všech dat dashboardu"
             onClick={handleExport}
           />
           <ActionRow
             icon={UploadSimple}
-            title="Importovat data"
+            title={t("Importovat data")}
             description="Nahraje data z předchozího exportu"
             onClick={() => fileRef.current?.click()}
           />
@@ -187,8 +270,8 @@ export function SettingsBody() {
           />
           <ActionRow
             icon={ArrowClockwise}
-            title="Resetovat vše"
-            description="Smaže všechna data a obnoví výchozí stav"
+            title={t("Resetovat vše")}
+            description={t("Smaže všechna data a obnoví výchozí stav")}
             onClick={handleReset}
             danger
           />
@@ -198,7 +281,7 @@ export function SettingsBody() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="fill" />
-          O aplikaci
+          {t("O aplikaci")}
         </div>
         <NeuCard className="space-y-4 px-5 py-5">
           <div className="flex items-center justify-between gap-4">
@@ -223,7 +306,7 @@ export function SettingsBody() {
           href="https://github.com/Dawe583/AstroPhysics"
           target="_blank"
           rel="noreferrer"
-          className="control-target inline-flex items-center gap-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
+          className="inline-flex min-h-[44px] items-center gap-2 px-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
         >
           <Planet className="size-4" weight="bold" />
           github.com/Dawe583/AstroPhysics
@@ -239,6 +322,7 @@ export interface SettingsModalProps {
 }
 
 function SettingsModal({ open, onClose }: SettingsModalProps) {
+  const { t } = useI18n();
   return (
     <AnimatePresence>
       {open && (
@@ -259,8 +343,8 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
             data-depth={4} className="nm-raised-lg max-h-[85vh] w-[92vw] max-w-xl overflow-y-auto p-8"
           >
             <div className="mb-6 flex items-center justify-between gap-4">
-              <h2 className="display text-2xl font-bold nm-gradient-text">Nastavení</h2>
-              <NeuButton variant="ghost" size="sm" icon={X} onClick={onClose} aria-label="Zavřít" />
+              <h2 className="display text-2xl font-bold nm-gradient-text">{t("Nastavení")}</h2>
+              <NeuButton variant="ghost" size="sm" icon={X} onClick={onClose} aria-label={t("Zavřít")} />
             </div>
             <SettingsBody />
           </motion.div>
@@ -270,4 +354,4 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
   );
 }
 
-export default memo(SettingsModal);
+export default SettingsModal;

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { NeuCard } from "@/components/ui";
 
 const ROWS: [string, string][] = [
@@ -8,7 +9,7 @@ const ROWS: [string, string][] = [
   ["Esc", "Zavřít dialog"],
 ];
 
-export function ShortcutsHelp() {
+function ShortcutsHelpInner() {
   return (
     <NeuCard variant="raised" className="p-6">
       <h3 className="mb-3 font-semibold">Klávesové zkratky</h3>
@@ -22,4 +23,7 @@ export function ShortcutsHelp() {
       </ul>
     </NeuCard>
   );
+
 }
+
+export const ShortcutsHelp = memo(ShortcutsHelpInner);

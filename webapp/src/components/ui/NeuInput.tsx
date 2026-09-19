@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import type { KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -23,7 +23,7 @@ export interface NeuInputProps {
   ariaLabel?: string;
 }
 
-export function NeuInput({
+function NeuInputInner({
   value, onChange, placeholder, icon: IconCmp, type = "text",
   onEnter, autoFocus, className, label, hint, error, id, name, disabled, ariaLabel,
 }: NeuInputProps) {
@@ -65,4 +65,7 @@ export function NeuInput({
       {error && <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
     </div>
   );
+
 }
+
+export const NeuInput = memo(NeuInputInner);

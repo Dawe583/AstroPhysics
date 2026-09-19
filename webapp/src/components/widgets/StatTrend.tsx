@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import type { IconType } from "@/lib/icons";
 
@@ -17,7 +17,7 @@ const toneColors: Record<NonNullable<StatTrendProps["tone"]>, string> = {
   orange: "#f59e0b",
 };
 
-export function StatTrend({ title, value, trend, icon: Icon, tone = "teal" }: StatTrendProps) {
+function StatTrendInner({ title, value, trend, icon: Icon, tone = "teal" }: StatTrendProps) {
   const gradId = useId().replace(/:/g, "");
   const toneColor = toneColors[tone];
   return (
@@ -40,4 +40,7 @@ export function StatTrend({ title, value, trend, icon: Icon, tone = "teal" }: St
       </ResponsiveContainer>
     </div>
   );
+
 }
+
+export const StatTrend = memo(StatTrendInner);

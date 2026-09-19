@@ -196,7 +196,7 @@ function ProjectsPage() {
                             href={l.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="nm-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px]"
+                            className="nm-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px]"
                           >
                             <ArrowSquareOut size={12} weight="light" />
                             {l.label}

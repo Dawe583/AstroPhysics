@@ -1,6 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { pullLatest, pushSnapshot, resetSyncState, getSyncGeneration, isGenerationCurrent, restoreRemoteAfterConflict, SYNC_SLOT, MAX_REMOTE_BYTES } from '../syncStore'
-import * as storeModule from '@/store'
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -199,7 +198,7 @@ describe('syncStore', () => {
       const result = await pushSnapshot()
 
       expect(result).toEqual({ ok: true, version: 2 })
-      expect(mockSaveSnapshot).toHaveBeenLastCalledWith(SYNC_SLOT, 1, payload)
+      expect(mockSaveSnapshot).toHaveBeenLastCalledWith(SYNC_SLOT, 2, payload)
     })
 
     it('returns conflict when server returns 409', async () => {

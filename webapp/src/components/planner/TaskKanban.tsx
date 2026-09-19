@@ -1,4 +1,5 @@
 import { useDashboard } from "@/store";
+import { memo } from "react";
 import { taskKanban, type TaskStatus } from "@/lib/types";
 import { NeuCard, NeuBadge } from "@/components/ui";
 import { format } from "date-fns";
@@ -55,3 +56,5 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
     </div>
   );
 }
+
+export default memo(TaskKanban);

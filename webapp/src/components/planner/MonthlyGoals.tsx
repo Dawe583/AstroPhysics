@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { format } from "date-fns";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuProgress } from "@/components/ui";
 import { Plus, Trash, Check } from "@/lib/icons";
 
-export function MonthlyGoals() {
+function MonthlyGoalsInner() {
   const goals = useDashboard((s) => s.monthlyGoals);
   const addGoal = useDashboard((s) => s.addGoal);
   const toggleGoal = useDashboard((s) => s.toggleGoal);
@@ -78,4 +78,7 @@ export function MonthlyGoals() {
       </NeuCard>
     </div>
   );
+
 }
+
+export const MonthlyGoals = memo(MonthlyGoalsInner);

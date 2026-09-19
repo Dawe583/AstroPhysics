@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { TOUR_STEPS, SHORTCUTS, isTourDone, markTourDone, pwaReadiness } from "@/lib/surge";
 import type { PwaCheck } from "@/lib/surge";
 
-export function OnboardingTour() {
+function OnboardingTourInner() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   useEffect(() => { if (!isTourDone()) setOpen(true); }, []);
@@ -45,4 +45,7 @@ export function PwaCheckPanel() {
       {checks.length === 0 && <p className="mt-2 text-xs text-[var(--nm-muted)]">Manifest už je v projektu — ověř i service worker pro plný offline režim.</p>}
     </NeuCard>
   );
+
 }
+
+export const OnboardingTour = memo(OnboardingTourInner);

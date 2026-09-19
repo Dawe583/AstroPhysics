@@ -1,12 +1,12 @@
-import { memo, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceDot,
 } from "recharts";
 import { sampleBlackbody, wienPeak } from "@/lib/astro/spectra";
 import { NumField } from "./CalcCard";
-import { MathFormula } from "@/components/ui/MathFormula";
 
-function BlackbodyChartInner() {
+import { MathFormula } from "@/components/ui/MathFormula";
+export default function BlackbodyChart() {
   const [t1, setT1] = useState("5778");
   const [t2, setT2] = useState("10000");
   const [t3, setT3] = useState("3000");
@@ -27,7 +27,7 @@ function BlackbodyChartInner() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2.5">
         {temps.map((t, i) => (
           <NumField key={i} label={`Teplota ${i + 1}`} unit="K" value={t}
             onChange={[setT1, setT2, setT3][i]} min={0} />
@@ -44,7 +44,7 @@ function BlackbodyChartInner() {
             <Tooltip formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
             <Legend />
             {temps.map((t, i) => (
-              <Line key={i} type="monotone" dataKey={`T${i}`} name={`${t} K`} stroke={colors[i]} dot={false} strokeWidth={2} isAnimationActive={false} />
+              <Line key={i} type="monotone" dataKey={`T${i}`} name={`${t} K`} stroke={colors[i]} dot={false} strokeWidth={2} />
             ))}
             {(() => {
               const t = parseFloat(t1);
@@ -56,16 +56,11 @@ function BlackbodyChartInner() {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[11px] text-[var(--nm-muted)]">
-        Planckova funkce {" "}
-        <MathFormula tex="B_{\lambda}(T)=\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)}-1}" label="Planckova funkce" />
-        {", logaritmické osy. Červený bod značí Wienovo maximum první křivky "}
-        <MathFormula tex="\lambda_{\max}=b/T" label="Wienův posun" />
-        {"."}
-      </p>
+      <div className="space-y-1 text-[11px] text-[var(--nm-muted)]">
+        <MathFormula tex="B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}" label="Planckova funkce" />
+        <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun" />
+        <p>Logaritmické osy; červený bod značí Wienovo maximum první křivky.</p>
+      </div>
     </div>
   );
 }
-
-const BlackbodyChart = memo(BlackbodyChartInner);
-export default BlackbodyChart;

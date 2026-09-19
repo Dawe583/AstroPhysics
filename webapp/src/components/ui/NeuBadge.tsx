@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -17,7 +18,7 @@ const toneMap: Record<NonNullable<NeuBadgeProps["tone"]>, { dot: string; text: s
   red: { dot: "bg-[#ef4444]", text: "text-red-500" },
 };
 
-export function NeuBadge({ tone = "neutral", children, dot = true, className }: NeuBadgeProps) {
+function NeuBadgeInner({ tone = "neutral", children, dot = true, className }: NeuBadgeProps) {
   const t = toneMap[tone];
   return (
     <span className={cn("nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium", className)}>
@@ -25,4 +26,7 @@ export function NeuBadge({ tone = "neutral", children, dot = true, className }: 
       <span className={t.text}>{children}</span>
     </span>
   );
+
 }
+
+export const NeuBadge = memo(NeuBadgeInner);

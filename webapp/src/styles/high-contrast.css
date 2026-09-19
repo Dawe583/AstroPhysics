@@ -1,0 +1,193 @@
+/* ============================================================
+   HIGH CONTRAST MODE — opt-in accessibility enhancement
+   Activated via data-high-contrast="true" on html element
+   ============================================================ */
+
+[data-high-contrast="true"] {
+  /* Force high contrast colors - override all theming */
+  --nm-bg: #ffffff;
+  --nm-surface: #ffffff;
+  --nm-surface-2: #f0f0f0;
+  --nm-text: #000000;
+  --nm-muted: #333333;
+  --nm-accent: #0000ee;
+  --nm-accent-2: #0000ee;
+  --nm-accent-strong: #0000cc;
+  --nm-accent-soft: #0000ee;
+  --nm-ring: #0000ee;
+  --nm-glass: #ffffff;
+  --nm-glass-border: #000000;
+  --nm-shadow-dark: #000000;
+  --nm-shadow-light: #ffffff;
+  --nm-dark: #000000;
+  --nm-light: #ffffff;
+  --nm-btn-face: #ffffff;
+  --nm-btn-contact-shadow:
+    0 3px 0 #000000,
+    0 1px 2px #000000;
+  --nm-btn-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #000000,
+    -2px -2px 4px #ffffff,
+    var(--nm-btn-contact-shadow);
+  --nm-btn-pressed-shadow:
+    inset 2px 3px 4px #000000,
+    inset -1px -1px 3px #ffffff,
+    0 1px 0 #000000;
+  
+  /* Semantic colors - high contrast versions */
+  --nm-blue: #0000ee;
+  --nm-green: #008000;
+  --nm-orange: #cc6600;
+  --nm-red: #cc0000;
+  --nm-violet: #800080;
+  
+  /* Shadows - use solid borders instead */
+  --shadow-l1: 0 0 0 1px #000000, 0 2px 4px #000000;
+  --shadow-l1-sm: 0 0 0 1px #000000, 0 1px 2px #000000;
+  --shadow-l2: 0 0 0 2px #0000ee, 0 0 0 1px #000000;
+  --shadow-l3: 0 0 0 2px #000000;
+  --shadow-l4: 0 0 0 3px #000000;
+  --shadow-inset: inset 0 0 0 1px #000000;
+  --shadow-inset-sm: inset 0 0 0 1px #000000;
+  --shadow-input: inset 0 0 0 2px #000000;
+  
+  /* Glass becomes opaque with border */
+  --nm-glass: #ffffff;
+  --nm-glass-border: #000000;
+  
+  /* Ensure all text has sufficient contrast */
+  color-scheme: light;
+}
+
+/* Dark high contrast mode */
+[data-high-contrast="true"][data-theme="dark"] {
+  --nm-bg: #000000;
+  --nm-surface: #000000;
+  --nm-surface-2: #1a1a1a;
+  --nm-text: #ffffff;
+  --nm-muted: #cccccc;
+  --nm-accent: #00ffff;
+  --nm-accent-2: #00ffff;
+  --nm-accent-strong: #00ffff;
+  --nm-accent-soft: #00ffff;
+  --nm-ring: #00ffff;
+  --nm-glass: #000000;
+  --nm-glass-border: #00ffff;
+  --nm-shadow-dark: #000000;
+  --nm-shadow-light: #ffffff;
+  --nm-dark: #000000;
+  --nm-light: #ffffff;
+  --nm-btn-face: #000000;
+  --nm-btn-contact-shadow:
+    0 3px 0 #ffffff,
+    0 1px 2px #ffffff;
+  --nm-btn-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #000000,
+    -2px -2px 4px #ffffff,
+    var(--nm-btn-contact-shadow);
+  --nm-btn-pressed-shadow:
+    inset 2px 3px 4px #ffffff,
+    inset -1px -1px 3px #000000,
+    0 1px 0 #ffffff;
+  
+  --nm-blue: #00ffff;
+  --nm-green: #00ff00;
+  --nm-orange: #ffaa00;
+  --nm-red: #ff0000;
+  --nm-violet: #ff00ff;
+  
+  --shadow-l1: 0 0 0 1px #ffffff, 0 2px 4px #ffffff;
+  --shadow-l1-sm: 0 0 0 1px #ffffff, 0 1px 2px #ffffff;
+  --shadow-l2: 0 0 0 2px #00ffff, 0 0 0 1px #ffffff;
+  --shadow-l3: 0 0 0 2px #ffffff;
+  --shadow-l4: 0 0 0 3px #ffffff;
+  --shadow-inset: inset 0 0 0 1px #ffffff;
+  --shadow-inset-sm: inset 0 0 0 1px #ffffff;
+  --shadow-input: inset 0 0 0 2px #ffffff;
+  
+  color-scheme: dark;
+}
+
+/* Focus indicators - extra visible in high contrast */
+[data-high-contrast="true"] :focus-visible {
+  outline: 3px solid var(--nm-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Ensure all interactive elements have clear borders */
+[data-high-contrast="true"] button,
+[data-high-contrast="true"] [role="button"],
+[data-high-contrast="true"] a,
+[data-high-contrast="true"] input,
+[data-high-contrast="true"] select,
+[data-high-contrast="true"] textarea {
+  border: 2px solid currentColor !important;
+}
+
+/* Remove glass effects - use solid backgrounds */
+[data-high-contrast="true"] .nm-glass {
+  background: var(--nm-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid var(--nm-text) !important;
+}
+
+/* Make sure cards have clear borders */
+[data-high-contrast="true"] [data-depth="1"],
+[data-high-contrast="true"] [data-depth="2"],
+[data-high-contrast="true"] [data-depth="3"],
+[data-high-contrast="true"] [data-depth="4"],
+[data-high-contrast="true"] .nm-raised,
+[data-high-contrast="true"] .nm-raised-sm,
+[data-high-contrast="true"] .nm-raised-lg,
+[data-high-contrast="true"] .nm-inset,
+[data-high-contrast="true"] .nm-inset-sm,
+[data-high-contrast="true"] .nm-glass-card,
+[data-high-contrast="true"] .nm-glow-card {
+  border: 2px solid var(--nm-text) !important;
+  box-shadow: var(--shadow-l1) !important;
+}
+
+/* Ensure form fields are clearly visible */
+[data-high-contrast="true"] input,
+[data-high-contrast="true"] textarea,
+[data-high-contrast="true"] select {
+  background: var(--nm-surface) !important;
+  color: var(--nm-text) !important;
+  border: 2px solid var(--nm-text) !important;
+}
+
+[data-high-contrast="true"] input:focus,
+[data-high-contrast="true"] textarea:focus,
+[data-high-contrast="true"] select:focus {
+  border-color: var(--nm-accent) !important;
+  box-shadow: 0 0 0 3px var(--nm-accent-soft) !important;
+}
+
+/* Badges - ensure text contrast */
+[data-high-contrast="true"] .nm-pill,
+[data-high-contrast="true"] .NeuBadge {
+  border: 1px solid var(--nm-text);
+}
+
+/* Links - underline always */
+[data-high-contrast="true"] a {
+  text-decoration: underline;
+}
+
+/* Reduce motion is respected */
+@media (prefers-reduced-motion: reduce) {
+  [data-high-contrast="true"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ensure skip link is visible */
+[data-high-contrast="true"] .skip-link:focus {
+  background: var(--nm-accent);
+  color: var(--nm-bg);
+  border: 2px solid var(--nm-text);
+}

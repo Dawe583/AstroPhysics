@@ -1,14 +1,13 @@
-import { memo, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
-import { SPEC_LINES, synthSpectrum, wienPeakNm } from "@/lib/viz/spectrum";
-import { MathFormula } from "@/components/ui/MathFormula";
+import { SPEC_LINES, synthSpectrum } from "@/lib/viz/spectrum";
 
-function SpectrumExplorerInner() {
+import { MathFormula } from "@/components/ui/MathFormula";
+export default function SpectrumExplorer() {
   const [T, setT] = useState(5778);
   const [enabled, setEnabled] = useState<string[]>(SPEC_LINES.map((l) => l.name));
   const lines = useMemo(() => SPEC_LINES.filter((l) => enabled.includes(l.name)), [enabled]);
   const data = useMemo(() => synthSpectrum(T, lines), [T, lines]);
-  const peak = wienPeakNm(T);
 
   return (
     <div className="nm-card p-5">
@@ -16,7 +15,7 @@ function SpectrumExplorerInner() {
       <p className="text-sm text-[var(--nm-muted)] mb-4">Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.</p>
       <div className="flex flex-wrap gap-4 mb-3 text-sm items-center">
         <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} /></label>
-        <span className="nm-inset rounded-full px-3 py-1 text-xs">Wien <MathFormula tex="\lambda_{\max}=b/T" label="Wienův posun spektra" /> ≈ {peak.toFixed(0)} nm</span>
+        <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun spektra" />
       </div>
       <div className="flex flex-wrap gap-2 mb-3 text-xs">
         {SPEC_LINES.map((l) => (
@@ -33,7 +32,7 @@ function SpectrumExplorerInner() {
             <XAxis dataKey="nm" tick={{ fontSize: 11 }} unit=" nm" domain={[350, 750]} type="number" />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(2)} />
             <Tooltip formatter={(v) => [(v as number).toFixed(3), "intenzita"]} labelFormatter={(l) => `${l} nm`} />
-            <Area type="monotone" dataKey="intensity" stroke="#f59e0b" fill="#f59e0b55" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Area type="monotone" dataKey="intensity" stroke="#f59e0b" fill="#f59e0b55" strokeWidth={2} dot={false} />
             {lines.map((l) => (
               <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "#22c55e" : "#ef4444"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />
             ))}
@@ -43,6 +42,3 @@ function SpectrumExplorerInner() {
     </div>
   );
 }
-
-const SpectrumExplorer = memo(SpectrumExplorerInner);
-export default SpectrumExplorer;

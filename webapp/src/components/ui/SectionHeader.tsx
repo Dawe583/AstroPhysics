@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { memo } from "react";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
@@ -16,7 +17,7 @@ export interface SectionHeaderProps {
   align?: "left" | "center";
 }
 
-export function SectionHeader({ eyebrow, title, sub, subtitle, icon: IconCmp, right, className, align = "left" }: SectionHeaderProps) {
+function SectionHeaderInner({ eyebrow, title, sub, subtitle, icon: IconCmp, right, className, align = "left" }: SectionHeaderProps) {
   const desc = sub ?? subtitle;
   const centered = align === "center";
   return (
@@ -40,4 +41,7 @@ export function SectionHeader({ eyebrow, title, sub, subtitle, icon: IconCmp, ri
       {right && <div className="flex shrink-0 flex-wrap items-center gap-2">{right}</div>}
     </motion.div>
   );
+
 }
+
+export const SectionHeader = memo(SectionHeaderInner);

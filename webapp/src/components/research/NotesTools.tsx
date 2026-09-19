@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useRef, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuButton, NeuInput } from "@/components/ui";
@@ -5,7 +6,7 @@ import MarkdownPreview from "./MarkdownPreview";
 import { DownloadSimple, UploadSimple, Sparkle } from "@/lib/icons";
 import { exportNotes, readFileAsText, markdownToNotes } from "@/lib/research/noteFile";
 
-export default function NotesTools({ tagFilter, onTagFilter }: { tagFilter: string; onTagFilter: (v: string) => void }) {
+function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagFilter: (v: string) => void }) {
   const notes = useDashboard((s) => s.notes);
   const addNote = useDashboard((s) => s.addNote);
   const [showPreview, setShowPreview] = useState(false);
@@ -64,4 +65,7 @@ export default function NotesTools({ tagFilter, onTagFilter }: { tagFilter: stri
       )}
     </div>
   );
+
 }
+
+export default memo(NotesToolsInner);

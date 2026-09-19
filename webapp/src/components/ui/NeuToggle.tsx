@@ -7,10 +7,11 @@ export interface NeuToggleProps {
   checked: boolean;
   onChange: (v: boolean) => void;
   label?: string;
+  disabled?: boolean;
   className?: string;
 }
 
-export function NeuToggle({ checked, onChange, label, className }: NeuToggleProps) {
+export function NeuToggle({ checked, onChange, label, disabled = false, className }: NeuToggleProps) {
   const trackStyle: CSSProperties = checked ? { backgroundColor: "rgba(14,165,164,0.15)" } : {};
   return (
     <button
@@ -18,6 +19,7 @@ export function NeuToggle({ checked, onChange, label, className }: NeuToggleProp
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn("inline-flex items-center gap-3", className)}
     >

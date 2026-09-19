@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { transitionSmooth } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -17,7 +18,7 @@ const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
   orange: "linear-gradient(90deg, var(--nm-orange), var(--nm-red))",
 };
 
-export function NeuProgress({
+function NeuProgressInner({
   value,
   size = "md",
   tone = "indigo",
@@ -48,4 +49,7 @@ export function NeuProgress({
       )}
     </div>
   );
+
 }
+
+export const NeuProgress = memo(NeuProgressInner);

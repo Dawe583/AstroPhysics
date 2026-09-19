@@ -31,7 +31,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1900,
     "track": "quantum",
     "title": "Planck's quantum of action",
-    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets.",
+    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets E = h nu.",
     "equation": "E = h\\nu",
     "link": "constants"
   },
@@ -42,6 +42,7 @@ export const TIMELINE: TimelineEntry[] = [
     "track": "relativity",
     "title": "Special relativity",
     "text": "Albert Einstein: One postulate about light speed, and simultaneity stops being absolute.",
+    "equation": "E = mc^2",
     "link": "tt"
   },
   {
@@ -51,6 +52,7 @@ export const TIMELINE: TimelineEntry[] = [
     "track": "relativity",
     "title": "General relativity",
     "text": "Albert Einstein: Gravity is curvature. The field equations still pass every test thrown at them.",
+    "equation": "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4}T_{\\mu\\nu}",
     "link": "galaxies"
   },
   {
@@ -60,6 +62,7 @@ export const TIMELINE: TimelineEntry[] = [
     "track": "relativity",
     "title": "Schwarzschild solution",
     "text": "Karl Schwarzschild: The first exact solution of GR, found in a trench within weeks of the field equations.",
+    "equation": "r_s = \\frac{2GM}{c^2}",
     "link": "bh"
   },
   {
@@ -149,8 +152,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1970,
     "track": "bh",
     "title": "Hawking radiation",
-    "text": "Stephen Hawking: Black holes are not black, and a solar-mass hole sits at 61 nanokelvin.",
-    "equation": "T_H = \\frac{\\hbar c^3}{8\\pi G M k_B}",
+    "text": "Stephen Hawking: Black holes are not black. T_H = hbar c^3 / (8 pi G M k_B), and a solar-mass hole sits at 61 nanokelvin.",
     "link": "bh"
   },
   {
@@ -249,8 +251,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2010,
     "track": "gw",
     "title": "GW170817 with light",
-    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — speed matched light to 1 part in 10^15.",
-    "equation": "c_{\\mathrm{gw}} = c",
+    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — c_gw = c to 1 part in 10^15.",
     "link": "ns"
   },
   {
@@ -268,8 +269,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2020,
     "track": "cosmology",
     "title": "Planck final parameters",
-    "text": "Planck Collaboration: the numbers this app integrates.",
-    "equation": "H_0 = 67.36,\\quad \\Omega_m = 0.3153,\\quad t_0 = 13.80\\,\\mathrm{Gyr}",
+    "text": "Planck Collaboration: H0 = 67.36, Omega_m = 0.3153, t0 = 13.80 Gyr — the numbers this app integrates.",
     "link": "galaxies"
   },
   {

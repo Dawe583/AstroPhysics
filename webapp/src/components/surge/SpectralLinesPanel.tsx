@@ -1,10 +1,11 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuInput } from "@/components/ui";
 import { searchLines, redshifted, redshiftFromObserved, SPECTRAL_LINES } from "@/lib/surge";
 
 const ELEMENTS = ["vse", ...Array.from(new Set(SPECTRAL_LINES.map((l) => l.element)))];
 
-export function SpectralLinesPanel() {
+function SpectralLinesPanelInner() {
   const [q, setQ] = useState("");
   const [el, setEl] = useState("vse");
   const [z, setZ] = useState("0.05");
@@ -35,4 +36,7 @@ export function SpectralLinesPanel() {
       </div>
     </NeuCard>
   );
+
 }
+
+export const SpectralLinesPanel = memo(SpectralLinesPanelInner);

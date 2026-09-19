@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, Calendar, Star } from "@/lib/icons";
@@ -9,7 +9,7 @@ function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export default function DiaryPanel() {
+function DiaryPanelInner() {
   const diary = useDashboard((s) => s.diary);
   const addDiary = useDashboard((s) => s.addDiary);
   const deleteDiary = useDashboard((s) => s.deleteDiary);
@@ -112,4 +112,7 @@ export default function DiaryPanel() {
 function safeFmt(iso: string): string {
   try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale: cs }); }
   catch { return iso; }
+
 }
+
+export default memo(DiaryPanelInner);

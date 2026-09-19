@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuInput, NeuButton } from "@/components/ui";
 import { sunRiseSet, moonRiseSet, planetVisibility } from "@/lib/surge";
 
-export function EphemerisPanel() {
+function EphemerisPanelInner() {
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [lat, setLat] = useState("50.08");
   const [lon, setLon] = useState("14.44");
@@ -30,4 +31,7 @@ export function EphemerisPanel() {
       <p className="mt-2 text-xs text-[var(--nm-muted)]">Slunce: hrubý odhad v UTC pro rovný obzor, ne přesná efemerida. Časy Měsíce a aktuální viditelnost planet zde nepočítáme.</p>
     </NeuCard>
   );
+
 }
+
+export const EphemerisPanel = memo(EphemerisPanelInner);

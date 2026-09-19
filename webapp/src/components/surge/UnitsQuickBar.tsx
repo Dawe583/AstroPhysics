@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard } from "@/components/ui";
 import { quickConvert } from "@/lib/surge";
@@ -9,7 +10,7 @@ const KINDS = [
   { id: "wave-nm", label: "Vlna (nm → eV/Hz)" },
 ] as const;
 
-export function UnitsQuickBar() {
+function UnitsQuickBarInner() {
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("length-km");
   const [val, setVal] = useState("1");
   const res = useMemo(() => quickConvert(kind, Number(val.replace(",", ".")) || Number.NaN), [kind, val]);
@@ -25,4 +26,7 @@ export function UnitsQuickBar() {
       <p className="mt-2 text-xs text-[var(--nm-muted)]">Integrátor: vlož <code>&lt;UnitsQuickBar /&gt;</code> do „Dnes“ panelu v Overview.</p>
     </NeuCard>
   );
+
 }
+
+export const UnitsQuickBar = memo(UnitsQuickBarInner);

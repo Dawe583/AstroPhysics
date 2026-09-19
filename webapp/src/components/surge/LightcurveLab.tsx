@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { parseLightcurveCsv, lightStats, SAMPLE_CSV } from "@/lib/surge";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
-export function LightcurveLab() {
+function LightcurveLabInner() {
   const [csv, setCsv] = useState(SAMPLE_CSV);
   const pts = useMemo(() => parseLightcurveCsv(csv), [csv]);
   const stats = lightStats(pts);
@@ -35,4 +36,7 @@ export function LightcurveLab() {
       <textarea className="nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs" value={csv} onChange={(e) => setCsv(e.currentTarget.value)} />
     </NeuCard>
   );
+
 }
+
+export const LightcurveLab = memo(LightcurveLabInner);

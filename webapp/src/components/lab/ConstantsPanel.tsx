@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { MagnifyingGlass, Check } from "@/lib/icons";
 import { searchConstants, formatConstantValue } from "@/lib/astro/constants";
 
-export default function ConstantsPanel() {
+function ConstantsPanelInner() {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const list = useMemo(() => searchConstants(q), [q]);
@@ -48,4 +49,7 @@ export default function ConstantsPanel() {
       {list.length === 0 && <p className="text-sm text-[var(--nm-muted)]">Nic jsme nenašli.</p>}
     </div>
   );
+
 }
+
+export default memo(ConstantsPanelInner);

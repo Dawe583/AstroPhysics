@@ -65,14 +65,14 @@ export async function pullLatest(): Promise<PullResult> {
 export async function pushSnapshot(): Promise<PushResult> {
   const myGeneration = generation;
   const json = exportState();
+  if (new TextEncoder().encode(json).byteLength > MAX_REMOTE_BYTES) {
+    return { ok: false, reason: "too-large" };
+  }
   let parsedPayload: unknown;
   try {
     parsedPayload = JSON.parse(json);
   } catch {
     return { ok: false, reason: "error", message: "Lokální data nelze serializovat." };
-  }
-  if (new TextEncoder().encode(json).byteLength > MAX_REMOTE_BYTES) {
-    return { ok: false, reason: "too-large" };
   }
   try {
     const saved = await api.saveSnapshot(SYNC_SLOT, remoteVersion, parsedPayload);

@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuButton, NeuInput } from "@/components/ui";
 import { moonInfo, astroNight, recommendTargets } from "@/lib/surge";
 
-export function NightPlannerPanel() {
+function NightPlannerPanelInner() {
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [lat, setLat] = useState("49.8");
   const [lon, setLon] = useState("15.5");
@@ -39,4 +40,7 @@ export function NightPlannerPanel() {
       <p className="mt-3 text-xs text-[var(--nm-muted)]">Orientační model: fáze z průměrného lunárního cyklu, ne přesná efemerida. Soumrak bez rovnice času (ta může posunout časy asi o 16 minut). Tipy neověřují výšku cílů ani Měsíce nad obzorem.</p>
     </NeuCard>
   );
+
 }
+
+export const NightPlannerPanel = memo(NightPlannerPanelInner);

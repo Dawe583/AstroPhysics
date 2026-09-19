@@ -1,4 +1,4 @@
-import {memo, useEffect, useMemo, useState} from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -117,7 +117,7 @@ interface DockBarProps {
   randomMode?: boolean;
 }
 
-function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
+export default function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
   const { pathname } = useLocation();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
@@ -170,7 +170,7 @@ function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
     <nav
       aria-label="Mobilni navigace"
       data-testid="dock-bar"
-      className="nm-glass fixed bottom-[calc(12px+var(--sab))] left-1/2 flex w-[max-content] max-w-[min(380px,calc(100vw-24px))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
+      className="nm-glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[min(380px,calc(100vw-24px))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
       style={{ zIndex: "var(--z-dock)", boxShadow: "0 8px 24px rgba(0,0,0,0.18), var(--nm-glow)" }}
     >
       {left.map(renderItem)}
@@ -198,5 +198,3 @@ function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
     </nav>
   );
 }
-
-export default memo(DockBar);

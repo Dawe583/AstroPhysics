@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { memo, useEffect, useId, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@/lib/icons";
 import { modalEnter, transitionOpen } from "@/lib/motion";
@@ -14,7 +14,7 @@ export interface NeuModalProps {
   wide?: boolean;
 }
 
-export function NeuModal({ open, onClose, title, children, footer, className, wide = false }: NeuModalProps) {
+function NeuModalInner({ open, onClose, title, children, footer, className, wide = false }: NeuModalProps) {
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
@@ -58,4 +58,7 @@ export function NeuModal({ open, onClose, title, children, footer, className, wi
       )}
     </AnimatePresence>
   );
+
 }
+
+export const NeuModal = memo(NeuModalInner);

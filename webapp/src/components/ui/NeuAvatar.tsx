@@ -14,7 +14,7 @@ const sizeMap: Record<NonNullable<NeuAvatarProps["size"]>, string> = {
   lg: "h-12 w-12 text-sm",
 };
 
-export function initialsOf(name: string): string {
+function initialsOfInner(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -31,4 +31,7 @@ export function NeuAvatar({ name, src, size = "md", online = false, className }:
       {src ? <img src={src} alt="" className="h-full w-full rounded-full object-cover" loading="lazy" /> : <span aria-hidden="true">{initialsOf(name)}</span>}
     </span>
   );
+
 }
+
+export const initialsOf = initialsOfInner;

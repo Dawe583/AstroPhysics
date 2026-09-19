@@ -1,6 +1,5 @@
-import {memo, useState} from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { fade200 } from "@/lib/motion";
 import {
   NotePencilIcon,
   MagnifyingGlass,
@@ -75,7 +74,7 @@ const resourceLabels: Record<Resource["kind"], string> = {
   link: "Odkaz",
 };
 
-function ResearchPage() {
+export default function ResearchPage() {
   const notes = useDashboard((s) => s.notes);
   const resources = useDashboard((s) => s.resources);
   const addNote = useDashboard((s) => s.addNote);
@@ -136,7 +135,7 @@ function ResearchPage() {
   };
 
   return (
-    <div className="min-w-0">
+    <div>
       <SectionHeader
         eyebrow="LABORATOŘ POZNÁMEK"
         title="Výzkum"
@@ -186,7 +185,7 @@ function ResearchPage() {
             value={tagsInput}
             onChange={setTagsInput}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-xs text-[var(--nm-muted)]">
               Tip: poznámky se ukládají lokálně
             </span>
@@ -197,15 +196,15 @@ function ResearchPage() {
         </div>
       </NeuCard>
 
-      <div className="research-sort mb-6 flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 mb-6">
         <NeuInput
           icon={MagnifyingGlass}
           placeholder="Hledat v poznámkách..."
           value={query}
           onChange={setQuery}
-          className="w-full sm:w-64"
+          className="w-64"
         />
-        <div className="research-sort flex gap-2">
+        <div className="research-sort flex flex-wrap gap-2">
           {sortOptions.map((opt) => (
             <button
               key={opt.value}
@@ -224,7 +223,7 @@ function ResearchPage() {
       {sorted.length === 0 ? (
         <EmptyState icon={NotePencilIcon} text="Žádné poznámky nenalezeny" />
       ) : (
-        <div className="content-grid grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
             {sorted.map((note) => {
               const isEditing = editingId === note.id;
@@ -235,43 +234,26 @@ function ResearchPage() {
                   initial={{ y: 14, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ scale: 0.95, opacity: 0 }}
-                  transition={fade200}
                 >
                   <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
-                    <div className="flex flex-wrap items-center gap-1">
+                    <div className="flex items-center">
                       {note.pinned ? (
                         <Bookmark size={16} className="text-teal-600" weight="fill" />
                       ) : (
                         <Bookmark size={16} className="text-[var(--nm-muted)]" weight="light" />
                       )}
-                      <div className="ml-auto flex flex-wrap justify-end gap-1">
-                        <button
-                          type="button"
-                          title="Připnout/Odepnout"
-                          onClick={() => togglePin(note.id)}
-                          className="nm-btn rounded-lg p-1.5"
-                        >
-                          {note.pinned ? <Bookmark size={14} weight="fill" /> : <Bookmark size={14} weight="light" />}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Upravit poznámku ${note.title}`}
-                          onClick={() => startEdit(note)}
-                          className="nm-btn rounded-lg p-1.5"
-                        >
-                          <Pencil size={13} weight="light" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Smazat poznámku ${note.title}`}
-                          onClick={() => {
-                            if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
-                          }}
-                          className="nm-btn rounded-lg p-1.5"
-                        >
-                          <Trash size={13} weight="light" />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        title="Připnout/Odepnout"
+                        onClick={() => togglePin(note.id)}
+                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        {note.pinned ? (
+                          <Bookmark size={14} weight="fill" />
+                        ) : (
+                          <Bookmark size={14} weight="light" />
+                        )}
+                      </button>
                     </div>
 
                     {isEditing ? (
@@ -331,6 +313,24 @@ function ResearchPage() {
                       </>
                     )}
 
+                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(note)}
+                        className="nm-btn p-1.5 rounded-lg"
+                      >
+                        <Pencil size={13} weight="light" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
+                        }}
+                        className="nm-btn p-1.5 rounded-lg"
+                      >
+                        <Trash size={13} weight="light" />
+                      </button>
+                    </div>
                   </NeuCard>
                 </motion.div>
               );
@@ -347,7 +347,7 @@ function ResearchPage() {
         <p className="text-xs text-[var(--nm-muted)] mb-4">
           Rychlý přístup ke klíčovým publikacím a datasetům
         </p>
-        <div data-local-scroll className="flex gap-4 overflow-x-auto pb-2">
+        <div className="ap-charts flex gap-4 overflow-x-auto pb-2">
           {resources.map((resource) => {
             const Icon = resourceIcons[resource.kind];
             return (
@@ -369,7 +369,7 @@ function ResearchPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="control-target inline-flex items-center gap-1 text-[11px] text-teal-600 hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-[11px] text-teal-600 hover:underline"
                   >
                     <ArrowSquareOut size={11} weight="light" />
                     Otevřít
@@ -387,5 +387,3 @@ function ResearchPage() {
     </div>
   );
 }
-
-export default memo(ResearchPage);

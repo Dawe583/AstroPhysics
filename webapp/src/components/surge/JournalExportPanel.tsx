@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { useMemo, useState } from "react";
 import { NeuCard, NeuButton, NeuInput } from "@/components/ui";
 import { bibKey, exportBibtex, downloadTextFile, printPage } from "@/lib/surge";
 import type { BibEntry } from "@/lib/surge";
 
-export function JournalExportPanel() {
+function JournalExportPanelInner() {
   const [title, setTitle] = useState("Kinematika trpasličí galaxie");
   const [authors, setAuthors] = useState("Novák, Jan");
   const [year, setYear] = useState("2026");
@@ -36,4 +37,7 @@ export function JournalExportPanel() {
       <style>{`@media print { body * { visibility: hidden; } .surge-print-area, .surge-print-area * { visibility: visible; } .surge-print-area { position: absolute; inset: 0; } }`}</style>
     </NeuCard>
   );
+
 }
+
+export const JournalExportPanel = memo(JournalExportPanelInner);

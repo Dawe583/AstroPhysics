@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
 import { EmptyState, NeuCard } from "@/components/ui";
 import type { Task } from "@/lib/types";
 
-export function WeeklyReview({ tasks }: { tasks: Task[] }) {
+function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
   const [date, setDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const start = startOfWeek(new Date(`${date}T12:00:00`), { weekStartsOn: 1 });
   const end = addDays(start, 6);
@@ -64,4 +64,7 @@ export function WeeklyReview({ tasks }: { tasks: Task[] }) {
       </details>
     </NeuCard>
   );
+
 }
+
+export const WeeklyReview = memo(WeeklyReviewInner);

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { memo } from "react";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 
@@ -78,3 +79,5 @@ export function NeuButton({
     </button>
   );
 }
+
+export default memo(NeuButton);

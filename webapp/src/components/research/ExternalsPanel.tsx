@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { NeuCard, NeuInput, NeuBadge } from "@/components/ui";
+import { memo, useState } from "react";
+import { NeuCard, NeuButton, NeuInput, NeuBadge } from "@/components/ui";
 import { ArrowSquareOut, MagnifyingGlass, Globe } from "@/lib/icons";
 import { buildArxivUrl, buildAdsUrl, buildExoplanetUrl, QUICK_LINKS } from "@/lib/research/externals";
 
-export default function ExternalsPanel() {
+function ExternalsPanelInner() {
   const [q, setQ] = useState("exoplanet atmosphere JWST");
   const query = q.trim() || "astrophysics";
 
@@ -46,12 +46,15 @@ export default function ExternalsPanel() {
         </div>
         <div className="flex flex-wrap gap-2">
           {QUICK_LINKS.map((l) => (
-            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="nm-btn inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium">
-              <span>{l.label}</span><ArrowSquareOut size={17} weight="bold" aria-hidden="true" />
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">
+              <NeuButton size="sm" iconRight={ArrowSquareOut}>{l.label}</NeuButton>
             </a>
           ))}
         </div>
       </NeuCard>
     </div>
   );
+
 }
+
+export default memo(ExternalsPanelInner);
