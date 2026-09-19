@@ -147,7 +147,7 @@
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
-  --dock-h: 76px;
+  --dock-h: 88px;
 
   /* ---- Glass blur (L3 = 12px, nikdy 18px) ---- */
   --glass-blur: 12px;

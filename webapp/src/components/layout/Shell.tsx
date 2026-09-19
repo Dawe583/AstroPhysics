@@ -109,7 +109,7 @@ export default function Shell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen min-w-0">
+    <div className="min-h-[100dvh] min-w-0">
       <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
       <div className="nm-stars" aria-hidden="true" />
       <Starfield />
@@ -117,7 +117,7 @@ export default function Shell() {
       <FloatingNavDesktop />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
       <MenuSheet open={menuOpen} onClose={closeMenu} />
-      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-6 pb-[var(--dock-h,96px)] pt-2 sm:px-8 lg:pb-10 lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
+      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px)] pt-3 sm:px-8 sm:pt-4 lg:pb-10 lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
         <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
           <Outlet />
         </motion.div>

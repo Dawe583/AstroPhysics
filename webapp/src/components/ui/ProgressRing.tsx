@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { motion } from "framer-motion";
+import { easeOutExpo } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface ProgressRingProps {
@@ -75,13 +76,12 @@ function ProgressRingInner({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={animated ? offset : circumference}
-            style={{ 
-              transition: animated ? "stroke-dashoffset 1s ease-out-expo" : "none",
+            style={{
               filter: progress === 1 ? "drop-shadow(0 0 8px " + color + "80)" : "none"
             }}
             animate={{ strokeDashoffset: animated ? offset : circumference }}
             initial={{ strokeDashoffset: circumference }}
-            transition={{ duration: 1, ease: "easeOutExpo" }}
+            transition={{ duration: 1, ease: easeOutExpo }}
           />
         </svg>
         {/* Center content */}

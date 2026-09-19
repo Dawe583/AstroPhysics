@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -42,10 +43,11 @@ function StatGridInner({ items, className, columns = 3, gap = 4 }: StatGridProps
   return (
     <div
       className={cn(
-        "grid gap-4",
+        "grid",
         colClasses[columns],
         className
       )}
+      style={{ gap: `${gap * 4}px` }}
       role="list"
       aria-label="Statistics"
     >

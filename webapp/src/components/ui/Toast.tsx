@@ -1,5 +1,4 @@
 import { toast as sonnerToast, type ExternalToast } from "sonner";
-import type { IconType } from "@/lib/icons";
 import type { ReactNode } from "react";
 
 export interface ToastOptions extends Omit<ExternalToast, "icon" | "action"> {
@@ -59,7 +58,11 @@ export function toastPromise<T>(
   },
   options?: ToastOptions
 ) {
-  return sonnerToast.promise(promise, messages, {
+  return sonnerToast.promise(promise, {
+    ...options,
+    loading: messages.loading,
+    success: messages.success,
+    error: messages.error,
     classNames: {
       toast: "nm-toast nm-raised",
       description: "text-[var(--nm-muted)]",

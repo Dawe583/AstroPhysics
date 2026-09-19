@@ -30,42 +30,42 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label="Menu"
-          className="nm-glass fixed inset-x-0 bottom-0 mx-auto w-full min-w-0 max-w-[520px] overflow-hidden rounded-t-[28px] border-x border-t border-white/20 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
+          className="nm-glass fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[32px] border-x border-t border-white/20 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
-          <div className="flex items-center justify-center py-2" aria-hidden="true">
-            <span className="h-1 w-11 rounded-full bg-[var(--nm-muted)] opacity-35" />
+          <div className="flex items-center justify-center py-3" aria-hidden="true">
+            <span className="h-1.5 w-12 rounded-full bg-[var(--nm-muted)] opacity-35" />
           </div>
-          <div className="mb-3 flex items-center justify-between">
-            <Drawer.Title className="display text-lg font-bold">Menu</Drawer.Title>
+          <div className="mb-4 flex items-center justify-between">
+            <Drawer.Title className="display text-xl font-bold">Menu</Drawer.Title>
             <Drawer.Close asChild>
               <button
                 type="button"
                 aria-label="Zavřít menu"
-                className="nm-btn nm-btn-ghost flex size-11 items-center justify-center rounded-full text-[var(--nm-muted)]"
+                className="nm-btn nm-btn-ghost flex size-12 items-center justify-center rounded-full text-[var(--nm-muted)]"
               >
-                <X size={20} weight="bold" aria-hidden="true" />
+                <X size={22} weight="bold" aria-hidden="true" />
               </button>
             </Drawer.Close>
           </div>
-          <nav aria-label="Všechny sekce">
-            <ul className="grid grid-cols-4 gap-1.5 pb-2">
+          <nav aria-label="Všechny sekce" className="min-h-0 overflow-y-auto">
+            <ul className="grid grid-cols-3 gap-2 pb-1">
               {ALL_SECTIONS.map((item) => {
                 const active = pathname === item.to;
                 const Icon = item.icon;
                 return (
-                  <li key={item.to} className="min-w-0">
+                  <li key={item.to} className="min-w-0 last:col-span-3">
                     <NavLink
                       to={item.to}
                       onClick={onClose}
                       aria-label={item.label}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex min-h-[72px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2.5 text-[11px] leading-tight transition-[color,background-color,box-shadow] duration-150",
-                        active ? "nm-inset text-[var(--nm-accent)]" : "text-[var(--nm-muted)] hover:bg-white/40 dark:hover:bg-white/5"
+                        "flex min-h-[88px] min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-2 py-3 text-xs font-semibold leading-tight transition-[color,background-color,box-shadow,transform] duration-150",
+                        active ? "nm-inset text-[var(--nm-accent)]" : "nm-raised-sm text-[var(--nm-muted)] hover:-translate-y-0.5"
                       )}
                     >
-                      <Icon size={24} weight={active ? "fill" : "regular"} aria-hidden="true" />
+                      <Icon size={28} weight={active ? "fill" : "regular"} aria-hidden="true" />
                       <span className="text-center">{item.label}</span>
                       <span aria-hidden="true" className={cn("h-1 w-1 rounded-full bg-[var(--nm-accent)]", active ? "opacity-100" : "opacity-0")} />
                     </NavLink>

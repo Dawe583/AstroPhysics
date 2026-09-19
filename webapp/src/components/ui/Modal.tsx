@@ -1,7 +1,7 @@
 import { memo, useEffect, useId, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@/lib/icons";
-import { modalEnter, transitionOpen, scaleIn } from "@/lib/motion";
+import { modalEnter, transitionOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface ModalProps {
@@ -65,7 +65,10 @@ function ModalInner({ open, onClose, title, description, children, footer, class
         />
         {/* Modal */}
         <motion.div
-          {...modalEnter}
+          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 24, scale: 0.98 }}
+          transition={modalEnter}
           className={cn(
             "relative w-full nm-raised-lg overflow-hidden pointer-events-auto",
             sizeClasses[size],

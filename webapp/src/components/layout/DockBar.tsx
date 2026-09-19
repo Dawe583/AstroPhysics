@@ -150,11 +150,11 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-current={active ? "page" : undefined}
         title={item.label}
         className={cn(
-          "relative flex h-[52px] w-[52px] min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
+          "relative flex h-[54px] w-[54px] min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
           active ? "nm-inset text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
         )}
       >
-        <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden="true" />
+        <Icon size={22} weight={active ? "fill" : "regular"} aria-hidden="true" />
         <span
           aria-hidden="true"
           className={cn(
@@ -170,11 +170,11 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
     <nav
       aria-label="Mobilni navigace"
       data-testid="dock-bar"
-      className="nm-glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[min(380px,calc(100vw-24px))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
-      style={{ zIndex: "var(--z-dock)", boxShadow: "0 8px 24px rgba(0,0,0,0.18), var(--nm-glow)" }}
+      className="nm-glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[calc(100vw-16px)] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
+      style={{ zIndex: "var(--z-dock)", boxShadow: "var(--shadow-l3), var(--nm-glow-soft)" }}
     >
       {left.map(renderItem)}
-      {/* Stredovy otvirac — 56px FAB */}
+      {/* Středový otvírač — dominantní dostupný FAB. */}
       <button
         type="button"
         onClick={onToggle}
@@ -182,7 +182,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-label={open ? "Zavrit menu" : "Otevrit menu"}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
-        className="nm-btn nm-btn-primary mx-1 flex h-14 w-14 relative -top-2 items-center justify-center rounded-full text-white"
+        className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full text-white"
       >
         <motion.span
           aria-hidden="true"

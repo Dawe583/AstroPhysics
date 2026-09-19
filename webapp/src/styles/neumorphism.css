@@ -76,22 +76,28 @@
 
 /* --- Interactive elements (jen transform/opacity v animaci) --- */
 .nm-btn {
-  background: var(--nm-surface);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.48), transparent 42%),
+    var(--nm-btn-face);
   border-radius: 0.9rem;
-  box-shadow: var(--shadow-l1-sm);
+  box-shadow: var(--nm-btn-shadow);
   transition: transform var(--dur-150) var(--ease-out-expo), box-shadow var(--dur-150) var(--ease-out-expo), background var(--dur-200) var(--ease-out-expo);
   cursor: pointer; user-select: none;
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid rgba(255,255,255,0.46);
 }
 @media (hover: hover) {
   .nm-btn:hover:not(:disabled) {
-    box-shadow: var(--shadow-l1);
-    transform: translateY(-1px);
+    box-shadow: var(--nm-btn-shadow), 0 12px 20px -14px rgba(50,65,96,0.6);
+    transform: translateY(-2px);
   }
 }
-.nm-btn:active:not(:disabled), .nm-btn.pressed {
-  box-shadow: var(--shadow-input);
-  transform: translateY(0);
+.nm-btn:active:not(:disabled) {
+  box-shadow: var(--nm-btn-pressed-shadow);
+  transform: translateY(1px) scale(0.985);
+}
+.nm-btn.pressed {
+  box-shadow: var(--nm-btn-pressed-shadow);
+  transform: translateY(1px);
 }
 .nm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .nm-btn:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: 3px; }
