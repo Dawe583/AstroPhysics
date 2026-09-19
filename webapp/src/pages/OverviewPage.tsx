@@ -107,7 +107,7 @@ export function OverviewPage() {
       </motion.div>
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="nm-card-group grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Dokončené týdny"
             value={`${doneWeeks}/12`}

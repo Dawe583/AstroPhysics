@@ -56,7 +56,7 @@ function ActiveDot({ visible }: { visible: boolean }) {
 function FloatingNavDesktop() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass fixed left-6 top-1/2 hidden w-[68px] -translate-y-1/2 flex-col gap-1 rounded-full p-2 lg:flex">
+    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-6 top-1/2 hidden w-[68px] -translate-y-1/2 flex-col gap-1 rounded-full p-2 lg:flex">
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.to;
         const Icon = item.icon;

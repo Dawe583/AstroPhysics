@@ -30,7 +30,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label="Menu"
-          className="nm-glass fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[32px] border-x border-t border-white/20 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
+          className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[32px] border-x border-t border-white/20 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
           <div className="flex items-center justify-center py-3" aria-hidden="true">

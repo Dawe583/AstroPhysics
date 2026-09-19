@@ -170,7 +170,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
     <nav
       aria-label="Mobilni navigace"
       data-testid="dock-bar"
-      className="nm-glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[calc(100vw-16px)] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
+      className="nm-glass nm-liquid-nav fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 flex w-[max-content] max-w-[calc(100vw-16px)] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
       style={{ zIndex: "var(--z-dock)", boxShadow: "var(--shadow-l3), var(--nm-glow-soft)" }}
     >
       {left.map(renderItem)}

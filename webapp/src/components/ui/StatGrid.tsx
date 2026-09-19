@@ -43,7 +43,7 @@ function StatGridInner({ items, className, columns = 3, gap = 4 }: StatGridProps
   return (
     <div
       className={cn(
-        "grid",
+        "nm-card-group grid",
         colClasses[columns],
         className
       )}
@@ -59,7 +59,7 @@ function StatGridInner({ items, className, columns = 3, gap = 4 }: StatGridProps
             variants={fadeUp}
             custom={index * 50}
             className={cn(
-              "nm-raised p-5 relative overflow-hidden group",
+              "nm-card-hover nm-raised relative overflow-hidden p-5",
               item.glow && "hover:shadow-[var(--shadow-l2)] hover:-translate-y-1"
             )}
             role="listitem"

@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { memo } from "react";
+import type { ReactNode, PointerEvent } from "react";
+import { memo, useState } from "react";
+import { motion } from "framer-motion";
+import { springTap, useCanHover } from "@/lib/motion";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 
@@ -16,6 +18,7 @@ export interface NeuButtonProps {
   ariaLabel?: string;
   "aria-label"?: string;
   type?: "button" | "submit" | "reset";
+  magnetic?: boolean;
   title?: string;
 }
 
@@ -42,15 +45,27 @@ export function NeuButton({
   "aria-label": ariaLabelAttribute,
   type = "button",
   title,
+  magnetic,
 }: NeuButtonProps) {
   const isDisabled = disabled || loading;
+  const canHover = useCanHover();
+  const [magnet, setMagnet] = useState({ x: 0, y: 0 });
+  const hasMagnet = (magnetic ?? variant === "primary") && canHover && !isDisabled;
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!hasMagnet) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    setMagnet({
+      x: (event.clientX - rect.left - rect.width / 2) * 0.08,
+      y: (event.clientY - rect.top - rect.height / 2) * 0.08,
+    });
+  };
   const toneClass =
     variant === "primary" ? "nm-btn-primary font-semibold" : variant === "danger" ? "nm-btn-danger" : variant === "ghost" ? "nm-btn-ghost" : "text-[var(--nm-text)]";
   const shapeClass = variant === "default" || variant === "primary" ? "rounded-full" : "rounded-[12px]";
   const iconSize = ICON_SIZE[size];
 
   return (
-    <button
+    <motion.button
       type={type}
       title={title}
       onClick={isDisabled ? undefined : onClick}
@@ -58,8 +73,13 @@ export function NeuButton({
       aria-disabled={isDisabled}
       aria-busy={loading || undefined}
       aria-label={ariaLabel ?? ariaLabelAttribute}
+      animate={hasMagnet ? magnet : undefined}
+      transition={hasMagnet ? springTap : undefined}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setMagnet({ x: 0, y: 0 })}
       className={cn(
         "nm-btn group inline-flex items-center justify-center font-medium",
+        hasMagnet && "nm-magnetic",
         sizeMap[size], shapeClass, toneClass,
         className
       )}
@@ -76,7 +96,7 @@ export function NeuButton({
         </span>
       )}
       {loading && <span className="sr-only">Načítání…</span>}
-    </button>
+    </motion.button>
   );
 }
 
