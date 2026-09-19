@@ -36,7 +36,7 @@ function QuickActionsInner({ onToggleTheme, onOpenSettings }: QuickActionsProps)
           whileTap={{ scale: 0.97 }}
           transition={springTap}
         >
-          <action.icon size={20} weight="light" color="#0d9488" />
+          <action.icon size={20} weight="light" color="var(--nm-accent)" />
           {action.label}
         </motion.button>
       ))}

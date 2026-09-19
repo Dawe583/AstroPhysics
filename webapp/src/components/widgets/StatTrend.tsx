@@ -11,8 +11,8 @@ interface StatTrendProps {
 }
 
 const toneColors: Record<NonNullable<StatTrendProps["tone"]>, string> = {
-  teal: "#0ea5a4",
-  green: "#10b981",
+  teal: "#6366f1",
+  green: "#8b5cf6",
   blue: "#3b82f6",
   orange: "#f59e0b",
 };

@@ -61,8 +61,8 @@ export function OverviewPage() {
   }));
 
   const pieData = [
-    { name: "Dokončeno", value: stats.completed, fill: "#10b981" },
-    { name: "Aktivní", value: stats.active, fill: "#0ea5a4" },
+    { name: "Dokončeno", value: stats.completed, fill: "#8b5cf6" },
+    { name: "Aktivní", value: stats.active, fill: "#6366f1" },
     { name: "Plánováno", value: stats.planned, fill: "#3b82f6" },
     { name: "Pozastaveno", value: stats.paused, fill: "#f59e0b" },
   ].filter((d) => d.value > 0);

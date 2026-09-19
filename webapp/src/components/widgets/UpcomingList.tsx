@@ -14,9 +14,9 @@ interface UpcomingListProps {
 }
 
 const toneColors: Record<NonNullable<UpcomingListProps["items"][number]["tone"]>, string> = {
-  teal: "#0ea5a4",
+  teal: "#6366f1",
   orange: "#f59e0b",
-  green: "#10b981",
+  green: "#8b5cf6",
 };
 
 function UpcomingListInner({ items }: UpcomingListProps) {

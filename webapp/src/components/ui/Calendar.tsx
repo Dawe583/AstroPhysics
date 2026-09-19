@@ -26,8 +26,8 @@ export interface CalendarProps {
 }
 
 const toneBg: Record<NonNullable<CalendarEvent["tone"]>, string> = {
-  indigo: "bg-[#0ea5a4]",
-  green: "bg-[#10b981]",
+  indigo: "bg-[#6366f1]",
+  green: "bg-[#8b5cf6]",
   blue: "bg-[#3b82f6]",
   orange: "bg-[#f59e0b]",
   red: "bg-[#ef4444]",

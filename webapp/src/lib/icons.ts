@@ -31,7 +31,7 @@ import {
   Crosshair as CrosshairBase,
   Database as DatabaseIcon,
   Download,
-  Ellipsis,
+  Menu,
   ExternalLink,
   Eye as EyeIcon,
   EyeOff,
@@ -99,7 +99,7 @@ function adapt(IconComponent: LucideIcon): Icon {
   return ({ weight = "regular", ...props }) =>
     createElement(IconComponent, {
       ...props,
-      fill: weight === "fill" ? "currentColor" : props.fill,
+      fill: "none",
       strokeWidth: strokeWidths[weight],
     });
 }
@@ -139,7 +139,7 @@ export const Database = adapt(DatabaseIcon);
 export const DesktopTower = adapt(Monitor);
 export const DeviceMobile = adapt(Smartphone);
 export const DownloadSimple = adapt(Download);
-export const DotsThree = adapt(Ellipsis);
+export const DotsThree = adapt(Menu);
 export const Eye = adapt(EyeIcon);
 export const EyeSlash = adapt(EyeOff);
 export const Flag = adapt(FlagIcon);

@@ -182,7 +182,7 @@
 
 /* --- Gradient text --- */
 .nm-gradient-text {
-  background: linear-gradient(135deg, #0d9488, #0ea5a4, #8b5cf6);
+  background: linear-gradient(135deg, #4f46e5, #6366f1, #8b5cf6);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
 }
@@ -276,3 +276,13 @@
   .nm-raised { border-radius: var(--r-md); }
   .nm-raised-lg { border-radius: var(--r-md); }
 }
+
+/* Legacy utility hues are normalized to the indigo palette during the clean theme cutover. */
+.text-teal-600, .text-teal-700, .text-green-700, .text-emerald-500 { color: var(--nm-accent) !important; }
+.hover\:text-teal-600:hover { color: var(--nm-accent) !important; }
+.hover\:border-teal-400:hover { border-color: var(--nm-accent) !important; }
+.accent-teal-600 { accent-color: var(--nm-accent) !important; }
+.bg-\[\#0ea5a4\], .bg-\[\#10b981\] { background-color: var(--nm-accent) !important; }
+.border-\[\#0ea5a4\], .border-\[\#10b981\] { border-color: var(--nm-accent) !important; }
+.from-teal-500 { --tw-gradient-from: var(--nm-accent) var(--tw-gradient-from-position) !important; }
+.to-teal-300 { --tw-gradient-to: color-mix(in srgb, var(--nm-accent) 44%, transparent) var(--tw-gradient-to-position) !important; }

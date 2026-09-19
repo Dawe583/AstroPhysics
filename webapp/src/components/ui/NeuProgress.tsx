@@ -12,7 +12,7 @@ export interface NeuProgressProps {
 }
 
 const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
-  indigo: "linear-gradient(90deg, #0d9488, #14b8a6)",
+  indigo: "linear-gradient(90deg, #4f46e5, #818cf8)",
   green: "linear-gradient(90deg, var(--nm-green), var(--nm-blue))",
   blue: "linear-gradient(90deg, var(--nm-blue), var(--nm-accent))",
   orange: "linear-gradient(90deg, var(--nm-orange), var(--nm-red))",

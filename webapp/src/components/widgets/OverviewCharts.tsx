@@ -34,11 +34,11 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
           <AreaChart data={cappedArea}>
             <defs>
               <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0ea5a4" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#0ea5a4" stopOpacity={0} />
+                <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <Area dataKey="hodnota" stroke="#0ea5a4" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
+            <Area dataKey="hodnota" stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#7b8194" }} axisLine={false} tickLine={false} />
             <Tooltip contentStyle={tooltipStyle} />
           </AreaChart>

@@ -22,8 +22,8 @@ export function ProgressRing({ value, size = 120, label }: Props) {
         />
         <defs>
           <linearGradient id="plannerRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0d9488" />
-            <stop offset="100%" stopColor="#14b8a6" />
+            <stop offset="0%" stopColor="#4f46e5" />
+            <stop offset="100%" stopColor="#818cf8" />
           </linearGradient>
         </defs>
         <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="mono" fontSize={size * 0.2} fontWeight={800} fill="var(--nm-text)">

@@ -25,7 +25,7 @@ export interface StatGridProps {
 
 const toneGradients: Record<NonNullable<StatGridItem["tone"]>, string> = {
   indigo: "linear-gradient(135deg, var(--nm-accent), var(--nm-accent-2))",
-  green: "linear-gradient(135deg, var(--nm-green), #34d399)",
+  green: "linear-gradient(135deg, var(--nm-green), #a78bfa)",
   blue: "linear-gradient(135deg, var(--nm-blue), #60a5fa)",
   orange: "linear-gradient(135deg, var(--nm-orange), #fbbf24)",
   violet: "linear-gradient(135deg, var(--nm-violet), #a78bfa)",

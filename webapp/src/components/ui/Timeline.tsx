@@ -24,8 +24,8 @@ export interface TimelineProps {
 }
 
 const toneDot: Record<NonNullable<TimelineItem["tone"]>, string> = {
-  indigo: "bg-[#0ea5a4]",
-  green: "bg-[#10b981]",
+  indigo: "bg-[#6366f1]",
+  green: "bg-[#8b5cf6]",
   blue: "bg-[#3b82f6]",
   orange: "bg-[#f59e0b]",
   red: "bg-[#ef4444]",
@@ -34,8 +34,8 @@ const toneDot: Record<NonNullable<TimelineItem["tone"]>, string> = {
 };
 
 const toneRing: Record<NonNullable<TimelineItem["tone"]>, string> = {
-  indigo: "border-[#0ea5a4]",
-  green: "border-[#10b981]",
+  indigo: "border-[#6366f1]",
+  green: "border-[#8b5cf6]",
   blue: "border-[#3b82f6]",
   orange: "border-[#f59e0b]",
   red: "border-[#ef4444]",

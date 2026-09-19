@@ -259,7 +259,7 @@ function ProjectsPage() {
               exit={{ opacity: 0, scale: 0.95 }}
               transition={fade200}
               onClick={() => window.alert("Nový projekt — již brzy")}
-              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-teal-400 hover:text-teal-600"
+              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-indigo-400 hover:text-indigo-600"
             >
               <Plus size={28} weight="light" />
               <span className="text-sm font-semibold">Přidat projekt</span>
