@@ -39,7 +39,7 @@ export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", de
       transition={transitionHover}
       role="group" aria-label={`${label}: ${value}`}
       data-depth={glow ? 2 : 1}
-      className={cn(glow ? "nm-glow-card" : "nm-raised", "flex flex-col gap-4 p-6", className)}
+      className={cn(glow ? "nm-glow-card" : "nm-raised", "nm-card-hover flex flex-col gap-5 p-6 sm:p-7", className)}
     >
       <div className="flex items-center justify-between">
         <div className={cn("nm-raised-sm flex h-11 w-11 items-center justify-center rounded-[12px]", toneBg[tone])}>

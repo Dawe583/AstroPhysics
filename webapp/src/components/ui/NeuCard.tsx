@@ -34,7 +34,7 @@ function NeuCardInner({
   style,
   ariaLabel,
 }: NeuCardProps) {
-  const classes = cn(variantMap[variant] ?? variantMap.raised, onClick && "w-full cursor-pointer text-left", className);
+  const classes = cn(variantMap[variant] ?? variantMap.raised, (onClick || hoverable) && "nm-card-hover", onClick && "w-full cursor-pointer text-left", className);
   const mergedStyle: CSSProperties = { ...(padding ? { padding } : {}), ...style };
 
   const inner =

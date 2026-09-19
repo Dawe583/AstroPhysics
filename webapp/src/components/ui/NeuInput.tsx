@@ -37,7 +37,7 @@ function NeuInputInner({
   return (
     <div className={cn("w-full", className)} data-depth={0}>
       {label && (
-        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-semibold text-[var(--nm-text)]">
+        <label htmlFor={inputId} className="mb-2 block text-[13px] font-semibold text-[var(--nm-text)]">
           {label}
         </label>
       )}
@@ -58,11 +58,11 @@ function NeuInputInner({
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="min-h-[44px] w-full bg-transparent py-2.5 pr-4 text-[16px] text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)] sm:text-sm"
+          className="min-h-[46px] w-full bg-transparent py-3 pr-4 text-[16px] text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)] sm:text-sm"
         />
       </div>
-      {hint && !error && <p id={hintId} className="mt-1.5 text-xs text-[var(--nm-muted)]">{hint}</p>}
-      {error && <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
+      {hint && !error && <p id={hintId} className="mt-2 text-xs text-[var(--nm-muted)]">{hint}</p>}
+      {error && <p id={errorId} role="alert" className="mt-2 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
     </div>
   );
 

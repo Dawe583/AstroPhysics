@@ -15,9 +15,9 @@ body {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   background:
-    radial-gradient(1100px 700px at 12% -8%, rgba(13,148,136,0.11), transparent 58%),
-    radial-gradient(900px 640px at 92% 4%, rgba(59,130,246,0.055), transparent 62%),
-    linear-gradient(145deg, rgba(255,255,255,0.22), transparent 42%),
+    radial-gradient(1100px 700px at 12% -8%, rgba(15,118,110,0.07), transparent 58%),
+    radial-gradient(900px 640px at 92% 4%, rgba(49,55,64,0.07), transparent 62%),
+    linear-gradient(145deg, rgba(255,255,255,0.24), transparent 42%),
     var(--nm-bg);
   color: var(--nm-text);
   transition: background-color var(--dur-300) var(--ease-out-expo), color var(--dur-300) var(--ease-out-expo);
@@ -26,9 +26,9 @@ body {
 }
 [data-theme="dark"] body {
   background:
-    radial-gradient(1000px 700px at 12% -8%, rgba(45,212,191,0.11), transparent 58%),
-    radial-gradient(900px 650px at 90% 2%, rgba(59,130,246,0.07), transparent 62%),
-    linear-gradient(145deg, rgba(255,255,255,0.018), transparent 42%),
+    radial-gradient(1000px 700px at 12% -8%, rgba(100,182,172,0.06), transparent 58%),
+    radial-gradient(900px 650px at 90% 2%, rgba(255,255,255,0.025), transparent 62%),
+    linear-gradient(145deg, rgba(255,255,255,0.015), transparent 42%),
     var(--nm-bg);
 }
 

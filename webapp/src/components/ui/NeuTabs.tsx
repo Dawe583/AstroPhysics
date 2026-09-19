@@ -29,7 +29,7 @@ function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložk
     }
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1 overflow-x-auto", className)}>
+    <div role="tablist" aria-label={ariaLabel} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1.5 overflow-x-auto", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === active;
         const Icon = t.icon;
@@ -37,7 +37,7 @@ function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložk
           <button
             key={t.id} id={`neu-tab-${t.id}`} role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)} onKeyDown={(e) => onKey(e, i)}
-            className="nm-tab relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-medium"
+            className="nm-tab relative flex min-h-[44px] shrink-0 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light)" }} transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
             <span className="relative flex items-center gap-1.5">

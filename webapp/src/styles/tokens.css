@@ -6,95 +6,95 @@
    ============================================================ */
 
 :root {
-  /* ---- Barvy: povrch / text (light) ---- */
-  --nm-bg: #e8ebf2;
-  --nm-surface: #eef1f7;
-  --nm-surface-2: #e2e7f1;
-  --nm-text: #2c3040;
-  --nm-muted: #61677c; /* AA 4.71:1 na --nm-bg (mereno 15.9.2026, drive #7b8194 = 3.25:1) */
+  /* ---- Neutral graphite material — restrained grey with a single scientific teal signal ---- */
+  --nm-bg: #e5e7eb;
+  --nm-surface: #f2f3f5;
+  --nm-surface-2: #dde1e6;
+  --nm-text: #252b33;
+  --nm-muted: #56606d;
 
-  /* ---- Material light: cool ambient shadow + crisp top-left highlight ---- */
-  --nm-shadow-dark: rgba(92, 108, 138, 0.28);
-  --nm-shadow-light: rgba(255, 255, 255, 0.92);
-  --nm-dark: rgba(104, 121, 153, 0.28);
-  --nm-light: rgba(255, 255, 255, 0.94);
+  /* ---- Material light: neutral key light, graphite contact shadows ---- */
+  --nm-shadow-dark: rgba(70, 77, 88, 0.25);
+  --nm-shadow-light: rgba(255, 255, 255, 0.9);
+  --nm-dark: rgba(78, 86, 98, 0.24);
+  --nm-light: rgba(255, 255, 255, 0.92);
 
-  /* ---- Precision controls: face, contact and pressed mechanics ---- */
-  --nm-btn-face: #eef1f7;
+  /* ---- Precision controls: reflective face, contact and pressed mechanics ---- */
+  --nm-btn-face: #f4f5f6;
   --nm-btn-contact-shadow:
-    0 7px 12px -7px rgba(50, 65, 96, 0.48),
-    0 3px 0 rgba(104, 121, 153, 0.3);
+    0 8px 14px -8px rgba(42, 48, 58, 0.46),
+    0 3px 0 rgba(84, 91, 102, 0.22);
   --nm-btn-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(112, 128, 158, 0.2),
-    -3px -3px 8px rgba(255, 255, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(84, 91, 102, 0.16),
+    -3px -3px 8px rgba(255, 255, 255, 0.76),
     var(--nm-btn-contact-shadow);
   --nm-btn-pressed-shadow:
-    inset 3px 4px 8px rgba(90, 107, 139, 0.24),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.64),
-    0 1px 0 rgba(104, 121, 153, 0.22);
+    inset 3px 4px 8px rgba(75, 82, 93, 0.21),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.68),
+    0 1px 0 rgba(84, 91, 102, 0.18);
 
   /* ---- Akcenty / semantika ---- */
-  --nm-accent: #0a7776; /* AA: 4.74:1 na surface + 5.37:1 pro bily text (mereno 15.9.2026, drive #0ea5a4 = 2.68:1) */
-  --nm-accent-2: #0d9488;
-  --nm-accent-strong: #0d9488;
-  --nm-accent-soft: rgba(14, 165, 164, 0.12);
-  --nm-blue: #3b82f6;
-  --nm-green: #10b981;
-  --nm-orange: #f59e0b;
-  --nm-red: #ef4444;
-  --nm-violet: #8b5cf6;
-  --nm-ring: rgba(14, 165, 164, 0.45);
+  --nm-accent: #0f766e;
+  --nm-accent-2: #16837b;
+  --nm-accent-strong: #0d6b64;
+  --nm-accent-soft: rgba(15, 118, 110, 0.12);
+  --nm-blue: #58758f;
+  --nm-green: #4f8874;
+  --nm-orange: #ad7a3e;
+  --nm-red: #b45c67;
+  --nm-violet: #756b8b;
+  --nm-ring: rgba(15, 118, 110, 0.42);
 
   /* ---- Glass / glow ---- */
-  --nm-glass: rgba(255, 255, 255, 0.55);
-  --nm-glass-border: rgba(255, 255, 255, 0.65);
-  --nm-glow: 0 0 18px rgba(14, 165, 164, 0.35);
-  --nm-glow-soft: 0 0 18px rgba(14, 165, 164, 0.28);
-  --nm-scrim: rgba(15, 20, 32, 0.35);
+  --nm-glass: rgba(244, 245, 247, 0.64);
+  --nm-glass-border: rgba(255, 255, 255, 0.72);
+  --nm-glow: 0 0 20px rgba(15, 118, 110, 0.2);
+  --nm-glow-soft: 0 0 18px rgba(15, 118, 110, 0.14);
+  --nm-scrim: rgba(24, 28, 34, 0.4);
 
-  /* ---- Multi-source depth: rim, contact, key light and ambient falloff ---- */
+  /* ---- Multi-source depth: graphite contact, white key light, ambient falloff ---- */
   --shadow-l1:
-    inset 0 1px 0 rgba(255,255,255,0.88),
-    inset 0 -1px 0 rgba(112,128,158,0.12),
-    -8px -8px 20px rgba(255,255,255,0.72),
-    4px 5px 10px rgba(91,108,140,0.18),
-    16px 22px 44px -26px rgba(50,65,96,0.46);
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    inset 0 -1px 0 rgba(84,91,102,0.1),
+    -8px -8px 20px rgba(255,255,255,0.74),
+    4px 5px 10px rgba(70,77,88,0.16),
+    16px 22px 44px -26px rgba(42,48,58,0.36);
   --shadow-l1-sm:
-    inset 0 1px 0 rgba(255,255,255,0.82),
-    inset 0 -1px 0 rgba(112,128,158,0.1),
-    -4px -4px 10px rgba(255,255,255,0.66),
-    3px 4px 8px rgba(91,108,140,0.19),
-    10px 13px 24px -18px rgba(50,65,96,0.42);
+    inset 0 1px 0 rgba(255,255,255,0.86),
+    inset 0 -1px 0 rgba(84,91,102,0.08),
+    -4px -4px 10px rgba(255,255,255,0.7),
+    3px 4px 8px rgba(70,77,88,0.16),
+    10px 13px 24px -18px rgba(42,48,58,0.32);
   --shadow-l2:
-    inset 0 1px 0 rgba(255,255,255,0.9),
-    -9px -9px 24px rgba(255,255,255,0.7),
-    5px 8px 16px rgba(67,86,120,0.22),
-    20px 28px 58px -30px rgba(34,49,80,0.5),
-    0 0 0 1px rgba(20,184,166,0.15),
-    0 0 28px rgba(14,165,164,0.2);
+    inset 0 1px 0 rgba(255,255,255,0.92),
+    -9px -9px 24px rgba(255,255,255,0.72),
+    5px 8px 16px rgba(53,60,70,0.2),
+    20px 28px 58px -30px rgba(35,41,50,0.42),
+    0 0 0 1px rgba(15,118,110,0.12),
+    0 0 28px rgba(15,118,110,0.12);
   --shadow-l3:
-    inset 0 1px 0 rgba(255,255,255,0.72),
-    0 1px 2px rgba(15,23,42,0.08),
-    0 12px 30px -14px rgba(30,41,59,0.28),
-    0 28px 64px -34px rgba(15,23,42,0.34);
+    inset 0 1px 0 rgba(255,255,255,0.78),
+    0 1px 2px rgba(18,22,28,0.08),
+    0 12px 30px -14px rgba(35,41,50,0.24),
+    0 28px 64px -34px rgba(18,22,28,0.3);
   --shadow-l4:
-    inset 0 1px 0 rgba(255,255,255,0.9),
-    -12px -12px 30px rgba(255,255,255,0.62),
-    8px 12px 24px rgba(66,82,114,0.2),
-    0 34px 90px -34px rgba(15,23,42,0.55);
+    inset 0 1px 0 rgba(255,255,255,0.92),
+    -12px -12px 30px rgba(255,255,255,0.64),
+    8px 12px 24px rgba(53,60,70,0.18),
+    0 34px 90px -34px rgba(18,22,28,0.46);
   --shadow-inset:
-    inset 5px 6px 13px rgba(90,107,139,0.24),
-    inset -5px -6px 13px rgba(255,255,255,0.78),
-    inset 0 1px 2px rgba(15,23,42,0.12);
+    inset 5px 6px 13px rgba(75,82,93,0.2),
+    inset -5px -6px 13px rgba(255,255,255,0.8),
+    inset 0 1px 2px rgba(18,22,28,0.1);
   --shadow-inset-sm:
-    inset 3px 4px 8px rgba(90,107,139,0.22),
-    inset -3px -4px 8px rgba(255,255,255,0.72),
-    inset 0 1px 1px rgba(15,23,42,0.09);
+    inset 3px 4px 8px rgba(75,82,93,0.18),
+    inset -3px -4px 8px rgba(255,255,255,0.76),
+    inset 0 1px 1px rgba(18,22,28,0.08);
   --shadow-input:
-    inset 4px 5px 10px rgba(90,107,139,0.2),
-    inset -4px -5px 10px rgba(255,255,255,0.74),
-    0 1px 0 rgba(255,255,255,0.55);
+    inset 4px 5px 10px rgba(75,82,93,0.17),
+    inset -4px -5px 10px rgba(255,255,255,0.76),
+    0 1px 0 rgba(255,255,255,0.58);
 
   /* ---- Radiusy (zamknute: 12 / 16 / 20 / 999) ---- */
   --r-sm: 12px;
@@ -102,13 +102,17 @@
   --r-lg: 20px;
   --r-full: 999px;
 
-  /* ---- Spacing (zamknuty: 4 / 8 / 12 / 16 / 24 / 32) ---- */
+  /* ---- Spacing scale: component and section rhythm ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-6: 24px;
   --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --space-component: var(--sp-6);
+  --space-section: var(--sp-10);
 
   /* ---- Typografie: technical display + highly readable UI ---- */
   --font-display: "Chakra Petch", "Sora", system-ui, sans-serif;
@@ -157,76 +161,76 @@
 }
 
 [data-theme="dark"] {
-  --nm-bg: #0f1420;
-  --nm-surface: #171e2e;
-  --nm-surface-2: #1f2940;
-  --nm-text: #e6ebf5;
-  --nm-muted: #8b96b0;
-  --nm-shadow-dark: rgba(0, 0, 0, 0.55);
-  --nm-shadow-light: rgba(255, 255, 255, 0.07);
-  --nm-dark: rgba(0, 0, 0, 0.5);
-  --nm-light: rgba(255, 255, 255, 0.08);
-  --nm-btn-face: #171e2e;
+  --nm-bg: #151719;
+  --nm-surface: #1c1f22;
+  --nm-surface-2: #25292d;
+  --nm-text: #edf0f2;
+  --nm-muted: #a5adb6;
+  --nm-shadow-dark: rgba(0, 0, 0, 0.58);
+  --nm-shadow-light: rgba(255, 255, 255, 0.06);
+  --nm-dark: rgba(0, 0, 0, 0.54);
+  --nm-light: rgba(255, 255, 255, 0.07);
+  --nm-btn-face: #202326;
   --nm-btn-contact-shadow:
-    0 8px 14px -7px rgba(0, 0, 0, 0.88),
-    0 3px 0 rgba(0, 0, 0, 0.58);
+    0 8px 14px -7px rgba(0, 0, 0, 0.9),
+    0 3px 0 rgba(0, 0, 0, 0.56);
   --nm-btn-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
     -3px -3px 8px rgba(255, 255, 255, 0.025),
     var(--nm-btn-contact-shadow);
   --nm-btn-pressed-shadow:
-    inset 3px 4px 9px rgba(0, 0, 0, 0.62),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.045),
-    0 1px 0 rgba(0, 0, 0, 0.52);
-  --nm-accent: #2dd4bf;
-  --nm-accent-2: #2dd4bf;
-  --nm-accent-strong: #5eead4;
-  --nm-accent-soft: rgba(45, 212, 191, 0.14);
-  --nm-ring: rgba(45, 212, 191, 0.55);
-  --nm-glass: rgba(23, 30, 46, 0.6);
-  --nm-glass-border: rgba(255, 255, 255, 0.1);
-  --nm-glow: 0 0 18px rgba(45, 212, 191, 0.35);
-  --nm-glow-soft: 0 0 18px rgba(45, 212, 191, 0.3);
-  --nm-scrim: rgba(0, 0, 0, 0.55);
+    inset 3px 4px 9px rgba(0, 0, 0, 0.64),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(0, 0, 0, 0.55);
+  --nm-accent: #64b6ac;
+  --nm-accent-2: #489e94;
+  --nm-accent-strong: #80ccc3;
+  --nm-accent-soft: rgba(100, 182, 172, 0.15);
+  --nm-ring: rgba(100, 182, 172, 0.52);
+  --nm-glass: rgba(28, 31, 34, 0.66);
+  --nm-glass-border: rgba(255, 255, 255, 0.11);
+  --nm-glow: 0 0 20px rgba(100, 182, 172, 0.2);
+  --nm-glow-soft: 0 0 18px rgba(100, 182, 172, 0.16);
+  --nm-scrim: rgba(0, 0, 0, 0.6);
   --shadow-l1:
     inset 0 1px 0 rgba(255,255,255,0.08),
-    inset 0 -1px 0 rgba(0,0,0,0.34),
+    inset 0 -1px 0 rgba(0,0,0,0.36),
     -7px -7px 18px rgba(255,255,255,0.025),
-    5px 7px 15px rgba(0,0,0,0.46),
-    18px 25px 54px -30px rgba(0,0,0,0.9);
+    5px 7px 15px rgba(0,0,0,0.48),
+    18px 25px 54px -30px rgba(0,0,0,0.92);
   --shadow-l1-sm:
     inset 0 1px 0 rgba(255,255,255,0.07),
-    inset 0 -1px 0 rgba(0,0,0,0.32),
+    inset 0 -1px 0 rgba(0,0,0,0.34),
     -4px -4px 10px rgba(255,255,255,0.02),
-    3px 4px 9px rgba(0,0,0,0.42),
+    3px 4px 9px rgba(0,0,0,0.44),
     10px 14px 28px -18px rgba(0,0,0,0.9);
   --shadow-l2:
     inset 0 1px 0 rgba(255,255,255,0.1),
-    5px 8px 18px rgba(0,0,0,0.5),
-    0 22px 62px -28px rgba(0,0,0,0.95),
-    0 0 0 1px rgba(45,212,191,0.16),
-    0 0 30px rgba(45,212,191,0.22);
+    5px 8px 18px rgba(0,0,0,0.52),
+    0 22px 62px -28px rgba(0,0,0,0.96),
+    0 0 0 1px rgba(100,182,172,0.14),
+    0 0 30px rgba(100,182,172,0.16);
   --shadow-l3:
     inset 0 1px 0 rgba(255,255,255,0.08),
-    0 2px 5px rgba(0,0,0,0.4),
-    0 18px 48px -20px rgba(0,0,0,0.82);
+    0 2px 5px rgba(0,0,0,0.42),
+    0 18px 48px -20px rgba(0,0,0,0.84);
   --shadow-l4:
     inset 0 1px 0 rgba(255,255,255,0.1),
-    8px 14px 30px rgba(0,0,0,0.54),
-    0 38px 100px -32px rgba(0,0,0,0.98);
+    8px 14px 30px rgba(0,0,0,0.56),
+    0 38px 100px -32px rgba(0,0,0,0.99);
   --shadow-inset:
-    inset 6px 7px 15px rgba(0,0,0,0.58),
-    inset -5px -6px 13px rgba(255,255,255,0.045),
-    inset 0 1px 2px rgba(0,0,0,0.72);
+    inset 6px 7px 15px rgba(0,0,0,0.6),
+    inset -5px -6px 13px rgba(255,255,255,0.05),
+    inset 0 1px 2px rgba(0,0,0,0.74);
   --shadow-inset-sm:
-    inset 3px 4px 9px rgba(0,0,0,0.52),
+    inset 3px 4px 9px rgba(0,0,0,0.54),
     inset -3px -4px 8px rgba(255,255,255,0.04),
-    inset 0 1px 1px rgba(0,0,0,0.62);
+    inset 0 1px 1px rgba(0,0,0,0.64);
   --shadow-input:
-    inset 4px 5px 11px rgba(0,0,0,0.56),
-    inset -4px -5px 10px rgba(255,255,255,0.04),
-    0 1px 0 rgba(255,255,255,0.035);
+    inset 4px 5px 11px rgba(0,0,0,0.58),
+    inset -4px -5px 10px rgba(255,255,255,0.045),
+    0 1px 0 rgba(255,255,255,0.04);
   color-scheme: dark;
 }
 

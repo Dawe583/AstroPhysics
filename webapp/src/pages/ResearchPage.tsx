@@ -369,7 +369,7 @@ export default function ResearchPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1 text-[11px] text-teal-600 hover:underline"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 text-[11px] font-semibold text-teal-600 hover:underline"
                   >
                     <ArrowSquareOut size={11} weight="light" />
                     Otevřít

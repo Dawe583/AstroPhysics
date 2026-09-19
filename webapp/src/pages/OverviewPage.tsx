@@ -72,7 +72,7 @@ export function OverviewPage() {
   return (
     <div className="min-w-0">
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="content-grid grid grid-cols-1 items-center gap-8 overflow-hidden p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-12 lg:p-10">
+        <NeuCard variant="raised-lg" className="content-grid grid grid-cols-1 items-center gap-10 overflow-hidden p-7 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-14 lg:p-12">
           <div>
             <p className="mono text-[10px] font-bold tracking-[0.22em] text-[var(--nm-accent)] sm:text-[11px]">
               ASTROPHYSICS RESEARCH SYSTEM · ONLINE
@@ -100,14 +100,14 @@ export function OverviewPage() {
       <UnitsQuickBar />
 
 
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-8 min-w-0">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10 min-w-0 space-y-8">
         <div className="today-panel"><TodayPanel /></div>
-      <WeatherScoringWidget />
-      <QuoteApodWidget />
+        <WeatherScoringWidget />
+        <QuoteApodWidget />
       </motion.div>
 
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1}>
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Dokončené týdny"
             value={`${doneWeeks}/12`}
@@ -143,14 +143,14 @@ export function OverviewPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2}>
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-10">
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <OverviewCharts areaData={areaData} pieData={pieData} total={stats.total} />
         </Suspense>
       </motion.div>
 
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3}>
-        <div className="ap-charts mt-8 grid gap-6 lg:grid-cols-3">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-10">
+        <div className="ap-charts grid gap-8 lg:grid-cols-3">
           <NeuCard variant="raised" className="p-6 lg:col-span-2">
             <h3 className="mb-1 font-semibold text-[var(--nm-text)]">
               Týdenní pokrok
