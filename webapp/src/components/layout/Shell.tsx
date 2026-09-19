@@ -37,7 +37,7 @@ const NAV_ITEMS: NavItem[] = [
 function navCls(active: boolean) {
   return cn(
     "relative flex items-center justify-center rounded-full transition-[transform,opacity,background-color] duration-200",
-    active ? "nm-inset text-[var(--nm-accent)]" : "text-[var(--nm-muted)] hover:bg-white/60 dark:hover:bg-white/10"
+    active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_22%,transparent)]" : "text-[var(--nm-muted)] hover:bg-white/60 dark:hover:bg-white/10"
   );
 }
 
@@ -62,7 +62,7 @@ function FloatingNavDesktop() {
         const Icon = item.icon;
         return (
           <NavLink key={item.to} to={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11 flex-col")}>
-            <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden="true" />
+            <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
             <ActiveDot visible={active} />
           </NavLink>
         );

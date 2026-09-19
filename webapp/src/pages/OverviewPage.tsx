@@ -72,23 +72,23 @@ export function OverviewPage() {
   return (
     <div className="min-w-0">
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="content-grid grid grid-cols-1 items-center gap-10 overflow-hidden p-7 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-14 lg:p-12">
+        <NeuCard variant="raised-lg" className="content-grid grid grid-cols-1 items-center gap-8 overflow-hidden p-6 sm:gap-10 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-12 lg:p-12">
           <div>
-            <p className="mono text-[10px] font-bold tracking-[0.22em] text-[var(--nm-accent)] sm:text-[11px]">
+            <p className="mono whitespace-nowrap text-[9px] font-bold tracking-[0.14em] text-[var(--nm-accent)] sm:text-[11px] sm:tracking-[0.22em]">
               ASTROPHYSICS RESEARCH SYSTEM · ONLINE
             </p>
-            <h1 className="display mt-3 max-w-3xl text-[clamp(2.25rem,6vw,4.5rem)] font-bold leading-[0.94] text-[var(--nm-text)]">
+            <h1 className="display mt-2 max-w-3xl text-[clamp(2.125rem,5.4vw,4.25rem)] font-bold leading-[0.98] text-[var(--nm-text)]">
               AstroPhysics <span className="nm-gradient-text">Study Lab</span>
             </h1>
             <p className="mt-5 max-w-xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
               Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-2">
               <Link to="/studies" className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 font-semibold text-white">
                 <span>Pokračovat ve studiu</span>
                 <ArrowRight className="size-5 shrink-0" weight="bold" aria-hidden="true" />
               </Link>
-              <Link to="/research" className="nm-btn nm-btn-ghost inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-xl px-7 py-3.5 text-[var(--nm-text)]">
+              <Link to="/research" className="nm-btn nm-btn-ghost inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-xl border border-[color-mix(in_srgb,var(--nm-text)_12%,transparent)] px-7 py-3.5 text-[var(--nm-text)]">
                 <NotePencilIcon className="size-5 shrink-0" weight="bold" aria-hidden="true" />
                 <span>Výzkumné poznámky</span>
               </Link>

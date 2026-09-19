@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from "react";
-import { Atom, ArrowsLeftRight, Calculator, MoonStars, ChartLine } from "@phosphor-icons/react";
+import { Atom, ArrowsLeftRight, Calculator, MoonStars, ChartLine } from "@/lib/icons";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import ConstantsPanel from "@/components/lab/ConstantsPanel";
@@ -46,7 +46,7 @@ export default function LabPage() {
               key={t.id} role="tab" aria-selected={active}
               onClick={() => setTab(t.id)}
               className={cn("nm-btn px-4 py-2 text-sm font-semibold flex items-center gap-2",
-                active && "nm-inset text-[var(--nm-accent)]")}
+                active && "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_28%,transparent)]")}
             >
               <Icon size={16} /> {t.label}
             </button>

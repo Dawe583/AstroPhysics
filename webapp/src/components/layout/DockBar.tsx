@@ -5,9 +5,8 @@ import type { IconType } from "@/lib/icons";
 import {
   ChartBar, BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple,
+  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X,
 } from "@/lib/icons";
-import { SquaresFour, X } from "@phosphor-icons/react";
 import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
@@ -151,10 +150,10 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         title={item.label}
         className={cn(
           "relative flex h-[54px] w-[54px] min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
-          active ? "nm-inset text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
+          active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "text-[var(--nm-muted)]"
         )}
       >
-        <Icon size={22} weight={active ? "fill" : "regular"} aria-hidden="true" />
+        <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
         <span
           aria-hidden="true"
           className={cn(

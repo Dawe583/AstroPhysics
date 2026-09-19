@@ -64,21 +64,21 @@ export default function Topbar({ title }: TopbarProps) {
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
           <NeuTooltip content="Hledat (Ctrl+K)">
             <button type="button" onClick={openPalette} title="Hledat" aria-label="Hledat" className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
-              <MagnifyingGlass size={17} aria-hidden="true" />
+              <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
             </button>
           </NeuTooltip>
           {/* Desktop: notifikace + motiv primo */}
           <span className="hidden shrink-0 items-center gap-2 sm:contents">
             <NeuTooltip content="Notifikace">
               <button type="button" title="Notifikace" aria-label="Notifikace" className="nm-btn relative min-h-[44px] min-w-[44px] p-2.5">
-                <Bell size={17} aria-hidden="true" />
+                <Bell size={18} weight="bold" aria-hidden="true" />
                 <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
               </button>
             </NeuTooltip>
             <ThemeToggle />
           </span>
           <span className="flex shrink-0 items-center gap-2 pl-1">
-            <NeuAvatar name="Dawe Ervine" size="md" online />
+            <NeuAvatar name="Dawe Ervine" size="md" online className="h-10 w-10" />
             <span className="hidden text-sm font-semibold sm:block">Dawe</span>
           </span>
           {/* Mobil: overflow menu pro notifikace + motiv */}

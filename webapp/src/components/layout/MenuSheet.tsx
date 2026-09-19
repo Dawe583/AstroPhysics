@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
-import { X } from "@phosphor-icons/react";
+import { X } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { ALL_SECTIONS, recordDockUsage } from "./DockBar";
 
@@ -62,10 +62,10 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-[88px] min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-2 py-3 text-xs font-semibold leading-tight transition-[color,background-color,box-shadow,transform] duration-150",
-                        active ? "nm-inset text-[var(--nm-accent)]" : "nm-raised-sm text-[var(--nm-muted)] hover:-translate-y-0.5"
+                        active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "nm-raised-sm text-[var(--nm-muted)] hover:-translate-y-0.5"
                       )}
                     >
-                      <Icon size={28} weight={active ? "fill" : "regular"} aria-hidden="true" />
+                      <Icon size={28} weight={active ? "bold" : "regular"} aria-hidden="true" />
                       <span className="text-center">{item.label}</span>
                       <span aria-hidden="true" className={cn("h-1 w-1 rounded-full bg-[var(--nm-accent)]", active ? "opacity-100" : "opacity-0")} />
                     </NavLink>

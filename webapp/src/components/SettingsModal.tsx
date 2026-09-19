@@ -30,7 +30,7 @@ import {
   getExistingSubscription,
 } from "@/lib/push";
 
-const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Phosphor"];
+const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Lucide"];
 
 const ActionRow = ({
   icon: IconCmp,

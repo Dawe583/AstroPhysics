@@ -10,7 +10,7 @@ const orbitDots = [
 export function OrbitSystem() {
   return (
     <div className="instrument-frame flex items-center justify-center" aria-hidden="true">
-      <div className="absolute inset-x-5 top-4 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--nm-muted)]">
+      <div className="absolute inset-x-5 top-4 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--nm-muted)]">
         <span>Orbital telemetry</span>
         <span className="text-[var(--nm-accent)]">Nominal</span>
       </div>
@@ -43,7 +43,7 @@ export function OrbitSystem() {
         <Planet size={34} weight="duotone" color="var(--nm-accent)" />
       </div>
 
-      <div className="absolute inset-x-5 bottom-4 grid grid-cols-3 gap-3 font-mono text-[10px] leading-4 text-[var(--nm-muted)]">
+      <div className="absolute inset-x-5 bottom-4 grid grid-cols-3 gap-4 font-mono text-[11px] leading-4 text-[var(--nm-muted)]">
         <span><b className="block text-[var(--nm-text)]">1.00 AU</b>radius</span>
         <span className="text-center"><b className="block text-[var(--nm-text)]">29.8 km/s</b>velocity</span>
         <span className="text-right"><b className="block text-[var(--nm-text)]">0.017</b>ecc.</span>
