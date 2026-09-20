@@ -217,34 +217,7 @@ pre { overflow-x: auto; }
 }
 .ap-table-scroll tbody tr:last-child td { border-bottom: 0; }
 @media (hover: hover) {
-  .ap-table-scroll tbody tr { transition: background-color var(--dur-150) var(--ease-out-expo); }
   .ap-table-scroll tbody tr:hover { background: color-mix(in srgb, var(--nm-accent-soft) 62%, transparent); }
-}
-
-/* Contained scientific visual: never bleeds outside its own instrument frame. */
-.instrument-frame {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: min(100%, 20rem);
-  aspect-ratio: 1;
-  margin-inline: auto;
-  border: 1px solid color-mix(in srgb, var(--nm-accent) 20%, transparent);
-  border-radius: clamp(1.25rem, 4vw, 2rem);
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--nm-accent) 12%, transparent), transparent 56%),
-    linear-gradient(145deg, rgba(255,255,255,0.12), transparent 48%),
-    var(--nm-bg);
-  box-shadow: var(--shadow-inset), var(--shadow-l1-sm);
-}
-.instrument-frame::after {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  z-index: -1;
-  border-radius: calc(clamp(1.25rem, 4vw, 2rem) - 8px);
-  border: 1px solid color-mix(in srgb, var(--nm-text) 6%, transparent);
-  pointer-events: none;
 }
 
 /* Apple-style coarse-pointer target floor. */
