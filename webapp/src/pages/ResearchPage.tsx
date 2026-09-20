@@ -246,7 +246,7 @@ export default function ResearchPage() {
                         type="button"
                         title="Připnout/Odepnout"
                         onClick={() => togglePin(note.id)}
-                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                       >
                         {note.pinned ? (
                           <Bookmark size={14} weight="fill" />
@@ -313,7 +313,7 @@ export default function ResearchPage() {
                       </>
                     )}
 
-                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100">
                       <button
                         type="button"
                         onClick={() => startEdit(note)}

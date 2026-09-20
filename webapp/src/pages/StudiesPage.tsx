@@ -88,11 +88,11 @@ export default function StudiesPage() {
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="tnum mono text-3xl font-bold text-amber-500">{activeCount}</div>
+          <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-orange)]">{activeCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">V běhu</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="tnum mono text-3xl font-bold text-blue-500">{todoCount}</div>
+          <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-blue)]">{todoCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">K zahájení</div>
         </NeuCard>
       </div>

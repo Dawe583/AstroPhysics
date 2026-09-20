@@ -193,7 +193,7 @@ function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={transitionOpen}
           onClick={close}
-          data-depth="scrim" className="fixed inset-0 z-[var(--z-palette)] bg-[rgba(44,52,64,0.28)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
+          data-depth="scrim" className="fixed inset-0 z-[var(--z-palette)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
         >
           <motion.div
             initial={{ y: -18, opacity: 0, scale: 0.98 }}

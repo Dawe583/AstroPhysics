@@ -207,7 +207,7 @@ function ProjectsPage() {
                       <p className="text-[11px] text-[var(--nm-muted)]">Žádné odkazy</p>
                     )}
 
-                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[rgba(163,177,198,0.2)] pt-2">
+                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[color-mix(in_srgb,var(--nm-muted)_14%,transparent)] pt-2">
                       <NeuButton
                         size="sm"
                         icon={PlayCircle}
