@@ -15,7 +15,7 @@ function EphemerisPanelInner() {
   const planets = planetVisibility(date);
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">EFEMERIDY MINI</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">EFEMERIDY MINI</p>
       <h2 className="mt-1 text-xl font-extrabold">Východ / západ + planety</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <label className="text-sm">Datum<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>

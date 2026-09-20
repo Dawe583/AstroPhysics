@@ -331,7 +331,7 @@ function SettingsModal({ open, onClose }: SettingsModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          data-depth="scrim" style={{ zIndex: "var(--z-sheet)" }} className="fixed inset-0 flex items-center justify-center bg-[rgba(44,52,64,0.3)] p-4 backdrop-blur-md"
+          data-depth="scrim" style={{ zIndex: "var(--z-modal)" }} className="fixed inset-0 flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div

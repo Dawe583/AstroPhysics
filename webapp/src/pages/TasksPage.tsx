@@ -251,7 +251,7 @@ export default function TasksPage() {
             type="button"
             onClick={() => setFilter(f.value)}
             className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-              filter === f.value ? "pressed text-teal-700" : ""
+              filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
             {f.label}
@@ -268,8 +268,8 @@ export default function TasksPage() {
           Smazat splněné
         </NeuButton>
         <div className="flex gap-1.5">
-          <button type="button" onClick={() => setView("list")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "list" ? "pressed text-teal-700" : ""}`}>Seznam</button>
-          <button type="button" onClick={() => setView("kanban")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "kanban" ? "pressed text-teal-700" : ""}`}>Kanban</button>
+          <button type="button" onClick={() => setView("list")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "list" ? "pressed text-[var(--nm-accent)]" : ""}`}>Seznam</button>
+          <button type="button" onClick={() => setView("kanban")} className={`nm-btn rounded-full px-3 py-1.5 text-xs font-semibold ${view === "kanban" ? "pressed text-[var(--nm-accent)]" : ""}`}>Kanban</button>
         </div>
         <select value={weekFilter} onChange={(e) => setWeekFilter(e.target.value)} className="nm-btn min-h-[44px] w-full bg-transparent px-2 py-1.5 text-xs sm:w-auto" title="Filtr: týden">
           <option value="">Všechny týdny</option>
@@ -326,7 +326,7 @@ export default function TasksPage() {
                         checked={selected.includes(task.id)}
                         onChange={() => toggleSelect(task.id)}
                         aria-label="Vybrat pro hromadnou akci"
-                        className="h-4 w-4 accent-teal-600"
+                        className="h-4 w-4 accent-[var(--nm-accent)]"
                       />
                     </label>
                     <motion.button
@@ -337,7 +337,7 @@ export default function TasksPage() {
                       title="Přepnout"
                       className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg"
                     >
-                      {task.done ? <Check size={14} className="text-teal-600" weight="bold" /> : null}
+                      {task.done ? <Check size={14} className="text-[var(--nm-accent)]" weight="bold" /> : null}
                     </motion.button>
                     <div className="min-w-0 flex-1">
                       <p
@@ -392,9 +392,9 @@ export default function TasksPage() {
                         if (window.confirm("Smazat úkol?")) deleteTask(task.id);
                       }}
                       title="Smazat"
-                      className="nm-btn rounded-lg p-2 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="nm-btn rounded-lg p-2 text-[var(--nm-red)] opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100"
                     >
-                      <Trash size={14} className="text-red-500" weight="light" />
+                      <Trash size={14} weight="light" />
                     </button>
                   </NeuCard>
                 </motion.div>

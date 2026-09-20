@@ -67,13 +67,13 @@
   --nm-surface-2: #1a1a1a;
   --nm-text: #ffffff;
   --nm-muted: #cccccc;
-  --nm-accent: #00ffff;
-  --nm-accent-2: #00ffff;
-  --nm-accent-strong: #00ffff;
-  --nm-accent-soft: #00ffff;
-  --nm-ring: #00ffff;
+  --nm-accent: #a5b4fc;
+  --nm-accent-2: #a5b4fc;
+  --nm-accent-strong: #c7d2fe;
+  --nm-accent-soft: #a5b4fc;
+  --nm-ring: #a5b4fc;
   --nm-glass: #000000;
-  --nm-glass-border: #00ffff;
+  --nm-glass-border: #a5b4fc;
   --nm-shadow-dark: #000000;
   --nm-shadow-light: #ffffff;
   --nm-dark: #000000;
@@ -92,15 +92,15 @@
     inset -1px -1px 3px #000000,
     0 1px 0 #ffffff;
   
-  --nm-blue: #00ffff;
+  --nm-blue: #a5b4fc;
   --nm-green: #d8b4fe;
   --nm-orange: #ffaa00;
-  --nm-red: #ff0000;
-  --nm-violet: #ff00ff;
+  --nm-red: #ff7686;
+  --nm-violet: #c4b5fd;
   
   --shadow-l1: 0 0 0 1px #ffffff, 0 2px 4px #ffffff;
   --shadow-l1-sm: 0 0 0 1px #ffffff, 0 1px 2px #ffffff;
-  --shadow-l2: 0 0 0 2px #00ffff, 0 0 0 1px #ffffff;
+  --shadow-l2: 0 0 0 2px #a5b4fc, 0 0 0 1px #ffffff;
   --shadow-l3: 0 0 0 2px #ffffff;
   --shadow-l4: 0 0 0 3px #ffffff;
   --shadow-inset: inset 0 0 0 1px #ffffff;

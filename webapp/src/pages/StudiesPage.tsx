@@ -84,7 +84,7 @@ export default function StudiesPage() {
 
       <div className="mb-6 grid grid-cols-3 gap-4">
         <NeuCard variant="raised-sm" className="p-5">
-          <div className="tnum mono text-3xl font-bold text-emerald-600">{doneCount}</div>
+          <div className="tnum mono text-3xl font-bold text-[var(--nm-green)]">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-5">
@@ -120,7 +120,7 @@ export default function StudiesPage() {
             type="button"
             onClick={() => setFilter(f.value)}
             className={`nm-btn px-4 py-2 rounded-full text-xs font-semibold ${
-              filter === f.value ? "pressed text-teal-700" : ""
+              filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
             {f.label}
@@ -169,7 +169,7 @@ export default function StudiesPage() {
                               onClick={() => toggleTask(t.id)}
                               className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
                             >
-                              {t.done && <Check size={12} className="text-teal-600" weight="bold" />}
+                              {t.done && <Check size={12} className="text-[var(--nm-accent)]" weight="bold" />}
                             </button>
                             <span
                               className={`text-xs ${
@@ -243,7 +243,7 @@ export default function StudiesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">
-              <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-teal-600">
+              <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-[var(--nm-accent)]">
                 {i + 1}
               </span>
               <p className="text-sm text-[var(--nm-muted)]">{rule}</p>

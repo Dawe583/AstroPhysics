@@ -169,8 +169,8 @@ export function OverviewPage() {
                 >
                   {week.status === "done" && (
                     <>
-                      <CheckCircle className="size-3.5 text-teal-600" weight="fill" />
-                      <span className="text-[10px] font-bold text-teal-600 tnum">
+                      <CheckCircle className="size-3.5 text-[var(--nm-accent)]" weight="fill" />
+                      <span className="text-[10px] font-bold text-[var(--nm-accent)] tnum">
                         {week.number}
                       </span>
                     </>
@@ -217,7 +217,7 @@ export function OverviewPage() {
                   key={stage.id}
                   className="nm-inset-sm mb-2 flex items-center gap-3 rounded-xl p-3"
                 >
-                  <Spiral className="size-[18px] shrink-0 text-teal-600" weight="light" />
+                  <Spiral className="size-[18px] shrink-0 text-[var(--nm-accent)]" weight="light" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[var(--nm-text)]">
                       {stage.title}

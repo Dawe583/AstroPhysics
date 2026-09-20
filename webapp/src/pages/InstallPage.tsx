@@ -38,7 +38,7 @@ function useInstallEnvironment() {
 
 function StatusPill({ children, ok = false }: { children: string; ok?: boolean }) {
   return (
-    <span className={cn("nm-pill inline-flex min-h-[2.75rem] items-center px-4 py-2 text-xs font-semibold", ok ? "text-indigo-700 dark:text-indigo-300" : "text-[var(--nm-muted)]")}>
+    <span className={cn("nm-pill inline-flex min-h-[2.75rem] items-center px-4 py-2 text-xs font-semibold", ok ? "text-[var(--nm-accent-strong)]" : "text-[var(--nm-muted)]")}>
       {children}
     </span>
   );
@@ -85,7 +85,7 @@ function InstallPage() {
               <StatusPill>{VERSION}</StatusPill>
             </div>
             <div className="space-y-2">
-              <span className="nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-indigo-700 dark:text-indigo-300">
+              <span className="nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent-strong)]">
                 <span className="inline-block size-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
                 DISTRIBUCE
               </span>

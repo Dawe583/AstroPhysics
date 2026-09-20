@@ -12,9 +12,9 @@ interface Props {
 
 function level(count: number): string {
   if (count <= 0) return "bg-[rgba(163,177,198,0.25)]";
-  if (count === 1) return "bg-[rgba(14,165,164,0.35)]";
-  if (count === 2) return "bg-[rgba(14,165,164,0.6)]";
-  return "bg-[rgba(13,148,136,0.9)]";
+  if (count === 1) return "bg-[color-mix(in_srgb,var(--nm-accent)_28%,transparent)]";
+  if (count === 2) return "bg-[color-mix(in_srgb,var(--nm-accent)_55%,transparent)]";
+  return "bg-[color-mix(in_srgb,var(--nm-accent)_85%,transparent)]";
 }
 
 export function StreakHeatmap({ weeks, onToggle }: Props) {

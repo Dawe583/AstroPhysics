@@ -27,8 +27,7 @@ function SectionHeaderInner({ eyebrow, title, sub, subtitle, icon: IconCmp, righ
     >
       <div className={cn(centered && "flex flex-col items-center")}>
         {eyebrow && (
-          <span className="nm-pill mb-3 inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent)]">
-            <span className="inline-block size-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
+          <span className="nm-pill mb-3 inline-flex items-center px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent)]">
             {eyebrow}
           </span>
         )}

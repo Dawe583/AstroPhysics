@@ -35,7 +35,7 @@ function CosmologyGraphInner() {
             {COSMO_PRESETS.map((p) => (
               <Line key={p.name} type="monotone" dataKey={p.name} stroke={p.color} dot={false} strokeWidth={1.5} opacity={0.75} isAnimationActive={false} />
             ))}
-            <Line type="monotone" dataKey="vlastní" stroke="#0ea5e9" dot={false} strokeWidth={2.5} isAnimationActive={false} />
+            <Line type="monotone" dataKey="vlastní" stroke="var(--nm-accent)" dot={false} strokeWidth={2.5} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

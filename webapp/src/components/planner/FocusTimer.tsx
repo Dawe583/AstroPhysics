@@ -82,7 +82,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
   const body = (
     <>
       <div className="flex items-center gap-2">
-        <Timer size={18} className="text-teal-600" weight="bold" />
+        <Timer size={18} className="text-[var(--nm-accent)]" weight="bold" />
         <span className="text-sm font-bold">{mode === "focus" ? "Fokus 25" : "Pauza 5"}</span>
         <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">dnes {doneToday}×</span>
       </div>

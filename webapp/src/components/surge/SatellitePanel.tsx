@@ -12,7 +12,7 @@ function SatellitePanelInner() {
   const perDay = orbitsPerDay(sat.altitudeKm);
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">DRUZICE LITE</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">DRUZICE LITE</p>
       <h2 className="mt-1 text-xl font-extrabold">Družice: model kruhové dráhy</h2>
       <label className="mt-3 block max-w-sm text-sm">Družice<select className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={idx} onChange={(e) => setIdx(Number(e.target.value))}>{ALL.map((s, i) => <option key={s.noradId} value={i}>{s.name} (NORAD {s.noradId})</option>)}</select></label>
       <div className="mt-3 grid gap-3 sm:grid-cols-4 text-sm">

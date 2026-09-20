@@ -15,7 +15,7 @@ function SpectralLinesPanelInner() {
   const rows = useMemo(() => searchLines(q, el), [q, el]);
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">SPEKTRALNI CARY</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">SPEKTRALNI CARY</p>
       <h2 className="mt-1 text-xl font-extrabold">Databáze čar + redshift</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <NeuInput label="Hledat (název, prvek, poznámka)" value={q} onChange={(v) => setQ(v)} placeholder="H-alfa, OIII, Balmer…" />

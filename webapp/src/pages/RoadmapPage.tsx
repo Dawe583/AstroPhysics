@@ -152,7 +152,7 @@ export default function RoadmapPage() {
             </motion.div>
             <NeuCard variant="raised" className="relative ml-16 p-6">
               {stage.done && (
-                <div className="pointer-events-none absolute inset-0 rounded-[1.25rem] bg-[rgba(14,165,164,0.04)]" />
+                <div className="pointer-events-none absolute inset-0 rounded-[1.25rem] bg-[color-mix(in_srgb,var(--nm-accent)_8%,transparent)]" />
               )}
               <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">

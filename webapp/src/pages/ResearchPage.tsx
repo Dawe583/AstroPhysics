@@ -152,7 +152,7 @@ export default function ResearchPage() {
             aria-selected={tab === tb.value}
             onClick={() => setTab(tb.value)}
             className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
-              tab === tb.value ? "pressed text-teal-700" : ""
+              tab === tb.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
             <tb.icon size={14} weight="light" />
@@ -211,7 +211,7 @@ export default function ResearchPage() {
               type="button"
               onClick={() => setSortMode(opt.value)}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-                sortMode === opt.value ? "pressed text-teal-700" : ""
+                sortMode === opt.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
             >
               {opt.label}
@@ -238,7 +238,7 @@ export default function ResearchPage() {
                   <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
                     <div className="flex items-center">
                       {note.pinned ? (
-                        <Bookmark size={16} className="text-teal-600" weight="fill" />
+                        <Bookmark size={16} className="text-[var(--nm-accent)]" weight="fill" />
                       ) : (
                         <Bookmark size={16} className="text-[var(--nm-muted)]" weight="light" />
                       )}
@@ -341,7 +341,7 @@ export default function ResearchPage() {
 
       <NeuCard variant="raised-lg" className="mt-8 p-6">
         <div className="flex items-center gap-2 mb-1">
-          <Sparkle size={16} className="text-teal-600" weight="fill" />
+          <Sparkle size={16} className="text-[var(--nm-accent)]" weight="fill" />
           <h3 className="font-semibold">Odkazovaná literatura a zdroje</h3>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-4">
@@ -357,7 +357,7 @@ export default function ResearchPage() {
               >
                 <div className="flex items-start">
                   <div className="nm-raised-sm w-11 h-11 rounded-xl flex items-center justify-center">
-                    <Icon size={18} className="text-teal-600" weight="light" />
+                    <Icon size={18} className="text-[var(--nm-accent)]" weight="light" />
                   </div>
                   <NeuBadge tone="indigo" className="ml-auto">
                     {resourceLabels[resource.kind]}
@@ -369,7 +369,7 @@ export default function ResearchPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 text-[11px] font-semibold text-teal-600 hover:underline"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 text-[11px] font-semibold text-[var(--nm-accent)] hover:underline"
                   >
                     <ArrowSquareOut size={11} weight="light" />
                     Otevřít

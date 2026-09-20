@@ -149,7 +149,7 @@ function QuizTab() {
         </NeuCard>
       ) : (
         <NeuCard className="p-6 text-center">
-          <CheckCircle size={28} className="mx-auto text-emerald-500" aria-hidden="true" />
+          <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
           <p className="mt-2 font-medium text-[var(--nm-text)]">Hotovo — nic není splatného.</p>
           <p className="mt-1 text-[13px] text-[var(--nm-muted)]">Zkus jiné téma, nebo se vrať zítra. Streak roste s každým dnem hodnocení.</p>
         </NeuCard>

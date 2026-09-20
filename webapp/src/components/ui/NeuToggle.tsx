@@ -12,7 +12,7 @@ export interface NeuToggleProps {
 }
 
 export function NeuToggle({ checked, onChange, label, disabled = false, className }: NeuToggleProps) {
-  const trackStyle: CSSProperties = checked ? { backgroundColor: "rgba(14,165,164,0.15)" } : {};
+  const trackStyle: CSSProperties = checked ? { backgroundColor: "color-mix(in srgb, var(--nm-accent) 22%, transparent)" } : {};
   return (
     <button
       type="button"

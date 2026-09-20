@@ -11,7 +11,7 @@ function ExternalsPanelInner() {
     <div>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex items-center gap-2 mb-1">
-          <MagnifyingGlass size={16} className="text-teal-600" weight="bold" />
+          <MagnifyingGlass size={16} className="text-[var(--nm-accent)]" weight="bold" />
           <h3 className="font-semibold">Vyhledávací builder</h3>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-3">
@@ -41,7 +41,7 @@ function ExternalsPanelInner() {
 
       <NeuCard variant="raised" className="p-6">
         <div className="flex items-center gap-2 mb-3">
-          <Globe size={16} className="text-teal-600" />
+          <Globe size={16} className="text-[var(--nm-accent)]" />
           <h3 className="font-semibold">Rychlé odkazy</h3>
         </div>
         <div className="flex flex-wrap gap-2">

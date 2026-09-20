@@ -16,7 +16,7 @@ function SnrCalculatorInner() {
   const need = exposureForSnr(parseNumber(mag), parseNumber(m0), 10, parseNumber(ext));
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">MAGNITUDA / SNR</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">MAGNITUDA / SNR</p>
       <h2 className="mt-1 text-xl font-extrabold">Expoziční kalkulačka</h2>
       <p className="mt-2 text-xs text-[var(--nm-muted)]">Idealizovaný model: pouze Poissonův šum zdroje. Nezahrnuje pozadí oblohy, čtecí šum, temný proud ani systematické chyby. M₀ musí odpovídat stejnému modelu a přístroji; nejde o skutečný expoziční plán.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-5">

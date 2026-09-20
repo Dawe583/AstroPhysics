@@ -135,7 +135,7 @@ function ResourcesPage() {
               type="button"
               onClick={() => setKindFilter(tab.key)}
               className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
-                active ? "text-teal-700" : ""
+                active ? "text-[var(--nm-accent)]" : ""
               }`}
               style={active ? { boxShadow: pressedShadow } : undefined}
             >
@@ -177,7 +177,7 @@ function ResourcesPage() {
                   >
                     <div className="flex items-start">
                       <div className="nm-raised-sm w-14 h-14 rounded-2xl flex items-center justify-center">
-                        <KindIcon className="text-teal-600" size={26} weight="light" />
+                        <KindIcon className="text-[var(--nm-accent)]" size={26} weight="light" />
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto">
                         {badge.label}
@@ -196,7 +196,7 @@ function ResourcesPage() {
                         href={r.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="nm-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-teal-600"
+                        className="nm-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-[var(--nm-accent)]"
                       >
                         <ArrowSquareOut size={13} weight="light" />
                         Otevřít zdroj

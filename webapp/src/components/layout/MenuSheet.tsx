@@ -23,14 +23,14 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
       <Drawer.Portal>
         <Drawer.Overlay
           data-testid="menu-scrim"
-          className="fixed inset-0 bg-black/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 bg-[var(--nm-scrim)] backdrop-blur-[2px] lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         />
         <Drawer.Content
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label="Menu"
-          className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[32px] border-x border-t border-white/20 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2 outline-none lg:hidden"
+          className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[var(--r-lg)] border-x border-t border-[color-mix(in_srgb,var(--nm-glass-border)_28%,transparent)] px-4 pb-[calc(var(--sp-6)+var(--sab))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
           <div className="flex items-center justify-center py-3" aria-hidden="true">

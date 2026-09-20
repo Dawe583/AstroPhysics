@@ -52,7 +52,7 @@ function LibraryPanelInner() {
           <div className="flex gap-2">
             {(["paper", "book"] as LibraryKind[]).map((k) => (
               <button key={k} type="button" onClick={() => setFKind(k)}
-                className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fKind === k ? "pressed text-teal-700" : ""}`}>
+                className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fKind === k ? "pressed text-[var(--nm-accent)]" : ""}`}>
                 {k === "paper" ? "Článek" : "Kniha"}
               </button>
             ))}
@@ -68,7 +68,7 @@ function LibraryPanelInner() {
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => (
             <button key={s} type="button" onClick={() => setFStatus(s)}
-              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fStatus === s ? "pressed text-teal-700" : ""}`}>
+              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fStatus === s ? "pressed text-[var(--nm-accent)]" : ""}`}>
               {statusLabels[s]}
             </button>
           ))}
@@ -79,7 +79,7 @@ function LibraryPanelInner() {
       <div className="flex gap-2 mb-4">
         {(["all", "to-read", "reading", "done"] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)}
-            className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-teal-700" : ""}`}>
+            className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-[var(--nm-accent)]" : ""}`}>
             {f === "all" ? `Vše (${library.length})` : statusLabels[f]}
           </button>
         ))}
@@ -110,7 +110,7 @@ function LibraryPanelInner() {
                 <div className="flex flex-wrap gap-2 mt-1">
                   {link && (
                     <a href={link} target="_blank" rel="noopener noreferrer"
-                      className="text-[11px] text-teal-600 flex items-center gap-1 hover:underline">
+                      className="text-[11px] text-[var(--nm-accent)] flex items-center gap-1 hover:underline">
                       <ArrowSquareOut size={11} weight="light" /> Otevřít {i.doi ? "DOI" : i.arxiv ? "arXiv" : "odkaz"}
                     </a>
                   )}

@@ -54,7 +54,7 @@ function ObsLogPanelInner() {
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {results.map((r) => (
             <button key={r} type="button" onClick={() => setResult(r)}
-              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${result === r ? "pressed text-teal-700" : ""}`}>
+              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${result === r ? "pressed text-[var(--nm-accent)]" : ""}`}>
               {r}
             </button>
           ))}

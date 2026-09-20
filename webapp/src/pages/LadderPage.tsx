@@ -89,7 +89,7 @@ function ResultLine({ label, value, check }: { label: string; value: string; che
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-black/5 pt-2 text-sm dark:border-white/10">
       <span className="text-[var(--nm-muted)]">{label}</span>
       <span className="tnum font-semibold text-[var(--nm-text)]">
-        {value} {check && <span className="ml-1 text-xs font-normal text-emerald-600 dark:text-emerald-400">✓ {check}</span>}
+        {value} {check && <span className="ml-1 text-xs font-normal text-[var(--nm-green)]">✓ {check}</span>}
       </span>
     </div>
   );
@@ -228,7 +228,7 @@ export default function LadderPage() {
           {checks.map((c) => (
             <li key={c.label} className="flex items-start gap-2 text-[13px] text-[var(--nm-muted)]">
               {c.passed
-                ? <CheckCircle size={15} className="mt-0.5 shrink-0 text-emerald-500" aria-label="pass" />
+                ? <CheckCircle size={15} className="mt-0.5 shrink-0 text-[var(--nm-green)]" aria-label="pass" />
                 : <X size={15} className="mt-0.5 shrink-0 text-red-500" aria-label="fail" />}
               <span>{c.label}</span>
             </li>

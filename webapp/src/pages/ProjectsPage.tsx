@@ -107,7 +107,7 @@ function ProjectsPage() {
               type="button"
               onClick={() => setFilter(f.value)}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-                filter === f.value ? "pressed text-teal-700" : ""
+                filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
             >
               {f.label}
@@ -258,8 +258,11 @@ function ProjectsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={fade200}
+              role="button"
+              tabIndex={0}
               onClick={() => window.alert("Nový projekt — již brzy")}
-              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-dashed border-[rgba(123,129,148,0.5)] p-6 text-[var(--nm-muted)] transition-colors hover:border-indigo-400 hover:text-indigo-600"
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.alert("Nový projekt — již brzy"); } }}
+              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--r-lg)] border-2 border-dashed border-[color-mix(in_srgb,var(--nm-muted)_45%,transparent)] p-6 text-[var(--nm-muted)] transition-colors hover:border-[var(--nm-accent)] hover:text-[var(--nm-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)]"
             >
               <Plus size={28} weight="light" />
               <span className="text-sm font-semibold">Přidat projekt</span>

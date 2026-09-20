@@ -49,7 +49,7 @@ export default function Topbar({ title }: TopbarProps) {
   }, [menuOpen]);
 
   return (
-    <header data-depth={3} style={{ zIndex: "var(--z-topbar)" }} className="nm-glass sticky top-0 border-b border-[rgba(154,166,190,0.25)]">
+    <header data-depth={3} style={{ zIndex: "var(--z-topbar)" }} className="nm-glass sticky top-0 border-b border-[color-mix(in_srgb,var(--nm-muted)_16%,transparent)]">
       {/* Jeden nowrap radek — nikdy 2 radky. Mobil: logo + hledat + avatar.
           Notifikace + motiv jsou na mobilu v overflow menu, od sm primo v liste. */}
       <div className="ap-topbar-row px-4 py-2.5 sm:px-6 lg:px-10 lg:py-3">

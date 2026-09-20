@@ -39,7 +39,7 @@ export function OrbitSystem() {
       ))}
 
       <div className="nm-raised-sm relative flex size-20 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--nm-accent)_22%,transparent)]">
-        <div className="absolute inset-2 rounded-full shadow-[inset_0_0_16px_rgba(13,148,136,0.12)]" />
+        <div className="absolute inset-2 rounded-full shadow-[inset_0_0_16px_color-mix(in_srgb,var(--nm-accent)_14%,transparent)]" />
         <Planet size={34} weight="duotone" color="var(--nm-accent)" />
       </div>
 

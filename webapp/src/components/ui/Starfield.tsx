@@ -17,7 +17,7 @@ function drawFrame(
     ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
     ctx.fillStyle = isDark
       ? `rgba(160, 220, 255, ${(st.o * tw).toFixed(3)})`
-      : `rgba(14, 165, 164, ${(st.o * 0.5 * tw).toFixed(3)})`;
+      : `rgba(79, 70, 229, ${(st.o * 0.5 * tw).toFixed(3)})`;
     ctx.fill();
   }
 }

@@ -37,9 +37,9 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
           className="nm-inset-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl"
           style={
             week.status === "done"
-              ? { backgroundColor: "rgba(14,165,164,0.16)" }
+              ? { backgroundColor: "color-mix(in srgb, var(--nm-accent) 22%, transparent)" }
               : week.status === "in-progress"
-                ? { backgroundColor: "rgba(245,158,11,0.12)" }
+                ? { backgroundColor: "color-mix(in srgb, var(--nm-orange) 18%, transparent)" }
                 : undefined
           }
           title={`Týden ${week.number} — ${week.title} (${statusLabels[week.status]})`}

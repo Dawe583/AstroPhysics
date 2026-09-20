@@ -14,18 +14,18 @@ export interface DockNavItem { to: string; label: string; icon: IconType; }
 
 /** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
-  { to: "/", label: "Prehled", icon: ChartBar },
+  { to: "/", label: "Přehled", icon: ChartBar },
   { to: "/studies", label: "Studium", icon: BookIcon },
   { to: "/projects", label: "Projekty", icon: FolderIcon },
-  { to: "/research", label: "Vyzkum", icon: NotePencilIcon },
-  { to: "/tasks", label: "Ukoly", icon: CrosshairIcon },
+  { to: "/research", label: "Výzkum", icon: NotePencilIcon },
+  { to: "/tasks", label: "Úkoly", icon: CrosshairIcon },
   { to: "/resources", label: "Zdroje", icon: Gauge },
   { to: "/roadmap", label: "Roadmapa", icon: Spiral },
-  { to: "/lab", label: "Laborator", icon: Flask },
+  { to: "/lab", label: "Laboratoř", icon: Flask },
   { to: "/viz", label: "Viz lab", icon: ChartScatter },
-  { to: "/ladder", label: "Zebricek", icon: ListChecks },
-  { to: "/learn", label: "Uceni", icon: GraduationCapIcon },
-  { to: "/settings", label: "Nastaveni", icon: GearIcon },
+  { to: "/ladder", label: "Žebříček", icon: ListChecks },
+  { to: "/learn", label: "Učení", icon: GraduationCapIcon },
+  { to: "/settings", label: "Nastavení", icon: GearIcon },
   { to: "/install", label: "Instalace", icon: DownloadSimple },
 ];
 
@@ -149,7 +149,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-current={active ? "page" : undefined}
         title={item.label}
         className={cn(
-          "relative flex h-[54px] w-[54px] min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
+          "relative flex h-12 w-12 min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
           active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "text-[var(--nm-muted)]"
         )}
       >
@@ -181,7 +181,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         aria-label={open ? "Zavrit menu" : "Otevrit menu"}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
-        className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full text-white"
+        className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full"
       >
         <motion.span
           aria-hidden="true"

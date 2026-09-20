@@ -16,7 +16,7 @@ function UnitsQuickBarInner() {
   const res = useMemo(() => quickConvert(kind, Number(val.replace(",", ".")) || Number.NaN), [kind, val]);
   return (
     <NeuCard className="mt-8 p-7 sm:mt-10">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">JEDNOTKY · QUICK-BAR</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">JEDNOTKY · QUICK-BAR</p>
       <h2 className="mt-1 text-lg font-extrabold">Rychlý převodník</h2>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <label className="text-sm">Veličina<select className="nm-inset mt-2 w-full rounded-xl px-3 py-2.5" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>{KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>

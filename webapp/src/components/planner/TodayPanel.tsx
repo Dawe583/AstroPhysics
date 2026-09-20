@@ -20,7 +20,7 @@ function TodayPanelInner() {
 
   return (
     <NeuCard variant="raised-lg" className="p-8">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">DNES — {dateStr}</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">DNES — {dateStr}</p>
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         <div>
           <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><CrosshairIcon size={16} /> Dnešní úkoly ({openCount} otevřeno)</h3>

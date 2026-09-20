@@ -10,12 +10,12 @@ export interface NeuBadgeProps {
 }
 
 const toneMap: Record<NonNullable<NeuBadgeProps["tone"]>, { dot: string; text: string }> = {
-  neutral: { dot: "bg-[#7b8194]", text: "text-slate-500" },
-  indigo: { dot: "bg-[#6366f1]", text: "text-indigo-700" },
-  green: { dot: "bg-[#8b5cf6]", text: "text-violet-600" },
-  blue: { dot: "bg-[#3b82f6]", text: "text-blue-500" },
-  orange: { dot: "bg-[#f59e0b]", text: "text-amber-500" },
-  red: { dot: "bg-[#ef4444]", text: "text-red-500" },
+  neutral: { dot: "bg-[color-mix(in_srgb,var(--nm-muted)_45%,transparent)]", text: "text-[var(--nm-muted)]" },
+  indigo: { dot: "bg-[var(--nm-accent)]", text: "text-[var(--nm-accent-strong)]" },
+  green: { dot: "bg-[var(--nm-green)]", text: "text-[var(--nm-tone-green)]" },
+  blue: { dot: "bg-[var(--nm-tone-blue)]", text: "text-[var(--nm-tone-blue)]" },
+  orange: { dot: "bg-[var(--nm-tone-orange)]", text: "text-[var(--nm-tone-orange)]" },
+  red: { dot: "bg-[var(--nm-tone-red)]", text: "text-[var(--nm-tone-red)]" },
 };
 
 function NeuBadgeInner({ tone = "neutral", children, dot = true, className }: NeuBadgeProps) {

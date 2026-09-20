@@ -46,6 +46,20 @@
   --nm-violet: #805ad5;
   --nm-ring: rgba(79, 70, 229, 0.42);
 
+  /* ---- Semanticke tonove odvozeniny (StatCard/StatGrid/Progress…) — z vrstev --nm-* ---- */
+  --nm-tone-indigo: var(--nm-accent);
+  --nm-tone-indigo-soft: var(--nm-accent-soft);
+  --nm-tone-green: var(--nm-green);
+  --nm-tone-green-soft: rgba(124, 90, 199, 0.14);
+  --nm-tone-blue: var(--nm-blue);
+  --nm-tone-blue-soft: rgba(75, 110, 169, 0.16);
+  --nm-tone-orange: var(--nm-orange);
+  --nm-tone-orange-soft: rgba(182, 106, 60, 0.16);
+  --nm-tone-violet: var(--nm-violet);
+  --nm-tone-violet-soft: rgba(128, 90, 213, 0.16);
+  --nm-tone-red: var(--nm-red);
+  --nm-tone-red-soft: rgba(183, 83, 103, 0.16);
+
   /* ---- Glass / glow ---- */
   --nm-glass: rgba(244, 245, 247, 0.64);
   --nm-glass-border: rgba(255, 255, 255, 0.72);
@@ -193,6 +207,10 @@
   --nm-glow: 0 0 20px rgba(165, 180, 252, 0.2);
   --nm-glow-soft: 0 0 18px rgba(165, 180, 252, 0.16);
   --nm-green: #c4b5fd;
+  --nm-blue: #7c9ec7;
+  --nm-red: #e28b9c;
+  --nm-orange: #e89a6a;
+  --nm-violet: #c4b5fd;
   --nm-scrim: rgba(0, 0, 0, 0.6);
   --shadow-l1:
     inset 0 1px 0 rgba(255,255,255,0.08),

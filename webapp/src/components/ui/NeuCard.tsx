@@ -39,8 +39,8 @@ function NeuCardInner({
 
   const inner =
     variant === "raised-lg" ? (
-      <div className="rounded-[2rem] bg-[rgba(255,255,255,0.25)] p-1.5 ring-1 ring-[rgba(154,166,190,0.25)] dark:bg-[rgba(255,255,255,0.04)]">
-        <div className="rounded-[calc(2rem_-_0.375rem)] bg-[var(--nm-surface)]" style={{ boxShadow: "12px 12px 24px var(--nm-dark), -12px -12px 24px var(--nm-light)" }}>
+      <div className="rounded-[var(--r-lg)] bg-[color-mix(in_srgb,var(--nm-light)_30%,transparent)] p-1.5 ring-1 ring-[var(--nm-glass-border)]">
+        <div className="rounded-[calc(var(--r-md)_+_2px)] bg-[var(--nm-surface)]" style={{ boxShadow: "12px 12px 24px var(--nm-dark), -12px -12px 24px var(--nm-light)" }}>
           {children}
         </div>
       </div>

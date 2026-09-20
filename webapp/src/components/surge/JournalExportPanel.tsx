@@ -19,7 +19,7 @@ function JournalExportPanelInner() {
   };
   return (
     <NeuCard className="p-6 surge-print-area">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-teal-600">JOURNAL EXPORT</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">JOURNAL EXPORT</p>
       <h2 className="mt-1 text-xl font-extrabold">Podklady pro článek</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <NeuInput label="Název" value={title} onChange={(v) => setTitle(v)} />

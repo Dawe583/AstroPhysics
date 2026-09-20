@@ -38,7 +38,7 @@ function MonthlyGoalsInner() {
             <div key={g.id} className="nm-inset-sm rounded-xl p-3">
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => toggleGoal(g.id)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title="Splnit">
-                  {g.done && <Check size={14} className="text-teal-600" weight="bold" />}
+                  {g.done && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
                 </button>
                 <span className={`flex-1 text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
                 <span className="tnum text-xs text-[var(--nm-muted)]">{g.progress}/{g.target}</span>
@@ -66,7 +66,7 @@ function MonthlyGoalsInner() {
             return (
               <div key={h.id} className="nm-inset-sm flex items-center gap-2 rounded-xl p-3">
                 <button type="button" onClick={() => toggleHabitDay(h.id, today)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title="Check-in dnes">
-                  {checked && <Check size={14} className="text-teal-600" weight="bold" />}
+                  {checked && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
                 </button>
                 <span className="flex-1 text-sm font-medium">{h.title}</span>
                 <span className="tnum text-[11px] text-[var(--nm-muted)]">{weekCount}× celkem</span>

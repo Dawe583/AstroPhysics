@@ -46,12 +46,12 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
       {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => onTagFilter("")}
-            className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === "" ? "pressed text-teal-700" : ""}`}>
+            className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === "" ? "pressed text-[var(--nm-accent)]" : ""}`}>
             Vše
           </button>
           {allTags.map((t) => (
             <button key={t} type="button" onClick={() => onTagFilter(tagFilter === t ? "" : t)}
-              className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === t ? "pressed text-teal-700" : ""}`}>
+              className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === t ? "pressed text-[var(--nm-accent)]" : ""}`}>
               #{t}
             </button>
           ))}
