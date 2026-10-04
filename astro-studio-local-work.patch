@@ -1,0 +1,2614 @@
+diff --git a/swift/StringLab/Sources/Core/Components/Interactions.swift b/swift/StringLab/Sources/Core/Components/Interactions.swift
+index e148204..616663d 100644
+--- a/swift/StringLab/Sources/Core/Components/Interactions.swift
++++ b/swift/StringLab/Sources/Core/Components/Interactions.swift
+@@ -11,7 +11,7 @@ struct GlassButtonStyle: ButtonStyle {
+             .padding(.vertical, 9)
+             .background(
+                 Capsule().fill(prominent
+-                    ? AnyShapeStyle(LabPalette.accent(true).opacity(0.85))
++                    ? AnyShapeStyle(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.85))
+                     : AnyShapeStyle(.ultraThinMaterial))
+             )
+             .overlay(Capsule().strokeBorder(Color.white.opacity(prominent ? 0 : 0.28), lineWidth: 1))
+@@ -74,7 +74,7 @@ struct FavoriteButton: View {
+         } label: {
+             Image(systemName: favorites.isFavorite(id) ? "star.fill" : "star")
+                 .font(.system(size: 13, weight: .semibold))
+-                .foregroundStyle(favorites.isFavorite(id) ? LabPalette.warn(true) : Color.secondary)
++                .foregroundStyle(favorites.isFavorite(id) ? LabPalette.warn(ThemeStore.shared.effectiveDark) : Color.secondary)
+         }
+         .buttonStyle(.borderless)
+         .accessibilityLabel(favorites.isFavorite(id) ? "Remove favorite" : "Add favorite")
+diff --git a/swift/StringLab/Sources/Core/Components/Primitives.swift b/swift/StringLab/Sources/Core/Components/Primitives.swift
+index 0457790..8d03f02 100644
+--- a/swift/StringLab/Sources/Core/Components/Primitives.swift
++++ b/swift/StringLab/Sources/Core/Components/Primitives.swift
+@@ -53,10 +53,10 @@ struct StatTile: View {
+     private var toneColor: Color {
+         switch tone {
+         case .neutral: .primary
+-        case .accent: LabPalette.accent(true)
+-        case .ok: LabPalette.ok(true)
+-        case .warn: LabPalette.warn(true)
+-        case .hot: LabPalette.hot(true)
++        case .accent: LabPalette.accent(ThemeStore.shared.effectiveDark)
++        case .ok: LabPalette.ok(ThemeStore.shared.effectiveDark)
++        case .warn: LabPalette.warn(ThemeStore.shared.effectiveDark)
++        case .hot: LabPalette.hot(ThemeStore.shared.effectiveDark)
+         }
+     }
+ }
+@@ -83,9 +83,9 @@ struct VerdictChip: View {
+ 
+     private var color: Color {
+         switch verdict {
+-        case .ok: LabPalette.ok(true)
+-        case .warn: LabPalette.warn(true)
+-        case .hot: LabPalette.hot(true)
++        case .ok: LabPalette.ok(ThemeStore.shared.effectiveDark)
++        case .warn: LabPalette.warn(ThemeStore.shared.effectiveDark)
++        case .hot: LabPalette.hot(ThemeStore.shared.effectiveDark)
+         }
+     }
+ 
+diff --git a/swift/StringLab/Sources/Core/Models/FormulaModels.swift b/swift/StringLab/Sources/Core/Models/FormulaModels.swift
+index 00dbc32..e414a1d 100644
+--- a/swift/StringLab/Sources/Core/Models/FormulaModels.swift
++++ b/swift/StringLab/Sources/Core/Models/FormulaModels.swift
+@@ -17,8 +17,8 @@ enum FormulaStatus: String, Codable, CaseIterable {
+ 
+     var color: Color {
+         switch self {
+-        case .derived: LabPalette.ok(true)
+-        case .cross: LabPalette.accent(true)
++        case .derived: LabPalette.ok(ThemeStore.shared.effectiveDark)
++        case .cross: LabPalette.accent(ThemeStore.shared.effectiveDark)
+         case .numeric: Color(red: 0.55, green: 0.47, blue: 0.95)
+         case .quoted: Color(red: 0.65, green: 0.65, blue: 0.70)
+         }
+diff --git a/swift/StringLab/Sources/Core/Models/ModuleRegistry.swift b/swift/StringLab/Sources/Core/Models/ModuleRegistry.swift
+index 0fef45d..4dfafaa 100644
+--- a/swift/StringLab/Sources/Core/Models/ModuleRegistry.swift
++++ b/swift/StringLab/Sources/Core/Models/ModuleRegistry.swift
+@@ -40,6 +40,7 @@ struct LabModule: Identifiable, Hashable {
+         case unitConverter
+         case verification
+         case constellation
++        case scienceModule(id: String)
+     }
+ 
+     func hash(into hasher: inout Hasher) { hasher.combine(id) }
+@@ -80,7 +81,19 @@ enum ModuleRegistry {
+         LabModule(id: "verification", title: "Verification", subtitle: "All 264 checks, batteries 01–22", category: .utility, symbol: "checkmark.seal", destination: .verification)
+     ]
+ 
+-    static var all: [LabModule] { stringModules + astroModules + toolModules }
++    static let scienceModules: [LabModule] = [
++        LabModule(id: "periodic", title: "Periodic Table", subtitle: "118 elements with live data", category: .utility, symbol: "tablecells", destination: .scienceModule(id: "periodic")),
++        LabModule(id: "standard-model", title: "Standard Model", subtitle: "Fermions, bosons, couplings", category: .utility, symbol: "cube.transparent", destination: .scienceModule(id: "standard-model")),
++        LabModule(id: "universe-timeline", title: "Universe Timeline", subtitle: "Planck epoch to today, log-time", category: .utility, symbol: "hourglass", destination: .scienceModule(id: "universe-timeline")),
++        LabModule(id: "spectral", title: "Spectral Tools", subtitle: "Rydberg, blackbody, de Broglie", category: .utility, symbol: "rainbow", destination: .scienceModule(id: "spectral")),
++        LabModule(id: "photometry", title: "Photometry", subtitle: "Magnitudes, distance modulus, flux", category: .utility, symbol: "star.circle", destination: .scienceModule(id: "photometry")),
++        LabModule(id: "time-systems", title: "Time Systems", subtitle: "JD, sidereal time, coordinates", category: .utility, symbol: "clock.badge.checkmark", destination: .scienceModule(id: "time-systems")),
++        LabModule(id: "solar-system", title: "Solar System", subtitle: "Planet sheets and comparisons", category: .utility, symbol: "system.multicircle", destination: .scienceModule(id: "solar-system")),
++        LabModule(id: "special-functions", title: "Special Functions", subtitle: "Γ, ζ, Bessel explorers", category: .utility, symbol: "curlybraces", destination: .scienceModule(id: "special-functions")),
++        LabModule(id: "references", title: "References", subtitle: "Curated bibliography, check map", category: .utility, symbol: "books.vertical", destination: .scienceModule(id: "references"))
++    ]
++
++    static var all: [LabModule] { stringModules + astroModules + toolModules + scienceModules }
+ 
+     static func module(id: String) -> LabModule? {
+         all.first { $0.id == id }
+diff --git a/swift/StringLab/Sources/Core/Services/Assistant/AssistantEngine.swift b/swift/StringLab/Sources/Core/Services/Assistant/AssistantEngine.swift
+index b7ec4e1..8009c33 100644
+--- a/swift/StringLab/Sources/Core/Services/Assistant/AssistantEngine.swift
++++ b/swift/StringLab/Sources/Core/Services/Assistant/AssistantEngine.swift
+@@ -162,6 +162,11 @@ final class AssistantEngine {
+     You are the research assistant inside String Lab, a scientifically rigorous physics app about string theory and astrophysics whose results are backed by 264 machine-verified checks. Answer precisely like a careful physicist: cite standard formulas as $$…$$ LaTeX blocks, sketch derivations rather than hand-wave, state uncertainty honestly, never invent check or file names. You may reference that every number shown in this lab was verified by its automated check suite.
+     """
+ 
++    static let toolsInstructions = """
++    You have tools. For ANY numeric physics question call the compute tool instead of mental arithmetic; quote tool results verbatim with units; cite provenance check numbers when provided.
++    Use the constants tool for CODATA constant lookups by name or symbol, and the news_feed tool when asked about recent discoveries or current physics headlines.
++    """
++
+     private static let appleFallbackNote = """
+     Apple Intelligence did not return an answer on this device. Connect any OpenAI-compatible endpoint in Settings for full AI chat, or rephrase the question to use the offline knowledge base below.
+     """
+@@ -250,7 +255,11 @@ final class AssistantEngine {
+             messages.append(ChatMessage(role: .assistant, text: ""))
+             let idx = messages.count - 1
+             do {
+-                let session = LanguageModelSession(model: .default, instructions: Self.systemPrompt)
++                let session = LanguageModelSession(
++                    model: .default,
++                    tools: [ComputeTool(), ConstantsTool(), FeedTool()],
++                    instructions: Self.systemPrompt + "\n\n" + Self.toolsInstructions
++                )
+                 let stream = session.streamResponse(to: question)
+                 for try await snapshot in stream {
+                     try Task.checkCancellation()
+diff --git a/swift/StringLab/Sources/Core/Services/NewsFeed/NewsStore.swift b/swift/StringLab/Sources/Core/Services/NewsFeed/NewsStore.swift
+index 6df6ccd..559b997 100644
+--- a/swift/StringLab/Sources/Core/Services/NewsFeed/NewsStore.swift
++++ b/swift/StringLab/Sources/Core/Services/NewsFeed/NewsStore.swift
+@@ -21,6 +21,13 @@ final class NewsStore {
+ 
+     var state = State()
+     static let breakthroughKeywords = ["breakthrough", "first time", "first-ever", "discovery", "new evidence", "unexpected", "anomaly", "confirms", "detects", "reveals", "milestone"]
++    static let shared = NewsStore()
++
++    var bookmarks: [FeedItem] = [] {
++        didSet { saveBookmarks() }
++    }
++
++    private static let bookmarksKey = "news_bookmarks"
+ 
+     private var cacheURL: URL? {
+         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+@@ -29,6 +36,7 @@ final class NewsStore {
+ 
+     init() {
+         loadCache()
++        loadBookmarks()
+     }
+ 
+     var breakthroughs: [FeedItem] {
+@@ -40,12 +48,38 @@ final class NewsStore {
+         return breakthroughKeywords.contains { t.contains($0) }
+     }
+ 
++    func isBookmarked(_ item: FeedItem) -> Bool {
++        bookmarks.contains { $0.link == item.link || $0.id == item.id }
++    }
++
++    func toggleBookmark(_ item: FeedItem) {
++        if let index = bookmarks.firstIndex(where: { $0.link == item.link || $0.id == item.id }) {
++            bookmarks.remove(at: index)
++        } else {
++            bookmarks.insert(item, at: 0)
++        }
++        Haptics.tap()
++    }
++
++    private func saveBookmarks() {
++        let payload = bookmarks.map(CachedItem.init)
++        if let data = try? JSONEncoder().encode(payload) {
++            UserDefaults.standard.set(data, forKey: Self.bookmarksKey)
++        }
++    }
++
++    private func loadBookmarks() {
++        guard let data = UserDefaults.standard.data(forKey: Self.bookmarksKey),
++              let payload = try? JSONDecoder().decode([CachedItem].self, from: data) else { return }
++        bookmarks = payload.compactMap(\.asFeedItem)
++    }
++
+     @MainActor
+     func refresh() async {
+         state.isLoading = true
+         state.failedSources = []
+         await withTaskGroup(of: (FeedSource, [FeedItem]?).self) { group in
+-            for src in FeedCatalog.all {
++            for src in FeedCatalog.all where SourcePreferences.shared.isEnabled(src.id) {
+                 group.addTask { (src, await Self.fetch(source: src)) }
+             }
+             var collected: [FeedItem] = []
+diff --git a/swift/StringLab/Sources/Core/Theme/ThemeStore.swift b/swift/StringLab/Sources/Core/Theme/ThemeStore.swift
+index 9620f71..3e697a8 100644
+--- a/swift/StringLab/Sources/Core/Theme/ThemeStore.swift
++++ b/swift/StringLab/Sources/Core/Theme/ThemeStore.swift
+@@ -40,6 +40,24 @@ final class ThemeStore {
+         }
+     }
+ 
++    var systemDark = false
++
++    var effectiveDark: Bool {
++        switch mode {
++        case .system: systemDark
++        case .light: false
++        case .dark: true
++        }
++    }
++
++    var resolvedColorScheme: ColorScheme? {
++        switch mode {
++        case .system: nil
++        case .light: .light
++        case .dark: .dark
++        }
++    }
++
+     private init() {
+         if let raw = UserDefaults.standard.string(forKey: Self.key),
+            let m = AppearanceMode(rawValue: raw) {
+@@ -48,17 +66,16 @@ final class ThemeStore {
+             mode = .dark
+         }
+     }
++}
+ 
+-#if canImport(UIKit)
+-    func apply(to window: UIWindow?) {
+-        guard let window else { return }
+-        switch mode {
+-        case .system: window.overrideUserInterfaceStyle = .unspecified
+-        case .light: window.overrideUserInterfaceStyle = .light
+-        case .dark: window.overrideUserInterfaceStyle = .dark
+-        }
++struct SchemeWatcher: ViewModifier {
++    @Environment(\.colorScheme) private var scheme
++
++    func body(content: Content) -> some View {
++        content
++            .onAppear { ThemeStore.shared.systemDark = scheme == .dark }
++            .onChange(of: scheme) { _, new in ThemeStore.shared.systemDark = new == .dark }
+     }
+-#endif
+ }
+ 
+ enum LabPalette {
+diff --git a/swift/StringLab/Sources/Features/Assistant/AssistantView.swift b/swift/StringLab/Sources/Features/Assistant/AssistantView.swift
+index 2529bba..86b778f 100644
+--- a/swift/StringLab/Sources/Features/Assistant/AssistantView.swift
++++ b/swift/StringLab/Sources/Features/Assistant/AssistantView.swift
+@@ -70,6 +70,11 @@ struct AssistantView: View {
+             .sheet(isPresented: $showChainInfo) {
+                 ChainInfoSheet(mode: currentMode)
+             }
++            .onReceive(NotificationCenter.default.publisher(for: .clearAssistant)) { _ in
++                pendingSend?.cancel()
++                engine.clearHistory()
++                input = ""
++            }
+         }
+     }
+ 
+@@ -79,7 +84,7 @@ struct AssistantView: View {
+ 
+     private var modeLabel: String {
+         switch currentMode {
+-        case .appleIntelligence: "Apple Intelligence · on-device"
++        case .appleIntelligence: "Apple Intelligence · tools: 3"
+         case .remote: "Custom endpoint"
+         case .local: "Local knowledge base"
+         }
+@@ -137,6 +142,9 @@ struct AssistantView: View {
+     private func messageBlock(_ msg: ChatMessage) -> some View {
+         VStack(alignment: .leading, spacing: 6) {
+             MessageBubble(message: msg)
++            if msg.role == .assistant, isComputedLive(msg.text) {
++                computedLiveBadge
++            }
+             if msg.role == .assistant, !engine.isStreaming {
+                 let ups = engine.followUps(for: msg.id)
+                 if !ups.isEmpty {
+@@ -162,6 +170,22 @@ struct AssistantView: View {
+         }
+     }
+ 
++    private var computedLiveBadge: some View {
++        HStack(spacing: 4) {
++            Image(systemName: "checkmark.seal.fill")
++            Text("computed live ✓")
++        }
++        .font(LabFont.mono(9.5))
++        .foregroundStyle(LabPalette.ok(ThemeStore.shared.effectiveDark).opacity(0.9))
++        .padding(.horizontal, 8)
++        .padding(.vertical, 3)
++        .background(Capsule().fill(LabPalette.ok(ThemeStore.shared.effectiveDark).opacity(0.12)))
++    }
++
++    private func isComputedLive(_ text: String) -> Bool {
++        text.contains("provenance") || text.contains("checks/check")
++    }
++
+     private var emptyChat: some View {
+         VStack(alignment: .leading, spacing: LabSpacing.m) {
+             VStack(alignment: .leading, spacing: 6) {
+@@ -238,7 +262,7 @@ struct AssistantView: View {
+                         .font(.system(size: 15))
+                         .foregroundStyle(.white)
+                         .padding(11)
+-                        .background(Circle().fill(input.trimmingCharacters(in: .whitespaces).isEmpty ? Color.gray.opacity(0.5) : LabPalette.accent(true)))
++                        .background(Circle().fill(input.trimmingCharacters(in: .whitespaces).isEmpty ? Color.gray.opacity(0.5) : LabPalette.accent(ThemeStore.shared.effectiveDark)))
+                 }
+                 .disabled(input.trimmingCharacters(in: .whitespaces).isEmpty)
+                 .buttonStyle(.borderless)
+@@ -419,7 +443,7 @@ struct ChainInfoSheet: View {
+                             Text("\(index + 1)")
+                                 .font(LabFont.mono(12, weight: .semibold))
+                                 .frame(width: 24, height: 24)
+-                                .background(Circle().fill(index == activeIndex ? LabPalette.accent(true).opacity(0.35) : Color.gray.opacity(0.18)))
++                                .background(Circle().fill(index == activeIndex ? LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.35) : Color.gray.opacity(0.18)))
+                             VStack(alignment: .leading, spacing: 2) {
+                                 Text(tier.0)
+                                     .font(LabFont.ui(14, weight: .semibold))
+diff --git a/swift/StringLab/Sources/Features/AstroLab/AstroCharts.swift b/swift/StringLab/Sources/Features/AstroLab/AstroCharts.swift
+index 15a417b..5f9c114 100644
+--- a/swift/StringLab/Sources/Features/AstroLab/AstroCharts.swift
++++ b/swift/StringLab/Sources/Features/AstroLab/AstroCharts.swift
+@@ -27,7 +27,7 @@ enum AstroCharts {
+                         HStack(spacing: 10) {
+                             ForEach(markers.indices, id: \.self) { i in
+                                 HStack(spacing: 3) {
+-                                    Circle().fill(LabPalette.accent(true)).frame(width: 5, height: 5)
++                                    Circle().fill(LabPalette.accent(ThemeStore.shared.effectiveDark)).frame(width: 5, height: 5)
+                                     Text(markers[i].1)
+                                         .font(LabFont.mono(9.5))
+                                         .foregroundStyle(.secondary)
+@@ -70,7 +70,7 @@ enum AstroCharts {
+             }
+             ForEach(visibleMarkers.indices, id: \.self) { i in
+                 RuleMark(x: .value("Marker", visibleMarkers[i].0))
+-                    .foregroundStyle(LabPalette.accent(true).opacity(0.5))
++                    .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.5))
+                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+             }
+         }
+diff --git a/swift/StringLab/Sources/Features/AstroLab/AstroModules.swift b/swift/StringLab/Sources/Features/AstroLab/AstroModules.swift
+index 40a3318..5213c65 100644
+--- a/swift/StringLab/Sources/Features/AstroLab/AstroModules.swift
++++ b/swift/StringLab/Sources/Features/AstroLab/AstroModules.swift
+@@ -6,9 +6,9 @@ private typealias LineChart = AstroCharts.LineChartView
+ private typealias ParamSlider = AstroCharts.ParamSlider
+ private typealias Panel = AstroCharts.ControlsPanel
+ 
+-private let astroAccent = LabPalette.accent(true)
+-private let astroHot = LabPalette.hot(true)
+-private let astroOk = LabPalette.ok(true)
++private let astroAccent = LabPalette.accent(ThemeStore.shared.effectiveDark)
++private let astroHot = LabPalette.hot(ThemeStore.shared.effectiveDark)
++private let astroOk = LabPalette.ok(ThemeStore.shared.effectiveDark)
+ private let astroViolet = Color(red: 0.65, green: 0.6, blue: 1.0)
+ 
+ private struct HeroGrid: View {
+@@ -52,7 +52,7 @@ private struct FootnoteCard: View {
+         GlassCard(cornerRadius: 14) {
+             HStack(alignment: .top, spacing: 8) {
+                 Image(systemName: "checkmark.shield")
+-                    .foregroundStyle(LabPalette.warn(true))
++                    .foregroundStyle(LabPalette.warn(ThemeStore.shared.effectiveDark))
+                 Text("Live computation only — scalings are asserted analytically, coefficients quoted from CODATA. Not machine-verified in this app.")
+                     .font(.caption)
+                     .foregroundStyle(.secondary)
+diff --git a/swift/StringLab/Sources/Features/AstroLab/AstroWorkbenchView.swift b/swift/StringLab/Sources/Features/AstroLab/AstroWorkbenchView.swift
+index 9e7a77a..9d70cad 100644
+--- a/swift/StringLab/Sources/Features/AstroLab/AstroWorkbenchView.swift
++++ b/swift/StringLab/Sources/Features/AstroLab/AstroWorkbenchView.swift
+@@ -6,8 +6,8 @@ private typealias LineChart = AstroCharts.LineChartView
+ private typealias ParamSlider = AstroCharts.ParamSlider
+ private typealias Panel = AstroCharts.ControlsPanel
+ 
+-private let accentC = LabPalette.accent(true)
+-private let hotC = LabPalette.hot(true)
++private let accentC = LabPalette.accent(ThemeStore.shared.effectiveDark)
++private let hotC = LabPalette.hot(ThemeStore.shared.effectiveDark)
+ private let violetC = Color(red: 0.65, green: 0.6, blue: 1.0)
+ 
+ private func simpson(_ f: (Double) -> Double, _ a: Double, _ b: Double, _ n: Int) -> Double {
+@@ -367,7 +367,7 @@ private struct OrbitCalculator: View {
+             Chart {
+                 BarMark(x: .value("burn", "burn 1"), y: .value("Δv", abs(h.dv1))).foregroundStyle(accentC)
+                 BarMark(x: .value("burn", "burn 2"), y: .value("Δv", abs(h.dv2))).foregroundStyle(violetC)
+-                BarMark(x: .value("burn", "total"), y: .value("Δv", h.total)).foregroundStyle(LabPalette.ok(true))
++                BarMark(x: .value("burn", "total"), y: .value("Δv", h.total)).foregroundStyle(LabPalette.ok(ThemeStore.shared.effectiveDark))
+             }
+             .chartLegend(.hidden)
+             .frame(height: 140)
+diff --git a/swift/StringLab/Sources/Features/AstroLab/SimulationStudioView.swift b/swift/StringLab/Sources/Features/AstroLab/SimulationStudioView.swift
+index b0f61d7..1bf35df 100644
+--- a/swift/StringLab/Sources/Features/AstroLab/SimulationStudioView.swift
++++ b/swift/StringLab/Sources/Features/AstroLab/SimulationStudioView.swift
+@@ -123,8 +123,8 @@ struct SimulationStudioView: View {
+                     .tracking(1)
+                     .padding(.horizontal, 7)
+                     .padding(.vertical, 3)
+-                    .background(RoundedRectangle(cornerRadius: 5).fill((row.ok ? LabPalette.ok(true) : LabPalette.hot(true)).opacity(0.16)))
+-                    .foregroundStyle(row.ok ? LabPalette.ok(true) : LabPalette.hot(true))
++                    .background(RoundedRectangle(cornerRadius: 5).fill((row.ok ? LabPalette.ok(ThemeStore.shared.effectiveDark) : LabPalette.hot(ThemeStore.shared.effectiveDark)).opacity(0.16)))
++                    .foregroundStyle(row.ok ? LabPalette.ok(ThemeStore.shared.effectiveDark) : LabPalette.hot(ThemeStore.shared.effectiveDark))
+             }
+             HStack(alignment: .top, spacing: 10) {
+                 Text("expect: \(row.expect)").font(LabFont.mono(11)).foregroundStyle(.secondary)
+diff --git a/swift/StringLab/Sources/Features/Discoveries/DiscoveriesView.swift b/swift/StringLab/Sources/Features/Discoveries/DiscoveriesView.swift
+index 59b7311..d99031c 100644
+--- a/swift/StringLab/Sources/Features/Discoveries/DiscoveriesView.swift
++++ b/swift/StringLab/Sources/Features/Discoveries/DiscoveriesView.swift
+@@ -1,10 +1,48 @@
+ import SwiftUI
+ 
+ struct DiscoveriesView: View {
+-    @State private var news = NewsStore()
++    private enum DiscoveriesTab: Hashable {
++        case feed
++        case saved
++    }
++
++    @State private var news = NewsStore.shared
++    @State private var prefs = SourcePreferences.shared
++    @State private var tab: DiscoveriesTab = .feed
++    @State private var selectedSources: Set<String>?
++    @State private var onlyBreakthroughs = false
++    @State private var showSourceManager = false
++
++    private var accent: Color { LabPalette.accent(ThemeStore.shared.effectiveDark) }
+ 
+     private var shown: [FeedItem] {
+-        news.state.items.filter { news.state.matches($0) }
++        news.state.items.filter(passesFeedFilters)
++    }
++
++    private var savedShown: [FeedItem] {
++        news.bookmarks.filter { item in
++            guard news.state.matches(item) else { return false }
++            return !onlyBreakthroughs || NewsStore.isBreakthrough(item)
++        }
++    }
++
++    private func passesFeedFilters(_ item: FeedItem) -> Bool {
++        guard news.state.matches(item) else { return false }
++        guard prefs.isEnabled(item.sourceID) else { return false }
++        if onlyBreakthroughs && !NewsStore.isBreakthrough(item) { return false }
++        if let sel = selectedSources, !sel.contains(item.sourceID) { return false }
++        return true
++    }
++
++    private var enabledSourceCount: Int {
++        FeedCatalog.all.filter { prefs.isEnabled($0.id) }.count
++    }
++
++    private var allEnabledSourcesFailed: Bool {
++        !news.state.isLoading
++            && news.state.items.isEmpty
++            && enabledSourceCount > 0
++            && news.state.failedSources.count >= enabledSourceCount
+     }
+ 
+     var body: some View {
+@@ -12,10 +50,9 @@ struct DiscoveriesView: View {
+             ZStack {
+                 DeepSpaceBackground()
+                 Group {
+-                    if shown.isEmpty && !news.state.isLoading {
+-                        emptyState
+-                    } else {
+-                        feed
++                    switch tab {
++                    case .feed: feedView
++                    case .saved: savedView
+                     }
+                 }
+             }
+@@ -23,117 +60,395 @@ struct DiscoveriesView: View {
+             #if os(iOS)
+             .toolbarBackground(.hidden, for: .navigationBar)
+             #endif
++            .navigationDestination(for: FeedItem.self) { item in
++                ArticleReader(item: item, store: news)
++            }
++            .toolbar {
++                ToolbarItem(placement: .primaryAction) {
++                    Button {
++                        tab = tab == .feed ? .saved : .feed
++                    } label: {
++                        Image(systemName: tab == .feed ? "book.star" : "newspaper")
++                    }
++                    .buttonStyle(.borderless)
++                    .accessibilityLabel(tab == .feed ? "Show saved articles" : "Show feed")
++                }
++                ToolbarItem(placement: .primaryAction) {
++                    Menu {
++                        Button {
++                            showSourceManager = true
++                        } label: {
++                            Label("Manage sources", systemImage: "slider.horizontal.3")
++                        }
++                        Button {
++                            prefs.enableAll()
++                        } label: {
++                            Label("Enable all sources", systemImage: "checkmark.circle")
++                        }
++                    } label: {
++                        Image(systemName: "ellipsis.circle")
++                    }
++                }
++            }
++            .sheet(isPresented: $showSourceManager) {
++                SourceManagerSheet()
++            }
++            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("refreshDiscoveries"))) { _ in
++                guard !news.state.isLoading else { return }
++                Task { await news.refresh() }
++            }
++            .task {
++                if news.state.lastUpdated == nil && enabledSourceCount > 0 {
++                    await news.refresh()
++                }
++            }
+         }
+     }
+ 
+-    private var feed: some View {
++    private var feedView: some View {
+         ScrollView {
+             LazyVStack(alignment: .leading, spacing: LabSpacing.m) {
+-                if let updated = news.state.lastUpdated {
++                sectionPicker
++                chipsBar
++                statusHeader
++                if allEnabledSourcesFailed {
++                    ErrorStateView(
++                        title: "All sources unreachable",
++                        detail: "None of your \(enabledSourceCount) enabled sources could be reached.",
++                        retry: { Task { await news.refresh() } }
++                    )
++                    .glassSurface(in: RoundedRectangle(cornerRadius: 18))
++                } else if shown.isEmpty && news.state.isLoading {
++                    ForEach(0..<4, id: \.self) { _ in
++                        LoadingCard(lines: 3)
++                    }
++                } else if shown.isEmpty {
++                    EmptyStateView(
++                        icon: "sparkle.magnifyingglass",
++                        title: news.state.query.isEmpty ? "No cached items yet" : "No matches",
++                        message: news.state.query.isEmpty
++                            ? "Pull down to scan arXiv, Phys.org, NASA, Quanta and more."
++                            : "Try a different search.",
++                        actionTitle: "Refresh now",
++                        action: { Task { await news.refresh() } }
++                    )
++                } else {
++                    ForEach(shown) { item in
++                        NewsRow(item: item, openInReader: true, store: news)
++                    }
++                    if news.state.isLoading {
++                        HStack(spacing: 8) {
++                            ProgressView().controlSize(.small)
++                            Text("Fetching more discoveries…")
++                                .font(LabFont.mono(11.5))
++                                .foregroundStyle(.secondary)
++                        }
++                    }
++                }
++            }
++            .padding(.horizontal, LabSpacing.m)
++            .padding(.bottom, LabSpacing.xl)
++        }
++        .refreshable { await news.refresh() }
++        .searchable(text: $news.state.query, prompt: "Search breakthroughs…")
++    }
++
++    private var savedView: some View {
++        ScrollView {
++            LazyVStack(alignment: .leading, spacing: LabSpacing.m) {
++                sectionPicker
++                if savedShown.isEmpty {
++                    EmptyStateView(
++                        icon: "star.slash",
++                        title: "No saved articles",
++                        message: "Tap the star on any story to keep it here. Saved items stay readable offline."
++                    )
++                } else {
+                     HStack(spacing: 8) {
+-                        Circle().fill(LabPalette.ok(true)).frame(width: 7, height: 7)
+-                        Text("\(shown.count) items · sources refreshed \(updated.formatted(.relative(presentation: .named))))")
++                        Image(systemName: "book.star")
++                            .font(.system(size: 12, weight: .semibold))
++                            .foregroundStyle(accent)
++                        Text("\(savedShown.count) saved · available offline")
+                             .font(LabFont.mono(11.5))
+                             .foregroundStyle(.secondary)
+                         Spacer()
+-                        if news.state.isLoading { ProgressView().controlSize(.small) }
+                     }
+                     .padding(.top, 2)
++                    ForEach(savedShown) { item in
++                        NewsRow(item: item, openInReader: true, store: news)
++                    }
+                 }
++            }
++            .padding(.horizontal, LabSpacing.m)
++            .padding(.bottom, LabSpacing.xl)
++        }
++        .searchable(text: $news.state.query, prompt: "Search saved articles…")
++    }
++
++    private var sectionPicker: some View {
++        Picker("Section", selection: $tab) {
++            Text("Feed").tag(DiscoveriesTab.feed)
++            Text("Saved").tag(DiscoveriesTab.saved)
++        }
++        .pickerStyle(.segmented)
++        .labelsHidden()
++        .frame(maxWidth: 220)
++        .frame(maxWidth: .infinity, alignment: .center)
++        .padding(.top, 2)
++    }
+ 
+-                if let failed = failedLine {
+-                    Label(failed, systemImage: "wifi.exclamationmark")
+-                        .font(.caption)
+-                        .foregroundStyle(.tertiary)
++    private var chipsBar: some View {
++        ScrollView(.horizontal, showsIndicators: false) {
++            HStack(spacing: LabSpacing.xs) {
++                filterChip(label: "All", icon: "tray.full", active: selectedSources == nil) {
++                    selectedSources = nil
+                 }
++                ForEach(SourceChip.catalog.filter { chip in
++                    chip.ids.contains { prefs.isEnabled($0) }
++                }) { chip in
++                    filterChip(label: chip.label, icon: nil, active: chipIsActive(chip)) {
++                        toggleSourceChip(chip)
++                    }
++                }
++                dividerDot
++                ForEach(FeedSource.Category.allCases, id: \.self) { cat in
++                    filterChip(label: cat.rawValue, icon: cat.icon, active: news.state.category == cat) {
++                        news.state.category = news.state.category == cat ? nil : cat
++                    }
++                }
++                dividerDot
++                filterChip(label: "Breakthroughs", icon: "flame.fill", active: onlyBreakthroughs) {
++                    onlyBreakthroughs.toggle()
++                }
++            }
++            .padding(.vertical, 2)
++        }
++    }
++
++    private var dividerDot: some View {
++        Circle()
++            .fill(Color.primary.opacity(0.25))
++            .frame(width: 4, height: 4)
++            .padding(.horizontal, 5)
++    }
++
++    private func chipIsActive(_ chip: SourceChip) -> Bool {
++        guard let sel = selectedSources else { return false }
++        return chip.ids.allSatisfy { sel.contains($0) }
++    }
+ 
+-                ForEach(shown) { item in
+-                    NewsRow(item: item)
++    private func toggleSourceChip(_ chip: SourceChip) {
++        var sel = selectedSources ?? []
++        if chip.ids.allSatisfy({ sel.contains($0) }) {
++            for id in chip.ids { sel.remove(id) }
++        } else {
++            for id in chip.ids { sel.insert(id) }
++        }
++        selectedSources = sel.isEmpty ? nil : sel
++    }
++
++    private func filterChip(label: String, icon: String?, active: Bool, action: @escaping () -> Void) -> some View {
++        Button(action: action) {
++            HStack(spacing: 5) {
++                if let icon {
++                    Image(systemName: icon)
++                        .font(.system(size: 10, weight: .semibold))
+                 }
++                Text(label)
++                    .font(LabFont.mono(11.5, weight: .semibold))
++                    .tracking(0.3)
++            }
++            .padding(.horizontal, 12)
++            .padding(.vertical, 7)
++            .background(Capsule().fill(active ? accent.opacity(0.20) : Color.primary.opacity(0.05)))
++            .overlay(Capsule().strokeBorder(active ? accent.opacity(0.55) : Color.primary.opacity(0.12), lineWidth: 1))
++            .foregroundStyle(active ? accent : Color.primary.opacity(0.65))
++        }
++        .buttonStyle(.borderless)
++    }
+ 
+-                if news.state.isLoading && shown.isEmpty {
+-                    ForEach(0..<4, id: \.self) { _ in
+-                        RoundedRectangle(cornerRadius: 16)
+-                            .fill(.ultraThinMaterial)
+-                            .frame(height: 96)
+-                            .redacted(reason: .placeholder)
+-                    }
++    private var statusHeader: some View {
++        VStack(alignment: .leading, spacing: LabSpacing.xs) {
++            if let updated = news.state.lastUpdated {
++                HStack(spacing: 8) {
++                    Circle().fill(LabPalette.ok(ThemeStore.shared.effectiveDark)).frame(width: 7, height: 7)
++                    Text("\(shown.count) items · sources refreshed \(updated.formatted(.relative(presentation: .named)))")
++                        .font(LabFont.mono(11.5))
++                        .foregroundStyle(.secondary)
++                    Spacer()
++                    if news.state.isLoading { ProgressView().controlSize(.small) }
+                 }
+             }
+-            .padding(.horizontal, LabSpacing.m)
+-            .padding(.bottom, LabSpacing.xl)
++            if let failed = failedLine {
++                Label(failed, systemImage: "wifi.exclamationmark")
++                    .font(.caption)
++                    .foregroundStyle(.tertiary)
++            }
+         }
+-        .refreshable { await news.refresh() }
+-        .searchable(text: $news.state.query, prompt: "Search breakthroughs…")
+     }
+ 
+     private var failedLine: String? {
+         guard !news.state.failedSources.isEmpty else { return nil }
+         return "Unreachable: \(news.state.failedSources.prefix(3).joined(separator: ", "))"
+     }
++}
++
++struct SourceChip: Identifiable {
++    let label: String
++    let ids: [String]
++    var id: String { label }
++
++    static let catalog: [SourceChip] = [
++        SourceChip(label: "arXiv", ids: ["arxiv-hepth", "arxiv-astro"]),
++        SourceChip(label: "Quanta", ids: ["quanta"]),
++        SourceChip(label: "Phys", ids: ["phys-physics", "phys-space"]),
++        SourceChip(label: "NASA", ids: ["nasa"]),
++        SourceChip(label: "Nature", ids: ["nature"]),
++        SourceChip(label: "Science", ids: ["science"]),
++        SourceChip(label: "SD-BH", ids: ["sd-bh"]),
++        SourceChip(label: "SD-Cosmo", ids: ["sd-cosmo"]),
++        SourceChip(label: "SD-Q", ids: ["sd-quantum"]),
++        SourceChip(label: "NewSci", ids: ["newscientist"]),
++        SourceChip(label: "Space", ids: ["spacecom"])
++    ]
++}
++
++struct SourceManagerSheet: View {
++    @State private var prefs = SourcePreferences.shared
++    @Environment(\.dismiss) private var dismiss
+ 
+-    private var emptyState: some View {
+-        VStack(spacing: 14) {
+-            Image(systemName: "sparkle.magnifyingglass")
+-                .font(.system(size: 40))
+-                .foregroundStyle(.tertiary)
+-            Text(news.state.query.isEmpty ? "No cached items yet" : "No matches")
+-                .font(.headline)
+-            Text(news.state.query.isEmpty
+-                 ? "Pull down to scan arXiv, Phys.org, NASA, Quanta and more."
+-                 : "Try a different search.")
+-                .font(.callout)
+-                .foregroundStyle(.secondary)
+-            Button("Refresh now") { Task { await news.refresh() } }
+-                .buttonStyle(.borderedProminent)
++    private var accent: Color { LabPalette.accent(ThemeStore.shared.effectiveDark) }
++
++    var body: some View {
++        NavigationStack {
++            List {
++                Section {
++                    ForEach(FeedCatalog.all) { src in
++                        sourceRow(src)
++                    }
++                } footer: {
++                    Text("Disabled sources are skipped on refresh. Bookmarks stay available either way.")
++                }
++            }
++            .navigationTitle("Sources")
++            #if os(iOS)
++            .navigationBarTitleDisplayMode(.inline)
++            #endif
++            .toolbar {
++                ToolbarItem(placement: .confirmationAction) {
++                    Button("Done") { dismiss() }
++                }
++            }
++            .safeAreaInset(edge: .bottom) {
++                Button {
++                    prefs.enableAll()
++                } label: {
++                    Label("Enable all \(FeedCatalog.all.count) sources", systemImage: "checkmark.circle")
++                }
++                .buttonStyle(.glassLabProminent)
++                .padding(.bottom, LabSpacing.m)
++            }
+         }
+-        .padding(LabSpacing.l)
++        .presentationDetents([.medium, .large])
++    }
++
++    private func sourceRow(_ src: FeedSource) -> some View {
++        HStack(spacing: 12) {
++            Image(systemName: src.category.icon)
++                .font(.system(size: 14, weight: .semibold))
++                .foregroundStyle(prefs.isEnabled(src.id) ? accent : Color.secondary)
++                .frame(width: 24)
++            VStack(alignment: .leading, spacing: 2) {
++                Text(src.name)
++                    .font(.callout.weight(.semibold))
++                    .foregroundStyle(.primary)
++                Text(src.url.host() ?? src.id)
++                    .font(.caption)
++                    .foregroundStyle(.secondary)
++            }
++            Spacer()
++            Toggle("", isOn: toggleBinding(for: src.id))
++                .labelsHidden()
++        }
++    }
++
++    private func toggleBinding(for id: String) -> Binding<Bool> {
++        Binding(
++            get: { prefs.isEnabled(id) },
++            set: { _ in prefs.toggle(id) }
++        )
+     }
+ }
+ 
+ struct NewsRow: View {
+     let item: FeedItem
+     var compact = false
++    var openInReader = false
++    var store: NewsStore = NewsStore.shared
+ 
+     var body: some View {
+-        Link(destination: item.link) {
+-            VStack(alignment: .leading, spacing: 6) {
+-                HStack(spacing: 6) {
+-                    Label(item.sourceName, systemImage: item.category.icon)
+-                        .font(LabFont.mono(10.5, weight: .semibold))
+-                        .tracking(0.4)
+-                        .foregroundStyle(LabPalette.accent(true))
+-                    if NewsStore.isBreakthrough(item) {
+-                        Text("BREAKTHROUGH?")
+-                            .font(LabFont.mono(9, weight: .bold))
+-                            .tracking(1)
+-                            .padding(.horizontal, 6)
+-                            .padding(.vertical, 2)
+-                            .background(RoundedRectangle(cornerRadius: 4).fill(LabPalette.hot(true).opacity(0.18)))
+-                            .foregroundStyle(LabPalette.hot(true))
+-                    }
+-                    Spacer()
+-                    Text(item.published, format: .relative(presentation: .named))
+-                        .font(.caption2)
+-                        .foregroundStyle(.tertiary)
+-                }
+-                Text(item.title)
+-                    .font(compact ? .subheadline.weight(.semibold) : .headline)
+-                    .multilineTextAlignment(.leading)
+-                    .lineLimit(compact ? 2 : 3)
+-                if !compact {
+-                    if !item.summary.isEmpty {
+-                        Text(item.summary)
+-                            .font(.footnote)
+-                            .foregroundStyle(.secondary)
+-                            .lineLimit(3)
+-                            .multilineTextAlignment(.leading)
+-                    }
++        Group {
++            if openInReader {
++                NavigationLink(value: item) { rowContent }
++            } else {
++                Link(destination: item.link) { rowContent }
++            }
++        }
++        .buttonStyle(.borderless)
++        .overlay(alignment: .topTrailing) { bookmarkBadge }
++    }
++
++    private var rowContent: some View {
++        VStack(alignment: .leading, spacing: 6) {
++            HStack(spacing: 6) {
++                Label(item.sourceName, systemImage: item.category.icon)
++                    .font(LabFont.mono(10.5, weight: .semibold))
++                    .tracking(0.4)
++                    .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
++                if NewsStore.isBreakthrough(item) {
++                    Text("BREAKTHROUGH?")
++                        .font(LabFont.mono(9, weight: .bold))
++                        .tracking(1)
++                        .padding(.horizontal, 6)
++                        .padding(.vertical, 2)
++                        .background(RoundedRectangle(cornerRadius: 4).fill(LabPalette.hot(ThemeStore.shared.effectiveDark).opacity(0.18)))
++                        .foregroundStyle(LabPalette.hot(ThemeStore.shared.effectiveDark))
++                }
++                Spacer()
++                Text(item.published, format: .relative(presentation: .named))
++                    .font(.caption2)
++                    .foregroundStyle(.tertiary)
++            }
++            Text(item.title)
++                .font(compact ? .subheadline.weight(.semibold) : .headline)
++                .multilineTextAlignment(.leading)
++                .lineLimit(compact ? 2 : 3)
++            if !compact {
++                if !item.summary.isEmpty {
++                    Text(item.summary)
++                        .font(.footnote)
++                        .foregroundStyle(.secondary)
++                        .lineLimit(3)
++                        .multilineTextAlignment(.leading)
+                 }
+             }
+-            .padding(compact ? LabSpacing.s : LabSpacing.m)
+-            .glassSurface(in: RoundedRectangle(cornerRadius: compact ? 14 : 18))
++        }
++        .padding(compact ? LabSpacing.s : LabSpacing.m)
++        .glassSurface(in: RoundedRectangle(cornerRadius: compact ? 14 : 18))
++    }
++
++    private var bookmarkBadge: some View {
++        Button {
++            store.toggleBookmark(item)
++        } label: {
++            Image(systemName: store.isBookmarked(item) ? "star.fill" : "star")
++                .font(.system(size: 12, weight: .semibold))
++                .foregroundStyle(store.isBookmarked(item) ? LabPalette.warn(ThemeStore.shared.effectiveDark) : Color.secondary)
++                .padding(6)
++                .background(Circle().fill(.ultraThinMaterial))
+         }
+         .buttonStyle(.borderless)
++        .padding(compact ? 6 : 9)
++        .accessibilityLabel(store.isBookmarked(item) ? "Remove bookmark" : "Add bookmark")
+     }
+ }
+diff --git a/swift/StringLab/Sources/Features/Home/HomeView.swift b/swift/StringLab/Sources/Features/Home/HomeView.swift
+index 3a4b36a..f422a47 100644
+--- a/swift/StringLab/Sources/Features/Home/HomeView.swift
++++ b/swift/StringLab/Sources/Features/Home/HomeView.swift
+@@ -2,6 +2,7 @@ import SwiftUI
+ 
+ struct HomeView: View {
+     @State private var news = NewsStore()
++    @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "onboardingDone")
+ 
+     var body: some View {
+         NavigationStack {
+@@ -10,6 +11,7 @@ struct HomeView: View {
+                 ScrollView {
+                     VStack(alignment: .leading, spacing: LabSpacing.l) {
+                         header
++                        recentsSection
+                         verificationStats
+                         keyNumbers
+                         discoveriesPreview
+@@ -23,10 +25,30 @@ struct HomeView: View {
+             #if os(iOS)
+             .toolbarBackground(.hidden, for: .navigationBar)
+             #endif
++            .toolbar {
++                #if os(iOS)
++                ToolbarItem(placement: .topBarTrailing) { paletteButton }
++                #else
++                ToolbarItem(placement: .primaryAction) { paletteButton }
++                #endif
++            }
+             .navigationDestination(for: LabModule.self) { module in
+                 ModuleRouter(module: module)
+             }
++            .sheet(isPresented: $showOnboarding) {
++                OnboardingSheet()
++                    .onDisappear { UserDefaults.standard.set(true, forKey: "onboardingDone") }
++            }
++        }
++    }
++
++    private var paletteButton: some View {
++        Button {
++            PalettePresenter.shared.isPresented = true
++        } label: {
++            Image(systemName: "magnifyingglass")
+         }
++        .accessibilityLabel("Search everything")
+     }
+ 
+     private var header: some View {
+@@ -34,7 +56,7 @@ struct HomeView: View {
+             Text("PROJECT_STRING")
+                 .font(LabFont.mono(11, weight: .bold))
+                 .tracking(2)
+-                .foregroundStyle(LabPalette.accent(true))
++                .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+             Text("Machine-verified physics,\nanywhere you go.")
+                 .font(LabFont.display(30))
+                 .lineSpacing(2)
+@@ -46,6 +68,59 @@ struct HomeView: View {
+         .padding(.top, LabSpacing.s)
+     }
+ 
++    private var recentsSection: some View {
++        let modules = RecentsStore.shared.ids.compactMap { ModuleRegistry.module(id: $0) }
++        return Group {
++            if !modules.isEmpty {
++                VStack(alignment: .leading, spacing: 10) {
++                    SectionHeader(title: "Recent", eyebrow: "Pick up where you left")
++                    ScrollView(.horizontal, showsIndicators: false) {
++                        HStack(spacing: LabSpacing.s) {
++                            ForEach(modules) { module in
++                                NavigationLink(value: module) {
++                                    RecentChip(module: module)
++                                }
++                                .buttonStyle(.borderless)
++}
++        .padding(LabSpacing.s)
++        .glassSurface(in: RoundedRectangle(cornerRadius: 14))
++    }
++}
++
++struct OnboardingSheet: View {
++    var body: some View {
++        ZStack {
++            DeepSpaceBackground()
++            VStack(spacing: 20) {
++                Image(systemName: "atom")
++                    .font(.system(size: 50))
++                    .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
++                Text("Welcome to String Lab")
++                    .font(LabFont.display(28))
++                Text("264 machine-verified derivations across string theory and astrophysics. Live Discoveries feed, 12 science modules, 12 SceneKit scenes, and an AI assistant with live computation.")
++                    .font(LabFont.prose(15))
++                    .foregroundStyle(.secondary)
++                    .multilineTextAlignment(.center)
++                    .padding(.horizontal, 20)
++                Text("Three tabs on iPhone, sidebar on iPad/Mac. ⌘K opens the command palette anywhere.")
++                    .font(.caption)
++                    .foregroundStyle(.tertiary)
++                Button("Get Started") { }
++                    .buttonStyle(.glassLabProminent)
++                    .padding(.top, 8)
++            }
++            .padding(30)
++        }
++        .interactiveDismissDisabled()
++    }
++}
++                        .padding(.vertical, 2)
++                    }
++                }
++            }
++        }
++    }
++
+     private var verificationStats: some View {
+         GlassContainer {
+             HStack(spacing: 12) {
+@@ -142,6 +217,25 @@ extension NewsStore {
+     }
+ }
+ 
++struct RecentChip: View {
++    let module: LabModule
++
++    var body: some View {
++        HStack(spacing: 8) {
++            Image(systemName: module.symbol)
++                .font(.system(size: 13, weight: .semibold))
++                .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
++            Text(module.title)
++                .font(.callout.weight(.semibold))
++                .foregroundStyle(.primary)
++                .lineLimit(1)
++        }
++        .padding(.horizontal, 14)
++        .padding(.vertical, 9)
++        .glassSurface(in: Capsule())
++    }
++}
++
+ struct ModuleRow: View {
+     let module: LabModule
+ 
+@@ -149,9 +243,9 @@ struct ModuleRow: View {
+         HStack(spacing: 12) {
+             Image(systemName: module.symbol)
+                 .font(.system(size: 17, weight: .semibold))
+-                .foregroundStyle(LabPalette.accent(true))
++                .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                 .frame(width: 38, height: 38)
+-                .background(RoundedRectangle(cornerRadius: 10).fill(LabPalette.accent(true).opacity(0.12)))
++                .background(RoundedRectangle(cornerRadius: 10).fill(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.12)))
+             VStack(alignment: .leading, spacing: 2) {
+                 Text(module.title)
+                     .font(.headline)
+diff --git a/swift/StringLab/Sources/Features/Home/LabsView.swift b/swift/StringLab/Sources/Features/Home/LabsView.swift
+index 23a2b45..73411a5 100644
+--- a/swift/StringLab/Sources/Features/Home/LabsView.swift
++++ b/swift/StringLab/Sources/Features/Home/LabsView.swift
+@@ -2,6 +2,8 @@ import SwiftUI
+ 
+ struct LabsView: View {
+     @State private var query = ""
++    @State private var path = NavigationPath()
++    @State private var router = Router.shared
+ 
+     private var filteredString: [LabModule] {
+         ModuleRegistry.stringModules.filter { matches($0) }
+@@ -20,7 +22,7 @@ struct LabsView: View {
+     }
+ 
+     var body: some View {
+-        NavigationStack {
++        NavigationStack(path: $path) {
+             ZStack {
+                 DeepSpaceBackground()
+                 List {
+@@ -56,7 +58,35 @@ struct LabsView: View {
+                 }
+             }
+             .navigationTitle("Labs")
++            .toolbar {
++                #if os(iOS)
++                ToolbarItem(placement: .topBarTrailing) { paletteButton }
++                #else
++                ToolbarItem(placement: .primaryAction) { paletteButton }
++                #endif
++            }
++        }
++        .onChange(of: router.presentModule) { _, module in
++            routePending(module)
++        }
++        .onAppear {
++            routePending(router.presentModule)
++        }
++    }
++
++    private var paletteButton: some View {
++        Button {
++            PalettePresenter.shared.isPresented = true
++        } label: {
++            Image(systemName: "magnifyingglass")
+         }
++        .accessibilityLabel("Search everything")
++    }
++
++    private func routePending(_ module: LabModule?) {
++        guard let module else { return }
++        path.append(module)
++        Router.shared.presentModule = nil
+     }
+ }
+ 
+@@ -64,6 +94,14 @@ struct ModuleRouter: View {
+     let module: LabModule
+ 
+     var body: some View {
++        content
++            .onAppear {
++                RecentsStore.shared.record(module.id)
++            }
++    }
++
++    @ViewBuilder
++    private var content: some View {
+         switch module.destination {
+         case .overview:
+             StringOverviewView()
+@@ -91,6 +129,8 @@ struct ModuleRouter: View {
+             VerificationView()
+         case .constellation:
+             ConstellationMapView()
++        case .scienceModule(let id):
++            ScienceRouter(moduleID: id)
+         }
+     }
+ }
+diff --git a/swift/StringLab/Sources/Features/Settings/SettingsView.swift b/swift/StringLab/Sources/Features/Settings/SettingsView.swift
+index d072512..5d50aa4 100644
+--- a/swift/StringLab/Sources/Features/Settings/SettingsView.swift
++++ b/swift/StringLab/Sources/Features/Settings/SettingsView.swift
+@@ -72,7 +72,7 @@ struct SettingsView: View {
+                         LabeledContent("Engine", value: "sympy · mpmath · Swift")
+                         LabeledContent("Fonts", value: "Geist + Geist Mono (OFL)")
+                         Link("Project source", destination: URL(string: "https://github.com/anomalyco/opencode/issues")!)
+-                            .foregroundStyle(LabPalette.accent(true))
++                            .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                     }
+                 }
+                 .scrollContentBackground(.hidden)
+diff --git a/swift/StringLab/Sources/Features/StringTheory/FormulasBrowserView.swift b/swift/StringLab/Sources/Features/StringTheory/FormulasBrowserView.swift
+index cf95cec..166d294 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/FormulasBrowserView.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/FormulasBrowserView.swift
+@@ -100,8 +100,8 @@ struct FormulasBrowserView: View {
+         label: (T?) -> String
+     ) -> some View {
+         let isSelected = selection.wrappedValue == option
+-        let fill = isSelected ? LabPalette.accent(true).opacity(0.18) : Color.primary.opacity(0.05)
+-        let border = isSelected ? LabPalette.accent(true).opacity(0.5) : Color.primary.opacity(0.1)
++        let fill = isSelected ? LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.18) : Color.primary.opacity(0.05)
++        let border = isSelected ? LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.5) : Color.primary.opacity(0.1)
+         let text = label(option)
+         return Button {
+             withAnimation(.easeInOut(duration: 0.18)) { selection.wrappedValue = option }
+@@ -112,7 +112,7 @@ struct FormulasBrowserView: View {
+                 .padding(.vertical, 6)
+                 .background(Capsule().fill(fill))
+                 .overlay(Capsule().strokeBorder(border, lineWidth: 1))
+-                .foregroundStyle(isSelected ? LabPalette.accent(true) : Color.primary.opacity(0.7))
++                .foregroundStyle(isSelected ? LabPalette.accent(ThemeStore.shared.effectiveDark) : Color.primary.opacity(0.7))
+         }
+         .buttonStyle(.plain)
+     }
+diff --git a/swift/StringLab/Sources/Features/StringTheory/HyperdriveView.swift b/swift/StringLab/Sources/Features/StringTheory/HyperdriveView.swift
+index c9169f8..c3aeeea 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/HyperdriveView.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/HyperdriveView.swift
+@@ -156,7 +156,7 @@ struct HyperdriveView: View {
+             }
+             return ChartSeries(
+                 name: "\(LabFmt.trimmed(v))c",
+-                color: abs(v - chartV) < 0.01 ? LabPalette.hot(true) : LabPalette.accent(true).opacity(v == 1.0 ? 1 : 0.45),
++                color: abs(v - chartV) < 0.01 ? LabPalette.hot(ThemeStore.shared.effectiveDark) : LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(v == 1.0 ? 1 : 0.45),
+                 points: pts,
+                 width: abs(v - chartV) < 0.01 ? 3 : 1.6
+             )
+diff --git a/swift/StringLab/Sources/Features/StringTheory/StringOverviewView.swift b/swift/StringLab/Sources/Features/StringTheory/StringOverviewView.swift
+index 0b01a87..95e46f6 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/StringOverviewView.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/StringOverviewView.swift
+@@ -58,8 +58,8 @@ struct StringOverviewView: View {
+                         Text("\(i + 1)")
+                             .font(LabFont.mono(11, weight: .bold))
+                             .frame(width: 24, height: 24)
+-                            .background(Circle().fill(LabPalette.accent(true).opacity(0.14)))
+-                            .foregroundStyle(LabPalette.accent(true))
++                            .background(Circle().fill(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.14)))
++                            .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                         VStack(alignment: .leading, spacing: 2) {
+                             Text(chain[i].0)
+                                 .font(LabFont.ui(14, weight: .semibold))
+diff --git a/swift/StringLab/Sources/Features/StringTheory/StringWorkbenchView.swift b/swift/StringLab/Sources/Features/StringTheory/StringWorkbenchView.swift
+index 4e72bc5..fe1ce52 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/StringWorkbenchView.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/StringWorkbenchView.swift
+@@ -86,8 +86,8 @@ private struct CriticalDimensionTool: View {
+ 
+     private var legendRow: some View {
+         VStack(alignment: .leading, spacing: 3) {
+-            legendDot(LabPalette.accent(true), "Verma module 26−c")
+-            legendDot(LabPalette.hot(true), "Ghosts D−26")
++            legendDot(LabPalette.accent(ThemeStore.shared.effectiveDark), "Verma module 26−c")
++            legendDot(LabPalette.hot(ThemeStore.shared.effectiveDark), "Ghosts D−26")
+             legendDot(Color(red: 0.65, green: 0.6, blue: 1.0), "Light cone 1−(D−2)/24")
+         }
+     }
+@@ -105,8 +105,8 @@ private struct CriticalDimensionTool: View {
+ 
+     private func conditionSeries() -> [ChartSeries] {
+         [
+-            ChartSeries(name: "26−c", color: LabPalette.accent(true), points: sample { 26 - $0 }),
+-            ChartSeries(name: "D−26", color: LabPalette.hot(true), points: sample { $0 - 26 }),
++            ChartSeries(name: "26−c", color: LabPalette.accent(ThemeStore.shared.effectiveDark), points: sample { 26 - $0 }),
++            ChartSeries(name: "D−26", color: LabPalette.hot(ThemeStore.shared.effectiveDark), points: sample { $0 - 26 }),
+             ChartSeries(name: "LC", color: Color(red: 0.65, green: 0.6, blue: 1.0), points: sample { 1 - ($0 - 2) / 24 })
+         ]
+     }
+@@ -147,7 +147,7 @@ private struct KacDeterminantTool: View {
+             }
+             GlassCard(cornerRadius: 16) {
+                 LineChartView(
+-                    series: [ChartSeries(name: "det M₂", color: LabPalette.accent(true), points: detPoints())],
++                    series: [ChartSeries(name: "det M₂", color: LabPalette.accent(ThemeStore.shared.effectiveDark), points: detPoints())],
+                     xLabel: "h",
+                     yLabel: "det M₂",
+                     refLines: [0],
+@@ -201,7 +201,7 @@ private struct LevelDegeneracyTool: View {
+             }
+             GlassCard(cornerRadius: 16) {
+                 LineChartView(
+-                    series: [ChartSeries(name: "p₂₄(k)", color: LabPalette.accent(true), points: barPoints())],
++                    series: [ChartSeries(name: "p₂₄(k)", color: LabPalette.accent(ThemeStore.shared.effectiveDark), points: barPoints())],
+                     logY: true,
+                     xLabel: "k",
+                     yLabel: "p₂₄(k)",
+@@ -290,7 +290,7 @@ private struct VenezianoTool: View {
+             segments[segments.count - 1].append((x, v))
+         }
+         return segments.filter { $0.count > 1 }.enumerated().map { i, pts in
+-            ChartSeries(name: "seg\(i)", color: LabPalette.accent(true), points: pts, width: 1.8)
++            ChartSeries(name: "seg\(i)", color: LabPalette.accent(ThemeStore.shared.effectiveDark), points: pts, width: 1.8)
+         }
+     }
+ }
+@@ -354,7 +354,7 @@ private struct WarpEnergyTool: View {
+             let e = abs(StringTheoryMath.warpEnergy(R: radius, vOverC: vOverC, deltaThickness: pow(10, ex)))
+             return (ex, e * Phys.c * Phys.c / Phys.G)
+         }
+-        return [ChartSeries(name: "|m|(Δ)", color: LabPalette.accent(true), points: pts)]
++        return [ChartSeries(name: "|m|(Δ)", color: LabPalette.accent(ThemeStore.shared.effectiveDark), points: pts)]
+     }
+ }
+ 
+@@ -446,9 +446,9 @@ private struct MinkowskiDiagram: View {
+             var world = Path()
+             world.move(to: CGPoint(x: ptX(0), y: ptY(0)))
+             world.addLine(to: CGPoint(x: ptX(bigX), y: ptY(bigT)))
+-            ctx.stroke(world, with: .color(LabPalette.hot(true)), lineWidth: 2.2)
++            ctx.stroke(world, with: .color(LabPalette.hot(ThemeStore.shared.effectiveDark)), lineWidth: 2.2)
+ 
+-            for (x, t, label, color) in [(0.0, 0.0, "A", Color.primary), (bigX, bigT, "B", LabPalette.hot(true))] {
++            for (x, t, label, color) in [(0.0, 0.0, "A", Color.primary), (bigX, bigT, "B", LabPalette.hot(ThemeStore.shared.effectiveDark))] {
+                 let dot = Path(ellipseIn: CGRect(x: ptX(x) - 3.5, y: ptY(t) - 3.5, width: 7, height: 7))
+                 ctx.fill(dot, with: .color(color))
+                 ctx.draw(Text(label).font(LabFont.mono(10, weight: .bold)).foregroundColor(color),
+diff --git a/swift/StringLab/Sources/Features/StringTheory/TheoryMapView.swift b/swift/StringLab/Sources/Features/StringTheory/TheoryMapView.swift
+index 31be189..fbd2827 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/TheoryMapView.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/TheoryMapView.swift
+@@ -57,7 +57,7 @@ struct TheoryMapView: View {
+                         Spacer()
+                         Text("log₁₀ E  ·  \(currentEra)")
+                             .font(LabFont.mono(12, weight: .semibold))
+-                            .foregroundStyle(ladderValue > 4.1 ? LabPalette.hot(true) : LabPalette.accent(true))
++                            .foregroundStyle(ladderValue > 4.1 ? LabPalette.hot(ThemeStore.shared.effectiveDark) : LabPalette.accent(ThemeStore.shared.effectiveDark))
+                         Spacer()
+                         Text("10¹⁹·⁶")
+                             .font(LabFont.mono(11))
+@@ -89,14 +89,14 @@ struct TheoryMapView: View {
+         ctx.stroke(path, with: .color(.primary.opacity(0.55)), lineWidth: 1.2)
+ 
+         let gapRect = CGRect(x: px(4.1), y: midY - 22, width: px(19.09) - px(4.1), height: 44)
+-        ctx.fill(Path(gapRect), with: .color(LabPalette.hot(true).opacity(0.08)))
++        ctx.fill(Path(gapRect), with: .color(LabPalette.hot(ThemeStore.shared.effectiveDark).opacity(0.08)))
+ 
+         for mark in marks where mark.v <= ladderValue + 0.01 {
+             let x = px(mark.v)
+             var tick = Path()
+             tick.move(to: CGPoint(x: x, y: midY - 7))
+             tick.addLine(to: CGPoint(x: x, y: midY + 7))
+-            let color = mark.hot ? LabPalette.hot(true) : Color.primary.opacity(0.75)
++            let color = mark.hot ? LabPalette.hot(ThemeStore.shared.effectiveDark) : Color.primary.opacity(0.75)
+             ctx.stroke(tick, with: .color(color), lineWidth: mark.hot ? 2 : 1.2)
+             let up = Int(abs(mark.v.rounded())) % 2 == 0
+             let labelY: CGFloat = up ? midY - 30 : midY + 16
+@@ -113,7 +113,7 @@ struct TheoryMapView: View {
+         var cursor = Path()
+         cursor.move(to: CGPoint(x: cursorX, y: midY - 14))
+         cursor.addLine(to: CGPoint(x: cursorX, y: midY + 14))
+-        ctx.stroke(cursor, with: .color(LabPalette.accent(true)), lineWidth: 2)
++        ctx.stroke(cursor, with: .color(LabPalette.accent(ThemeStore.shared.effectiveDark)), lineWidth: 2)
+     }
+ 
+     private var mTheoryStar: some View {
+@@ -169,7 +169,7 @@ struct TheoryMapView: View {
+                 var edge = Path()
+                 edge.move(to: positions[i])
+                 edge.addLine(to: positions[j])
+-                ctx.stroke(edge, with: .color(LabPalette.accent(true).opacity(0.35)), lineWidth: 1)
++                ctx.stroke(edge, with: .color(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.35)), lineWidth: 1)
+             }
+             var spoke = Path()
+             spoke.move(to: center)
+@@ -181,10 +181,10 @@ struct TheoryMapView: View {
+             let shape = RoundedRectangle(cornerRadius: 9)
+             let box = shape.path(in: rect)
+             ctx.fill(box, with: .color(Color.primary.opacity(0.06)))
+-            ctx.stroke(box, with: .color(LabPalette.accent(true).opacity(0.6)), lineWidth: 1)
++            ctx.stroke(box, with: .color(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.6)), lineWidth: 1)
+             let name = Text(nodes[i].shortName)
+                 .font(LabFont.mono(10, weight: .bold))
+-                .foregroundColor(LabPalette.accent(true))
++                .foregroundColor(LabPalette.accent(ThemeStore.shared.effectiveDark))
+             let sub = Text(nodes[i].subName)
+                 .font(.system(size: 7.5))
+                 .foregroundColor(.secondary)
+@@ -203,7 +203,7 @@ struct TheoryMapView: View {
+                             VStack(alignment: .leading, spacing: 3) {
+                                 Text(timeline[i].0)
+                                     .font(LabFont.mono(13, weight: .bold))
+-                                    .foregroundStyle(LabPalette.accent(true))
++                                    .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                                 Text(timeline[i].1)
+                                     .font(.caption)
+                                     .foregroundStyle(.secondary)
+diff --git a/swift/StringLab/Sources/Features/StringTheory/WorkbenchCharts.swift b/swift/StringLab/Sources/Features/StringTheory/WorkbenchCharts.swift
+index 66bdd32..0f192ca 100644
+--- a/swift/StringLab/Sources/Features/StringTheory/WorkbenchCharts.swift
++++ b/swift/StringLab/Sources/Features/StringTheory/WorkbenchCharts.swift
+@@ -28,7 +28,7 @@ struct LineChartView: View {
+                     HStack(spacing: 10) {
+                         ForEach(markers.indices, id: \.self) { i in
+                             HStack(spacing: 3) {
+-                                Circle().fill(LabPalette.accent(true)).frame(width: 5, height: 5)
++                                Circle().fill(LabPalette.accent(ThemeStore.shared.effectiveDark)).frame(width: 5, height: 5)
+                                 Text(markers[i].1)
+                                     .font(LabFont.mono(9.5))
+                                     .foregroundStyle(.secondary)
+@@ -73,7 +73,7 @@ struct LineChartView: View {
+         }
+         ForEach(markers.indices, id: \.self) { i in
+             RuleMark(x: .value("Marker", markers[i].0))
+-                .foregroundStyle(LabPalette.accent(true).opacity(0.5))
++                .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.5))
+                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+         }
+     }
+@@ -185,8 +185,8 @@ struct FormulaStepRow: View {
+             Text("\(index)")
+                 .font(LabFont.mono(11, weight: .bold))
+                 .frame(width: 22, height: 22)
+-                .background(Circle().fill(LabPalette.accent(true).opacity(0.14)))
+-                .foregroundStyle(LabPalette.accent(true))
++                .background(Circle().fill(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.14)))
++                .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+             VStack(alignment: .leading, spacing: 6) {
+                 if let note, !note.isEmpty {
+                     Text(note)
+diff --git a/swift/StringLab/Sources/Features/Utilities/UnitConverterView.swift b/swift/StringLab/Sources/Features/Utilities/UnitConverterView.swift
+index aeeebcc..1348433 100644
+--- a/swift/StringLab/Sources/Features/Utilities/UnitConverterView.swift
++++ b/swift/StringLab/Sources/Features/Utilities/UnitConverterView.swift
+@@ -127,9 +127,9 @@ struct UnitConverterView: View {
+                             .font(LabFont.mono(11.5, weight: .semibold))
+                             .padding(.horizontal, 12)
+                             .padding(.vertical, 7)
+-                            .background(Capsule().fill(category == cat ? LabPalette.accent(true).opacity(0.18) : Color.primary.opacity(0.05)))
+-                            .overlay(Capsule().strokeBorder(category == cat ? LabPalette.accent(true).opacity(0.5) : Color.primary.opacity(0.1), lineWidth: 1))
+-                            .foregroundStyle(category == cat ? LabPalette.accent(true) : Color.primary.opacity(0.7))
++                            .background(Capsule().fill(category == cat ? LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.18) : Color.primary.opacity(0.05)))
++                            .overlay(Capsule().strokeBorder(category == cat ? LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.5) : Color.primary.opacity(0.1), lineWidth: 1))
++                            .foregroundStyle(category == cat ? LabPalette.accent(ThemeStore.shared.effectiveDark) : Color.primary.opacity(0.7))
+                     }
+                     .buttonStyle(.borderless)
+                 }
+@@ -168,8 +168,8 @@ struct UnitConverterView: View {
+                             .font(.system(size: 13, weight: .bold))
+                             .frame(width: 34, height: 34)
+                             .background(Circle().fill(Color.primary.opacity(0.06)))
+-                            .overlay(Circle().strokeBorder(LabPalette.accent(true).opacity(0.35), lineWidth: 1))
+-                            .foregroundStyle(LabPalette.accent(true))
++                            .overlay(Circle().strokeBorder(LabPalette.accent(ThemeStore.shared.effectiveDark).opacity(0.35), lineWidth: 1))
++                            .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                     }
+                     .buttonStyle(.borderless)
+                     unitPicker(selection: $toIndex)
+@@ -179,7 +179,7 @@ struct UnitConverterView: View {
+                     Text(resultText)
+                         .font(LabFont.mono(32, weight: .bold))
+                         .monospacedDigit()
+-                        .foregroundStyle(LabPalette.accent(true))
++                        .foregroundStyle(LabPalette.accent(ThemeStore.shared.effectiveDark))
+                         .lineLimit(1)
+                         .minimumScaleFactor(0.5)
+                     if let v = parsedValue {
+diff --git a/swift/StringLab/Sources/Shell/RootView.swift b/swift/StringLab/Sources/Shell/RootView.swift
+index 773d44d..a5ccb49 100644
+--- a/swift/StringLab/Sources/Shell/RootView.swift
++++ b/swift/StringLab/Sources/Shell/RootView.swift
+@@ -11,6 +11,15 @@ struct RootView: View {
+     }()
+ 
+     var body: some View {
++        platformView
++            .modifier(SchemeWatcher())
++            .preferredColorScheme(ThemeStore.shared.resolvedColorScheme)
++            .onOpenURL { Router.shared.open(url: $0) }
++            .modifier(PaletteHost())
++    }
++
++    @ViewBuilder
++    private var platformView: some View {
+         if platform == .phone {
+             PhoneRoot()
+         } else {
+@@ -21,8 +30,21 @@ struct RootView: View {
+ 
+ private struct PhoneRoot: View {
+     @State private var selection = 0
++    @State private var router = Router.shared
+ 
+     var body: some View {
++        #if os(iOS)
++        if #available(iOS 26.0, *) {
++            tabContent.tabBarMinimizeBehavior(.onScrollDown)
++        } else {
++            tabContent
++        }
++        #else
++        tabContent
++        #endif
++    }
++
++    private var tabContent: some View {
+         TabView(selection: $selection) {
+             HomeView()
+                 .tabItem { Label("Home", systemImage: "house") }
+@@ -40,11 +62,18 @@ private struct PhoneRoot: View {
+                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                 .tag(4)
+         }
++        .onChange(of: router.presentModule) { _, module in
++            guard module != nil else { return }
++            if selection != 1 { selection = 1 }
++        }
+     }
+ }
+-
+ private struct PadRoot: View {
+     @State private var selection: SidebarSection? = .home
++    @State private var router = Router.shared
++
++    static let libraryModules: [LabModule] =
++        ModuleRegistry.scienceModules + ModuleRegistry.toolModules.filter { $0.category == .utility }
+ 
+     var body: some View {
+         NavigationSplitView {
+@@ -59,6 +88,16 @@ private struct PadRoot: View {
+                         .buttonStyle(.plain)
+                     }
+                 }
++                Section("Library") {
++                    ForEach(Self.libraryModules) { module in
++                        Button {
++                            Router.shared.presentModule = module
++                        } label: {
++                            Label(module.title, systemImage: module.symbol)
++                        }
++                        .buttonStyle(.plain)
++                    }
++                }
+             }
+             .navigationTitle("String Lab")
+         } detail: {
+@@ -70,6 +109,10 @@ private struct PadRoot: View {
+             case .settings: SettingsView()
+             }
+         }
++        .onChange(of: router.presentModule) { _, module in
++            guard module != nil else { return }
++            if selection != .labs { selection = .labs }
++        }
+     }
+ }
+ 
+diff --git a/swift/StringLab/Sources/StringLabApp.swift b/swift/StringLab/Sources/StringLabApp.swift
+index c4ab5de..43547d5 100644
+--- a/swift/StringLab/Sources/StringLabApp.swift
++++ b/swift/StringLab/Sources/StringLabApp.swift
+@@ -2,10 +2,6 @@ import SwiftUI
+ 
+ @main
+ struct StringLabApp: App {
+-    #if canImport(UIKit)
+-    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+-    #endif
+-
+     init() {
+         LabFont.register()
+     }
+@@ -14,35 +10,37 @@ struct StringLabApp: App {
+         WindowGroup {
+             RootView()
+         }
+-    }
+-}
++        #if os(macOS)
++        .commands {
++            CommandMenu("Navigate") {
++                Button("Command Palette") {
++                    PalettePresenter.shared.present = true
++                }
++                .keyboardShortcut("k", modifiers: .command)
+ 
+-#if canImport(UIKit)
+-final class AppDelegate: NSObject, UIApplicationDelegate {
+-    func application(_ application: UIApplication,
+-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+-        return true
+-    }
++                Divider()
+ 
+-    func application(_ application: UIApplication,
+-                     configurationForConnecting connectingSceneSession: UISceneSession,
+-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+-        let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+-        config.delegateClass = SceneDelegate.self
+-        return config
+-    }
+-}
++                ForEach(Array(ModuleRegistry.stringModules.prefix(5).enumerated()), id: \.element.id) { i, module in
++                    Button(module.title) {
++                        Router.shared.presentModule = module
++                    }
++                    .keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: .command)
++                }
++
++                Divider()
++
++                Button("Black Holes") { Router.shared.presentModule = ModuleRegistry.module(id: "bh") }
++                Button("Simulation Studio") { Router.shared.presentModule = ModuleRegistry.module(id: "studio") }
++                Button("Constants") { Router.shared.presentModule = ModuleRegistry.module(id: "constants") }
++
++                Divider()
+ 
+-final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+-        guard let windowScene = scene as? UIWindowScene else { return }
+-        ThemeStore.shared.apply(to: windowScene.windows.first)
+-        NotificationCenter.default.addObserver(
+-            forName: Notification.Name("appearanceChanged"),
+-            object: nil, queue: .main
+-        ) { _ in
+-            ThemeStore.shared.apply(to: windowScene.windows.first)
++                Button("Refresh Discoveries") {
++                    NotificationCenter.default.post(name: Notification.Name("refreshDiscoveries"), object: nil)
++                }
++                .keyboardShortcut("r", modifiers: .command)
++            }
+         }
++        #endif
+     }
+ }
+-#endif
+diff --git a/swift/StringLab/StringLab.xcodeproj/project.pbxproj b/swift/StringLab/StringLab.xcodeproj/project.pbxproj
+index 7e0d521..d0af115 100644
+--- a/swift/StringLab/StringLab.xcodeproj/project.pbxproj
++++ b/swift/StringLab/StringLab.xcodeproj/project.pbxproj
+@@ -7,42 +7,69 @@
+ 	objects = {
+ 
+ /* Begin PBXBuildFile section */
++		0125E40C7F7ADF9E0E8667D7 /* RecentsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA42FE26DAA4974514809A5 /* RecentsStore.swift */; };
++		0199C650C4FCF7D34F006269 /* StandardModelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CE438F5E00735E74F65313 /* StandardModelView.swift */; };
+ 		029D85E2D02652475A180B64 /* GlossaryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807DC0BBCA011ED9BD7F1CF8 /* GlossaryModels.swift */; };
+ 		031BCDEFF4EE5D2C9F90F835 /* SeedData in Resources */ = {isa = PBXBuildFile; fileRef = EBACA74291B3418DB1B4E6EF /* SeedData */; };
++		06E8ED97595F089C5283B8D3 /* Info-Mac.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5E21EF5AC2DA536930C3272A /* Info-Mac.plist */; };
++		0A6CCEC6055A65A1E620AD77 /* StandardModelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CE438F5E00735E74F65313 /* StandardModelView.swift */; };
+ 		0AA76AB09BB5F322A86AF56D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5D367EE0DA2A31F54B4382 /* RootView.swift */; };
+ 		0AAF6DF781D64F7CC08D3245 /* StudioPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C38207ECE0307DB71BD60B /* StudioPresets.swift */; };
+ 		0B96B3F768B506B1B0EBDF2E /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7991E4AFC9F4D1970D01A3 /* Tokens.swift */; };
+ 		0CC784247AD2CAC44A997C88 /* ConceptData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2E73A0AD00F7DB113D7DA1 /* ConceptData.swift */; };
+ 		0D36ACD94432012945E4B4B8 /* GlossaryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18AEC761B73C25E2475E78F7 /* GlossaryData.swift */; };
+ 		0D80ED6BC37E661D27255E14 /* GlossaryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18AEC761B73C25E2475E78F7 /* GlossaryData.swift */; };
++		0DB897E42720EBFB42FA2E42 /* SpecialFunctionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC3FA6D6C20276AC93219F42 /* SpecialFunctionsView.swift */; };
++		0F018601ECC34CD4CE173950 /* LabTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A49E1BF4D6F41CE8E43E0DA /* LabTools.swift */; };
+ 		0F2F2A16170D47D3AA36453C /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9536F3FC9FC8A4866BBFE9E9 /* ThemeStore.swift */; };
+ 		112ACF6E4CA08B98E608879E /* GlossaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF601630475D014FFCE3BE2 /* GlossaryView.swift */; };
++		122D3F54C62B8F853DEB013B /* PhotometryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38717AADA93C9E43C8B51A7 /* PhotometryView.swift */; };
+ 		1295DF93C05EF945B25059DF /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 38D54115F99252E0282A7E9C /* Fonts */; };
++		14950053167F8E189E7732F3 /* RecentsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA42FE26DAA4974514809A5 /* RecentsStore.swift */; };
++		14B99A8CDE5C5E3F0A163926 /* SolarSystemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B122A4ADB7FE379B9531FF /* SolarSystemView.swift */; };
+ 		14E09F08FF55D5B66030FB2C /* SceneCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E023D2FB6127DF60B795367F /* SceneCatalog.swift */; };
++		19072E146D495895631C1B72 /* ReferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81DAD002BD25227BC494E9A /* ReferencesView.swift */; };
+ 		19535FAD2002459386447123 /* FeedParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F262513FB3415B33F7F5ABE /* FeedParser.swift */; };
+ 		1BBDA700A02FEAB53FD41896 /* FeedParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F262513FB3415B33F7F5ABE /* FeedParser.swift */; };
+ 		1BF693F80E82C86995093173 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFD02F30F8B4713FD643401 /* HomeView.swift */; };
+ 		1EC37FA79FD848366552EEE6 /* FormulaData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A62095F1C126013BE09E9C /* FormulaData.swift */; };
+ 		215BB3FFD15368E97AAC13A9 /* SimulationStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54612C56D7DF0789DADFF097 /* SimulationStudioView.swift */; };
++		2270EE2A19B96B9BC5D30901 /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60486E11A68AE427ACCB8686 /* WidgetData.swift */; };
+ 		22EE1E384015DC6CB9A0B7BB /* AstroCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7EC98CFA6AD2AB3A6C941E /* AstroCharts.swift */; };
+ 		2304A59A8508585B662A1EE1 /* AstroModules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FAD14CC415132076A3051D /* AstroModules.swift */; };
++		2311B881187D24E6A7D0EACC /* PeriodicTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91A41F16C8E91FDC5ADDAD6 /* PeriodicTableView.swift */; };
+ 		266C51F92B06802C58442FB2 /* Primitives.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359B8418D102AC7B19A0F02B /* Primitives.swift */; };
+ 		299C813F5E2777A007435059 /* Scene3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F429BD6775ABC836CDEB0C /* Scene3DView.swift */; };
++		2AE536E87D9BF73527DA8744 /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60486E11A68AE427ACCB8686 /* WidgetData.swift */; };
+ 		2D042950A499B8FF3DE986A7 /* StringTheoryMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5BBBC4ED21230B1E33F014 /* StringTheoryMath.swift */; };
+ 		2F7BF23D5DF023947D328849 /* Interactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4284FE7B89EA10E15AEA6FB6 /* Interactions.swift */; };
++		31BAD2FAC23B7CF44E83B231 /* CommandPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA3B2C534941F938234B51C /* CommandPalette.swift */; };
++		32097DE1A402E588DFCEF013 /* UniverseTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF1A247F1A8170CEEE1597 /* UniverseTimelineView.swift */; };
++		32A1896ADE0AB6D47CA89A4A /* Info-iOS.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5462A713935C61DA05D528FC /* Info-iOS.plist */; };
+ 		32CC84A4E4A5F2C61F14A65C /* DiscoveriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14436016100CB4506E4ADA3 /* DiscoveriesView.swift */; };
++		33F8542D137F1334825D5350 /* SpectralToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B791EDE063FCCA6DC3788EC /* SpectralToolsView.swift */; };
+ 		371ADC8F51A24BD74E2DF85F /* SeedData in Resources */ = {isa = PBXBuildFile; fileRef = EBACA74291B3418DB1B4E6EF /* SeedData */; };
++		39DC8DA920CE76989BA2D798 /* FormulaOfDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE085F9EAD2BA1B0A9A789D /* FormulaOfDayWidget.swift */; };
++		3B77F120BD4ACA8D87C47AEB /* PeriodicData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587CC494211BA1A496B2E382 /* PeriodicData.swift */; };
++		3CE5C09137791A96AF3AAF19 /* AnchorNumbersWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C46CA505D229E1C6C5EC90 /* AnchorNumbersWidget.swift */; };
+ 		3EC7F6492C0D0CA544CDD378 /* MathGoldenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1591594B8D6A57424D2AE858 /* MathGoldenTests.swift */; };
++		416C4118E20B2D7F6D8D250A /* TimeSystemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB5516BD967C649A142A7B4 /* TimeSystemsView.swift */; };
+ 		43B855E72E795B2AC915AC49 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511427F3E88853826D07FD19 /* Glass.swift */; };
+ 		4570D0DF749DDFECE4991344 /* LabsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCB281D02E20296B3A6B838 /* LabsView.swift */; };
+ 		45CF140FC7341F093C5F1757 /* KnowledgeBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F843FF2CF8AB6401BC7378 /* KnowledgeBase.swift */; };
++		470C2E818A7C97FA92526BB6 /* UniverseTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF1A247F1A8170CEEE1597 /* UniverseTimelineView.swift */; };
+ 		47F1241941B08958797B93E4 /* AstroCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7EC98CFA6AD2AB3A6C941E /* AstroCharts.swift */; };
++		4960EB8270D558E719ECD992 /* SourcePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63C2A34A25C7D5163BAE44A3 /* SourcePreferences.swift */; };
++		4E9697F9427980A446F806C4 /* ScienceRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A190BD1F50BF712D6D6686CD /* ScienceRouter.swift */; };
+ 		538D66C9E370510DD24CD31E /* AstroRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E68E3CF7CE67B6FC6DA88F /* AstroRouter.swift */; };
++		550F329E968B6DA096CD0812 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26E25ECB01CCAEC435B03D2F /* Assets.xcassets */; };
+ 		56502A9C651D768BD8DD63B6 /* KaTeX in Resources */ = {isa = PBXBuildFile; fileRef = B405AAAA46536A3FE58A7A0A /* KaTeX */; };
+ 		5669B2CE7356CBB79F7CF7BA /* SceneFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABD37A874A3DDABEAAA2B41 /* SceneFactory.swift */; };
+ 		589ED51EA10571634C625533 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511427F3E88853826D07FD19 /* Glass.swift */; };
+ 		58F76F9AA497D9C4768A6D72 /* SceneFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABD37A874A3DDABEAAA2B41 /* SceneFactory.swift */; };
++		5BF35866F3DEC6B8D9D7D3DA /* StateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24DCB245FC3DCC7AEA38C0DC /* StateViews.swift */; };
+ 		5D1706E0B003D0BFAE02157F /* Interactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4284FE7B89EA10E15AEA6FB6 /* Interactions.swift */; };
++		5F223412AE260F5E8AC7BC73 /* StringLabWidgetsMac.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FD0688152A3CDDE4F095529A /* StringLabWidgetsMac.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		60536F52D8B2F68B02EF770C /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E553A551667D80D7741F652 /* Constants.swift */; };
+ 		60CA456B810360675D7CA8FF /* SimulationStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54612C56D7DF0789DADFF097 /* SimulationStudioView.swift */; };
+ 		61A434EBA0796DBDE54833A4 /* ConceptData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2E73A0AD00F7DB113D7DA1 /* ConceptData.swift */; };
+@@ -50,16 +77,23 @@
+ 		6336FC0C7CF643020F3C01D2 /* WorkbenchCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7378B3ECE2BC858C8DD263 /* WorkbenchCharts.swift */; };
+ 		643555980B47D91A9122676E /* Scene3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F429BD6775ABC836CDEB0C /* Scene3DView.swift */; };
+ 		655806131E73458345154B7D /* AstroRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E68E3CF7CE67B6FC6DA88F /* AstroRouter.swift */; };
++		6661E0C3BAD92FDF55CD3880 /* ArticleReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439A1154DD3B7F5DD3D45AE4 /* ArticleReader.swift */; };
+ 		6B7D53A72B3995D958C9AF32 /* UnitConverterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DCA87F327C93130C64569B3 /* UnitConverterView.swift */; };
+ 		6C1A38E36268B479C291B486 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED599F165A33F644128129E /* ModuleRegistry.swift */; };
+ 		6DCFDE26B188AF33DFF8FE1A /* TheoryMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47609E8F256F88AB21488F6 /* TheoryMapView.swift */; };
++		70532DBF10D36351E1919F6B /* LabTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A49E1BF4D6F41CE8E43E0DA /* LabTools.swift */; };
++		7056BC5DDA59CE964B196CF9 /* CommandPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA3B2C534941F938234B51C /* CommandPalette.swift */; };
+ 		76E05EDBB6E73BA3AC5740F9 /* FeedSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BA3324BFEC7CB42D5786B3 /* FeedSource.swift */; };
++		786A644746BB639F641BD1C9 /* ScienceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C6C8FB8A7D6EEC947A742 /* ScienceMath.swift */; };
+ 		78CB00256A009B2CD5262534 /* ConstantsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8E5A2778B23CD16FAB8108 /* ConstantsView.swift */; };
+ 		7BFD600352C813F1BD11E112 /* FormulasBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2027AC96C9112EF8E385676E /* FormulasBrowserView.swift */; };
+ 		829622E117F0D4AACB39CA01 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5D367EE0DA2A31F54B4382 /* RootView.swift */; };
+ 		835DCD3480ECFD36DD307474 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F86AD30F410DBC39623694D /* AssistantView.swift */; };
+ 		83953A3E09C8E806345198CD /* AstroMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7E8D8DBC2EA94480FF7EBB /* AstroMath.swift */; };
++		83E6E2645F06C14EEDCE4F05 /* SourcePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63C2A34A25C7D5163BAE44A3 /* SourcePreferences.swift */; };
+ 		86EA0863ADB85FCD27B0D3E1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED296C3C414B40C05EE64990 /* SettingsView.swift */; };
++		87F7118368A0636BB1306451 /* StateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24DCB245FC3DCC7AEA38C0DC /* StateViews.swift */; };
++		87FB4DDAD2344DCD8135928D /* SpectralToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B791EDE063FCCA6DC3788EC /* SpectralToolsView.swift */; };
+ 		895D1F18A6CEE7F655151B26 /* LabsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCB281D02E20296B3A6B838 /* LabsView.swift */; };
+ 		8A730A907F5696F634E6B8A3 /* AssistantEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEE01EE92AC1D4623A293CF /* AssistantEngine.swift */; };
+ 		8B7669528204810CE051864D /* ConstantsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8E5A2778B23CD16FAB8108 /* ConstantsView.swift */; };
+@@ -67,22 +101,31 @@
+ 		8F0330C0CAF5A47DA2C33E42 /* StringTheoryMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5BBBC4ED21230B1E33F014 /* StringTheoryMath.swift */; };
+ 		9034BE1993690592993BE260 /* StudioPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C38207ECE0307DB71BD60B /* StudioPresets.swift */; };
+ 		91CC17F1AFFF14133E5B11A1 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7991E4AFC9F4D1970D01A3 /* Tokens.swift */; };
++		9228373E9C1904F636778CE8 /* ArticleReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439A1154DD3B7F5DD3D45AE4 /* ArticleReader.swift */; };
+ 		95A568293EE3EB6B191B9118 /* ConstellationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7277ED042D8A7A867C45155E /* ConstellationMapView.swift */; };
+ 		9889FA425187EB52A69E537C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED296C3C414B40C05EE64990 /* SettingsView.swift */; };
+ 		98FAFCAEE39973225215A385 /* StringWorkbenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B347578710243CF0E904A15 /* StringWorkbenchView.swift */; };
+ 		9DAC2676D4BF73CF8DB9EDD5 /* SceneCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E023D2FB6127DF60B795367F /* SceneCatalog.swift */; };
+ 		9E641B9437FA1C2071C009E5 /* AstroWorkbenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A882242FD895058E5A3B5F27 /* AstroWorkbenchView.swift */; };
++		A0038E6DE56D5328E72B64DC /* PeriodicTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91A41F16C8E91FDC5ADDAD6 /* PeriodicTableView.swift */; };
+ 		A1F07FF31D0AE3A8712CBD6F /* FeedSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BA3324BFEC7CB42D5786B3 /* FeedSource.swift */; };
++		A27CD93A0AF8F502116D2C1D /* PhotometryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38717AADA93C9E43C8B51A7 /* PhotometryView.swift */; };
+ 		A3D61C2B16881823641FA947 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFD02F30F8B4713FD643401 /* HomeView.swift */; };
+ 		A5D778E6652C36AA9E433792 /* HyperdriveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D5A46A5446C02EB617F032 /* HyperdriveView.swift */; };
++		A6DD934BBDE460081D93FAFD /* SpecialFunctionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC3FA6D6C20276AC93219F42 /* SpecialFunctionsView.swift */; };
++		A6F772788EF0EFE92CD7DD4F /* ScienceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C6C8FB8A7D6EEC947A742 /* ScienceMath.swift */; };
++		AF53F16A022C96F633CE736A /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180A75A874C8E50546C416B2 /* Router.swift */; };
+ 		B0BC6B10712135DC5EC0C1F9 /* AssistantEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEE01EE92AC1D4623A293CF /* AssistantEngine.swift */; };
+ 		B4A1BBF558A17F26F4E58195 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E553A551667D80D7741F652 /* Constants.swift */; };
+ 		B5827ABF059B92EF105E54A9 /* StringLabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2D8C8A01D4F63E9A35E518 /* StringLabApp.swift */; };
+ 		B65AB704655D81799BD272B2 /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9536F3FC9FC8A4866BBFE9E9 /* ThemeStore.swift */; };
+ 		B6622E649F9D4EDFEC25C9B6 /* NewsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151BD412111F003256673A98 /* NewsStore.swift */; };
+ 		B934BBB086E956B7C3EDE44B /* AstroWorkbenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A882242FD895058E5A3B5F27 /* AstroWorkbenchView.swift */; };
++		B9DEDA90C1008CB07CF89E10 /* WidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFF4A36FC2D384937B7F84E /* WidgetsBundle.swift */; };
+ 		BA0892536E30853756C20F6A /* FormulaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018FD9D109EF1BD66FC01C59 /* FormulaModels.swift */; };
++		BA9DA59FE26B9CD9CE57A1CF /* ReferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81DAD002BD25227BC494E9A /* ReferencesView.swift */; };
+ 		BE721941A7224B54C0EE29D3 /* LaTeXView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E07F00811F6FAF1A50455E0 /* LaTeXView.swift */; };
++		BF05E903FFAF5834E0D1FA6C /* SolarSystemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B122A4ADB7FE379B9531FF /* SolarSystemView.swift */; };
+ 		C04460A16EB7609666EC590D /* GlossaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF601630475D014FFCE3BE2 /* GlossaryView.swift */; };
+ 		C1B0DCB9DA3675664E6162CD /* LaTeXView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E07F00811F6FAF1A50455E0 /* LaTeXView.swift */; };
+ 		C3ECB2FB9C5434ADB9D3A05E /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5143596D7A535009B1569118 /* VerificationView.swift */; };
+@@ -92,15 +135,24 @@
+ 		D1DB5377756FC4AA48027859 /* StringLabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2D8C8A01D4F63E9A35E518 /* StringLabApp.swift */; };
+ 		D40BD2F89448F373B87D0D4A /* Primitives.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359B8418D102AC7B19A0F02B /* Primitives.swift */; };
+ 		D65EC0863338507A32275EE7 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 38D54115F99252E0282A7E9C /* Fonts */; };
++		D6730C3CF85024B2BF7A8790 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26E25ECB01CCAEC435B03D2F /* Assets.xcassets */; };
+ 		E239B74DBBB39F63243F8DE6 /* NewsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151BD412111F003256673A98 /* NewsStore.swift */; };
++		E4299738D1CE48ABB812AA14 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180A75A874C8E50546C416B2 /* Router.swift */; };
+ 		E5891C4832A5AB7C0CCDCD29 /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5143596D7A535009B1569118 /* VerificationView.swift */; };
++		E61EA67ED58B71A8E42C496F /* ScienceRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A190BD1F50BF712D6D6686CD /* ScienceRouter.swift */; };
+ 		E68A536F6B0BCF4AAA90B9F8 /* GlossaryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807DC0BBCA011ED9BD7F1CF8 /* GlossaryModels.swift */; };
++		E84DCA43BBB6D5223F992C64 /* FormulaOfDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE085F9EAD2BA1B0A9A789D /* FormulaOfDayWidget.swift */; };
++		E9BDE690E9CB139645DA6EFA /* StringLabWidgetsiOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5FC07001ACC5DCF4439524D3 /* StringLabWidgetsiOS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		EBF1BE1188586A4A0ADF5DB6 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED599F165A33F644128129E /* ModuleRegistry.swift */; };
+ 		ED2D59C22DD33B4E374B356C /* KaTeX in Resources */ = {isa = PBXBuildFile; fileRef = B405AAAA46536A3FE58A7A0A /* KaTeX */; };
+ 		ED30450112CECE56239378B5 /* SceneIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E1F465072CFDDE51D7301D /* SceneIntegration.swift */; };
+ 		EE3B00C2D3A53B360884F411 /* StringOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E73A978B3D78D256F088D6F /* StringOverviewView.swift */; };
++		F13274B6526C30B6FC16B2F8 /* AnchorNumbersWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C46CA505D229E1C6C5EC90 /* AnchorNumbersWidget.swift */; };
+ 		F1D37A61E04DEDB1E7C2CBFF /* WorkbenchCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7378B3ECE2BC858C8DD263 /* WorkbenchCharts.swift */; };
++		F2D94D57F5645DACF5153E24 /* TimeSystemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB5516BD967C649A142A7B4 /* TimeSystemsView.swift */; };
+ 		F37B8793700D9CC7BFFCB3DC /* HyperdriveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D5A46A5446C02EB617F032 /* HyperdriveView.swift */; };
++		F399FEA8F6724DA561119635 /* PeriodicData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587CC494211BA1A496B2E382 /* PeriodicData.swift */; };
++		F46D48644B15E9B16561D196 /* WidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFF4A36FC2D384937B7F84E /* WidgetsBundle.swift */; };
+ 		F5AF0928234DBE77C9E24E2B /* SceneIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E1F465072CFDDE51D7301D /* SceneIntegration.swift */; };
+ 		F6DF805A756C089640920FB9 /* KnowledgeBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F843FF2CF8AB6401BC7378 /* KnowledgeBase.swift */; };
+ 		F7F48C362FCD830DA4DDB35E /* TheoryMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47609E8F256F88AB21488F6 /* TheoryMapView.swift */; };
+@@ -120,34 +172,91 @@
+ 			remoteGlobalIDString = F02BF1A3AF3304DB6878A74E;
+ 			remoteInfo = StringLabMac;
+ 		};
++		7B9D0337293F3BE8D0F39209 /* PBXContainerItemProxy */ = {
++			isa = PBXContainerItemProxy;
++			containerPortal = 742A49AD27C6E33AC9FC8F3E /* Project object */;
++			proxyType = 1;
++			remoteGlobalIDString = C03957F900A51F2886D80CB4;
++			remoteInfo = StringLabWidgetsMac;
++		};
++		AEFFD2CA991A0A833C615C4A /* PBXContainerItemProxy */ = {
++			isa = PBXContainerItemProxy;
++			containerPortal = 742A49AD27C6E33AC9FC8F3E /* Project object */;
++			proxyType = 1;
++			remoteGlobalIDString = 3239A32B35B900EBF17C3DF5;
++			remoteInfo = StringLabWidgetsiOS;
++		};
+ /* End PBXContainerItemProxy section */
+ 
++/* Begin PBXCopyFilesBuildPhase section */
++		1F2C12E240E8C7AEE9DE3C8E /* Embed Foundation Extensions */ = {
++			isa = PBXCopyFilesBuildPhase;
++			buildActionMask = 2147483647;
++			dstPath = "";
++			dstSubfolderSpec = 13;
++			files = (
++				E9BDE690E9CB139645DA6EFA /* StringLabWidgetsiOS.appex in Embed Foundation Extensions */,
++			);
++			name = "Embed Foundation Extensions";
++			runOnlyForDeploymentPostprocessing = 0;
++		};
++		33BE7E069DE3B0AC3A807CC5 /* Embed Foundation Extensions */ = {
++			isa = PBXCopyFilesBuildPhase;
++			buildActionMask = 2147483647;
++			dstPath = "";
++			dstSubfolderSpec = 13;
++			files = (
++				5F223412AE260F5E8AC7BC73 /* StringLabWidgetsMac.appex in Embed Foundation Extensions */,
++			);
++			name = "Embed Foundation Extensions";
++			runOnlyForDeploymentPostprocessing = 0;
++		};
++/* End PBXCopyFilesBuildPhase section */
++
+ /* Begin PBXFileReference section */
+ 		018FD9D109EF1BD66FC01C59 /* FormulaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaModels.swift; sourceTree = "<group>"; };
+ 		01E1F465072CFDDE51D7301D /* SceneIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneIntegration.swift; sourceTree = "<group>"; };
+ 		07B38F91B7C4CF040A88BA6A /* StringLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StringLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		08DD0011B018D141BFDD9EC1 /* StringLabMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StringLabMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		0C8449F536BB18C48764C947 /* StringLabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StringLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
++		14B122A4ADB7FE379B9531FF /* SolarSystemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarSystemView.swift; sourceTree = "<group>"; };
+ 		151BD412111F003256673A98 /* NewsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsStore.swift; sourceTree = "<group>"; };
+ 		1591594B8D6A57424D2AE858 /* MathGoldenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathGoldenTests.swift; sourceTree = "<group>"; };
++		180A75A874C8E50546C416B2 /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+ 		18AEC761B73C25E2475E78F7 /* GlossaryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlossaryData.swift; sourceTree = "<group>"; };
++		1BA3B2C534941F938234B51C /* CommandPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandPalette.swift; sourceTree = "<group>"; };
+ 		1C2E73A0AD00F7DB113D7DA1 /* ConceptData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConceptData.swift; sourceTree = "<group>"; };
+ 		2027AC96C9112EF8E385676E /* FormulasBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulasBrowserView.swift; sourceTree = "<group>"; };
++		24DCB245FC3DCC7AEA38C0DC /* StateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateViews.swift; sourceTree = "<group>"; };
++		26CE438F5E00735E74F65313 /* StandardModelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandardModelView.swift; sourceTree = "<group>"; };
++		26E25ECB01CCAEC435B03D2F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+ 		359B8418D102AC7B19A0F02B /* Primitives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Primitives.swift; sourceTree = "<group>"; };
+ 		35E68E3CF7CE67B6FC6DA88F /* AstroRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroRouter.swift; sourceTree = "<group>"; };
+ 		38D54115F99252E0282A7E9C /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Resources/Fonts; sourceTree = SOURCE_ROOT; };
+ 		3ABD37A874A3DDABEAAA2B41 /* SceneFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneFactory.swift; sourceTree = "<group>"; };
++		3AE085F9EAD2BA1B0A9A789D /* FormulaOfDayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaOfDayWidget.swift; sourceTree = "<group>"; };
+ 		3B347578710243CF0E904A15 /* StringWorkbenchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringWorkbenchView.swift; sourceTree = "<group>"; };
++		3B791EDE063FCCA6DC3788EC /* SpectralToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectralToolsView.swift; sourceTree = "<group>"; };
++		3FA42FE26DAA4974514809A5 /* RecentsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentsStore.swift; sourceTree = "<group>"; };
+ 		4284FE7B89EA10E15AEA6FB6 /* Interactions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interactions.swift; sourceTree = "<group>"; };
++		432C6C8FB8A7D6EEC947A742 /* ScienceMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceMath.swift; sourceTree = "<group>"; };
++		439A1154DD3B7F5DD3D45AE4 /* ArticleReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleReader.swift; sourceTree = "<group>"; };
+ 		4E553A551667D80D7741F652 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+ 		4F86AD30F410DBC39623694D /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
+ 		511427F3E88853826D07FD19 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
+ 		5143596D7A535009B1569118 /* VerificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerificationView.swift; sourceTree = "<group>"; };
+ 		54612C56D7DF0789DADFF097 /* SimulationStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulationStudioView.swift; sourceTree = "<group>"; };
++		5462A713935C61DA05D528FC /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-iOS.plist"; sourceTree = "<group>"; };
++		587CC494211BA1A496B2E382 /* PeriodicData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodicData.swift; sourceTree = "<group>"; };
++		5AFF4A36FC2D384937B7F84E /* WidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsBundle.swift; sourceTree = "<group>"; };
+ 		5E07F00811F6FAF1A50455E0 /* LaTeXView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaTeXView.swift; sourceTree = "<group>"; };
++		5E21EF5AC2DA536930C3272A /* Info-Mac.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-Mac.plist"; sourceTree = "<group>"; };
+ 		5E73A978B3D78D256F088D6F /* StringOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringOverviewView.swift; sourceTree = "<group>"; };
+ 		5E7E8D8DBC2EA94480FF7EBB /* AstroMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroMath.swift; sourceTree = "<group>"; };
++		5FC07001ACC5DCF4439524D3 /* StringLabWidgetsiOS.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = StringLabWidgetsiOS.appex; sourceTree = BUILT_PRODUCTS_DIR; };
++		60486E11A68AE427ACCB8686 /* WidgetData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
+ 		62F843FF2CF8AB6401BC7378 /* KnowledgeBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeBase.swift; sourceTree = "<group>"; };
++		63C2A34A25C7D5163BAE44A3 /* SourcePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcePreferences.swift; sourceTree = "<group>"; };
+ 		6C8E5A2778B23CD16FAB8108 /* ConstantsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstantsView.swift; sourceTree = "<group>"; };
+ 		6DCA87F327C93130C64569B3 /* UnitConverterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitConverterView.swift; sourceTree = "<group>"; };
+ 		6F262513FB3415B33F7F5ABE /* FeedParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedParser.swift; sourceTree = "<group>"; };
+@@ -157,10 +266,13 @@
+ 		7B7EC98CFA6AD2AB3A6C941E /* AstroCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroCharts.swift; sourceTree = "<group>"; };
+ 		807DC0BBCA011ED9BD7F1CF8 /* GlossaryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlossaryModels.swift; sourceTree = "<group>"; };
+ 		81FAD14CC415132076A3051D /* AstroModules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroModules.swift; sourceTree = "<group>"; };
++		8A49E1BF4D6F41CE8E43E0DA /* LabTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabTools.swift; sourceTree = "<group>"; };
+ 		9536F3FC9FC8A4866BBFE9E9 /* ThemeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeStore.swift; sourceTree = "<group>"; };
+ 		95A62095F1C126013BE09E9C /* FormulaData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaData.swift; sourceTree = "<group>"; };
++		99C46CA505D229E1C6C5EC90 /* AnchorNumbersWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnchorNumbersWidget.swift; sourceTree = "<group>"; };
+ 		9DCB281D02E20296B3A6B838 /* LabsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabsView.swift; sourceTree = "<group>"; };
+ 		9F7991E4AFC9F4D1970D01A3 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
++		A190BD1F50BF712D6D6686CD /* ScienceRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceRouter.swift; sourceTree = "<group>"; };
+ 		A882242FD895058E5A3B5F27 /* AstroWorkbenchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroWorkbenchView.swift; sourceTree = "<group>"; };
+ 		ADEE01EE92AC1D4623A293CF /* AssistantEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantEngine.swift; sourceTree = "<group>"; };
+ 		B405AAAA46536A3FE58A7A0A /* KaTeX */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KaTeX; path = Resources/KaTeX; sourceTree = SOURCE_ROOT; };
+@@ -168,9 +280,11 @@
+ 		C14436016100CB4506E4ADA3 /* DiscoveriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveriesView.swift; sourceTree = "<group>"; };
+ 		C4C38207ECE0307DB71BD60B /* StudioPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioPresets.swift; sourceTree = "<group>"; };
+ 		CB2D8C8A01D4F63E9A35E518 /* StringLabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringLabApp.swift; sourceTree = "<group>"; };
++		D38717AADA93C9E43C8B51A7 /* PhotometryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotometryView.swift; sourceTree = "<group>"; };
+ 		D47609E8F256F88AB21488F6 /* TheoryMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryMapView.swift; sourceTree = "<group>"; };
+ 		D8BA3324BFEC7CB42D5786B3 /* FeedSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSource.swift; sourceTree = "<group>"; };
+ 		DB7378B3ECE2BC858C8DD263 /* WorkbenchCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbenchCharts.swift; sourceTree = "<group>"; };
++		DCB5516BD967C649A142A7B4 /* TimeSystemsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeSystemsView.swift; sourceTree = "<group>"; };
+ 		E023D2FB6127DF60B795367F /* SceneCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneCatalog.swift; sourceTree = "<group>"; };
+ 		EA5D367EE0DA2A31F54B4382 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+ 		EB5BBBC4ED21230B1E33F014 /* StringTheoryMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringTheoryMath.swift; sourceTree = "<group>"; };
+@@ -178,6 +292,11 @@
+ 		ED296C3C414B40C05EE64990 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+ 		EED599F165A33F644128129E /* ModuleRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleRegistry.swift; sourceTree = "<group>"; };
+ 		EFFD02F30F8B4713FD643401 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
++		F0CF1A247F1A8170CEEE1597 /* UniverseTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniverseTimelineView.swift; sourceTree = "<group>"; };
++		F81DAD002BD25227BC494E9A /* ReferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferencesView.swift; sourceTree = "<group>"; };
++		F91A41F16C8E91FDC5ADDAD6 /* PeriodicTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodicTableView.swift; sourceTree = "<group>"; };
++		FC3FA6D6C20276AC93219F42 /* SpecialFunctionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecialFunctionsView.swift; sourceTree = "<group>"; };
++		FD0688152A3CDDE4F095529A /* StringLabWidgetsMac.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StringLabWidgetsMac.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXGroup section */
+@@ -197,6 +316,8 @@
+ 				07B38F91B7C4CF040A88BA6A /* StringLab.app */,
+ 				08DD0011B018D141BFDD9EC1 /* StringLabMac.app */,
+ 				0C8449F536BB18C48764C947 /* StringLabTests.xctest */,
++				5FC07001ACC5DCF4439524D3 /* StringLabWidgetsiOS.appex */,
++				FD0688152A3CDDE4F095529A /* StringLabWidgetsMac.appex */,
+ 			);
+ 			name = Products;
+ 			sourceTree = "<group>";
+@@ -206,6 +327,7 @@
+ 			children = (
+ 				ADEE01EE92AC1D4623A293CF /* AssistantEngine.swift */,
+ 				62F843FF2CF8AB6401BC7378 /* KnowledgeBase.swift */,
++				8A49E1BF4D6F41CE8E43E0DA /* LabTools.swift */,
+ 			);
+ 			path = Assistant;
+ 			sourceTree = "<group>";
+@@ -216,6 +338,7 @@
+ 				018FD9D109EF1BD66FC01C59 /* FormulaModels.swift */,
+ 				807DC0BBCA011ED9BD7F1CF8 /* GlossaryModels.swift */,
+ 				EED599F165A33F644128129E /* ModuleRegistry.swift */,
++				180A75A874C8E50546C416B2 /* Router.swift */,
+ 			);
+ 			path = Models;
+ 			sourceTree = "<group>";
+@@ -225,6 +348,7 @@
+ 			children = (
+ 				5E7E8D8DBC2EA94480FF7EBB /* AstroMath.swift */,
+ 				4E553A551667D80D7741F652 /* Constants.swift */,
++				432C6C8FB8A7D6EEC947A742 /* ScienceMath.swift */,
+ 				EB5BBBC4ED21230B1E33F014 /* StringTheoryMath.swift */,
+ 			);
+ 			path = Math;
+@@ -273,10 +397,12 @@
+ 		79FEA15399593397BCCA58D5 /* Sources */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				26E25ECB01CCAEC435B03D2F /* Assets.xcassets */,
+ 				CB2D8C8A01D4F63E9A35E518 /* StringLabApp.swift */,
+ 				7F155FE535F0F78EBA726FFB /* Core */,
+ 				9D8A9C7CD873A238C0DE30FB /* Features */,
+ 				4F1F73FB3AFD2F5E7CCBCC05 /* Shell */,
++				FA2FFBF34F333D897F2E7123 /* Widgets */,
+ 			);
+ 			path = Sources;
+ 			sourceTree = "<group>";
+@@ -336,6 +462,7 @@
+ 				BBD51CE274D46D5CB5DEC8DB /* Discoveries */,
+ 				C3A3C6A9B672CFBEEFDC0C48 /* Home */,
+ 				0B1158C87E8DD73953A8C946 /* Scenes3D */,
++				CED76EC880EAF4332CFE6800 /* Science */,
+ 				CFF3BC55855B28E68AE4147D /* Settings */,
+ 				A09ED8E4EBDC4E9D3859A4F5 /* StringTheory */,
+ 				533900A974EB522624414D7A /* Utilities */,
+@@ -376,6 +503,7 @@
+ 		BBD51CE274D46D5CB5DEC8DB /* Discoveries */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				439A1154DD3B7F5DD3D45AE4 /* ArticleReader.swift */,
+ 				C14436016100CB4506E4ADA3 /* DiscoveriesView.swift */,
+ 			);
+ 			path = Discoveries;
+@@ -386,10 +514,29 @@
+ 			children = (
+ 				EFFD02F30F8B4713FD643401 /* HomeView.swift */,
+ 				9DCB281D02E20296B3A6B838 /* LabsView.swift */,
++				3FA42FE26DAA4974514809A5 /* RecentsStore.swift */,
+ 			);
+ 			path = Home;
+ 			sourceTree = "<group>";
+ 		};
++		CED76EC880EAF4332CFE6800 /* Science */ = {
++			isa = PBXGroup;
++			children = (
++				587CC494211BA1A496B2E382 /* PeriodicData.swift */,
++				F91A41F16C8E91FDC5ADDAD6 /* PeriodicTableView.swift */,
++				D38717AADA93C9E43C8B51A7 /* PhotometryView.swift */,
++				F81DAD002BD25227BC494E9A /* ReferencesView.swift */,
++				A190BD1F50BF712D6D6686CD /* ScienceRouter.swift */,
++				14B122A4ADB7FE379B9531FF /* SolarSystemView.swift */,
++				FC3FA6D6C20276AC93219F42 /* SpecialFunctionsView.swift */,
++				3B791EDE063FCCA6DC3788EC /* SpectralToolsView.swift */,
++				26CE438F5E00735E74F65313 /* StandardModelView.swift */,
++				DCB5516BD967C649A142A7B4 /* TimeSystemsView.swift */,
++				F0CF1A247F1A8170CEEE1597 /* UniverseTimelineView.swift */,
++			);
++			path = Science;
++			sourceTree = "<group>";
++		};
+ 		CFF3BC55855B28E68AE4147D /* Settings */ = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -404,6 +551,7 @@
+ 				6F262513FB3415B33F7F5ABE /* FeedParser.swift */,
+ 				D8BA3324BFEC7CB42D5786B3 /* FeedSource.swift */,
+ 				151BD412111F003256673A98 /* NewsStore.swift */,
++				63C2A34A25C7D5163BAE44A3 /* SourcePreferences.swift */,
+ 			);
+ 			path = NewsFeed;
+ 			sourceTree = "<group>";
+@@ -411,26 +559,61 @@
+ 		EF909F3BC58907C6B3956D4D /* Components */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				1BA3B2C534941F938234B51C /* CommandPalette.swift */,
+ 				4284FE7B89EA10E15AEA6FB6 /* Interactions.swift */,
+ 				5E07F00811F6FAF1A50455E0 /* LaTeXView.swift */,
+ 				359B8418D102AC7B19A0F02B /* Primitives.swift */,
++				24DCB245FC3DCC7AEA38C0DC /* StateViews.swift */,
+ 			);
+ 			path = Components;
+ 			sourceTree = "<group>";
+ 		};
++		FA2FFBF34F333D897F2E7123 /* Widgets */ = {
++			isa = PBXGroup;
++			children = (
++				99C46CA505D229E1C6C5EC90 /* AnchorNumbersWidget.swift */,
++				3AE085F9EAD2BA1B0A9A789D /* FormulaOfDayWidget.swift */,
++				5462A713935C61DA05D528FC /* Info-iOS.plist */,
++				5E21EF5AC2DA536930C3272A /* Info-Mac.plist */,
++				60486E11A68AE427ACCB8686 /* WidgetData.swift */,
++				5AFF4A36FC2D384937B7F84E /* WidgetsBundle.swift */,
++			);
++			path = Widgets;
++			sourceTree = "<group>";
++		};
+ /* End PBXGroup section */
+ 
+ /* Begin PBXNativeTarget section */
++		3239A32B35B900EBF17C3DF5 /* StringLabWidgetsiOS */ = {
++			isa = PBXNativeTarget;
++			buildConfigurationList = C430D17B2ACA315A43D5387F /* Build configuration list for PBXNativeTarget "StringLabWidgetsiOS" */;
++			buildPhases = (
++				64F2E191B350112BCF174E7A /* Sources */,
++				4E534C129D1C2FF6AED997B4 /* Resources */,
++			);
++			buildRules = (
++			);
++			dependencies = (
++			);
++			name = StringLabWidgetsiOS;
++			packageProductDependencies = (
++			);
++			productName = StringLabWidgetsiOS;
++			productReference = 5FC07001ACC5DCF4439524D3 /* StringLabWidgetsiOS.appex */;
++			productType = "com.apple.product-type.app-extension";
++		};
+ 		4C65D4240A5220F29DE55380 /* StringLab */ = {
+ 			isa = PBXNativeTarget;
+ 			buildConfigurationList = 9F73E4DE002FEE20D070DAFC /* Build configuration list for PBXNativeTarget "StringLab" */;
+ 			buildPhases = (
+ 				84F52C283BB90688B9999540 /* Sources */,
+ 				2F088644582E5E935B7D707F /* Resources */,
++				1F2C12E240E8C7AEE9DE3C8E /* Embed Foundation Extensions */,
+ 			);
+ 			buildRules = (
+ 			);
+ 			dependencies = (
++				EE0DF0010C97524D0A9BF161 /* PBXTargetDependency */,
+ 			);
+ 			name = StringLab;
+ 			packageProductDependencies = (
+@@ -439,6 +622,24 @@
+ 			productReference = 07B38F91B7C4CF040A88BA6A /* StringLab.app */;
+ 			productType = "com.apple.product-type.application";
+ 		};
++		C03957F900A51F2886D80CB4 /* StringLabWidgetsMac */ = {
++			isa = PBXNativeTarget;
++			buildConfigurationList = 51408B9CEDA1DD7D3D7BE0C5 /* Build configuration list for PBXNativeTarget "StringLabWidgetsMac" */;
++			buildPhases = (
++				B743C666C002B77A756F29DE /* Sources */,
++				D1B91D44F0CDCB6CF76887F2 /* Resources */,
++			);
++			buildRules = (
++			);
++			dependencies = (
++			);
++			name = StringLabWidgetsMac;
++			packageProductDependencies = (
++			);
++			productName = StringLabWidgetsMac;
++			productReference = FD0688152A3CDDE4F095529A /* StringLabWidgetsMac.appex */;
++			productType = "com.apple.product-type.app-extension";
++		};
+ 		E4579129EBFF6EBFA9F2B680 /* StringLabTests */ = {
+ 			isa = PBXNativeTarget;
+ 			buildConfigurationList = 79D8161856B842BB493C9AB6 /* Build configuration list for PBXNativeTarget "StringLabTests" */;
+@@ -463,10 +664,12 @@
+ 			buildPhases = (
+ 				7F5E2E3B8F410099130F4B55 /* Sources */,
+ 				2D15E2F7C3356FA8C7441C95 /* Resources */,
++				33BE7E069DE3B0AC3A807CC5 /* Embed Foundation Extensions */,
+ 			);
+ 			buildRules = (
+ 			);
+ 			dependencies = (
++				382BD84F670FF81D0A7E6095 /* PBXTargetDependency */,
+ 			);
+ 			name = StringLabMac;
+ 			packageProductDependencies = (
+@@ -484,10 +687,18 @@
+ 				BuildIndependentTargetsInParallel = YES;
+ 				LastUpgradeCheck = 1430;
+ 				TargetAttributes = {
++					3239A32B35B900EBF17C3DF5 = {
++						DevelopmentTeam = NPRJDN6T4T;
++						ProvisioningStyle = Automatic;
++					};
+ 					4C65D4240A5220F29DE55380 = {
+ 						DevelopmentTeam = NPRJDN6T4T;
+ 						ProvisioningStyle = Automatic;
+ 					};
++					C03957F900A51F2886D80CB4 = {
++						DevelopmentTeam = NPRJDN6T4T;
++						ProvisioningStyle = Automatic;
++					};
+ 					E4579129EBFF6EBFA9F2B680 = {
+ 						DevelopmentTeam = NPRJDN6T4T;
+ 						ProvisioningStyle = Automatic;
+@@ -514,6 +725,8 @@
+ 			targets = (
+ 				4C65D4240A5220F29DE55380 /* StringLab */,
+ 				F02BF1A3AF3304DB6878A74E /* StringLabMac */,
++				3239A32B35B900EBF17C3DF5 /* StringLabWidgetsiOS */,
++				C03957F900A51F2886D80CB4 /* StringLabWidgetsMac */,
+ 				E4579129EBFF6EBFA9F2B680 /* StringLabTests */,
+ 			);
+ 		};
+@@ -524,6 +737,7 @@
+ 			isa = PBXResourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				550F329E968B6DA096CD0812 /* Assets.xcassets in Resources */,
+ 				D65EC0863338507A32275EE7 /* Fonts in Resources */,
+ 				ED2D59C22DD33B4E374B356C /* KaTeX in Resources */,
+ 				031BCDEFF4EE5D2C9F90F835 /* SeedData in Resources */,
+@@ -534,19 +748,48 @@
+ 			isa = PBXResourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				D6730C3CF85024B2BF7A8790 /* Assets.xcassets in Resources */,
+ 				1295DF93C05EF945B25059DF /* Fonts in Resources */,
+ 				56502A9C651D768BD8DD63B6 /* KaTeX in Resources */,
+ 				371ADC8F51A24BD74E2DF85F /* SeedData in Resources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
++		4E534C129D1C2FF6AED997B4 /* Resources */ = {
++			isa = PBXResourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++				06E8ED97595F089C5283B8D3 /* Info-Mac.plist in Resources */,
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
++		D1B91D44F0CDCB6CF76887F2 /* Resources */ = {
++			isa = PBXResourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++				32A1896ADE0AB6D47CA89A4A /* Info-iOS.plist in Resources */,
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ /* End PBXResourcesBuildPhase section */
+ 
+ /* Begin PBXSourcesBuildPhase section */
++		64F2E191B350112BCF174E7A /* Sources */ = {
++			isa = PBXSourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++				F13274B6526C30B6FC16B2F8 /* AnchorNumbersWidget.swift in Sources */,
++				39DC8DA920CE76989BA2D798 /* FormulaOfDayWidget.swift in Sources */,
++				2AE536E87D9BF73527DA8744 /* WidgetData.swift in Sources */,
++				B9DEDA90C1008CB07CF89E10 /* WidgetsBundle.swift in Sources */,
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ 		7F5E2E3B8F410099130F4B55 /* Sources */ = {
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				6661E0C3BAD92FDF55CD3880 /* ArticleReader.swift in Sources */,
+ 				8A730A907F5696F634E6B8A3 /* AssistantEngine.swift in Sources */,
+ 				835DCD3480ECFD36DD307474 /* AssistantView.swift in Sources */,
+ 				22EE1E384015DC6CB9A0B7BB /* AstroCharts.swift in Sources */,
+@@ -554,6 +797,7 @@
+ 				2304A59A8508585B662A1EE1 /* AstroModules.swift in Sources */,
+ 				538D66C9E370510DD24CD31E /* AstroRouter.swift in Sources */,
+ 				B934BBB086E956B7C3EDE44B /* AstroWorkbenchView.swift in Sources */,
++				31BAD2FAC23B7CF44E83B231 /* CommandPalette.swift in Sources */,
+ 				61A434EBA0796DBDE54833A4 /* ConceptData.swift in Sources */,
+ 				B4A1BBF558A17F26F4E58195 /* Constants.swift in Sources */,
+ 				8B7669528204810CE051864D /* ConstantsView.swift in Sources */,
+@@ -573,17 +817,32 @@
+ 				5D1706E0B003D0BFAE02157F /* Interactions.swift in Sources */,
+ 				45CF140FC7341F093C5F1757 /* KnowledgeBase.swift in Sources */,
+ 				C1B0DCB9DA3675664E6162CD /* LaTeXView.swift in Sources */,
++				70532DBF10D36351E1919F6B /* LabTools.swift in Sources */,
+ 				895D1F18A6CEE7F655151B26 /* LabsView.swift in Sources */,
+ 				6C1A38E36268B479C291B486 /* ModuleRegistry.swift in Sources */,
+ 				E239B74DBBB39F63243F8DE6 /* NewsStore.swift in Sources */,
++				F399FEA8F6724DA561119635 /* PeriodicData.swift in Sources */,
++				2311B881187D24E6A7D0EACC /* PeriodicTableView.swift in Sources */,
++				A27CD93A0AF8F502116D2C1D /* PhotometryView.swift in Sources */,
+ 				266C51F92B06802C58442FB2 /* Primitives.swift in Sources */,
++				14950053167F8E189E7732F3 /* RecentsStore.swift in Sources */,
++				19072E146D495895631C1B72 /* ReferencesView.swift in Sources */,
+ 				829622E117F0D4AACB39CA01 /* RootView.swift in Sources */,
++				AF53F16A022C96F633CE736A /* Router.swift in Sources */,
+ 				299C813F5E2777A007435059 /* Scene3DView.swift in Sources */,
+ 				14E09F08FF55D5B66030FB2C /* SceneCatalog.swift in Sources */,
+ 				5669B2CE7356CBB79F7CF7BA /* SceneFactory.swift in Sources */,
+ 				F5AF0928234DBE77C9E24E2B /* SceneIntegration.swift in Sources */,
++				A6F772788EF0EFE92CD7DD4F /* ScienceMath.swift in Sources */,
++				E61EA67ED58B71A8E42C496F /* ScienceRouter.swift in Sources */,
+ 				86EA0863ADB85FCD27B0D3E1 /* SettingsView.swift in Sources */,
+ 				60CA456B810360675D7CA8FF /* SimulationStudioView.swift in Sources */,
++				14B99A8CDE5C5E3F0A163926 /* SolarSystemView.swift in Sources */,
++				4960EB8270D558E719ECD992 /* SourcePreferences.swift in Sources */,
++				A6DD934BBDE460081D93FAFD /* SpecialFunctionsView.swift in Sources */,
++				33F8542D137F1334825D5350 /* SpectralToolsView.swift in Sources */,
++				0199C650C4FCF7D34F006269 /* StandardModelView.swift in Sources */,
++				5BF35866F3DEC6B8D9D7D3DA /* StateViews.swift in Sources */,
+ 				B5827ABF059B92EF105E54A9 /* StringLabApp.swift in Sources */,
+ 				8DED0184C7EE8F553F2387EB /* StringOverviewView.swift in Sources */,
+ 				2D042950A499B8FF3DE986A7 /* StringTheoryMath.swift in Sources */,
+@@ -591,8 +850,10 @@
+ 				0AAF6DF781D64F7CC08D3245 /* StudioPresets.swift in Sources */,
+ 				0F2F2A16170D47D3AA36453C /* ThemeStore.swift in Sources */,
+ 				F7F48C362FCD830DA4DDB35E /* TheoryMapView.swift in Sources */,
++				416C4118E20B2D7F6D8D250A /* TimeSystemsView.swift in Sources */,
+ 				0B96B3F768B506B1B0EBDF2E /* Tokens.swift in Sources */,
+ 				FC75BB5E2404520018E53263 /* UnitConverterView.swift in Sources */,
++				470C2E818A7C97FA92526BB6 /* UniverseTimelineView.swift in Sources */,
+ 				C3ECB2FB9C5434ADB9D3A05E /* VerificationView.swift in Sources */,
+ 				6336FC0C7CF643020F3C01D2 /* WorkbenchCharts.swift in Sources */,
+ 			);
+@@ -602,6 +863,7 @@
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				9228373E9C1904F636778CE8 /* ArticleReader.swift in Sources */,
+ 				B0BC6B10712135DC5EC0C1F9 /* AssistantEngine.swift in Sources */,
+ 				CBBBA3459741F3909D450196 /* AssistantView.swift in Sources */,
+ 				47F1241941B08958797B93E4 /* AstroCharts.swift in Sources */,
+@@ -609,6 +871,7 @@
+ 				D1A1B61B9BEA5C10B235156E /* AstroModules.swift in Sources */,
+ 				655806131E73458345154B7D /* AstroRouter.swift in Sources */,
+ 				9E641B9437FA1C2071C009E5 /* AstroWorkbenchView.swift in Sources */,
++				7056BC5DDA59CE964B196CF9 /* CommandPalette.swift in Sources */,
+ 				0CC784247AD2CAC44A997C88 /* ConceptData.swift in Sources */,
+ 				60536F52D8B2F68B02EF770C /* Constants.swift in Sources */,
+ 				78CB00256A009B2CD5262534 /* ConstantsView.swift in Sources */,
+@@ -628,17 +891,32 @@
+ 				2F7BF23D5DF023947D328849 /* Interactions.swift in Sources */,
+ 				F6DF805A756C089640920FB9 /* KnowledgeBase.swift in Sources */,
+ 				BE721941A7224B54C0EE29D3 /* LaTeXView.swift in Sources */,
++				0F018601ECC34CD4CE173950 /* LabTools.swift in Sources */,
+ 				4570D0DF749DDFECE4991344 /* LabsView.swift in Sources */,
+ 				EBF1BE1188586A4A0ADF5DB6 /* ModuleRegistry.swift in Sources */,
+ 				B6622E649F9D4EDFEC25C9B6 /* NewsStore.swift in Sources */,
++				3B77F120BD4ACA8D87C47AEB /* PeriodicData.swift in Sources */,
++				A0038E6DE56D5328E72B64DC /* PeriodicTableView.swift in Sources */,
++				122D3F54C62B8F853DEB013B /* PhotometryView.swift in Sources */,
+ 				D40BD2F89448F373B87D0D4A /* Primitives.swift in Sources */,
++				0125E40C7F7ADF9E0E8667D7 /* RecentsStore.swift in Sources */,
++				BA9DA59FE26B9CD9CE57A1CF /* ReferencesView.swift in Sources */,
+ 				0AA76AB09BB5F322A86AF56D /* RootView.swift in Sources */,
++				E4299738D1CE48ABB812AA14 /* Router.swift in Sources */,
+ 				643555980B47D91A9122676E /* Scene3DView.swift in Sources */,
+ 				9DAC2676D4BF73CF8DB9EDD5 /* SceneCatalog.swift in Sources */,
+ 				58F76F9AA497D9C4768A6D72 /* SceneFactory.swift in Sources */,
+ 				ED30450112CECE56239378B5 /* SceneIntegration.swift in Sources */,
++				786A644746BB639F641BD1C9 /* ScienceMath.swift in Sources */,
++				4E9697F9427980A446F806C4 /* ScienceRouter.swift in Sources */,
+ 				9889FA425187EB52A69E537C /* SettingsView.swift in Sources */,
+ 				215BB3FFD15368E97AAC13A9 /* SimulationStudioView.swift in Sources */,
++				BF05E903FFAF5834E0D1FA6C /* SolarSystemView.swift in Sources */,
++				83E6E2645F06C14EEDCE4F05 /* SourcePreferences.swift in Sources */,
++				0DB897E42720EBFB42FA2E42 /* SpecialFunctionsView.swift in Sources */,
++				87FB4DDAD2344DCD8135928D /* SpectralToolsView.swift in Sources */,
++				0A6CCEC6055A65A1E620AD77 /* StandardModelView.swift in Sources */,
++				87F7118368A0636BB1306451 /* StateViews.swift in Sources */,
+ 				D1DB5377756FC4AA48027859 /* StringLabApp.swift in Sources */,
+ 				EE3B00C2D3A53B360884F411 /* StringOverviewView.swift in Sources */,
+ 				8F0330C0CAF5A47DA2C33E42 /* StringTheoryMath.swift in Sources */,
+@@ -646,13 +924,26 @@
+ 				9034BE1993690592993BE260 /* StudioPresets.swift in Sources */,
+ 				B65AB704655D81799BD272B2 /* ThemeStore.swift in Sources */,
+ 				6DCFDE26B188AF33DFF8FE1A /* TheoryMapView.swift in Sources */,
++				F2D94D57F5645DACF5153E24 /* TimeSystemsView.swift in Sources */,
+ 				91CC17F1AFFF14133E5B11A1 /* Tokens.swift in Sources */,
+ 				6B7D53A72B3995D958C9AF32 /* UnitConverterView.swift in Sources */,
++				32097DE1A402E588DFCEF013 /* UniverseTimelineView.swift in Sources */,
+ 				E5891C4832A5AB7C0CCDCD29 /* VerificationView.swift in Sources */,
+ 				F1D37A61E04DEDB1E7C2CBFF /* WorkbenchCharts.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
++		B743C666C002B77A756F29DE /* Sources */ = {
++			isa = PBXSourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++				3CE5C09137791A96AF3AAF19 /* AnchorNumbersWidget.swift in Sources */,
++				E84DCA43BBB6D5223F992C64 /* FormulaOfDayWidget.swift in Sources */,
++				2270EE2A19B96B9BC5D30901 /* WidgetData.swift in Sources */,
++				F46D48644B15E9B16561D196 /* WidgetsBundle.swift in Sources */,
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ 		C2504C42682A5E9D8669A521 /* Sources */ = {
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -664,11 +955,21 @@
+ /* End PBXSourcesBuildPhase section */
+ 
+ /* Begin PBXTargetDependency section */
++		382BD84F670FF81D0A7E6095 /* PBXTargetDependency */ = {
++			isa = PBXTargetDependency;
++			target = C03957F900A51F2886D80CB4 /* StringLabWidgetsMac */;
++			targetProxy = 7B9D0337293F3BE8D0F39209 /* PBXContainerItemProxy */;
++		};
+ 		C5EE0FEC874985D3787FF196 /* PBXTargetDependency */ = {
+ 			isa = PBXTargetDependency;
+ 			target = F02BF1A3AF3304DB6878A74E /* StringLabMac */;
+ 			targetProxy = 3E7A79BD1A8C21F50897BDDE /* PBXContainerItemProxy */;
+ 		};
++		EE0DF0010C97524D0A9BF161 /* PBXTargetDependency */ = {
++			isa = PBXTargetDependency;
++			target = 3239A32B35B900EBF17C3DF5 /* StringLabWidgetsiOS */;
++			targetProxy = AEFFD2CA991A0A833C615C4A /* PBXContainerItemProxy */;
++		};
+ /* End PBXTargetDependency section */
+ 
+ /* Begin XCBuildConfiguration section */
+@@ -688,6 +989,23 @@
+ 			};
+ 			name = Debug;
+ 		};
++		2670868887AF1D59FC4F5186 /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				COMBINE_HIDPI_IMAGES = YES;
++				GENERATE_INFOPLIST_FILE = YES;
++				INFOPLIST_FILE = "Sources/Widgets/Info-Mac.plist";
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/../Frameworks",
++					"@executable_path/../../../../Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.stringlab.widgets;
++				SDKROOT = macosx;
++				SKIP_INSTALL = YES;
++			};
++			name = Release;
++		};
+ 		3131E5098675AD9B46B2AFB8 /* Debug */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+@@ -704,6 +1022,23 @@
+ 			};
+ 			name = Debug;
+ 		};
++		50EE7EEEED92E0413A422D36 /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				GENERATE_INFOPLIST_FILE = YES;
++				INFOPLIST_FILE = "Sources/Widgets/Info-iOS.plist";
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.stringlab.widgets;
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				TARGETED_DEVICE_FAMILY = "1,2";
++			};
++			name = Release;
++		};
+ 		73BEF00B5DE43AE1B6D10A03 /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+@@ -827,6 +1162,40 @@
+ 			};
+ 			name = Debug;
+ 		};
++		B6715A1DD1640F1B45675FC2 /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				GENERATE_INFOPLIST_FILE = YES;
++				INFOPLIST_FILE = "Sources/Widgets/Info-iOS.plist";
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.stringlab.widgets;
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				TARGETED_DEVICE_FAMILY = "1,2";
++			};
++			name = Debug;
++		};
++		C56BB4450C7F34E7CFAF9AFA /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				COMBINE_HIDPI_IMAGES = YES;
++				GENERATE_INFOPLIST_FILE = YES;
++				INFOPLIST_FILE = "Sources/Widgets/Info-Mac.plist";
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/../Frameworks",
++					"@executable_path/../../../../Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.stringlab.widgets;
++				SDKROOT = macosx;
++				SKIP_INSTALL = YES;
++			};
++			name = Debug;
++		};
+ 		E186ADBF7EB96BAB76A92C0A /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+@@ -914,6 +1283,15 @@
+ /* End XCBuildConfiguration section */
+ 
+ /* Begin XCConfigurationList section */
++		51408B9CEDA1DD7D3D7BE0C5 /* Build configuration list for PBXNativeTarget "StringLabWidgetsMac" */ = {
++			isa = XCConfigurationList;
++			buildConfigurations = (
++				C56BB4450C7F34E7CFAF9AFA /* Debug */,
++				2670868887AF1D59FC4F5186 /* Release */,
++			);
++			defaultConfigurationIsVisible = 0;
++			defaultConfigurationName = Debug;
++		};
+ 		79D8161856B842BB493C9AB6 /* Build configuration list for PBXNativeTarget "StringLabTests" */ = {
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+@@ -941,6 +1319,15 @@
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+ 		};
++		C430D17B2ACA315A43D5387F /* Build configuration list for PBXNativeTarget "StringLabWidgetsiOS" */ = {
++			isa = XCConfigurationList;
++			buildConfigurations = (
++				B6715A1DD1640F1B45675FC2 /* Debug */,
++				50EE7EEEED92E0413A422D36 /* Release */,
++			);
++			defaultConfigurationIsVisible = 0;
++			defaultConfigurationName = Debug;
++		};
+ 		F4172DECFA52CDA1E95527D6 /* Build configuration list for PBXProject "StringLab" */ = {
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+diff --git a/swift/StringLab/Tests/MathGoldenTests.swift b/swift/StringLab/Tests/MathGoldenTests.swift
+index eef2330..2e6a432 100644
+--- a/swift/StringLab/Tests/MathGoldenTests.swift
++++ b/swift/StringLab/Tests/MathGoldenTests.swift
+@@ -183,3 +183,50 @@ final class MathGoldenTests: XCTestCase {
+         XCTAssertGreaterThan(bApp, 1.0, "apparent speed exceeds c at small viewing angles")
+     }
+ }
++
++final class ScienceMathGoldenTests: XCTestCase {
++    func assertRel(_ a: Double, _ b: Double, _ rel: Double = 0.005, _ msg: String = "", file: StaticString = #filePath, line: UInt = #line) {
++        let denom = max(abs(a), abs(b), 1e-30)
++        XCTAssertLessThanOrEqual(abs(a - b) / denom, rel, "\(msg): \(a) vs \(b)", file: file, line: line)
++    }
++
++    func testRydberg() {
++        assertRel(ScienceMath.rydbergWavelengthNm(finalN: 2, initialN: 3), 656.28, 0.001, "Hα Balmer")
++        assertRel(ScienceMath.rydbergWavelengthNm(finalN: 1, initialN: 2), 121.6, 0.001, "Lyman α")
++    }
++
++    func testJulianDate() {
++        assertRel(ScienceMath.julianDate(year: 2000, month: 1, day: 1, hourUTC: 12.0), 2451545.0, 1e-9, "J2000.0 epoch")
++    }
++
++    func testDistanceModulus() {
++        assertRel(ScienceMath.distanceModulus(apparentMag: 10, absoluteMag: 5), 5.0, 1e-9)
++        assertRel(ScienceMath.distanceFromModulus(24.4), 753_000, 0.02, "Andromeda ≈ 753 kpc")
++        assertRel(ScienceMath.fluxFromMagnitude(mag: 5), 0.01, 1e-6, "5 mag = 1/100 flux (Pogson)")
++    }
++
++    func testPlanckRadiance() {
++        let peak = ScienceMath.wienPeakNm(tempK: 5778)
++        assertRel(peak, 501.5, 0.01, "Sun Wien peak ~501 nm")
++        let b60 = ScienceMath.planckSpectralRadiance(wavelengthNm: 500, tempK: 5778)
++        let b1500 = ScienceMath.planckSpectralRadiance(wavelengthNm: 1500, tempK: 5778)
++        XCTAssertGreaterThan(b60, b1500, "Sun radiates more at 500 nm than 1500 nm")
++    }
++
++    func testDeBroglie() {
++        assertRel(ScienceMath.deBroglieElectron(energyEv: 100), 0.1226, 0.01, "100 eV electron ≈ 1.226 Å")
++    }
++
++    func testBesselAndZeta() {
++        assertRel(ScienceMath.besselJ0(x: 0), 1.0, 1e-7)
++        XCTAssertLessThan(abs(ScienceMath.besselJ0(x: 2.4048)), 1e-4, "first zero of J0")
++        assertRel(ScienceMath.zeta(2), .pi * .pi / 6, 1e-6, "ζ(2) = π²/6")
++    }
++
++    func testGMSTSanity() {
++        let gmst = ScienceMath.gmstDegrees(jd: 2451545.0)
++        XCTAssertGreaterThanOrEqual(gmst, 0)
++        XCTAssertLessThan(gmst, 360)
++        assertRel(gmst, 280.46, 0.05, "GMST at J2000.0 ≈ 280.46°")
++    }
++}
+diff --git a/swift/StringLab/project.yml b/swift/StringLab/project.yml
+index 3aaaca1..c5fddc2 100644
+--- a/swift/StringLab/project.yml
++++ b/swift/StringLab/project.yml
+@@ -22,6 +22,8 @@ targets:
+     platform: iOS
+     sources:
+       - path: Sources
++        excludes:
++          - "Widgets"
+       - path: Resources/KaTeX
+         type: folder
+         buildPhase: resources
+@@ -31,6 +33,8 @@ targets:
+       - path: Resources/SeedData
+         type: folder
+         buildPhase: resources
++    dependencies:
++      - target: StringLabWidgetsiOS
+     settings:
+       base:
+         PRODUCT_BUNDLE_IDENTIFIER: tech.dsak.stringlab
+@@ -45,6 +49,8 @@ targets:
+     platform: macOS
+     sources:
+       - path: Sources
++        excludes:
++          - "Widgets"
+       - path: Resources/KaTeX
+         type: folder
+         buildPhase: resources
+@@ -54,12 +60,46 @@ targets:
+       - path: Resources/SeedData
+         type: folder
+         buildPhase: resources
++    dependencies:
++      - target: StringLabWidgetsMac
+     settings:
+       base:
+         PRODUCT_BUNDLE_IDENTIFIER: tech.dsak.stringlab
+         INFOPLIST_KEY_CFBundleDisplayName: String Lab
+         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
+         COMBINE_HIDPI_IMAGES: YES
++  StringLabWidgetsiOS:
++    type: app-extension
++    platform: iOS
++    sources:
++      - path: Sources/Widgets
++    info:
++      path: Sources/Widgets/Info-iOS.plist
++      properties:
++        NSExtension:
++          NSExtensionPointIdentifier: com.apple.widgetkit-extension
++    settings:
++      base:
++        PRODUCT_BUNDLE_IDENTIFIER: tech.dsak.stringlab.widgets
++        SKIP_INSTALL: YES
++        GENERATE_INFOPLIST_FILE: YES
++
++  StringLabWidgetsMac:
++    type: app-extension
++    platform: macOS
++    sources:
++      - path: Sources/Widgets
++    info:
++      path: Sources/Widgets/Info-Mac.plist
++      properties:
++        NSExtension:
++          NSExtensionPointIdentifier: com.apple.widgetkit-extension
++    settings:
++      base:
++        PRODUCT_BUNDLE_IDENTIFIER: tech.dsak.stringlab.widgets
++        SKIP_INSTALL: YES
++        GENERATE_INFOPLIST_FILE: YES
++
+   StringLabTests:
+     type: bundle.unit-test
+     platform: macOS

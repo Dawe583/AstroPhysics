@@ -1,0 +1,40 @@
+ M swift/StringLab/Sources/Core/Components/Interactions.swift
+ M swift/StringLab/Sources/Core/Components/Primitives.swift
+ M swift/StringLab/Sources/Core/Models/FormulaModels.swift
+ M swift/StringLab/Sources/Core/Models/ModuleRegistry.swift
+ M swift/StringLab/Sources/Core/Services/Assistant/AssistantEngine.swift
+ M swift/StringLab/Sources/Core/Services/NewsFeed/NewsStore.swift
+ M swift/StringLab/Sources/Core/Theme/ThemeStore.swift
+ M swift/StringLab/Sources/Features/Assistant/AssistantView.swift
+ M swift/StringLab/Sources/Features/AstroLab/AstroCharts.swift
+ M swift/StringLab/Sources/Features/AstroLab/AstroModules.swift
+ M swift/StringLab/Sources/Features/AstroLab/AstroWorkbenchView.swift
+ M swift/StringLab/Sources/Features/AstroLab/SimulationStudioView.swift
+ M swift/StringLab/Sources/Features/Discoveries/DiscoveriesView.swift
+ M swift/StringLab/Sources/Features/Home/HomeView.swift
+ M swift/StringLab/Sources/Features/Home/LabsView.swift
+ M swift/StringLab/Sources/Features/Settings/SettingsView.swift
+ M swift/StringLab/Sources/Features/StringTheory/FormulasBrowserView.swift
+ M swift/StringLab/Sources/Features/StringTheory/HyperdriveView.swift
+ M swift/StringLab/Sources/Features/StringTheory/StringOverviewView.swift
+ M swift/StringLab/Sources/Features/StringTheory/StringWorkbenchView.swift
+ M swift/StringLab/Sources/Features/StringTheory/TheoryMapView.swift
+ M swift/StringLab/Sources/Features/StringTheory/WorkbenchCharts.swift
+ M swift/StringLab/Sources/Features/Utilities/UnitConverterView.swift
+ M swift/StringLab/Sources/Shell/RootView.swift
+ M swift/StringLab/Sources/StringLabApp.swift
+ M swift/StringLab/StringLab.xcodeproj/project.pbxproj
+ M swift/StringLab/Tests/MathGoldenTests.swift
+ M swift/StringLab/project.yml
+?? swift/StringLab/Sources/Assets.xcassets/
+?? swift/StringLab/Sources/Core/Components/CommandPalette.swift
+?? swift/StringLab/Sources/Core/Components/StateViews.swift
+?? swift/StringLab/Sources/Core/Math/ScienceMath.swift
+?? swift/StringLab/Sources/Core/Models/Router.swift
+?? swift/StringLab/Sources/Core/Services/Assistant/LabTools.swift
+?? swift/StringLab/Sources/Core/Services/NewsFeed/SourcePreferences.swift
+?? swift/StringLab/Sources/Features/Assistant/AppIntents.swift
+?? swift/StringLab/Sources/Features/Discoveries/ArticleReader.swift
+?? swift/StringLab/Sources/Features/Home/RecentsStore.swift
+?? swift/StringLab/Sources/Features/Science/
+?? swift/StringLab/Sources/Widgets/
