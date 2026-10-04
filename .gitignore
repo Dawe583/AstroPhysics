@@ -17,3 +17,12 @@ data/*
 !data/.gitkeep
 .vercel
 *.sqlite3
+
+# Nested projects with their own remotes
+/astro-studio/
+/astro-studio-local-full/
+/astro-studio-local-swift/
+/exoplanets/
+/build/
+/download/
+/data/
