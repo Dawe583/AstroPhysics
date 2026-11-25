@@ -5,5 +5,5 @@
   "functions": {
     "api/*.js": { "maxDuration": 30 }
   },
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!api/|studio/).*)", "destination": "/index.html" }]
 }
