@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy - String Lab</title>
+<meta name="description" content="Privacy policy for the String Lab app.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 10C2 4 7 4 10 10s8 6 8 0' fill='none' stroke='%234FE0FF' stroke-width='1.8'/%3E%3Cpath d='M2 10c0 6 5 6 8 0s8-6 8 0' fill='none' stroke='%234FE0FF' stroke-width='1.8' opacity='.4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #17202a; --muted: #56606d; --ground: #fafaf7;
+    --rule: rgba(0,0,0,.12); --accent: #06788f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #eef2f5; --muted: #9aa7b4; --ground: #05080a;
+             --rule: rgba(255,255,255,.14); --accent: #57e6ff; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 3rem 1.25rem 6rem; background: var(--ground); color: var(--ink);
+    font: 16px/1.65 ui-serif, Georgia, "Times New Roman", serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1, h2, h3 { font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.5rem 0 .5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1rem; margin: 1.75rem 0 .35rem; }
+  a { color: var(--accent); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .93rem; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+  ul { padding-left: 1.2rem; }
+  .back { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .9rem; }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="/studio/">&larr; String Lab</a></p>
+<h1 id="string-lab-privacy-policy">String Lab — Privacy Policy</h1>
+<p><strong>Last updated: 26 August 2026. Applies to String Lab 5.0 for iOS, iPadOS and macOS.</strong></p>
+<p>The short version: String Lab has no account, no analytics, no advertising identifier and no tracking of any kind. It collects nothing about you. Everything you create stays on your device unless you explicitly turn on iCloud sync or explicitly configure a third-party AI endpoint.</p>
+<p><a href="#zásady-ochrany-soukromí-česky">Česká verze níže.</a></p>
+<hr>
+<h2 id="what-the-app-stores-and-where">What the app stores, and where</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>What</th>
+<th>Where</th>
+<th>Leaves the device?</th>
+</tr></thead><tbody>
+<tr><td>Favourites (starred formulas, terms, modules, particles)</td><td><code>UserDefaults</code> on this device</td><td>Only if you enable iCloud sync</td></tr>
+<tr><td>Notes you write</td><td><code>notes.json</code> in the app's Application Support directory</td><td>Only if you enable iCloud sync, or if you export them yourself</td></tr>
+<tr><td>Review schedule (Learn)</td><td><code>reviews.json</code> in Application Support</td><td>Only if you enable iCloud sync</td></tr>
+<tr><td>Progress and achievements</td><td><code>UserDefaults</code></td><td>No</td></tr>
+<tr><td>Assistant conversation (last 200 messages)</td><td><code>UserDefaults</code></td><td>Only what you send, and only to the endpoint you configured</td></tr>
+<tr><td>Recent searches (last 10 queries)</td><td><code>UserDefaults</code></td><td>No</td></tr>
+<tr><td>Discoveries feed cache</td><td><code>news_cache.json</code> in Application Support</td><td>No</td></tr>
+<tr><td>Appearance and language preference</td><td><code>UserDefaults</code></td><td>No</td></tr>
+<tr><td>Optional AI endpoint API key</td><td>the system <strong>Keychain</strong></td><td>Only to the endpoint you configured, on requests you initiate</td></tr>
+</tbody></table></div>
+<p>With iCloud sync switched on, two extra bookkeeping files appear in Application Support — <code>cloud-shadow.json</code> and <code>cloud-reviews-inbox.json</code>. They hold the same favourites, notes and review data as the rows above, recorded so two devices can merge without either overwriting the other.</p>
+<p>On iOS and iPadOS these files live inside the app's sandbox container. On macOS the app is sandboxed too, so they live in its own container under <code>~/Library/Containers/tech.dsak.stringlab/</code>.</p>
+<p>Deleting the app deletes all of it. Inside the app, <strong>Settings → Your data → Erase</strong> removes it one kind at a time — notes, favourites, the review schedule, progress and the Discoveries cache each have their own row, and each names exactly what it will remove, with counts, before it runs. The API key is cleared separately, in <strong>Settings → Assistant</strong>.</p>
+<h2 id="what-leaves-the-device">What leaves the device</h2>
+<p>There are exactly two ways data leaves your device, and both are visible to you.</p>
+<h3 id="1-the-discoveries-feed">1. The Discoveries feed</h3>
+<p>The Home screen carries a three-item Discoveries strip, so the first fetch happens on the first launch, before you have opened the Discoveries tab. After that the app refetches only when you open Discoveries, pull to refresh, or the cache is empty. Each fetch is an ordinary HTTPS request to these publicly readable feeds:</p>
+<p>arXiv (<code>export.arxiv.org</code>), Quanta Magazine, Phys.org, NASA, Nature, Science, ScienceDaily, New Scientist and Space.com.</p>
+<p>Those requests carry what any HTTP request carries — your IP address and the app's user-agent string. They carry <strong>no identifier of you, no device id and no history</strong>. The app sends the same request whoever you are. It does not report which articles you read to anyone, and it makes no other network request of its own accord.</p>
+<p>Each of those publishers has its own privacy policy governing their server logs. Tapping an article opens it in your browser, at which point you are on their site under their terms.</p>
+<h3 id="2-the-optional-ai-assistant">2. The optional AI assistant</h3>
+<p>The assistant answers <strong>on your device by default</strong>. On a device with Apple Intelligence ready it uses the system on-device model; everywhere else it answers out of a knowledge base compiled into the app. Both modes are offline — nothing is sent anywhere in either of them — and the on-device model can be switched off in Settings → Assistant.</p>
+<p>If you switch on *Use remote AI endpoint* in Settings, you supply two things: a URL and an API key. From then on, when you ask the assistant a question, the app sends <strong>your question and your key</strong> to <strong>that URL and nowhere else</strong>. It does not proxy through any server operated by the developer — there is no such server. The key is stored in the system Keychain, never in a file or in <code>UserDefaults</code>, and is never logged. Only <code>https://</code> endpoints are accepted.</p>
+<p>Whatever you send to a third-party AI provider is then governed by that provider's privacy policy, not this one. Read theirs before you turn this on.</p>
+<h2 id="icloud-sync-off-by-default">iCloud sync (off by default)</h2>
+<p>If you enable iCloud sync, favourites, notes and the review schedule are written to your own private iCloud key-value store. That data goes to Apple's servers under your Apple Account, is covered by <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>, and is not readable by the developer. In the shipped default build this feature is inert — the entitlement is not enabled — and the app tells you so in Settings.</p>
+<h2 id="what-the-app-never-does">What the app never does</h2>
+<ul>
+<li>No analytics SDK, no crash reporter, no telemetry of any kind.</li>
+<li>No advertising identifier (IDFA), no ad networks, no App Tracking Transparency</li>
+</ul>
+<p>  prompt, because there is nothing to track.</p>
+<ul>
+<li>No account, no sign-in, no email address collected.</li>
+<li>No location, contacts, photos, microphone, camera, calendar or health data.</li>
+<li>No data sold, shared or brokered. There is no third party to sell it to.</li>
+<li>Nothing is collected from children or anyone else, because nothing is</li>
+</ul>
+<p>  collected at all.</p>
+<p>The app's <code>PrivacyInfo.xcprivacy</code> manifest declares an empty <code>NSPrivacyCollectedDataTypes</code> array and <code>NSPrivacyTracking = false</code>, which is the machine-readable form of this section.</p>
+<h2 id="required-reason-api-declarations">Required-reason API declarations</h2>
+<p>Apple requires apps to declare why they use certain APIs. String Lab declares:</p>
+<ul>
+<li><strong><code>NSPrivacyAccessedAPICategoryUserDefaults</code>, reason <code>CA92.1</code></strong> — reading and</li>
+</ul>
+<p>  writing only this app's own preferences.</p>
+<ul>
+<li><strong><code>NSPrivacyAccessedAPICategoryFileTimestamp</code>, reason <code>C617.1</code></strong> — timestamps</li>
+</ul>
+<p>  of files the app itself created (the feed cache, your notes, exports).</p>
+<h2 id="notifications">Notifications</h2>
+<p>The only notification the app can send is a daily study reminder you turn on yourself. Permission is requested at the moment you enable it, never on launch. It is scheduled locally on your device. There is no push server.</p>
+<h2 id="children">Children</h2>
+<p>The app is rated for general audiences and is safe for children in the sense that matters here: there is nothing to collect, no user-generated content from anyone else, no chat, no purchases and no ads. The Discoveries feed links to external science publications, which are moderated by their publishers rather than by us.</p>
+<h2 id="your-rights">Your rights</h2>
+<p>Because no personal data is collected, there is nothing to request, correct or delete on a server — there is no server. Everything the app holds is on your device and under your control:</p>
+<ul>
+<li><strong>Export</strong> — Settings → Your data → Export a backup produces a single JSON</li>
+</ul>
+<p>  file. Notes can also be exported on their own as Markdown.</p>
+<ul>
+<li><strong>Delete</strong> — Settings → Your data → Erase, a row per kind, or delete the app.</li>
+<li><strong>Remove the API key</strong> — Settings → Assistant; clearing the field takes it out</li>
+</ul>
+<p>  of the Keychain.</p>
+<ul>
+<li><strong>Remove from Spotlight</strong> — Settings → Search → Remove from Spotlight.</li>
+</ul>
+<p>Under the GDPR the developer is not a controller of any personal data of yours, because none is received.</p>
+<h2 id="changes">Changes</h2>
+<p>Material changes to this policy will appear in the app's release notes and in the version history of this file in the public repository, so you can diff them.</p>
+<h2 id="contact">Contact</h2>
+<p>Questions, corrections and privacy reports: <a href="https://github.com/Dawe583/Project_String/issues">https://github.com/Dawe583/Project_String/issues</a></p>
+<hr>
+<h1 id="zásady-ochrany-soukromí-česky">Zásady ochrany soukromí (česky)</h1>
+<p><strong>Naposledy upraveno: 26. srpna 2026. Platí pro String Lab 5.0 pro iOS, iPadOS a macOS.</strong></p>
+<p>Krátká verze: String Lab nemá účet, žádnou analytiku, žádný reklamní identifikátor a žádné sledování. Nesbírá o vás nic. Všechno, co vytvoříte, zůstává ve vašem zařízení — pokud si sami nezapnete synchronizaci přes iCloud nebo si sami nenastavíte vlastní AI endpoint.</p>
+<h2 id="co-aplikace-ukládá-a-kam">Co aplikace ukládá a kam</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Co</th>
+<th>Kam</th>
+<th>Opouští to zařízení?</th>
+</tr></thead><tbody>
+<tr><td>Oblíbené (vzorce, pojmy, moduly, částice)</td><td><code>UserDefaults</code> v tomto zařízení</td><td>Jen když zapnete iCloud</td></tr>
+<tr><td>Vaše poznámky</td><td><code>notes.json</code> v Application Support</td><td>Jen když zapnete iCloud nebo je sami vyexportujete</td></tr>
+<tr><td>Plán opakování (Učení)</td><td><code>reviews.json</code> v Application Support</td><td>Jen když zapnete iCloud</td></tr>
+<tr><td>Pokrok a úspěchy</td><td><code>UserDefaults</code></td><td>Ne</td></tr>
+<tr><td>Rozhovor s asistentem (posledních 200 zpráv)</td><td><code>UserDefaults</code></td><td>Jen to, co sami odešlete, a jen na endpoint, který jste nastavili</td></tr>
+<tr><td>Poslední hledání (10 dotazů)</td><td><code>UserDefaults</code></td><td>Ne</td></tr>
+<tr><td>Mezipaměť kanálu Objevy</td><td><code>news_cache.json</code> v Application Support</td><td>Ne</td></tr>
+<tr><td>Nastavení vzhledu a jazyka</td><td><code>UserDefaults</code></td><td>Ne</td></tr>
+<tr><td>Volitelný API klíč k AI endpointu</td><td>systémová <strong>Klíčenka</strong></td><td>Jen na endpoint, který jste nastavili, a jen u dotazů, které sami odešlete</td></tr>
+</tbody></table></div>
+<p>Se zapnutou synchronizací přes iCloud přibudou v Application Support dva pomocné soubory, <code>cloud-shadow.json</code> a <code>cloud-reviews-inbox.json</code>. Drží tatáž data jako řádky výše, zapsaná tak, aby se dvě zařízení uměla sloučit, aniž by jedno přepsalo druhé.</p>
+<p>Na iOS i na macOS jsou tyhle soubory uvnitř sandboxu aplikace. Smazání aplikace smaže všechno. Uvnitř aplikace maže <strong>Nastavení → Vaše data → Odstranit</strong>, a to po jednom druhu: poznámky, oblíbené, plán opakování, pokrok i mezipaměť Objevů mají vlastní řádek a každý předem vypíše, co přesně smaže. API klíč se maže zvlášť, v <strong>Nastavení → Asistent</strong>.</p>
+<h2 id="co-odchází-ze-zařízení">Co odchází ze zařízení</h2>
+<p>Jsou přesně dvě cesty a obě vidíte.</p>
+<p><strong>1. Kanál Objevy.</strong> Na domovské obrazovce je pruh se třemi objevy, takže první stažení proběhne hned při prvním spuštění, ještě než záložku Objevy otevřete. Potom se stahuje jen když Objevy otevřete, stáhnete dolů, nebo je mezipaměť prázdná. Jde o běžné HTTPS požadavky na veřejné kanály arXiv, Quanta Magazine, Phys.org, NASA, Nature, Science, ScienceDaily, New Scientist a Space.com. Takový požadavek nese to, co nese každý HTTP požadavek — vaši IP adresu a identifikaci aplikace. Nenese žádný váš identifikátor, žádné ID zařízení a žádnou historii. Aplikace nikomu nehlásí, co jste četli, a sama od sebe se nikam jinam nepřipojuje.</p>
+<p><strong>2. Volitelný AI asistent.</strong> Ve výchozím stavu odpovídá <strong>přímo v zařízení</strong>: kde je připravená Apple Intelligence, systémovým modelem, jinde ze znalostní báze zabudované v aplikaci. Oba režimy jsou offline a neodchází z nich nic; model v zařízení jde vypnout v Nastavení → Asistent. Když v Nastavení zapnete vzdálený endpoint, zadáte URL a klíč. Od té chvíle se váš dotaz a váš klíč posílají <strong>na tuhle adresu a nikam jinam</strong>. Neexistuje žádný server vývojáře, přes který by to šlo. Klíč je v systémové Klíčence, nikdy v souboru ani v logu. Přijímají se jen <code>https://</code> adresy. Co pošlete poskytovateli AI, se pak řídí jeho zásadami, ne těmito — přečtěte si je, než tuhle funkci zapnete.</p>
+<h2 id="co-aplikace-nikdy-nedělá">Co aplikace nikdy nedělá</h2>
+<p>Žádná analytika, žádný reportér pádů, žádná telemetrie. Žádný reklamní identifikátor, žádné reklamní sítě. Žádný účet, žádné přihlášení, žádná e-mailová adresa. Žádná poloha, kontakty, fotky, mikrofon, kamera, kalendář ani zdravotní data. Nic se neprodává ani nesdílí — není komu.</p>
+<p>Manifest <code>PrivacyInfo.xcprivacy</code> deklaruje prázdné pole <code>NSPrivacyCollectedDataTypes</code> a <code>NSPrivacyTracking = false</code>, což je strojově čitelná podoba téhle sekce.</p>
+<h2 id="oznámení">Oznámení</h2>
+<p>Jediné oznámení, které aplikace umí poslat, je denní připomínka učení, kterou si sami zapnete. O svolení se aplikace ptá až v okamžiku zapnutí, nikdy při startu. Plánuje se lokálně; žádný push server neexistuje.</p>
+<h2 id="vaše-práva">Vaše práva</h2>
+<p>Protože se nesbírají žádné osobní údaje, není o co žádat na serveru — žádný server není. Všechno je ve vašem zařízení: <strong>Export</strong> (Nastavení → Vaše data → Exportovat zálohu), <strong>Smazání</strong> (Vaše data → Odstranit, řádek po řádku, nebo smazat aplikaci), <strong>Odebrání klíče</strong> (Nastavení → Asistent), <strong>Odebrání ze Spotlightu</strong> (Nastavení → Hledat). Podle GDPR není vývojář správcem žádných vašich osobních údajů, protože žádné nedostává.</p>
+<h2 id="kontakt">Kontakt</h2>
+<p><a href="https://github.com/Dawe583/Project_String/issues">https://github.com/Dawe583/Project_String/issues</a></p>
+</main>
+</body>
+</html>
