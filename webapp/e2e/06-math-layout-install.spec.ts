@@ -348,7 +348,7 @@ async function auditLayout(page: import("@playwright/test").Page) {
   });
 }
 
-test.describe("layout: current 13-route responsive matrix", () => {
+test.describe("layout: current 14-route responsive matrix", () => {
   for (const route of CURRENT_ROUTES) {
     test(`${route} has no page escape and keeps action targets at 44px`, async ({ page }) => {
       test.setTimeout(60_000);
