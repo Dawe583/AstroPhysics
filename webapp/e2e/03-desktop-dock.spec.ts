@@ -9,13 +9,13 @@ async function leftDock(page: any) {
     const el = navs.nth(i);
     if (!(await el.isVisible().catch(() => false))) continue;
     const box = await el.boundingBox();
-    if (box && box.x < 200 && (await el.locator("a,button").count()) === 13) return el; // levy vertikalni dock
+    if (box && box.x < 200 && (await el.locator("a,button").count()) === 14) return el; // levy vertikalni dock
   }
   // fallback pro srozumitelnou chybu: desktopova navigace
   return page.locator('nav[aria-label="Hlavn\u00ed navigace"]').first();
 }
 
-test("desktop 1280: levy dock ma 13 ikonek", async ({ page }) => {
+test("desktop 1280: levy dock ma 14 ikonek", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
   const dock = await leftDock(page);
@@ -24,8 +24,8 @@ test("desktop 1280: levy dock ma 13 ikonek", async ({ page }) => {
   expect(box, "levy dock musi existovat").not.toBeNull();
   expect(box!.x, `levy dock musi byt u leveho okraje (x=${box!.x})`).toBeLessThan(200);
   const icons = dock.locator("a,button");
-  expect(await icons.count(), "levy dock musi mit 13 ikonek").toBe(13);
-  for (let i = 0; i < 13; i++) {
+  expect(await icons.count(), "levy dock musi mit 14 ikonek").toBe(14);
+  for (let i = 0; i < 14; i++) {
     const el = icons.nth(i);
     await expect(el).toBeVisible();
     const name = (await el.getAttribute("aria-label")) ?? (await el.getAttribute("title")) ?? "";

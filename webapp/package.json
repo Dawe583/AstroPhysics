@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/generate-sw-precache.mjs",
-    "lint": "oxlint",
+    "lint": "oxlint src scripts e2e",
     "preview": "vite preview",
     "e2e": "playwright test",
     "e2e:headed": "playwright test --headed",
     "qa": "node scripts/qa-gate.mjs \"npx playwright test --reporter=list\"",
-    "qa:screenshots": "playwright test e2e/05-screenshots.spec.ts --reporter=list"
+    "qa:screenshots": "playwright test e2e/05-screenshots.spec.ts --reporter=list",
+    "sync:studio": "node scripts/vendor-studio.mjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.0",

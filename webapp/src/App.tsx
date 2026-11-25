@@ -16,6 +16,7 @@ const ResourcesPage = lazy(() => import("@/pages/ResourcesPage"));
 const RoadmapPage = lazy(() => import("@/pages/RoadmapPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const LabPage = lazy(() => import("@/pages/LabPage"));
+const StudioPage = lazy(() => import("@/pages/StudioPage"));
 const VizPage = lazy(() => import("@/pages/VizPage"));
 const LadderPage = lazy(() => import("@/pages/LadderPage"));
 const LearnPage = lazy(() => import("@/pages/LearnPage"));
@@ -52,6 +53,8 @@ export default function App() {
                 <Route path="roadmap" element={<RoadmapPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="lab" element={<LabPage />} />
+                <Route path="studio" element={<StudioPage />} />
+                <Route path="studio/:panelId" element={<StudioPage />} />
                 <Route path="viz" element={<VizPage />} />
                 <Route path="ladder" element={<LadderPage />} />
                 <Route path="learn" element={<LearnPage />} />

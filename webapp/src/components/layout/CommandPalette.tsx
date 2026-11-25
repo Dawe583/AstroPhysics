@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { IconType } from "@/lib/icons";
 import {
   ArrowSquareOut,
+  Browser,
   ArrowClockwise,
   BookIcon,
   ChartBar,
@@ -58,6 +59,7 @@ function CommandPalette() {
       { label: "Zdroje", group: "Stránky", icon: Gauge, action: () => navigate("/resources") },
       { label: "Roadmapa", group: "Stránky", icon: Spiral, action: () => navigate("/roadmap") },
       { label: "Laboratoř", group: "Stránky", icon: Flask, action: () => navigate("/lab") },
+      { label: "Astro Studio", group: "Stránky", icon: Browser, action: () => navigate("/studio") },
       { label: "Viz lab", group: "Stránky", icon: ChartScatter, action: () => navigate("/viz") },
       { label: "Žebříček vzdáleností", group: "Stránky", icon: ListChecks, action: () => navigate("/ladder") },
       { label: "Učení", group: "Stránky", icon: GraduationCapIcon, action: () => navigate("/learn") },

@@ -37,7 +37,7 @@ export default function LabPage() {
         title="Laboratoř"
         sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
       />
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Sekce laboratoře">
+      <div className="viz-tabs" role="tablist" aria-label="Sekce laboratoře">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -45,8 +45,7 @@ export default function LabPage() {
             <button
               key={t.id} role="tab" aria-selected={active}
               onClick={() => setTab(t.id)}
-              className={cn("nm-btn px-4 py-2 text-sm font-semibold flex items-center gap-2",
-                active && "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_28%,transparent)]")}
+              className={cn("viz-tab", active && "viz-tab--active")}
             >
               <Icon size={16} /> {t.label}
             </button>

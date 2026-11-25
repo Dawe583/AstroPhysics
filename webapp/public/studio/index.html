@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interactive lab for 677 machine-verified derivations in string theory and astrophysics: black holes, quasars, galaxies, gravitational waves and time travel -- LaTeX formula catalogue, live 2D charts, eight 3D scenes and a simulation studio.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="String Lab">
+<meta property="og:description" content="Interactive lab for 677 machine-verified derivations in string theory and astrophysics: black holes, quasars, galaxies, gravitational waves and time travel -- LaTeX formula catalogue, live 2D charts, eight 3D scenes and a simulation studio.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 10C2 4 7 4 10 10s8 6 8 0' fill='none' stroke='%234FE0FF' stroke-width='1.8'/%3E%3Cpath d='M2 10c0 6 5 6 8 0s8-6 8 0' fill='none' stroke='%234FE0FF' stroke-width='1.8' opacity='.4'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/studio/assets/apple-touch-icon.png">
+<link rel="manifest" href="/studio/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="String Lab">
+<meta name="mobile-web-app-capable" content="yes">
+<title>String Lab</title>
+<link rel="stylesheet" href="/studio/vendor/katex/katex.min.css">
+<!-- Web Awesome's tokens, ahead of app.css on purpose.
+
+     Every rule in it sits inside an @layer, and layered declarations
+     lose to unlayered ones whatever order they load in -- so app.css
+     wins any property it also declares, and this ordering is only the
+     backstop for a rule that escapes a layer. It is NOT a licence to
+     ship the rest of Web Awesome's CSS: layers protect the properties
+     both sides declare, and where the app is silent the layered rule
+     simply applies. That is why upstream's native.css is not in this
+     file (it set font-weight on every <button> in the app and pushed
+     the stellar panel's chip row 5px over its box at the WCAG
+     text-spacing override). See ui/vendor/webawesome/stylesheet-entry.css
+     for what is kept and why. -->
+<link rel="stylesheet" href="/studio/vendor/webawesome/webawesome.css">
+<link rel="stylesheet" href="/studio/assets/app.css">
+<style>*,*::before,*::after{box-sizing:border-box} html,body{margin:0;padding:0} img,svg,canvas{max-width:100%}</style>
+</head>
+<body>
+<!-- Phone shell (see base.css, "PHONE SHELL"). The rail expands on hover
+     and cannot be reached one-handed, so below 940px these three pieces
+     replace it: a compact fixed top bar, a bottom bar in the thumb zone,
+     and the panel sheet the bottom bar opens. All three are display:none
+     above the breakpoint, so the desktop page is untouched. -->
+<header class="pbar">
+  <span class="pbar-mark" aria-hidden="true"><span class="pn-n" id="pnavN">01</span></span>
+  <span class="pbar-title" id="pbarTitle">String Lab</span>
+  <button class="pbar-btn" id="pbarTheme" type="button" data-icon="theme" aria-label="Appearance: Auto"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="pbar-btn" id="pbarMaterial" type="button" data-icon="material" aria-label="Liquid Glass material" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.1c3.75 4.3 5.65 7 5.65 9.4a5.65 5.65 0 0 1-11.3 0c0-2.4 1.9-5.1 5.65-9.4z"/></svg></button>
+</header>
+<div class="app">
+  <nav class="rail liquid-glass">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="color:var(--accent)">
+          <path d="M2 10 C2 4, 7 4, 10 10 S18 16, 18 10" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M2 10 C2 16, 7 16, 10 10 S18 4, 18 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".4"/>
+        </svg>
+        <span class="brand-name">String Lab</span>
+      </div>
+      <div class="brand-sub">Project_String &middot; 677 checks passing</div>
+    </div>
+    <div class="chan" id="chan"><div class="chan-label">Panels</div></div>
+    <div class="rail-foot">
+      <div class="status-line"><span class="dot"></span> 677/677 passing &middot; ~21s</div>
+      <button class="theme-btn" id="themeBtn" type="button">A</button>
+      <button class="theme-btn" id="materialBtn" type="button" aria-pressed="true">Glass: On</button>
+    </div>
+  </nav>
+  <main class="panel" id="panel" tabindex="-1"></main>
+</div>
+
+<nav class="pnav" aria-label="Sections">
+  <button class="pnav-btn" type="button" data-go="overview" aria-current="false" aria-label="Overview">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.2 12 3.8l8 6.4V18.8a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.8z"/></svg>
+  </button>
+  <button class="pnav-btn" type="button" data-go="discoveries" aria-current="false" aria-label="Discoveries">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.7"/><path d="M8.1 15.9a5.5 5.5 0 0 1 0-7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8"/><path d="M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>
+  </button>
+  <button class="pnav-btn" id="pnavOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="navSheet" aria-label="All panels">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <button class="pnav-btn" type="button" data-go="astro-workbench" aria-current="false" aria-label="Workbench">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 8.6h9.2M17.4 8.6h3M3.6 15.4h3M10.8 15.4h9.6"/><circle cx="15.1" cy="8.6" r="2.3"/><circle cx="8.5" cy="15.4" r="2.3"/></svg>
+  </button>
+  <button class="pnav-btn" type="button" data-go="sky-tonight" aria-current="false" aria-label="Sky tonight">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6c1.1 4.2 3.1 6.2 7.3 7.3-4.2 1.1-6.2 3.1-7.3 7.3-1.1-4.2-3.1-6.2-7.3-7.3 4.2-1.1 6.2-3.1 7.3-7.3z"/><path d="M18.4 17.1v3.3M16.75 18.75h3.3"/></svg>
+  </button>
+</nav>
+
+<div class="sheet-scrim" id="sheetScrim" hidden>
+  <div class="sheet" id="navSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheetTitle">Panels</h2>
+        <button class="sheet-close" type="button" aria-label="Close panel list">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+<!-- The vendor bundles defer so 1.0 MB of KaTeX and Three stops blocking
+     the parser on the many panels that use neither; deferred scripts still
+     run before DOMContentLoaded, so both globals exist in time.
+
+     app.js must NOT be deferred, and this is load-bearing. The bundle is
+     concatenated core-first, content-after: app-shell.js calls
+     initShellOnce() at its own bottom, guarded by readyState === "loading".
+     Under a plain script that guard is true and init waits for
+     DOMContentLoaded, by which point every content module has registered.
+     Deferring it makes readyState "interactive" at that line, init fires
+     immediately, and renderPanel runs against an empty registry -- verified,
+     it threw "Cannot read properties of undefined (reading 'eyebrow')". -->
+<script defer src="/studio/vendor/katex/katex.min.js"></script>
+<script defer src="/studio/vendor/three-bundle.js"></script>
+<!-- Web Awesome is the one module script here. It has to be: it is an
+     ESM bundle of lit components that register themselves as custom
+     elements on evaluation. type="module" is already deferred by
+     definition; the explicit defer is redundant and harmless, and
+     spelling it out keeps this line readable next to the two above.
+     Nothing in app.js may follow it into module scope -- app.js is
+     one concatenated global-scope classic script and stays one. -->
+<script type="module" src="/studio/vendor/webawesome/webawesome.js" defer></script>
+<script src="/studio/assets/app.js"></script>
+
+</body>
+</html>

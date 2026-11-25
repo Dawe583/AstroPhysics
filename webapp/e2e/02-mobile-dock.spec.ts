@@ -3,11 +3,11 @@ import { noHorizontalScroll } from "./helpers";
 
 export const EXPECTED_HREFS = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
-  "/roadmap", "/settings", "/lab", "/viz", "/ladder", "/learn", "/install",
+  "/roadmap", "/settings", "/lab", "/studio", "/viz", "/ladder", "/learn", "/install",
 ];
 
 // Novy dock (upgrade kap.2): nav[data-testid=dock-bar] / "Mobilni navigace".
-// Stary dock (pred upgradem): nav "Hlavni navigace" s 13 odkazy — test pak FAILNE se zpravou.
+// Stary dock (pred upgradem): nav "Hlavni navigace" s 14 odkazy — test pak FAILNE se zpravou.
 async function mobileDock(page: Page) {
   const fresh = page.locator('nav[data-testid="dock-bar"], nav[aria-label="Mobiln\u00ed navigace"], nav[aria-label="Mobilni navigace"]');
   if ((await fresh.count()) > 0 && await fresh.first().isVisible().catch(() => false)) return fresh.first();
@@ -41,7 +41,7 @@ for (const m of MOBILE) {
     expect(visible, `mobilni dock musi mit presne 5 viditelnych tlacitek (4 odkazy + stred), nacteno ${visible} z ${n}`).toBe(5);
   });
 
-  test(`mobile ${m.name}: stred ma aria-expanded + tap otevre sheet s 13 polozkami`, async ({ page }) => {
+  test(`mobile ${m.name}: stred ma aria-expanded + tap otevre sheet s 14 polozkami`, async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
     const dock = await mobileDock(page);
@@ -53,13 +53,13 @@ for (const m of MOBILE) {
     const sheet = page.locator('[data-testid="menu-sheet"], [role="dialog"]');
     await expect(sheet.first(), "po tapu na stred se musi otevrit sheet [role=dialog]").toBeVisible({ timeout: 8000 });
     expect(await center.getAttribute("aria-expanded")).toBe("true");
-    // 13 polozek: over href (funguje i pro ASCII labely i diakritiku)
+    // 14 polozek: over href (funguje i pro ASCII labely i diakritiku)
     const box = sheet.first();
     const links = box.locator("a[href]");
     for (const href of EXPECTED_HREFS) {
       await expect(box.locator(`a[href="${href}"]`).first(), `sheet musi obsahovat polozku ${href}`).toBeVisible();
     }
-    expect(await links.count(), "sheet musi mit 13 polozek").toBe(13);
+    expect(await links.count(), "sheet musi mit 14 polozek").toBe(14);
     // kazda polozka ma pristupny nazev
     const unnamed = await links.evaluateAll((els) =>
       els.filter((el) => !(((el as HTMLElement).innerText ?? "").trim() || (el.getAttribute("aria-label") ?? "").trim())).length);
