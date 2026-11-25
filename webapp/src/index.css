@@ -2,6 +2,7 @@
 @import "./styles/tokens.css";
 @import "./styles/neumorphism.css";
 @import "./styles/high-contrast.css";
+@import "./styles/evidence-deck.css";
 
 /* ===== Base (tokeny ziji v tokens.css — jediny zdroj pravdy) ===== */
 

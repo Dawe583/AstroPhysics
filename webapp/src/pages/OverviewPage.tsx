@@ -29,6 +29,7 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { TodayPanel } from "@/components/planner";
+import { EvidenceCommandDeck } from "@/components/research/EvidenceCommandDeck";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
@@ -98,6 +99,10 @@ export function OverviewPage() {
             Výzkumné poznámky
           </Link>
         </div>
+      </motion.div>
+
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10">
+        <EvidenceCommandDeck />
       </motion.div>
 
       {/* METRIKY - hned pod headline */}
