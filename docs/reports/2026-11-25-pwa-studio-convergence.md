@@ -15,7 +15,7 @@
 | Naive TRAPPIST-1 fold is not a measurement | archive ephemeris +0.056±0.099%, epoch error 16.6 min vs 36.1 min duration |
 | Data-driven recovery exists but is not an ephemeris correction claim | offset +154.2 min, depth 0.961±0.099%, BLS/SAP agree; one sector cannot assign cause |
 | astro-studio gate is green | 677/677; endpoint 93/93; panel 67/67 |
-| webapp integration builds | `tsc` rc0, `lint` rc0, `npm run build` rc0 |
+| webapp integration builds | `tsc` rc0, `lint` rc0, `npm run build` rc0; vite preview returned 200 for `/`, `/studio`, `/studio/index.html`, donor `app.js`, donor `three-bundle.js` |
 | studio donor is inside the PWA | `dist/studio/index.html` exists; donor `sw.js` absent; root SW precaches studio assets |
 
 ## Commits added in this convergence branch
