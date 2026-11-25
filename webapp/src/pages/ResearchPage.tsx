@@ -145,7 +145,7 @@ export default function ResearchPage() {
         icon={NotePencilIcon}
       />
 
-      <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Výzkumné prostředí">
+      <div className="viz-tabs mb-6" role="tablist" aria-label="Výzkumné prostředí">
         {tabs.map((tb) => (
           <button
             key={tb.value}
@@ -153,9 +153,7 @@ export default function ResearchPage() {
             role="tab"
             aria-selected={tab === tb.value}
             onClick={() => setTab(tb.value)}
-            className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
-              tab === tb.value ? "pressed text-[var(--nm-accent)]" : ""
-            }`}
+            className={`viz-tab ${tab === tb.value ? "viz-tab--active" : ""}`}
           >
             <tb.icon size={14} weight="light" />
             {tb.label}
