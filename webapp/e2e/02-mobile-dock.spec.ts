@@ -3,7 +3,7 @@ import { noHorizontalScroll } from "./helpers";
 
 export const EXPECTED_HREFS = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
-  "/roadmap", "/settings", "/lab", "/viz", "/ladder", "/learn", "/install",
+  "/roadmap", "/settings", "/lab", "/studio", "/viz", "/ladder", "/learn", "/install",
 ];
 
 // Novy dock (upgrade kap.2): nav[data-testid=dock-bar] / "Mobilni navigace".
