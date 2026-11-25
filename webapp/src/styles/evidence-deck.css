@@ -199,3 +199,51 @@
   .evidence-deck__planet--b,
   .evidence-deck__planet--c { animation: none; }
 }
+
+/* Scoped mission-control material: deliberately dark in both app themes. */
+.evidence-deck {
+  --ed-ink: #f5f7ff;
+  --ed-muted: #aeb9d8;
+  --ed-panel: rgba(13, 19, 38, 0.68);
+  --ed-panel-border: rgba(174, 185, 216, 0.22);
+  --ed-accent: #9fb0ff;
+  --ed-cyan: #7dd3fc;
+  color: var(--ed-ink);
+  border-color: color-mix(in srgb, var(--ed-accent) 32%, transparent);
+  background:
+    radial-gradient(circle at 74% 32%, rgba(99, 102, 241, 0.42), transparent 32%),
+    radial-gradient(circle at 18% 8%, rgba(125, 211, 252, 0.2), transparent 34%),
+    radial-gradient(circle at 48% 100%, rgba(79, 70, 229, 0.28), transparent 44%),
+    linear-gradient(135deg, #070a14 0%, #0d1330 52%, #111831 100%);
+}
+.evidence-deck__cosmos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.52;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.86) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(125,211,252,0.72) 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(199,210,254,0.72) 0 1px, transparent 1.7px);
+  background-position: 12% 18%, 72% 28%, 42% 68%;
+  background-size: 130px 130px, 170px 170px, 210px 210px;
+  mask-image: radial-gradient(circle at 68% 34%, black, transparent 82%);
+}
+.evidence-deck__grid { opacity: 0.22; background-image: linear-gradient(rgba(174,185,216,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(174,185,216,0.14) 1px, transparent 1px); }
+.evidence-deck__scan { opacity: 0.42; background: linear-gradient(110deg, transparent 38%, rgba(125,211,252,0.2) 47%, rgba(159,176,255,0.34) 50%, transparent 62%); }
+.evidence-deck__halo--a { background: rgba(99,102,241,0.28); opacity: 0.62; }
+.evidence-deck__halo--b { background: rgba(125,211,252,0.14); opacity: 0.52; }
+.evidence-deck__orbit { border-color: rgba(159,176,255,0.42); box-shadow: 0 0 22px rgba(99,102,241,0.18), inset 0 0 24px rgba(125,211,252,0.08); }
+.evidence-deck__planet { background: var(--ed-cyan); box-shadow: 0 0 16px var(--ed-cyan), 0 0 48px rgba(125,211,252,0.38); }
+.evidence-deck__title, .evidence-system h3 { color: var(--ed-ink); }
+.evidence-deck__eyebrow, .evidence-system__metric-row strong, .evidence-system__link { color: var(--ed-accent); }
+.evidence-deck__sub, .evidence-system__topline p, .evidence-system__metric-row span, .evidence-system__verdict { color: var(--ed-muted); }
+.evidence-system__signal { color: #dfe6ff; }
+.evidence-system {
+  border-color: var(--ed-panel-border);
+  background: linear-gradient(145deg, rgba(15,23,42,0.78), rgba(17,24,49,0.58));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 18px 48px rgba(0,0,0,0.26);
+}
+.evidence-system::before { background: linear-gradient(90deg, transparent, var(--ed-cyan), var(--ed-accent), transparent); }
+.evidence-system__icon { color: var(--ed-cyan); background: rgba(125,211,252,0.12); box-shadow: inset 0 0 0 1px rgba(125,211,252,0.18); }
+.evidence-deck__cta { box-shadow: 0 0 28px rgba(99,102,241,0.34); }
