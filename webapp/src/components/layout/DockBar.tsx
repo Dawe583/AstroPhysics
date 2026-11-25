@@ -5,14 +5,14 @@ import type { IconType } from "@/lib/icons";
 import {
   ChartBar, BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X,
+  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X, Browser,
 } from "@/lib/icons";
 import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
-/** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
+/** Vsech 14 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/", label: "Přehled", icon: ChartBar },
   { to: "/studies", label: "Studium", icon: BookIcon },
@@ -22,6 +22,7 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/resources", label: "Zdroje", icon: Gauge },
   { to: "/roadmap", label: "Roadmapa", icon: Spiral },
   { to: "/lab", label: "Laboratoř", icon: Flask },
+  { to: "/studio", label: "Astro Studio", icon: Browser },
   { to: "/viz", label: "Viz lab", icon: ChartScatter },
   { to: "/ladder", label: "Žebříček", icon: ListChecks },
   { to: "/learn", label: "Učení", icon: GraduationCapIcon },
