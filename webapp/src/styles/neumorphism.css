@@ -203,6 +203,27 @@
     radial-gradient(1.5px 1.5px at 90% 60%, color-mix(in srgb, var(--nm-accent) 12%, transparent) 50%, transparent 51%);
 }
 [data-theme="dark"] .nm-stars { opacity: 0.9; }
+.nm-stars::before,
+.nm-stars::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+}
+.nm-stars::before {
+  background:
+    radial-gradient(42rem 30rem at 14% 8%, color-mix(in srgb, var(--nm-accent) 12%, transparent), transparent 62%),
+    radial-gradient(36rem 28rem at 86% 18%, color-mix(in srgb, var(--nm-blue) 10%, transparent), transparent 64%),
+    radial-gradient(48rem 34rem at 52% 105%, color-mix(in srgb, var(--nm-violet) 10%, transparent), transparent 66%);
+  opacity: 0.58;
+}
+.nm-stars::after {
+  background: conic-gradient(from 210deg at 52% 42%, transparent 0deg, color-mix(in srgb, var(--nm-accent) 8%, transparent) 72deg, transparent 150deg, color-mix(in srgb, var(--nm-blue) 6%, transparent) 230deg, transparent 320deg);
+  opacity: 0.18;
+  transform: rotate(-7deg) scale(1.08);
+}
+[data-theme="dark"] .nm-stars::before { opacity: 0.82; }
+[data-theme="dark"] .nm-stars::after { opacity: 0.26; }
 .nm-star-canvas { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-starfield); }
 
 /* --- Tooltip (L4) --- */
