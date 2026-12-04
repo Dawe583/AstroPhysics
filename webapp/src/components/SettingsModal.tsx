@@ -80,7 +80,7 @@ function NotificationsSection() {
     if (!isPushSupported()) return;
     setSupported(true);
     setPermission(getNotificationPermission());
-    getExistingSubscription().then((sub) => setSubscribed(Boolean(sub)));
+    getExistingSubscription().then((sub) => setSubscribed(Boolean(sub))).catch(() => setSubscribed(false));
   }, []);
 
   const handleToggle = async (on: boolean) => {
