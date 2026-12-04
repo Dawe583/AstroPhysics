@@ -150,6 +150,7 @@ export function SettingsBody() {
     let live = true;
     fetchSession()
       .then((u) => { if (live) setUser(u); })
+      .catch(() => { if (live) setUser(null); })
       .finally(() => { if (live) setSessionChecked(true); });
     return () => { live = false; };
   }, []);

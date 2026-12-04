@@ -117,7 +117,7 @@ export default function Shell() {
       <FloatingNavDesktop />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
       <MenuSheet open={menuOpen} onClose={closeMenu} />
-      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px)] pt-3 sm:px-8 sm:pt-4 lg:pb-10 lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
+      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px+var(--sab))] pt-3 sm:px-8 sm:pt-4 lg:pb-[calc(2.5rem+var(--sab))] lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
         <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
           <Outlet />
         </motion.div>

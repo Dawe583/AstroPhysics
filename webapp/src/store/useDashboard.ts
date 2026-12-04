@@ -982,6 +982,25 @@ export const initStore = (): void => {
   });
   if (unsubscribe) unsubscribe();
   unsubscribe = useDashboard.subscribe(persist);
+  if (typeof window !== "undefined") {
+    const flush = () => {
+      if (persistTimer) {
+        clearTimeout(persistTimer);
+        persistTimer = null;
+      }
+      if (pendingState) {
+        persistNow(pendingState);
+        pendingState = null;
+      }
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
+  }
+  if (typeof navigator !== "undefined" && navigator.storage?.persist) {
+    void navigator.storage.persist();
+  }
 };
 
 
