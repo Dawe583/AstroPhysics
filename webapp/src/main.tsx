@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import App from "./App";
+import { registerServiceWorker } from "./lib/pwaUpdate";
 import "@fontsource/chakra-petch/latin-ext-500.css";
 import "@fontsource/chakra-petch/latin-ext-600.css";
 import "@fontsource/chakra-petch/latin-ext-700.css";
@@ -14,6 +15,8 @@ import "@fontsource/jetbrains-mono/latin-ext-600.css";
 import "@fontsource/jetbrains-mono/latin-ext-700.css";
 import "katex/dist/katex.min.css";
 import "./index.css";
+
+registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

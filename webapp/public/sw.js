@@ -1,12 +1,26 @@
-/* AstroLab SW — manual, no build step. */
-const CACHE = 'astrolab-v1';
+/* AstroLab SW - manual, no build step. */
+const CACHE = 'astrolab-__BUILD__';
+const CACHE_PREFIX = 'astrolab-';
 const SHELL = self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html'];
+
+const isHtml = (r) => ((r.headers.get('content-type') || '').includes('text/html'));
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
 });
+
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET') return;
@@ -22,21 +36,23 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
-  // Navigace: network-first -> cache -> offline fallback
+  // Navigace: network-first -> cache -> SPA shell -> offline
   if (request.mode === 'navigate') {
     e.respondWith(fetch(request).then((r) => {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put(request, copy));
+      if (r.ok) caches.open(CACHE).then((c) => c.put(request, r.clone()));
       return r;
-    }).catch(async () => (await caches.match(request)) || (await caches.match('/offline.html')) || (await caches.match('/index.html'))));
+    }).catch(async () => (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/offline.html'))));
     return;
   }
   // Ostatní: cache-first -> network
   e.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((r) => {
+    if (isHtml(r) && request.destination !== 'document') {
+      return new Response('', { status: 503, statusText: 'Not found' });
+    }
     if (r.ok && url.origin === self.location.origin) {
       const copy = r.clone();
       caches.open(CACHE).then((c) => c.put(request, copy));
     }
     return r;
-  }).catch(() => caches.match('/offline.html'))));
+  }).catch(() => new Response('', { status: 503, statusText: 'Offline' }))));
 });

@@ -62,6 +62,8 @@ Build proces (`npm run build`):
 
 ## Aktualizace
 
-- `sw.js` používá `skipWaiting` + `clients.claim`.
-- Při novém build se nový SW nainstaluje a převezme kontrolu.
-- Uživatel dostane toast "Nová verze dostupná" (implementovat v budoucnu).
+- Nový SW se nainstaluje, ale čeká (`waiting`) - běžící stránku nepřevezme.
+- Aplikace nabídne toast „Nová verze AstroLab je připravena" s akcí „Aktualizovat";
+  po potvrzení pošle `SKIP_WAITING` a na `controllerchange` se stránka reloaduje.
+- `registration.update()` se volá při návratu do popředí (`visibilitychange`).
+- Cache je verzovaná podle buildu (`astrolab-<hash>`), staré cache se mažou.
