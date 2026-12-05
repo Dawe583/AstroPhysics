@@ -59,7 +59,7 @@ def _validate_slot(value: str) -> str:
     slot = value.strip()
     if not 1 <= len(slot) <= 64 or not _SLOT_RE.fullmatch(slot):
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, "Invalid workspace slot"
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid workspace slot"
         )
     return slot
 
@@ -152,7 +152,10 @@ def save_snapshot(
     if created is None:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Snapshot missing")
     return SnapshotSaveResponse(
-        slot=slot, version=version, payload=json.loads(created.payload), created_at=_iso(created.created_at)
+        slot=slot,
+        version=version,
+        payload=json.loads(created.payload),
+        created_at=_iso(created.created_at),
     )
 
 
