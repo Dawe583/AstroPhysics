@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { renderToString } from "katex";
+import "katex/dist/katex.min.css";
 import { cn } from "@/lib/cn";
 
 interface MathFormulaProps {

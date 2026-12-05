@@ -9,18 +9,11 @@ import {
   RocketLaunch,
 } from "@/lib/icons";
 import { easeOutExpo, fadeUp, springTap } from "@/lib/motion";
-import {
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ResponsiveContainer,
-} from "recharts";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, SectionHeader } from "@/components/ui";
 import { MonthlyGoals } from "@/components/planner";
 import { Flag } from "@/lib/icons";
+import RoadmapRadar from "@/components/viz/RoadmapRadar";
 
 export default function RoadmapPage() {
   const roadmap = useDashboard((s) => s.roadmap);
@@ -225,14 +218,7 @@ export default function RoadmapPage() {
               </div>
               <h4 className="text-base font-bold text-[var(--nm-text)]">Fyzika podle oblastí</h4>
             </div>
-            <ResponsiveContainer width="100%" height={260}>
-              <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="72%">
-                <PolarGrid stroke="rgba(163,177,198,0.5)" />
-                <PolarAngleAxis dataKey="oblast" tick={{ fontSize: 11, fill: "#7b8194" }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                <Radar dataKey="pokrok" stroke="var(--nm-accent)" fill="var(--nm-accent)" fillOpacity={0.25} />
-              </RadarChart>
-            </ResponsiveContainer>
+            <RoadmapRadar data={radarData} />
           </NeuCard>
         </div>
       </div>

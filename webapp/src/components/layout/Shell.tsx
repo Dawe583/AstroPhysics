@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -13,8 +13,9 @@ import { useDashboard } from "@/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
 import CommandPalette from "./CommandPalette";
 import DockBar from "./DockBar";
-import MenuSheet from "./MenuSheet";
 import { Starfield } from "@/components/ui";
+
+const MenuSheet = lazy(() => import("./MenuSheet"));
 
 interface NavItem { to: string; label: string; icon: IconType; }
 
@@ -76,7 +77,11 @@ export default function Shell() {
   const dark = useDashboard((s) => s.dark);
   const pageTitle = pageTitleFromPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
-  const toggleMenu = useCallback(() => setMenuOpen((v) => !v), []);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const toggleMenu = useCallback(() => {
+    setMenuMounted(true);
+    setMenuOpen((v) => !v);
+  }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
@@ -116,7 +121,11 @@ export default function Shell() {
       <Topbar title={pageTitle} />
       <FloatingNavDesktop />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
-      <MenuSheet open={menuOpen} onClose={closeMenu} />
+      {menuMounted && (
+        <Suspense fallback={null}>
+          <MenuSheet open={menuOpen} onClose={closeMenu} />
+        </Suspense>
+      )}
       <main id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px+var(--sab))] pt-3 sm:px-8 sm:pt-4 lg:pb-[calc(2.5rem+var(--sab))] lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
         <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
           <Outlet />
