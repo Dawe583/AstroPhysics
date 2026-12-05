@@ -21,7 +21,12 @@ export const PWAInstallBanner = memo(function PWAInstallBanner({ onDismiss }: PW
     
     if (ios && safari && !standalone) {
       // Check if user already dismissed
-      const dismissed = localStorage.getItem("astrolab-pwa-dismissed");
+      let dismissed: string | null = null;
+      try {
+        dismissed = localStorage.getItem("astrolab-pwa-dismissed");
+      } catch {
+        dismissed = null;
+      }
       if (!dismissed) {
         // Delay to avoid blocking initial render
         setTimeout(() => setVisible(true), 3000);
@@ -33,7 +38,11 @@ export const PWAInstallBanner = memo(function PWAInstallBanner({ onDismiss }: PW
 
   const handleDismiss = () => {
     setVisible(false);
-    localStorage.setItem("astrolab-pwa-dismissed", "1");
+    try {
+      localStorage.setItem("astrolab-pwa-dismissed", "1");
+    } catch {
+      /* storage unavailable */
+    }
     onDismiss?.();
   };
 

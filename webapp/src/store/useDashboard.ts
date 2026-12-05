@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { toast } from "sonner";
 import type {
   Week,
   WeekStatus,
@@ -755,43 +756,67 @@ export function hydrateObs(value: unknown): Observation | null {
   };
 }
 
+const hydrateList = <T>(value: unknown, hydrate: (item: unknown) => T | null): T[] | undefined => {
+  const items = asArray<unknown>(value);
+  if (!items) return undefined;
+  const hydrated = items.map(hydrate).filter((item): item is T => item !== null);
+  if (items.length > 0 && hydrated.length === 0) return undefined;
+  return hydrated;
+};
+
 const hydratePersisted = (raw: unknown): Partial<PersistedState> => {
   if (!isRecord(raw)) return {};
   const result: Partial<PersistedState> = {};
-  const weeks = asArray<Week>(raw.weeks);
-  if (weeks) result.weeks = weeks.map(hydrateWeek).filter((w): w is Week => w !== null);
-  const projects = asArray<Project>(raw.projects);
-  if (projects) result.projects = projects.map(hydrateProject).filter((p): p is Project => p !== null);
-  const notes = asArray<Note>(raw.notes);
-  if (notes) result.notes = notes.map(hydrateNote).filter((n): n is Note => n !== null);
-  const tasks = asArray<Task>(raw.tasks);
-  if (tasks) result.tasks = tasks.map(hydrateTask).filter((t): t is Task => t !== null);
-  const resources = asArray<Resource>(raw.resources);
-  if (resources)
-    result.resources = resources.map(hydrateResource).filter((r): r is Resource => r !== null);
-  const roadmap = asArray<RoadmapStage>(raw.roadmap);
-  if (roadmap) result.roadmap = roadmap.map(hydrateStage).filter((s): s is RoadmapStage => s !== null);
-  const goals = asArray<MonthlyGoal>((raw as Record<string, unknown>).monthlyGoals);
-  if (goals) result.monthlyGoals = goals.map(hydrateGoal).filter((g): g is MonthlyGoal => g !== null);
-  const habits = asArray<Habit>((raw as Record<string, unknown>).habits);
-  if (habits) result.habits = habits.map(hydrateHabit).filter((h): h is Habit => h !== null);
-  const diary = asArray<DiaryEntry>(raw.diary);
-  if (diary) result.diary = diary.map(hydrateDiary).filter((d): d is DiaryEntry => d !== null);
-  const library = asArray<LibraryItem>(raw.library);
-  if (library) result.library = library.map(hydrateLibrary).filter((l): l is LibraryItem => l !== null);
-  const observations = asArray<Observation>(raw.observations);
-  if (observations)
-    result.observations = observations.map(hydrateObs).filter((o): o is Observation => o !== null);
+  const weeks = hydrateList<Week>(raw.weeks, hydrateWeek);
+  if (weeks) result.weeks = weeks;
+  const projects = hydrateList<Project>(raw.projects, hydrateProject);
+  if (projects) result.projects = projects;
+  const notes = hydrateList<Note>(raw.notes, hydrateNote);
+  if (notes) result.notes = notes;
+  const tasks = hydrateList<Task>(raw.tasks, hydrateTask);
+  if (tasks) result.tasks = tasks;
+  const resources = hydrateList<Resource>(raw.resources, hydrateResource);
+  if (resources) result.resources = resources;
+  const roadmap = hydrateList<RoadmapStage>(raw.roadmap, hydrateStage);
+  if (roadmap) result.roadmap = roadmap;
+  const goals = hydrateList<MonthlyGoal>((raw as Record<string, unknown>).monthlyGoals, hydrateGoal);
+  if (goals) result.monthlyGoals = goals;
+  const habits = hydrateList<Habit>((raw as Record<string, unknown>).habits, hydrateHabit);
+  if (habits) result.habits = habits;
+  const diary = hydrateList<DiaryEntry>(raw.diary, hydrateDiary);
+  if (diary) result.diary = diary;
+  const library = hydrateList<LibraryItem>(raw.library, hydrateLibrary);
+  if (library) result.library = library;
+  const observations = hydrateList<Observation>(raw.observations, hydrateObs);
+  if (observations) result.observations = observations;
   if (typeof (raw as Record<string, unknown>).dark === "boolean") result.dark = (raw as Record<string, unknown>).dark as boolean;
   return result;
+};
+
+const backupKey = (key: string) => `${key}.backup`;
+
+const keepRawBackup = (key: string, raw: string) => {
+  try {
+    if (!localStorage.getItem(backupKey(key))) localStorage.setItem(backupKey(key), raw);
+  } catch {
+    /* storage unavailable */
+  }
 };
 
 const readKey = (key: string): Partial<PersistedState> => {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return {};
-    return hydratePersisted(JSON.parse(raw));
+    const hydrated = hydratePersisted(JSON.parse(raw));
+    if (Object.keys(hydrated).length === 0) keepRawBackup(key, raw);
+    return hydrated;
   } catch {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) keepRawBackup(key, raw);
+    } catch {
+      /* storage unavailable */
+    }
     return {};
   }
 };
@@ -931,7 +956,7 @@ export const useDashboard = create<DashboardState>()((set) => ({
     set((state) => ({ observations: state.observations.filter((o) => o.id !== id) })),
 }));
 
-const persistNow = (state: DashboardState) => {
+const persistNow = (state: DashboardState): boolean => {
   try {
     const payload: PersistedState = {
       weeks: state.weeks,
@@ -948,21 +973,27 @@ const persistNow = (state: DashboardState) => {
       dark: state.dark,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    return true;
   } catch {
-    return;
+    toast.error("Změny se nepodařilo uložit", {
+      id: "persist-failed",
+      description: "Úložiště je plné nebo zakázané. Exportuj si data v Nastavení.",
+    });
+    return false;
   }
 };
 
 // Debounce zapisu do localStorage (150 ms) — omezuje IO pri rychlych zmenach stavu.
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingState: DashboardState | null = null;
+let applyingExternal = false;
 const persist = (state: DashboardState) => {
+  if (applyingExternal) return;
   pendingState = state;
   if (persistTimer) return;
   persistTimer = setTimeout(() => {
     persistTimer = null;
-    if (pendingState) persistNow(pendingState);
-    pendingState = null;
+    if (pendingState && persistNow(pendingState)) pendingState = null;
   }, 150);
 };
 
@@ -988,18 +1019,28 @@ export const initStore = (): void => {
         clearTimeout(persistTimer);
         persistTimer = null;
       }
-      if (pendingState) {
-        persistNow(pendingState);
-        pendingState = null;
-      }
+      if (pendingState && persistNow(pendingState)) pendingState = null;
     };
     window.addEventListener("pagehide", flush);
     window.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") flush();
     });
+    window.addEventListener("storage", (event) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      try {
+        const incoming = hydratePersisted(JSON.parse(event.newValue));
+        applyingExternal = true;
+        useDashboard.setState(incoming);
+        queueMicrotask(() => {
+          applyingExternal = false;
+        });
+      } catch {
+        return;
+      }
+    });
   }
   if (typeof navigator !== "undefined" && navigator.storage?.persist) {
-    void navigator.storage.persist();
+    void navigator.storage.persist().catch(() => {});
   }
 };
 

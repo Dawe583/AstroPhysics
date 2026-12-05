@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export function useLocalStorage<T>(key: string, initial: T): [T, (value: T | ((prev: T) => T)) => void] {
   const [value, setValue] = useState<T>(() => {
@@ -9,17 +9,17 @@ export function useLocalStorage<T>(key: string, initial: T): [T, (value: T | ((p
       return initial;
     }
   });
+  const valueRef = useRef(value);
 
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
+      const resolved = typeof next === "function" ? (next as (p: T) => T)(valueRef.current) : next;
+      valueRef.current = resolved;
+      setValue(resolved);
       try {
-        setValue((prev) => {
-          const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-          window.localStorage.setItem(key, JSON.stringify(resolved));
-          return resolved;
-        });
+        window.localStorage.setItem(key, JSON.stringify(resolved));
       } catch {
-        setValue((prev) => (typeof next === "function" ? (next as (p: T) => T)(prev) : next));
+        /* storage unavailable */
       }
     },
     [key],
