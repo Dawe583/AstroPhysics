@@ -210,12 +210,7 @@
   box-shadow: var(--shadow-l1-sm);
 }
 
-/* --- Gradient text --- */
-.nm-gradient-text {
-  background: linear-gradient(135deg, #4f46e5, #6366f1, #8b5cf6);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: transparent;
-}
+/* --- Gradient text (definice v index.css, tokenizovaná; zde jen zachováno pořadí) --- */
 
 /* --- Starfield (staticky fallback, zadna animace driftu) --- */
 .nm-stars {
