@@ -1,0 +1,60 @@
+/* Void — deep-space instrument skin. Aktivní s data-theme="dark".
+   Přepisuje pouze design tokeny; žádné nové komponenty. */
+
+[data-theme="dark"] {
+  --nm-bg: #05080f;
+  --nm-surface: #0b1018;
+  --nm-surface-2: #111823;
+  --nm-text: #e8eef7;
+  --nm-muted: #94a3b8;
+
+  --nm-accent: #7dd3fc;
+  --nm-accent-2: #38bdf8;
+  --nm-accent-strong: #bae6fd;
+  --nm-accent-soft: rgba(125, 211, 252, 0.12);
+  --nm-ring: rgba(125, 211, 252, 0.38);
+
+  --nm-green: #6ee7b7;
+  --nm-blue: #7dd3fc;
+  --nm-orange: #fbbf24;
+  --nm-red: #fda4af;
+  --nm-violet: #c4b5fd;
+
+  --nm-glass: rgba(11, 16, 24, 0.78);
+  --nm-glass-border: rgba(148, 163, 184, 0.18);
+  --nm-scrim: rgba(2, 5, 10, 0.78);
+
+  --shadow-l1: none;
+  --shadow-l1-sm: none;
+  --shadow-l2: none;
+  --shadow-l3: 0 18px 48px -24px rgba(0, 0, 0, 0.8);
+  --shadow-l4: 0 28px 80px -28px rgba(0, 0, 0, 0.9);
+  --shadow-inset: inset 0 0 0 1px rgba(148, 163, 184, 0.18);
+  --shadow-inset-sm: inset 0 0 0 1px rgba(148, 163, 184, 0.14);
+  --shadow-input: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+}
+
+[data-theme="dark"] .nm-raised,
+[data-theme="dark"] .nm-raised-sm,
+[data-theme="dark"] .nm-raised-lg,
+[data-theme="dark"] .nm-glow-card {
+  box-shadow: none;
+  border-color: var(--nm-glass-border);
+}
+
+[data-theme="dark"] .nm-gradient-text {
+  background: none;
+  -webkit-text-fill-color: var(--nm-text);
+  color: var(--nm-text);
+}
+
+[data-theme="dark"] body {
+  background:
+    radial-gradient(1200px 700px at 82% -12%, rgba(56, 189, 248, 0.07), transparent 60%),
+    var(--nm-bg);
+}

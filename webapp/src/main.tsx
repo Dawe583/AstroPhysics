@@ -24,6 +24,7 @@ import "@fontsource/jetbrains-mono/latin-ext-600.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import "@fontsource/jetbrains-mono/latin-ext-700.css";
 import "./index.css";
+import "./styles/observatory.css";
 
 registerServiceWorker();
 

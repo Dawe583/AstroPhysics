@@ -4,7 +4,7 @@ import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
 
 export function pageTitleFromPath(path: string): string {
   switch (path) {
-    case "/": return "Přehled";
+    case "/": return "Pozorování";
     case "/studies": return "Studium";
     case "/projects": return "Projekty";
     case "/research": return "Výzkum";

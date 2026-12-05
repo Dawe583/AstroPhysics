@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { InstallPromptProvider } from "@/lib/installPrompt";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
+const ObservatoryPage = lazy(() => import("@/pages/ObservatoryPage"));
 const OverviewPage = lazy(() => import("@/pages/OverviewPage"));
 const StudiesPage = lazy(() => import("@/pages/StudiesPage"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
@@ -43,7 +44,8 @@ export default function App() {
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<LayoutPage />}>
-                <Route index element={<OverviewPage />} />
+                <Route index element={<ObservatoryPage />} />
+                <Route path="prehled" element={<OverviewPage />} />
                 <Route path="studies" element={<StudiesPage />} />
                 <Route path="projects" element={<ProjectsPage />} />
                 <Route path="research" element={<ResearchPage />} />

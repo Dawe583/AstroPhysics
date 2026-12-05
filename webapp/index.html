@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#e5e7eb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151719" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e8eef7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05080f" media="(prefers-color-scheme: dark)" />
     <script>
       try {
         var t = localStorage.getItem("astrophysics-theme");
-        if (!t) { try { var d = localStorage.getItem("astrophysics-dashboard-v2"); if (d && JSON.parse(d).dark) t = "dark"; } catch (e) {} }
+        if (!t) { t = "dark"; try { localStorage.setItem("astrophysics-theme", "dark"); } catch (e) {} }
         var dark = t === "dark";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document.documentElement.classList.toggle("dark", dark);
@@ -21,8 +21,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="AstroLab" />
-    <title>AstroPhysics Study Lab</title>
-    <meta name="description" content="Offline studijní dashboard pro astrofyziku — roadmapa, projekty, výzkum a zdroje." />
+    <title>AstroLab — astronomická observatoř</title>
+    <meta name="description" content="AstroLab — reálná TESS fotometrie, exoplanety a výpočty v jednéOffline-first aplikaci." />
   </head>
   <body>
     <div id="root"></div>

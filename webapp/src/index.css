@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/neumorphism.css";
+@import "./styles/void.css";
 @import "./styles/high-contrast.css";
 
 /* ===== Base (tokeny ziji v tokens.css — jediny zdroj pravdy) ===== */

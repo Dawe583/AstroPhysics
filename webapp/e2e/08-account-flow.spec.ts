@@ -343,7 +343,7 @@ test("delayed pull response after navigating away does not import", async ({ pag
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Obnovit ze serveru" }).click();
   await page.waitForTimeout(300);
-  await page.getByRole("link", { name: "Přehled", exact: true }).click();
+  await page.getByRole("link", { name: "Pozorování", exact: true }).click();
   await page.waitForTimeout(300);
   resolveLatest?.();
   await page.waitForTimeout(500);
