@@ -352,3 +352,56 @@ test("delayed pull response after navigating away does not import", async ({ pag
   expect(persisted.notes?.map((n: { id: string }) => n.id)).toContain("restore-local-note");
   expect(persisted.notes?.map((n: { id: string }) => n.id)).not.toContain("server-note");
 });
+
+test("register flow creates an account and connects it", async ({ page }) => {
+  await mockApi(page);
+  await openSettings(page);
+  await page.getByRole("button", { name: "Nemám účet — zaregistrovat" }).click();
+  await page.getByLabel("E-mail").fill("novy@example.cz");
+  await page.getByLabel("Heslo").fill("password123");
+  await page.getByRole("button", { name: "Vytvořit účet" }).click();
+  await expect(page.getByText("novy@example.cz", { exact: true })).toBeVisible();
+});
+
+test("409 with null current_version offers push overwrite, not false restore", async ({ page }) => {
+  const state = await mockApi(page);
+  state.version = 3;
+  await page.unroute("**/api/workspace/main");
+  await page.route("**/api/workspace/main", (route) => {
+    const body = route.request().postDataJSON() as { base_version: number | null };
+    if (body.base_version !== null) {
+      return route.fulfill({ status: 409, body: JSON.stringify({ detail: "Slot does not exist", current_version: null }) });
+    }
+    state.version += 1;
+    return route.fulfill({ status: 201, body: JSON.stringify({ slot: "main", version: state.version, created_at: "2026-01-01T00:00:00" }) });
+  });
+  await openSettings(page);
+  await login(page);
+
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  await expect(page.getByRole("button", { name: "Přepsat serverová data lokálními" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Přepsat server verzi/ })).toHaveCount(0);
+});
+
+test("401 on sync maps to unauthorized and keeps local data", async ({ page }) => {
+  await mockApi(page);
+  await seedLocalNote(page);
+  await page.unroute("**/api/workspace/main");
+  await page.route("**/api/workspace/main", (route) => route.fulfill({ status: 401, body: JSON.stringify({ detail: "Not authenticated" }) }));
+  await openSettings(page);
+  await login(page);
+
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  await expect(page.getByText(/Přihlášení vypršelo/)).toBeVisible();
+  const stored = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3"));
+  expect(stored).toContain("restore-local-note");
+});
+
+test("unmounting settings does not clear sync state; still connected on return", async ({ page }) => {
+  await mockApi(page);
+  await openSettings(page);
+  await login(page);
+  await page.goto("/tasks");
+  await openSettings(page);
+  await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
+});

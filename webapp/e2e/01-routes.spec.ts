@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { ROUTES_13, collectConsoleErrors } from "./helpers";
 
+// /settings asks the (possibly absent) backend for the session. With no API
+// server in e2e, /api/auth/me answers 401 and the browser logs it as a
+// resource error - an environment condition, not an app defect. Mock it so
+// the route-smoke test measures only application console errors.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/auth/me", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ email: "e2e@example.cz" }) }));
+});
+
 // (1) vsech 13 rout se nacte bez console error
 for (const route of ROUTES_13) {
   test(`route ${route} loads without console/page errors`, async ({ page }) => {
