@@ -6,6 +6,7 @@ export {
   selectTaskStats,
   exportState,
   importState,
+  backupBeforeRestore,
   resetAll,
   hydrateDiary,
   hydrateLibrary,

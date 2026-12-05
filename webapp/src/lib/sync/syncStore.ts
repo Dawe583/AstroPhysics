@@ -1,6 +1,6 @@
 /** Workspace sync store: manual remote snapshot push/pull for the dashboard state. */
 
-import { exportState, importState } from "@/store";
+import { backupBeforeRestore, exportState, importState } from "@/store";
 import { api, ApiError, NetworkError } from "./client";
 
 export const SYNC_SLOT = "main";
@@ -10,6 +10,7 @@ export type SyncFailure =
   | { ok: false; reason: "conflict"; currentVersion: number | null }
   | { ok: false; reason: "too-large" }
   | { ok: false; reason: "network" }
+  | { ok: false; reason: "unauthorized" }
   | { ok: false; reason: "error"; message: string };
 
 export type PushResult = { ok: true; version: number } | SyncFailure;
@@ -20,8 +21,12 @@ export type PullResult =
 let remoteVersion: number | null = null;
 let generation = 0;
 
-export function resetSyncState(): void {
+export function cancelPendingSync(): void {
   generation += 1;
+}
+
+export function resetSyncState(): void {
+  cancelPendingSync();
   remoteVersion = null;
 }
 
@@ -33,6 +38,15 @@ export function isGenerationCurrent(myGeneration: number): boolean {
   return myGeneration === generation;
 }
 
+function failureOf(err: unknown, fallback: string): SyncFailure {
+  if (err instanceof NetworkError) return { ok: false, reason: "network" };
+  if (err instanceof ApiError) {
+    if (err.status === 401) return { ok: false, reason: "unauthorized" };
+    return { ok: false, reason: "error", message: `Chyba ${err.status}` };
+  }
+  return { ok: false, reason: "error", message: fallback };
+}
+
 export async function pullLatest(): Promise<PullResult> {
   const myGeneration = generation;
   let remote;
@@ -40,17 +54,14 @@ export async function pullLatest(): Promise<PullResult> {
     remote = await api.latestSnapshot(SYNC_SLOT);
   } catch (err) {
     if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
-    if (err instanceof NetworkError) return { ok: false, reason: "network" };
-    if (err instanceof ApiError) {
-      return { ok: false, reason: "error", message: `Chyba ${err.status}` };
-    }
-    return { ok: false, reason: "error", message: "Stažení ze serveru se nezdařilo." };
+    return failureOf(err, "Stažení ze serveru se nezdařilo.");
   }
   if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
   if (remote === null) {
     return { ok: true, applied: false, version: null };
   }
-  const result = importState(JSON.stringify(remote.payload));
+  backupBeforeRestore();
+  const result = importState(JSON.stringify(remote.payload), { replace: true });
   if (!result.ok) {
     return {
       ok: false,
@@ -65,14 +76,15 @@ export async function pullLatest(): Promise<PullResult> {
 export async function pushSnapshot(): Promise<PushResult> {
   const myGeneration = generation;
   const json = exportState();
-  if (new TextEncoder().encode(json).byteLength > MAX_REMOTE_BYTES) {
-    return { ok: false, reason: "too-large" };
-  }
   let parsedPayload: unknown;
   try {
     parsedPayload = JSON.parse(json);
   } catch {
     return { ok: false, reason: "error", message: "Lokální data nelze serializovat." };
+  }
+  const compact = JSON.stringify(parsedPayload);
+  if (new TextEncoder().encode(compact).byteLength > MAX_REMOTE_BYTES) {
+    return { ok: false, reason: "too-large" };
   }
   try {
     const saved = await api.saveSnapshot(SYNC_SLOT, remoteVersion, parsedPayload);
@@ -83,15 +95,10 @@ export async function pushSnapshot(): Promise<PushResult> {
     return { ok: true, version: saved.version };
   } catch (err) {
     if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
-    const current = api.conflictVersion(err);
     if (err instanceof ApiError && err.status === 409) {
-      return { ok: false, reason: "conflict", currentVersion: current };
+      return { ok: false, reason: "conflict", currentVersion: api.conflictVersion(err) };
     }
-    if (err instanceof NetworkError) return { ok: false, reason: "network" };
-    if (err instanceof ApiError) {
-      return { ok: false, reason: "error", message: `Chyba ${err.status}` };
-    }
-    return { ok: false, reason: "error", message: "Uložení na server se nezdařilo." };
+    return failureOf(err, "Uložení na server se nezdařilo.");
   }
 }
 

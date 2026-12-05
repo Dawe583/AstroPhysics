@@ -9,6 +9,7 @@ import {
   type SessionUser,
 } from "@/lib/sync/auth";
 import {
+  cancelPendingSync,
   getSyncGeneration,
   isGenerationCurrent,
   pullLatest,
@@ -129,7 +130,7 @@ export function AccountSection({
     resetSyncState();
     return () => {
       mountedRef.current = false;
-      resetSyncState();
+      cancelPendingSync();
     };
   }, [user?.email]);
 
@@ -194,6 +195,9 @@ export function AccountSection({
         setStatus("Data přesahují limit 512 kB pro synchronizaci. Použijte export do souboru.");
       } else if (result.reason === "network") {
         setStatus("Server je nedostupný. Lokální data zůstávají beze změny.");
+      } else if (result.reason === "unauthorized") {
+        onUserChange(null);
+        setStatus("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají.");
       } else if (result.reason === "error") {
         setStatus(result.message || "Uložení na server se nezdařilo.");
       }
@@ -223,6 +227,9 @@ export function AccountSection({
         }
       } else if (result.reason === "network") {
         setStatus("Server je nedostupný. Lokální data zůstávají beze změny.");
+      } else if (result.reason === "unauthorized") {
+        onUserChange(null);
+        setStatus("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají.");
       } else if (result.reason === "error") {
         setStatus(result.message || "Stažení ze serveru se nezdařilo.");
       }

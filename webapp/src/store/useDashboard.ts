@@ -1071,17 +1071,41 @@ export interface ImportResult {
 }
 
 /** Obnova stavu z JSON (validovano pres hydrataci). */
-export function importState(json: string): ImportResult {
+export function importState(json: string, options?: { replace?: boolean }): ImportResult {
   try {
     const parsed: unknown = JSON.parse(json);
     if (!isRecord(parsed)) return { ok: false, error: "Soubor neobsahuje objekt se stavem." };
     const data = hydratePersisted(parsed);
     if (Object.keys(data).length === 0)
       return { ok: false, error: "Neplatný formát souboru: žádná rozpoznaná data." };
-    useDashboard.setState(data);
+    useDashboard.setState(options?.replace ? { ...defaultPersistedState(), ...data } : data);
     return { ok: true };
   } catch {
     return { ok: false, error: "Import se nezdařil: soubor není platný JSON." };
+  }
+}
+
+const defaultPersistedState = (): PersistedState => ({
+  weeks: seedWeeks.map((w) => ({ ...w })),
+  projects: seedProjects.map((p) => ({ ...p, tags: [...p.tags], links: [...p.links] })),
+  notes: seedNotes.map((n) => ({ ...n, tags: [...n.tags] })),
+  tasks: seedTasks.map((t) => ({ ...t })),
+  resources: seedResources.map((r) => ({ ...r })),
+  roadmap: seedRoadmap.map((s) => ({ ...s, topics: [...s.topics] })),
+  monthlyGoals: [],
+  habits: [],
+  diary: [],
+  library: seedLibrary.map((l) => ({ ...l })),
+  observations: [],
+  dark: false,
+});
+
+/** Zaloha lokalniho stavu pred obnovou ze serveru. */
+export function backupBeforeRestore(): void {
+  try {
+    localStorage.setItem(`${STORAGE_KEY}.pre-restore`, exportState());
+  } catch {
+    /* storage unavailable */
   }
 }
 
@@ -1093,18 +1117,5 @@ export function resetAll(): void {
   } catch {
     /* ignore */
   }
-  useDashboard.setState({
-    weeks: seedWeeks.map((w) => ({ ...w })),
-    projects: seedProjects.map((p) => ({ ...p, tags: [...p.tags], links: [...p.links] })),
-    notes: seedNotes.map((n) => ({ ...n, tags: [...n.tags] })),
-    tasks: seedTasks.map((t) => ({ ...t })),
-    resources: seedResources.map((r) => ({ ...r })),
-    roadmap: seedRoadmap.map((s) => ({ ...s, topics: [...s.topics] })),
-    monthlyGoals: [],
-    habits: [],
-    diary: [],
-    library: seedLibrary.map((l) => ({ ...l })),
-    observations: [],
-    dark: false,
-  });
+  useDashboard.setState(defaultPersistedState());
 }
