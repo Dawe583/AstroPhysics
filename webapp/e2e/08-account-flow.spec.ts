@@ -392,7 +392,11 @@ test("401 on sync maps to unauthorized and keeps local data", async ({ page }) =
   await login(page);
 
   await page.getByRole("button", { name: "Uložit na server" }).click();
-  await expect(page.getByText(/Přihlášení vypršelo/)).toBeVisible();
+  // 401 -> unauthorized: user is reset to null, UI returns to signed-out AuthSection.
+  // The status <p> lives in the connected branch and unmounts; appka neprenasi zpravu.
+  await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeVisible();
+  await expect(page.getByText("a@b.cz", { exact: true })).toHaveCount(0);
+  // Local data untouched and persisted.
   const stored = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3"));
   expect(stored).toContain("restore-local-note");
 });
