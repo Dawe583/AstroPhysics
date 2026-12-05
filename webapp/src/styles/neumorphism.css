@@ -9,6 +9,12 @@
 }
 
 /* --- Raised (L1 povrch): radius 20px, stin 6/6/12 --- */
+.nm-card {
+  background: var(--nm-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-l1);
+  border: 1px solid color-mix(in srgb, white 58%, var(--nm-dark));
+}
 .nm-raised,
 .nm-raised-sm,
 .nm-raised-lg {
@@ -109,7 +115,7 @@
   background:
     linear-gradient(145deg, rgba(255,255,255,0.48), transparent 42%),
     var(--nm-btn-face);
-  border-radius: 0.9rem;
+  border-radius: var(--r-sm);
   box-shadow: var(--nm-btn-shadow);
   transition: transform var(--dur-150) var(--ease-out-expo), box-shadow var(--dur-150) var(--ease-out-expo), background var(--dur-200) var(--ease-out-expo);
   cursor: pointer; user-select: none;
@@ -150,6 +156,25 @@
 }
 [data-theme="dark"] .nm-btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-l1), var(--nm-glow); }
 
+.nm-btn-danger {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nm-red) 82%, white), var(--nm-red));
+  color: #fff;
+  border: 0;
+  box-shadow: var(--shadow-l1-sm);
+}
+[data-theme="dark"] .nm-btn-danger { color: var(--nm-bg); }
+.nm-btn-ghost {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--nm-text) 14%, transparent);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .nm-btn-ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--nm-text) 5%, transparent);
+    box-shadow: none;
+  }
+}
+
 /* --- Toggle pill --- */
 .nm-toggle-track {
   background: var(--nm-bg);
@@ -176,7 +201,7 @@
   border-color: var(--nm-ring);
   box-shadow: var(--shadow-input), 0 0 0 3px var(--nm-ring);
 }
-.nm-input-error { border-color: rgba(239,68,68,0.6) !important; box-shadow: var(--shadow-input), 0 0 0 3px rgba(239,68,68,0.25) !important; }
+.nm-input-error { border-color: color-mix(in srgb, var(--nm-red) 60%, transparent) !important; box-shadow: var(--shadow-input), 0 0 0 3px color-mix(in srgb, var(--nm-red) 25%, transparent) !important; }
 
 /* --- Badges / pills (jen nav/dock/badges) --- */
 .nm-pill {
@@ -209,7 +234,7 @@
 .nm-tooltip {
   background: var(--nm-surface); color: var(--nm-text);
   border: 1px solid rgba(255,255,255,0.4);
-  border-radius: 0.65rem; padding: 0.45rem 0.7rem;
+  border-radius: var(--r-sm); padding: 0.45rem 0.7rem;
   font-size: 12px; font-weight: 500;
   box-shadow: var(--shadow-l1-sm);
   z-index: var(--z-tooltip); pointer-events: none; white-space: nowrap;
@@ -223,12 +248,12 @@
 }
 
 /* --- Modal (L4 modal + scrim) --- */
-.nm-modal-backdrop { background: var(--nm-scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: var(--z-sheet); }
+.nm-modal-backdrop { background: var(--nm-scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: var(--z-modal); }
 .nm-modal-panel {
   background: var(--nm-surface); border-radius: var(--r-lg);
   box-shadow: var(--shadow-l4);
   border: 1px solid rgba(255,255,255,0.35);
-  z-index: var(--z-sheet);
+  z-index: var(--z-modal);
 }
 [data-theme="dark"] .nm-modal-panel { border-color: rgba(255,255,255,0.08); }
 

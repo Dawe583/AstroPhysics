@@ -45,7 +45,6 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 :focus-visible {
   outline: 2px solid var(--nm-accent);
   outline-offset: 2px;
-  border-radius: 0.5rem;
 }
 
 /* Skip link — z-index pres token */
@@ -112,6 +111,11 @@ main { padding-bottom: calc(var(--dock-h) + var(--sp-6) + var(--sab)); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+@keyframes slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up { animation: slide-up var(--dur-300) var(--ease-out-expo); }
 
 
 /* ===== LAYOUT-GARDISTA (plan kap.6): dokonaly layout PC+mobil bez prekryvu ===== */

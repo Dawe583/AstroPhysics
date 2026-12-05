@@ -13,7 +13,7 @@
   --nm-accent: #0000ee;
   --nm-accent-2: #0000ee;
   --nm-accent-strong: #0000cc;
-  --nm-accent-soft: #0000ee;
+  --nm-accent-soft: rgba(0, 0, 238, 0.12);
   --nm-ring: #0000ee;
   --nm-glass: #ffffff;
   --nm-glass-border: #000000;
@@ -37,7 +37,7 @@
   
   /* Semantic colors - high contrast versions */
   --nm-blue: #0000ee;
-  --nm-green: #6b21a8;
+  --nm-green: #006600;
   --nm-orange: #cc6600;
   --nm-red: #cc0000;
   --nm-violet: #800080;
@@ -70,7 +70,7 @@
   --nm-accent: #a5b4fc;
   --nm-accent-2: #a5b4fc;
   --nm-accent-strong: #c7d2fe;
-  --nm-accent-soft: #a5b4fc;
+  --nm-accent-soft: rgba(165, 180, 252, 0.2);
   --nm-ring: #a5b4fc;
   --nm-glass: #000000;
   --nm-glass-border: #a5b4fc;
@@ -93,7 +93,7 @@
     0 1px 0 #ffffff;
   
   --nm-blue: #a5b4fc;
-  --nm-green: #d8b4fe;
+  --nm-green: #99ff99;
   --nm-orange: #ffaa00;
   --nm-red: #ff7686;
   --nm-violet: #c4b5fd;

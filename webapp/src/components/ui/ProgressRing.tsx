@@ -53,7 +53,7 @@ function ProgressRingInner({
   const color = toneColors[tone];
 
   return (
-    <div className={cn("nm-progress-ring flex flex-col items-center gap-3", className)}>
+    <div className={cn("flex flex-col items-center gap-3", className)}>
       <div className="relative" style={{ width: diameter, height: diameter }}>
         {/* Background track */}
         <svg width={diameter} height={diameter} className="transform -rotate-90">

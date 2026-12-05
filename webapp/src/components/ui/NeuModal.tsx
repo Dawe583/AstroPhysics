@@ -31,7 +31,7 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
       {open && (
         <motion.div
           className="nm-modal-backdrop fixed inset-0 flex items-end justify-center p-3 sm:items-center sm:p-6"
-          style={{ zIndex: "var(--z-sheet)" }}
+          style={{ zIndex: "var(--z-modal)" }}
           data-depth="scrim"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={transitionOpen}

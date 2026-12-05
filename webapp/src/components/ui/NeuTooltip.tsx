@@ -26,7 +26,7 @@ function NeuTooltipInner({ content, children, className, side = "top" }: NeuTool
             id={id} role="tooltip"
             initial={{ opacity: 0, y: side === "top" ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className={cn("nm-tooltip absolute left-1/2 z-[80] -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
+            className={cn("nm-tooltip absolute left-1/2 -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
           >
             {content}
           </motion.span>
