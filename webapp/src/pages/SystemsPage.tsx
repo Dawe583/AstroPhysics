@@ -1,6 +1,9 @@
+import { lazy, Suspense } from "react";
 import systems from "@/data/target-systems.json";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+
+const MassRadiusPanel = lazy(() => import("@/components/viz/MassRadiusPanel"));
 
 interface SystemRecord {
   id: string;
@@ -134,6 +137,10 @@ export default function SystemsPage() {
           ))}
         </ul>
       </div>
+
+      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} aria-label="Načítání diagramu" />}>
+        <MassRadiusPanel />
+      </Suspense>
 
       <p className="obs-source">
         Katalogová data ze snapshotu exoplanets (PSCompPars / target ephemerides). Hodnoty jsou doslovně z archivu,
