@@ -99,7 +99,7 @@ export default function LabPage() {
             className="text-xs"
             label="Planckův zákon černého tělesa"
           />
-          <p className="text-xs text-[var(--nm-muted)]">Porovnej až tři teploty. Vhodné pro odhad barvy hvězd, prachového kontinua i CMB (2,725 K — zadej ručně).</p>
+          <p className="text-xs text-[var(--nm-muted)]">Posuvníkem měň teplotu 500–40 000 K. Vhodné pro odhad barvy hvězd i prachového kontinua; CMB (2,725 K) leží pod rozsahem posuvníku.</p>
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><BlackbodyChart /></Suspense>
         </NeuCard>
       )}

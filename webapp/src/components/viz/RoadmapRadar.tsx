@@ -31,6 +31,14 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
 
   return (
     <figure className="m-0">
+      <figcaption className="sr-only left-0 top-0">
+        <p>Pokrok podle oblastí:</p>
+        <ul>
+          {points.map((d) => (
+            <li key={d.oblast}>{d.oblast}: {d.pokrok} %</li>
+          ))}
+        </ul>
+      </figcaption>
       {count >= 3 && (
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -83,25 +91,6 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
           />
         </svg>
       )}
-      <figcaption className="sr-only">
-        <table>
-          <caption>Pokrok podle oblastí</caption>
-          <thead>
-            <tr>
-              <th scope="col">Oblast</th>
-              <th scope="col">Pokrok (%)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((d) => (
-              <tr key={d.oblast}>
-                <th scope="row">{d.oblast}</th>
-                <td>{d.pokrok}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </figcaption>
     </figure>
   );
 }

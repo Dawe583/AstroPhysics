@@ -319,7 +319,7 @@ export default function TasksPage() {
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ opacity: 0, x: 10 }}
                 >
-                  <NeuCard variant="raised-sm" className={`group flex items-center gap-4 p-4 ${overdue ? "ring-1 ring-red-400" : isDueToday(task.due) && !task.done ? "ring-1 ring-amber-400" : ""}`}>
+                  <NeuCard variant="raised-sm" className={`group flex flex-wrap items-center gap-4 p-4 ${overdue ? "ring-1 ring-[var(--nm-tone-red)]" : isDueToday(task.due) && !task.done ? "ring-1 ring-[var(--nm-tone-orange)]" : ""}`}>
                     <label className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center" title="Vybrat pro hromadnou akci">
                       <input
                         type="checkbox"

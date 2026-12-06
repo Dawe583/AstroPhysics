@@ -79,20 +79,14 @@ function EpochScanChart() {
         <span>0 min (katalogová efemerida)</span>
         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
       </div>
-      <table className="obs-table sr-only">
-        <caption>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min</caption>
-        <thead>
-          <tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th></tr>
-        </thead>
-        <tbody>
+      <div className="sr-only">
+        <p>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min:</p>
+        <ul>
           {tableRows.map((r, i) => (
-            <tr key={i}>
-              <th scope="row">{(r as { offset_min: number }).offset_min}</th>
-              <td>{(r as { depth_pct: number }).depth_pct}</td>
-            </tr>
+            <li key={i}>Posun {(r as { offset_min: number }).offset_min} min: hloubka {(r as { depth_pct: number }).depth_pct} %</li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      </div>
       <details className="obs-details">
         <summary>Tabulka hodnot (textová alternativa)</summary>
         <table className="obs-table" aria-hidden="true">
@@ -130,7 +124,7 @@ export default function ObservatoryPage() {
           Až sken celé periody nachází kandidáta o {c.phase_offset_min} min později.
         </p>
         <div className="obs-verdict-badges">
-          <ObsBadge kind="cross-check" /> <span>zdroj: {fold.source}</span>
+          <ObsBadge kind="cross-check" /> <span className="obs-badge-source">zdroj: {fold.source}</span>
         </div>
       </div>
 

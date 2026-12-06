@@ -16,6 +16,7 @@
 .obs-verdict p { color: var(--nm-muted); line-height: 1.6; max-width: 72ch; }
 .obs-verdict-badges, .obs-kpi-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .obs-verdict-badges { margin-top: 12px; font-size: 12px; color: var(--nm-muted); }
+.obs-badge-source { overflow-wrap: anywhere; min-width: 0; }
 .obs-badge {
   font-family: var(--font-mono);
   font-size: 12px;
