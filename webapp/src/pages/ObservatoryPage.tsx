@@ -213,6 +213,7 @@ export default function ObservatoryPage() {
 
       <div className="obs-actions">
         <Link to="/systems" className="obs-link">Systémy a planety →</Link>
+        <Link to="/gw" className="obs-link">Gravitační vlny →</Link>
         <Link to="/lab" className="obs-link">Otevřít laboratoř →</Link>
         <Link to="/viz" className="obs-link">Vizualizace dat →</Link>
         <Link to="/research" className="obs-link">Výzkumné poznámky →</Link>
