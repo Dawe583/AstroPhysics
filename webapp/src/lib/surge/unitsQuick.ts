@@ -16,7 +16,7 @@ export interface QuickResult {
 
 /** Rychle prevody z jedne hodnoty: delka -> km/AU/ly/pc, uhel, cas, vlnova delka <-> energie. */
 export function quickConvert(kind: "length-km" | "angle-deg" | "time-day" | "wave-nm", value: number): QuickResult[] {
-  if (!Number.isFinite(value)) return [{ label: "Chyba", value: "Zadej cislo." }];
+  if (!Number.isFinite(value)) return [{ label: "Chyba", value: "Zadej číslo." }];
   if (kind === "length-km") {
     const m = value * 1000;
     const au = m / TO_METERS.AU;
@@ -24,21 +24,21 @@ export function quickConvert(kind: "length-km" | "angle-deg" | "time-day" | "wav
     const pc = m / TO_METERS.pc;
     return [
       { label: "AU", value: au.toPrecision(6) },
-      { label: "svetelne roky", value: ly.toPrecision(6) },
+      { label: "světelné roky", value: ly.toPrecision(6) },
       { label: "parseky", value: pc.toPrecision(6) },
     ];
   }
   if (kind === "angle-deg") {
     return [
-      { label: "obloukove minuty", value: (value * 60).toPrecision(6) },
-      { label: "obloukove vteriny", value: (value * 3600).toPrecision(6) },
-      { label: "radiany", value: ((value * Math.PI) / 180).toPrecision(6) },
+      { label: "obloukové minuty", value: (value * 60).toPrecision(6) },
+      { label: "obloukové vteřiny", value: (value * 3600).toPrecision(6) },
+      { label: "radiány", value: ((value * Math.PI) / 180).toPrecision(6) },
     ];
   }
   if (kind === "time-day") {
     return [
       { label: "hodiny", value: (value * 24).toPrecision(6) },
-      { label: "julianske roky", value: (value / 365.25).toPrecision(6) },
+      { label: "juliánské roky", value: (value / 365.25).toPrecision(6) },
       { label: "sekundy", value: (value * 86400).toPrecision(6) },
     ];
   }

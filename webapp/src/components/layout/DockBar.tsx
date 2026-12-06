@@ -167,7 +167,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
 
   return (
     <nav
-      aria-label="Mobilni navigace"
+      aria-label="Mobilní navigace"
       data-testid="dock-bar"
       className="nm-glass nm-liquid-nav fixed bottom-[calc(12px+var(--sab))] left-1/2 flex w-[max-content] max-w-[calc(100vw-16px)] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
       style={{ zIndex: "var(--z-dock)", boxShadow: "var(--shadow-l3), var(--nm-glow-soft)" }}
@@ -178,7 +178,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        aria-label={open ? "Zavrit menu" : "Otevrit menu"}
+        aria-label={open ? "Zavřít menu" : "Otevřít menu"}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
         className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full"

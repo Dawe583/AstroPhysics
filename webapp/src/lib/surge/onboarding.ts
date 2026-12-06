@@ -8,11 +8,11 @@ export interface TourStep {
 }
 
 export const TOUR_STEPS: TourStep[] = [
-  { id: "start", title: "Vitej v AstroPhysics Lab", text: "Tento kratky pruvodce te provede klicovymi nastroji pro kazdodenni praci.", target: "prehled" },
-  { id: "night", title: "Nocni planovac", text: "Zjisti fazi Mesice, delku astronomicke noci a tipy na cile.", target: "/night" },
-  { id: "lines", title: "Spektralni cary", text: "Vyhledej caru a prepocitej ji na libovolny redshift.", target: "/lines" },
-  { id: "lab", title: "Svetelne krivky", text: "Nahraj CSV a ziskej graf + statistiku.", target: "/lightcurve" },
-  { id: "journal", title: "Export pro clanek", text: "BibTeX a tiskova verze zapisniku.", target: "/journal" },
+  { id: "start", title: "Vítej v AstroPhysics Lab", text: "Tento krátký průvodce tě provede klíčovými nástroji pro každodenní práci.", target: "prehled" },
+  { id: "night", title: "Noční plánovač", text: "Zjisti fázi Měsíce, délku astronomické noci a tipy na cíle.", target: "/night" },
+  { id: "lines", title: "Spektrální čáry", text: "Vyhledej čáru a přepočítej ji na libovolný redshift.", target: "/lines" },
+  { id: "lab", title: "Světelné křivky", text: "Nahraj CSV a získej graf + statistiku.", target: "/lightcurve" },
+  { id: "journal", title: "Export pro článek", text: "BibTeX a tisková verze zápisu.", target: "/journal" },
 ];
 
 export interface Shortcut {
@@ -21,13 +21,13 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  { keys: "g then n", action: "Nocni planovac" },
-  { keys: "g then l", action: "Spektralni cary" },
+  { keys: "g then n", action: "Noční plánovač" },
+  { keys: "g then l", action: "Spektrální čáry" },
   { keys: "g then e", action: "Efemeridy" },
-  { keys: "g then s", action: "Druzice / SNR kalkulacka" },
-  { keys: "?", action: "Otevrit napovedu zkratek" },
-  { keys: "t", action: "Prepnout tema" },
-  { keys: "Ctrl/Cmd + P", action: "Tisk / export stranky" },
+  { keys: "g then s", action: "Družice / SNR kalkulačka" },
+  { keys: "?", action: "Otevřít nápovědu zkratek" },
+  { keys: "t", action: "Přepnout téma" },
+  { keys: "Ctrl/Cmd + P", action: "Tisk / export stránky" },
 ];
 
 const TOUR_KEY = "surge-tour-done-v1";
@@ -61,7 +61,7 @@ export async function pwaReadiness(): Promise<PwaCheck[]> {
   out.push({
     label: "Web manifest",
     ok: manifest !== null,
-    hint: manifest ? "Manifest nalezen." : "Chybi <link rel=manifest> v index.html.",
+    hint: manifest ? "Manifest nalezen." : "Chybí <link rel=manifest> v index.html.",
   });
   let sw = false;
   try {
@@ -72,11 +72,11 @@ export async function pwaReadiness(): Promise<PwaCheck[]> {
   } catch {
     sw = false;
   }
-  out.push({ label: "Service Worker", ok: sw, hint: sw ? "Aktivni." : "Neni registrovan — offline rezim nebude fungovat." });
+  out.push({ label: "Service Worker", ok: sw, hint: sw ? "Aktivní." : "Není registrován — offline režim nebude fungovat." });
   out.push({
-    label: "Stav site",
+    label: "Stav sítě",
     ok: navigator.onLine,
-    hint: navigator.onLine ? "Online." : "Offline — zobrazuji ulozene stranky.",
+    hint: navigator.onLine ? "Online." : "Offline — zobrazuji uložené stránky.",
   });
   return out;
 }
