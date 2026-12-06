@@ -4,6 +4,7 @@ import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio
 import { cn } from "@/lib/cn";
 
 const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
+const OrbitPanel = lazy(() => import("@/components/viz/OrbitPanel"));
 const HrDiagram = lazy(() => import("@/components/viz/HrDiagram"));
 const LightCurveAnalyzer = lazy(() => import("@/components/viz/LightCurveAnalyzer"));
 const SpectrumExplorer = lazy(() => import("@/components/viz/SpectrumExplorer"));
@@ -53,7 +54,7 @@ export default function VizPage() {
         ))}
       </div>
       <Suspense fallback={<ChartFallback />}>
-        {tab === "orbits" && <OrbitSimulator />}
+        {tab === "orbits" && <div className="flex flex-col gap-6"><OrbitPanel /><OrbitSimulator /></div>}
         {tab === "hr" && <HrDiagram />}
         {tab === "lc" && <LightCurveAnalyzer />}
         {tab === "spec" && <SpectrumExplorer />}
