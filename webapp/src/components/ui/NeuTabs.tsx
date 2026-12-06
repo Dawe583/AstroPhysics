@@ -39,7 +39,7 @@ function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložk
             onClick={() => onChange(t.id)} onKeyDown={(e) => onKey(e, i)}
             className="nm-tab relative flex min-h-[44px] shrink-0 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
-            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-full bg-[var(--nm-surface)]" style={{ boxShadow: "4px 4px 9px var(--nm-dark), -4px -4px 9px var(--nm-light)" }} transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
+            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-[var(--r-sm)] bg-[var(--nm-surface)] ring-1 ring-[var(--nm-glass-border)]" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
             <span className="relative flex items-center gap-1.5">
               {Icon && <Icon size={15} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
               {t.label}

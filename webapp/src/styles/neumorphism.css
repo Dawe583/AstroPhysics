@@ -143,9 +143,9 @@
   .nm-btn:active:not(:disabled) { transform: translateY(0) scale(0.98) !important; }
 }
 .nm-btn-primary {
-  background: linear-gradient(135deg, var(--nm-accent-2), var(--nm-accent));
-  color: #fff; border: 0;
-  box-shadow: var(--shadow-l1-sm), var(--nm-glow);
+  background: var(--nm-accent);
+  color: var(--nm-bg); border: 0;
+  box-shadow: none;
 }
 [data-theme="dark"] .nm-btn-primary {
   color: var(--nm-bg);
@@ -158,8 +158,6 @@
 
 .nm-btn-danger {
   background: linear-gradient(135deg, color-mix(in srgb, var(--nm-red) 82%, white), var(--nm-red));
-  color: #fff;
-  border: 0;
   box-shadow: var(--shadow-l1-sm);
 }
 [data-theme="dark"] .nm-btn-danger { color: var(--nm-bg); }

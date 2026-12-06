@@ -23,7 +23,7 @@ export default function BlackbodyChart() {
   }, [t1, t2, t3]);
 
   const temps = [t1, t2, t3];
-  const colors = ["#e11d48", "#2563eb", "#7c3aed"];
+  const colors = ["var(--nm-red)", "var(--nm-blue)", "var(--nm-violet)"];
 
   return (
     <div className="flex flex-col gap-3">

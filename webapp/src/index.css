@@ -26,11 +26,7 @@ body {
   min-height: 100dvh;
 }
 [data-theme="dark"] body {
-  background:
-    radial-gradient(1000px 700px at 12% -8%, rgba(100,182,172,0.06), transparent 58%),
-    radial-gradient(900px 650px at 90% 2%, rgba(255,255,255,0.025), transparent 62%),
-    linear-gradient(145deg, rgba(255,255,255,0.015), transparent 42%),
-    var(--nm-bg);
+  background: radial-gradient(1200px 700px at 82% -12%, rgba(125, 211, 252, 0.05), transparent 60%), var(--nm-bg);
 }
 
 .display, h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }

@@ -150,9 +150,7 @@ export default function RoadmapPage() {
               <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3
-                    className={`display text-2xl font-bold ${
-                      stage.done ? "nm-gradient-text" : "text-[var(--nm-text)]"
-                    }`}
+                    className="display text-2xl font-bold text-[var(--nm-text)]"
                   >
                     {stage.title}
                   </h3>
