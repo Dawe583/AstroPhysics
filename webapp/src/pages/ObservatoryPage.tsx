@@ -38,7 +38,7 @@ const W = 720;
 const H = 240;
 
 function EpochScanChart() {
-  const { path, baseline, bestX, bestY, tableRows } = useMemo(() => {
+  const { path, band, baseline, bestX, bestY, tableRows } = useMemo(() => {
     const offsets = fold.epoch_scan.offsets_min as number[];
     const depths = fold.epoch_scan.depths_pct as number[];
     const best = fold.epoch_scan.best;
@@ -60,8 +60,15 @@ function EpochScanChart() {
       selected.sort((a, b) => a.x - b.x);
     }
     const d = selected.map((p, i) => `${i === 0 ? "M" : "L"}${px(p.x).toFixed(2)},${py(p.y).toFixed(2)}`).join(" ");
+    const withErr = selected.map((p) => ({ ...p, err: fold.epoch_scan.errors_pct[offsets.indexOf(p.x)] as number }));
+    const band =
+      withErr.map((p, i) => `${i === 0 ? "M" : "L"}${px(p.x).toFixed(2)},${py(p.y + p.err).toFixed(2)}`).join(" ") +
+      " " +
+      [...withErr].reverse().map((p) => `L${px(p.x).toFixed(2)},${py(p.y - p.err).toFixed(2)}`).join(" ") +
+      " Z";
     return {
       path: d,
+      band,
       baseline: py(-fold.conclusion.published_depth_pct),
       bestX: px(best.offset_min),
       bestY: py(best.depth_pct),
@@ -81,6 +88,7 @@ function EpochScanChart() {
         <text x={8} y={Math.max(16, baseline - 10)} className="obs-chart-label">
           publikovaná hloubka −{fold.conclusion.published_depth_pct} %
         </text>
+        <path d={band} className="obs-chart-band" />
         <path d={path} className="obs-chart-line" />
         <circle cx={bestX} cy={bestY} r={5} className="obs-chart-peak" />
       </svg>
@@ -89,7 +97,35 @@ function EpochScanChart() {
         <span>0 min (katalogová efemerida)</span>
         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
       </div>
-      <p className="obs-caption">Hloubka v % · záporné hodnoty = pokles toku (tranzit).</p>
+      <p className="obs-caption">Hloubka v % · záporné hodnoty = pokles toku (tranzit). Pásmo ±1σ je statistická chyba; korelovaný šum 1,43× ji činí optimistickou.</p>
+      <div className="ap-table-scroll" style={{ marginTop: 12 }}>
+        <table className="obs-table">
+          <caption>Trojsrovnávací pohled na TRAPPIST-1 b (znaménko: záporné = pokles toku)</caption>
+          <thead>
+            <tr><th scope="col">Měření</th><th scope="col">Hloubka (%)</th><th scope="col">Významnost</th><th scope="col">Verdikt</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Naivní fold (0 min)</th>
+              <td>+{fold.archive_fold.depth_pct.toFixed(6)} ± {fold.archive_fold.depth_err_pct.toFixed(6)}</td>
+              <td>{fold.archive_fold.snr.toFixed(3)} σ</td>
+              <td>nění měření planety</td>
+            </tr>
+            <tr>
+              <th scope="row">Sken ({fold.epoch_scan.best.offset_min} min)</th>
+              <td>{fold.epoch_scan.best.depth_pct.toFixed(6)} ± {fold.epoch_scan.best.depth_err_pct.toFixed(6)}</td>
+              <td>{fold.epoch_scan.best.significance.toFixed(3)} σ / {fold.epoch_scan.best.significance_after_trials.toFixed(3)} σ po {fold.epoch_scan.n_trials}</td>
+              <td>kandidát, fáze z dat</td>
+            </tr>
+            <tr>
+              <th scope="row">Publikovaná</th>
+              <td>−{fold.conclusion.published_depth_pct.toFixed(4)}</td>
+              <td>rozdíl {fold.conclusion.difference_sigma.toFixed(3)} σ</td>
+              <td>shoda v rámci červeného šumu, ne soutěžní měření</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div className="sr-only">
         <p>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min:</p>
         <ul>

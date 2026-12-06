@@ -47,6 +47,7 @@
 .obs-chart { min-width: 0; }
 .obs-chart-svg { display: block; width: 100%; height: auto; border: 1px solid var(--nm-glass-border); border-radius: var(--r-sm); background: var(--nm-bg); }
 .obs-chart-line { fill: none; stroke: var(--nm-accent); stroke-width: 1.5; }
+.obs-chart-band { fill: color-mix(in srgb, var(--nm-accent) 14%, transparent); stroke: none; }
 .obs-chart-ref { stroke: var(--nm-orange); stroke-dasharray: 4 4; stroke-width: 1; opacity: 0.7; }
 .obs-chart-peak { fill: var(--nm-green); stroke: var(--nm-bg); stroke-width: 2; }
 .obs-chart-label, .obs-chart-axis { font-family: var(--font-mono); font-size: 11px; fill: var(--nm-muted); }
