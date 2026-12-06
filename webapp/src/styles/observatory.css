@@ -18,7 +18,7 @@
 .obs-verdict-badges { margin-top: 12px; font-size: 12px; color: var(--nm-muted); }
 .obs-badge {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   border: 1px solid var(--nm-glass-border);
@@ -41,7 +41,7 @@
 .obs-kpi-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 32px; line-height: 1.2; margin-top: 8px; color: var(--nm-text); overflow-wrap: anywhere; }
 .obs-kpi-unit { font-size: 16px; color: var(--nm-muted); margin-left: 4px; }
 .obs-kpi-note { font-size: 12px; color: var(--nm-muted); }
-.obs-panel { border: 1px solid var(--nm-glass-border) !important; border-radius: var(--r-md) !important; }
+.obs-panel { border: 1px solid var(--nm-glass-border) !important; border-radius: var(--r-lg) !important; }
 .obs-h2 { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.02em; margin: 0 0 16px; }
 .obs-chart { min-width: 0; }
 .obs-chart-svg { display: block; width: 100%; height: auto; border: 1px solid var(--nm-glass-border); border-radius: var(--r-sm); background: var(--nm-bg); }

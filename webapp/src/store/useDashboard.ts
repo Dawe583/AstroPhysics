@@ -398,7 +398,7 @@ function getSeedData() {
     diary: [],
     library: seedLibrary,
     observations: [],
-    dark: false,
+    dark: true,
   };
   return seedCache;
 }
@@ -415,7 +415,7 @@ const seedState: DashboardState = {
   diary: [],
   library: seedLibrary,
   observations: [],
-  dark: false,
+  dark: true,
   toggleWeek: () => {},
   setWeekStatus: () => {},
   resetWeeks: () => {},
@@ -1097,7 +1097,7 @@ const defaultPersistedState = (): PersistedState => ({
   diary: [],
   library: seedLibrary.map((l) => ({ ...l })),
   observations: [],
-  dark: false,
+  dark: true,
 });
 
 /** Zaloha lokalniho stavu pred obnovou ze serveru. */

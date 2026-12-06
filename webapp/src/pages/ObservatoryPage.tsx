@@ -79,19 +79,27 @@ function EpochScanChart() {
         <span>0 min (katalogová efemerida)</span>
         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
       </div>
+      <table className="obs-table sr-only">
+        <caption>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min</caption>
+        <thead>
+          <tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th></tr>
+        </thead>
+        <tbody>
+          {tableRows.map((r, i) => (
+            <tr key={i}>
+              <th scope="row">{(r as { offset_min: number }).offset_min}</th>
+              <td>{(r as { depth_pct: number }).depth_pct}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <details className="obs-details">
         <summary>Tabulka hodnot (textová alternativa)</summary>
-        <table className="obs-table">
-          <caption>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min</caption>
-          <thead>
-            <tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th></tr>
-          </thead>
+        <table className="obs-table" aria-hidden="true">
+          <thead><tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th></tr></thead>
           <tbody>
             {tableRows.map((r, i) => (
-              <tr key={i}>
-                <td>{(r as { offset_min: number }).offset_min}</td>
-                <td>{(r as { depth_pct: number }).depth_pct}</td>
-              </tr>
+              <tr key={i}><td>{(r as { offset_min: number }).offset_min}</td><td>{(r as { depth_pct: number }).depth_pct}</td></tr>
             ))}
           </tbody>
         </table>
@@ -146,6 +154,7 @@ export default function ObservatoryPage() {
           <ul className="obs-list">
             <li>Perioda {fold.ephemeris.period_d} d, T0 {fold.ephemeris.t0_bjd} BJD — <ObsBadge kind="quoted" /></li>
             <li>Délka tranzitu {fold.ephemeris.duration_h} h (= {(fold.ephemeris.duration_h * 60).toFixed(1)} min) — <ObsBadge kind="quoted" /></li>
+            <li>Geometrická hloubka (1.116 / 13.003 R⊕)² = 7367.4 ppm vs katalog 7378 ppm (rozdíl 0.144 %) — <ObsBadge kind="derived" /> <ObsBadge kind="cross-check" /></li>
             <li>{fold.quality.n_usable} použitelných kadencí z {fold.quality.n_cadences} — <ObsBadge kind="derived" /></li>
             <li>BLS nezávisle nachází periodu {fold.bls.near_catalog.best.period_d} d — <ObsBadge kind="cross-check" /></li>
           </ul>

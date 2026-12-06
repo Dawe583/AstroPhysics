@@ -13,7 +13,7 @@ export function pageTitleFromPath(path: string): string {
     case "/roadmap": return "Roadmapa";
     case "/settings": return "Nastavení";
     case "/lab": return "Laboratoř";
-    case "/viz": return "Viz lab";
+    case "/viz": return "Vizualizace";
     case "/ladder": return "Žebříček vzdáleností";
     case "/learn": return "Učení";
     case "/install": return "Instalace";

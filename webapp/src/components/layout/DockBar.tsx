@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import {
-  ChartBar, BookIcon, FolderIcon, NotePencilIcon,
+  BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
   Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X,
 } from "@/lib/icons";
@@ -14,17 +14,17 @@ export interface DockNavItem { to: string; label: string; icon: IconType; }
 
 /** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
-  { to: "/", label: "Přehled", icon: ChartBar },
+  { to: "/", label: "Pozorování", icon: CrosshairIcon },
+  { to: "/lab", label: "Laboratoř", icon: Flask },
+  { to: "/viz", label: "Vizualizace", icon: ChartScatter },
+  { to: "/research", label: "Výzkum", icon: NotePencilIcon },
+  { to: "/learn", label: "Učení", icon: GraduationCapIcon },
+  { to: "/ladder", label: "Žebříček", icon: ListChecks },
   { to: "/studies", label: "Studium", icon: BookIcon },
   { to: "/projects", label: "Projekty", icon: FolderIcon },
-  { to: "/research", label: "Výzkum", icon: NotePencilIcon },
-  { to: "/tasks", label: "Úkoly", icon: CrosshairIcon },
-  { to: "/resources", label: "Zdroje", icon: Gauge },
+  { to: "/tasks", label: "Úkoly", icon: Gauge },
+  { to: "/resources", label: "Zdroje", icon: Spiral },
   { to: "/roadmap", label: "Roadmapa", icon: Spiral },
-  { to: "/lab", label: "Laboratoř", icon: Flask },
-  { to: "/viz", label: "Viz lab", icon: ChartScatter },
-  { to: "/ladder", label: "Žebříček", icon: ListChecks },
-  { to: "/learn", label: "Učení", icon: GraduationCapIcon },
   { to: "/settings", label: "Nastavení", icon: GearIcon },
   { to: "/install", label: "Instalace", icon: DownloadSimple },
 ];
