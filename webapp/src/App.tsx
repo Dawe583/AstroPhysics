@@ -8,6 +8,7 @@ import { InstallPromptProvider } from "@/lib/installPrompt";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const ObservatoryPage = lazy(() => import("@/pages/ObservatoryPage"));
+const SystemsPage = lazy(() => import("@/pages/SystemsPage"));
 const OverviewPage = lazy(() => import("@/pages/OverviewPage"));
 const StudiesPage = lazy(() => import("@/pages/StudiesPage"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
@@ -45,6 +46,7 @@ export default function App() {
             <Routes>
               <Route element={<LayoutPage />}>
                 <Route index element={<ObservatoryPage />} />
+                <Route path="systems" element={<SystemsPage />} />
                 <Route path="prehled" element={<OverviewPage />} />
                 <Route path="studies" element={<StudiesPage />} />
                 <Route path="projects" element={<ProjectsPage />} />

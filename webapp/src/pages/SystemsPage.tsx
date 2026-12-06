@@ -1,0 +1,143 @@
+import systems from "@/data/target-systems.json";
+import { SectionHeader } from "@/components/ui";
+
+interface SystemRecord {
+  id: string;
+  host: string;
+  P: number;
+  Pe: number | [number, number] | null;
+  T0: number;
+  T0e: number | [number, number] | null;
+  Rp: number;
+  Mp: number;
+  dep: number | null;
+  dur: number | null;
+  d: number;
+  Teff: number;
+  radiusStatus: "measured" | "inferred" | "unpublished";
+  source: string;
+}
+
+const rows = systems as SystemRecord[];
+
+const fmt = (v: number | null, digits: number): string => (v === null ? "nevydáno" : v.toFixed(digits));
+
+const errOf = (e: number | [number, number] | null): string => {
+  if (e === null) return "—";
+  if (Array.isArray(e)) return `+${e[0]} / ${e[1]}`;
+  return `± ${e}`;
+};
+
+const sourceCode = (s: string): string =>
+  s
+    .replace("exoplanets_pscomp.ecsv", "PS")
+    .replace("target_citation_ephemeris.ecsv", "EPH")
+    .replace("transiting_confirmed.ecsv", "TC")
+    .replace("notes/target-systems/03-proxima-centauri.md", "N3");
+
+const maxRp = Math.max(...rows.map((r) => r.Rp));
+const minD = Math.min(...rows.map((r) => r.d));
+const nearest = rows.find((r) => r.d === minD);
+
+const kpi = [
+  { label: "Planety v archivu", value: String(rows.length), unit: "", prov: "numeric" as const },
+  { label: "Hvězdy", value: String(new Set(rows.map((r) => r.host)).size), unit: "", prov: "derived" as const },
+  { label: "Nejbližší", value: nearest ? nearest.host : "—", unit: nearest ? `${nearest.d} pc` : "", prov: "quoted" as const },
+  { label: "Největší Rₚ", value: maxRp.toFixed(2), unit: "R⊕", prov: "quoted" as const },
+];
+
+export default function SystemsPage() {
+  return (
+    <div className="obs-page">
+      <SectionHeader
+        eyebrow="KATALOG · LOKÁLNÍ ARCHIV"
+        title="Systémy"
+        sub="Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem"
+      />
+
+      <div className="obs-kpi-grid">
+        {kpi.map((k) => (
+          <div key={k.label} className="obs-kpi">
+            <div className="obs-kpi-label">{k.label}</div>
+            <div className="obs-kpi-value">
+              {k.value}
+              {k.unit && <span className="obs-kpi-unit">{k.unit}</span>}
+            </div>
+            <div className="obs-kpi-foot">
+              <span className={`obs-badge obs-badge--${k.prov}`}>{k.prov}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="obs-panel" style={{ padding: 20 }}>
+        <h2 className="obs-h2">Parametry planet</h2>
+        <div className="ap-table-scroll">
+          <table className="obs-table">
+            <caption className="sr-only">Reálné katalogové parametry vybraných exoplanet</caption>
+            <thead>
+              <tr>
+                <th scope="col">Planeta</th>
+                <th scope="col">Hostitel</th>
+                <th scope="col">P (d)</th>
+                <th scope="col">T₀ (BJD)</th>
+                <th scope="col">Rₚ (R⊕)</th>
+                <th scope="col">Mₚ (M⊕)</th>
+                <th scope="col">Hloubka (%)</th>
+                <th scope="col">d (pc)</th>
+                <th scope="col">T_eff (K)</th>
+                <th scope="col">Zdroj</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{r.id}</th>
+                  <td>{r.host}</td>
+                  <td>
+                    {r.P.toFixed(6)} <span className="obs-muted">{errOf(r.Pe)}</span>
+                  </td>
+                  <td>
+                    {r.T0.toFixed(3)} <span className="obs-muted">{errOf(r.T0e)}</span>
+                  </td>
+                  <td>
+                    {r.Rp.toFixed(3)} <span className="obs-muted">{r.radiusStatus === "measured" ? "" : r.radiusStatus === "inferred" ? "(odhad)" : ""}</span>
+                  </td>
+                  <td>{r.Mp.toFixed(3)}</td>
+                  <td>{fmt(r.dep, 4)}</td>
+                  <td>{r.d.toFixed(5)}</td>
+                  <td>{r.Teff.toFixed(0)}</td>
+                  <td className="obs-source-cell">{sourceCode(r.source)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="obs-caption">
+          „nevydáno" = hodnota není v lokálním archivu, nikdy nula. PS = exoplanets_pscomp.ecsv,
+          EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md.
+        </p>
+      </div>
+
+      <div className="obs-panel" style={{ padding: 20 }}>
+        <h2 className="obs-h2">Poloměry planet</h2>
+        <ul className="obs-bars" aria-label="Srovnání poloměrů planet v jednotkách R⊕">
+          {rows.map((r) => (
+            <li key={r.id} className="obs-bar-row">
+              <span className="obs-bar-label">{r.id}</span>
+              <span className="obs-bar-track" aria-hidden="true">
+                <span className="obs-bar-fill" style={{ width: `${(r.Rp / maxRp) * 100}%` }} />
+              </span>
+              <span className="obs-bar-value mono">{r.Rp.toFixed(2)} R⊕</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="obs-source">
+        Katalogová data ze snapshotu exoplanets (PSCompPars / target ephemerides). Hodnoty jsou doslovně z archivu,
+        žádný přepočet; hloubka je publikovaná „pl_trandep", ne z poloměrů.
+      </p>
+    </div>
+  );
+}

@@ -63,3 +63,11 @@
 .obs-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--nm-glass-border); border-radius: var(--r-sm); color: var(--nm-accent); font-size: 14px; }
 .obs-link:hover { border-color: var(--nm-accent); }
 .obs-source { font-family: var(--font-mono); font-size: 11px; color: var(--nm-muted); overflow-wrap: anywhere; }
+.obs-muted { color: var(--nm-muted); font-size: 11px; }
+.obs-source-cell { font-family: var(--font-mono); font-size: 11px; color: var(--nm-muted); white-space: nowrap; }
+.obs-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.obs-bar-row { display: grid; grid-template-columns: minmax(110px, 160px) 1fr auto; gap: 12px; align-items: center; }
+.obs-bar-label { font-size: 13px; color: var(--nm-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obs-bar-track { height: 10px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--nm-muted) 14%, transparent); overflow: hidden; }
+.obs-bar-fill { display: block; height: 100%; border-radius: var(--r-sm); background: var(--nm-accent); }
+.obs-bar-value { font-size: 12px; color: var(--nm-muted); font-variant-numeric: tabular-nums; }
