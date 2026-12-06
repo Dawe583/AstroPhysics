@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import CalcCard, { NumField } from "./CalcCard";
-import { keplerPeriod, keplerSemiMajor, orbitalVelocity, escapeVelocity, rocheLimit } from "@/lib/astro/orbital";
+import { keplerPeriod, keplerSemiMajor, orbitalVelocity, escapeVelocity, rocheLimit, orbitStateFromMeanAnomaly, orbitalEnergy, hillSphere, rocheLobeRatio, getG } from "@/lib/astro/orbital";
 import { hubbleDistanceMpc, hubbleRedshift, comovingDistanceMpc, luminosityDistanceMpc, lookbackTimeGyr } from "@/lib/astro/cosmology";
 import { distanceModulus, distanceFromModulus, apparentMag, absoluteMag, eddingtonLuminosity } from "@/lib/astro/photometry";
 import { wienPeak, stefanBoltzmann } from "@/lib/astro/spectra";
@@ -157,6 +157,37 @@ export function WienCalc() {
       explanation="Rychlý odhad barvy hvězdy (Wien) a vyzařovaného toku z jednotky plochy (Stefan–Boltzmann). Slunce 5778 K → ~500 nm."
       resultText={res} noteText={`T=${t} K`}>
       <NumField label="Teplota T" unit="K" value={t} onChange={setT} min={0} />
+    </CalcCard>
+  );
+}
+
+export function KeplerEquationCalc() {
+  const [aAu, setAAu] = useState("1");
+  const [ecc, setEcc] = useState("0.0167");
+  const [meanDeg, setMeanDeg] = useState("0");
+  const [mMsun, setMMsun] = useState("1");
+  const res = useMemo(() => {
+    try {
+      const a = parseNum(aAu) * AU;
+      const e = parseNum(ecc);
+      const M = (parseNum(meanDeg) * Math.PI) / 180;
+      const mu = getG() * parseNum(mMsun) * MSUN;
+      const s = orbitStateFromMeanAnomaly(a, e, M, mu);
+      const en = orbitalEnergy(a, e, mu);
+      const epsFromState = (s.vx * s.vx + s.vy * s.vy) / 2 - mu / s.radius;
+      const rh = hillSphere(a, 5.972e24, parseNum(mMsun) * MSUN);
+      const rl = rocheLobeRatio(1);
+      return { ok: true as const, text: `E = ${fmt((s.eccentricAnomaly * 180) / Math.PI)}° · r = ${fmt(s.radius / AU)} AU · ν = ${fmt((s.trueAnomaly * 180) / Math.PI)}° · ε = ${fmt(en.specificEnergy)} J/kg · r_p = ${fmt(en.periapsis / AU)} AU · r_a = ${fmt(en.apoapsis / AU)} AU · r_H = ${fmt(rh / AU)} AU · r_L/a (q=1) = ${fmt(rl)} · kontrola ε(stav) − ε(a) = ${fmt(epsFromState - en.specificEnergy)} J/kg` };
+    } catch (err) { return { ok: false as const, text: err instanceof Error ? err.message : "Chyba" }; }
+  }, [aAu, ecc, meanDeg, mMsun]);
+  return (
+    <CalcCard title="Keplerova rovnice + energie dráhy" formula={"M = E - e\\sin E,\\quad r = a(1-e\\cos E),\\quad \\varepsilon = -\\frac{\\mu}{2a},\\quad r_H \\approx a\\sqrt[3]{\\frac{m}{3M}}"}
+      explanation="Z hmotnosti středu v M☉ a velké poloosy v AU spočítá gravitační parametr μ = GM, řeší Keplerovu rovnici pro střední anomálii M, vrací excentrickou anomálii E, pravé anomálii ν, okamžitý radius, měrnou energii ε, periapsu/apoapsu, Hillovu sféru Země a Eggletonův Rocheův lalok pro q = 1. Excentricita musí být v [0, 1)."
+      resultText={res.text} noteText={`a=${aAu} AU, e=${ecc}, M=${meanDeg}°, M_central=${mMsun} M☉`}>
+      <NumField label="Velká poloosa a" unit="AU" value={aAu} onChange={setAAu} min={0} />
+      <NumField label="Excentricita e" unit="–" value={ecc} onChange={setEcc} min={0} />
+      <NumField label="Střední anomálie M" unit="°" value={meanDeg} onChange={setMeanDeg} />
+      <NumField label="Hmotnost středu" unit="M☉" value={mMsun} onChange={setMMsun} min={0} />
     </CalcCard>
   );
 }

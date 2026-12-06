@@ -48,3 +48,80 @@ export function rocheLimit(
   const rigid = primaryRadiusM * Math.cbrt((2 * primaryDensity) / secondaryDensity);
   return fluid ? rigid * (2.44 / 1.26) : rigid;
 }
+
+/** Řeší Keplerovu rovnici M = E − e·sin E Newtonovou iterací; vrací excentrickou anomálii E [rad]. */
+export function solveKeplerEquation(meanAnomalyRad: number, eccentricity: number): number {
+  if (!Number.isFinite(meanAnomalyRad)) throw new Error("Střední anomálie musí být číslo.");
+  if (!(eccentricity >= 0 && eccentricity < 1)) throw new Error("Excentricita musí být v intervalu [0, 1).");
+  const M = ((meanAnomalyRad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  let E = eccentricity < 0.8 ? M : Math.PI;
+  for (let i = 0; i < 60; i += 1) {
+    const d = (E - eccentricity * Math.sin(E) - M) / (1 - eccentricity * Math.cos(E));
+    E -= d;
+    if (Math.abs(d) < 1e-14) break;
+  }
+  return E;
+}
+
+export interface OrbitState {
+  eccentricAnomaly: number;
+  trueAnomaly: number;
+  radius: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+/** Stav na dráze z velké poloosy a, excentricity e a střední anomálie M; mu = GM [m³/s²]. */
+export function orbitStateFromMeanAnomaly(
+  aMeters: number,
+  eccentricity: number,
+  meanAnomalyRad: number,
+  mu: number
+): OrbitState {
+  assertPositive(aMeters, "Velká poloosa");
+  assertPositive(mu, "Gravitační parametr");
+  const E = solveKeplerEquation(meanAnomalyRad, eccentricity);
+  const cosE = Math.cos(E);
+  const sinE = Math.sin(E);
+  const n = Math.sqrt(mu / Math.pow(aMeters, 3));
+  const denom = 1 - eccentricity * cosE;
+  return {
+    eccentricAnomaly: E,
+    trueAnomaly: 2 * Math.atan2(Math.sqrt(1 + eccentricity) * Math.sin(E / 2), Math.sqrt(1 - eccentricity) * Math.cos(E / 2)),
+    radius: aMeters * (1 - eccentricity * cosE),
+    x: aMeters * (cosE - eccentricity),
+    y: aMeters * Math.sqrt(1 - eccentricity * eccentricity) * sinE,
+    vx: (-aMeters * n * sinE) / denom,
+    vy: (aMeters * n * Math.sqrt(1 - eccentricity * eccentricity) * cosE) / denom,
+  };
+}
+
+/** Měrná orbitální energie ε = −μ/(2a) [J/kg] a periapsis/apoapsis [m]. */
+export function orbitalEnergy(aMeters: number, eccentricity: number, mu: number): { specificEnergy: number; periapsis: number; apoapsis: number } {
+  assertPositive(aMeters, "Velká poloosa");
+  assertPositive(mu, "Gravitační parametr");
+  if (!(eccentricity >= 0 && eccentricity < 1)) throw new Error("Excentricita musí být v intervalu [0, 1).");
+  return {
+    specificEnergy: -mu / (2 * aMeters),
+    periapsis: aMeters * (1 - eccentricity),
+    apoapsis: aMeters * (1 + eccentricity),
+  };
+}
+
+/** Hillova sféra: r_H ≈ a·(m/(3M))^(1/3) [m]. */
+export function hillSphere(semiMajorM: number, secondaryMassKg: number, primaryMassKg: number): number {
+  assertPositive(semiMajorM, "Velká poloosa");
+  assertPositive(secondaryMassKg, "Hmotnost sekundáru");
+  assertPositive(primaryMassKg, "Hmotnost primáru");
+  return semiMajorM * Math.cbrt(secondaryMassKg / (3 * primaryMassKg));
+}
+
+/** Rocheův lalok (Eggleton): r_L/a = 0,49 q^(2/3) / (0,6 q^(2/3) + ln(1 + q^(1/3))), q = M_donor/M_accretor. */
+export function rocheLobeRatio(massRatio: number): number {
+  assertPositive(massRatio, "Poměr hmotností");
+  const q = massRatio;
+  const q2 = Math.pow(q, 2 / 3);
+  return (0.49 * q2) / (0.6 * q2 + Math.log(1 + Math.cbrt(q)));
+}

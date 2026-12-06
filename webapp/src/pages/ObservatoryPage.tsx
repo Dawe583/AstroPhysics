@@ -40,6 +40,8 @@ function EpochScanChart() {
   const { path, baseline, bestX, bestY, tableRows } = useMemo(() => {
     const offsets = fold.epoch_scan.offsets_min as number[];
     const depths = fold.epoch_scan.depths_pct as number[];
+    const best = fold.epoch_scan.best;
+    const bestIndex = offsets.findIndex((x) => x === best.offset_min);
     const lo = Math.min(...depths);
     const hi = Math.max(...depths);
     const pad = (hi - lo) * 0.12 || 1;
@@ -50,15 +52,22 @@ function EpochScanChart() {
     const px = (x: number) => ((x - xMin) / (xMax - xMin)) * W;
     const py = (y: number) => H - ((y - min) / (max - min)) * H;
     const step = Math.max(1, Math.ceil(offsets.length / 240));
-    const selected = offsets.map((x, i) => ({ x, y: depths[i] })).filter((_, i) => i % step === 0);
+    const points = offsets.map((x, i) => ({ x, y: depths[i] }));
+    const selected = points.filter((_, i) => i % step === 0);
+    if (bestIndex >= 0 && !selected.some((p) => p.x === best.offset_min)) {
+      selected.push(points[bestIndex]);
+      selected.sort((a, b) => a.x - b.x);
+    }
     const d = selected.map((p, i) => `${i === 0 ? "M" : "L"}${px(p.x).toFixed(2)},${py(p.y).toFixed(2)}`).join(" ");
-    const best = fold.epoch_scan.best;
     return {
       path: d,
-      baseline: py(fold.conclusion.published_depth_pct),
+      baseline: py(-fold.conclusion.published_depth_pct),
       bestX: px(best.offset_min),
-      bestY: py(-best.depth_pct),
-      tableRows: [best, ...selected.filter((_, i) => i % 24 === 0)].slice(0, 12),
+      bestY: py(best.depth_pct),
+      tableRows: [
+        { offset: best.offset_min, depth: best.depth_pct, err: best.depth_err_pct },
+        ...points.filter((_, i) => i % 64 === 0).map((p) => ({ offset: p.x, depth: p.y, err: fold.epoch_scan.errors_pct[offsets.indexOf(p.x)] as number })),
+      ].slice(0, 20),
     };
   }, []);
 
@@ -69,7 +78,7 @@ function EpochScanChart() {
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Epocha sken reálné TESS fotometrie TRAPPIST-1 b: hloubka tranzitu v procentech proti posunu epochy v minutách" className="obs-chart-svg">
         <line x1={0} y1={baseline} x2={W} y2={baseline} className="obs-chart-ref" />
         <text x={8} y={Math.max(16, baseline - 10)} className="obs-chart-label">
-          publikovaná hloubka {fold.conclusion.published_depth_pct} %
+          publikovaná hloubka −{fold.conclusion.published_depth_pct} %
         </text>
         <path d={path} className="obs-chart-line" />
         <circle cx={bestX} cy={bestY} r={5} className="obs-chart-peak" />
@@ -79,21 +88,22 @@ function EpochScanChart() {
         <span>0 min (katalogová efemerida)</span>
         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
       </div>
+      <p className="obs-caption">Hloubka v % · záporné hodnoty = pokles toku (tranzit).</p>
       <div className="sr-only">
         <p>Vzorky epocha skenu — celkem {fold.epoch_scan.n_trials} trialů po {fold.epoch_scan.step_min} min:</p>
         <ul>
           {tableRows.map((r, i) => (
-            <li key={i}>Posun {(r as { offset_min: number }).offset_min} min: hloubka {(r as { depth_pct: number }).depth_pct} %</li>
+            <li key={i}>Posun {r.offset} min: hloubka {r.depth} % (± {r.err})</li>
           ))}
         </ul>
       </div>
       <details className="obs-details">
         <summary>Tabulka hodnot (textová alternativa)</summary>
         <table className="obs-table" aria-hidden="true">
-          <thead><tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th></tr></thead>
+          <thead><tr><th scope="col">Posun (min)</th><th scope="col">Hloubka (%)</th><th scope="col">± chyba</th></tr></thead>
           <tbody>
             {tableRows.map((r, i) => (
-              <tr key={i}><td>{(r as { offset_min: number }).offset_min}</td><td>{(r as { depth_pct: number }).depth_pct}</td></tr>
+              <tr key={i}><td>{r.offset}</td><td>{r.depth}</td><td>{r.err}</td></tr>
             ))}
           </tbody>
         </table>
