@@ -35,9 +35,9 @@ const statusBadge: Record<WeekStatus, { tone: "neutral" | "orange" | "green"; la
 };
 
 const priorityDot: Record<string, string> = {
-  high: "bg-red-500",
-  medium: "bg-amber-500",
-  low: "bg-blue-400",
+  high: "bg-[var(--nm-tone-red)]",
+  medium: "bg-[var(--nm-tone-orange)]",
+  low: "bg-[var(--nm-tone-blue)]",
 };
 
 const rules = [

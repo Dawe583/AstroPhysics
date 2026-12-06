@@ -46,9 +46,9 @@ const statusBadge: Record<
 };
 
 const priorityDot: Record<string, { cls: string; title: string }> = {
-  high: { cls: "bg-red-500", title: "Vysoká priorita" },
-  medium: { cls: "bg-amber-500", title: "Střední priorita" },
-  low: { cls: "bg-blue-400", title: "Nízká priorita" },
+  high: { cls: "bg-[var(--nm-tone-red)]", title: "Vysoká priorita" },
+  medium: { cls: "bg-[var(--nm-tone-orange)]", title: "Střední priorita" },
+  low: { cls: "bg-[var(--nm-tone-blue)]", title: "Nízká priorita" },
 };
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));

@@ -214,7 +214,7 @@ function ResourcesPage() {
                       }}
                       className="nm-btn p-2 rounded-lg opacity-0 group-hover:opacity-100 absolute top-3 right-3"
                     >
-                      <Trash size={14} className="text-red-500" weight="light" />
+                      <Trash size={14} className="text-[var(--nm-tone-red)]" weight="light" />
                     </button>
                   </NeuCard>
                 </motion.div>

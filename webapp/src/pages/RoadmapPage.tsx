@@ -117,7 +117,7 @@ export default function RoadmapPage() {
       </motion.div>
 
       <div className="relative space-y-8">
-        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-full bg-gradient-to-b from-indigo-500 to-indigo-300 opacity-30" />
+        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-full bg-[var(--nm-accent)] opacity-30" />
         {roadmap.map((stage, idx) => (
           <motion.div
             key={stage.id}

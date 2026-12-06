@@ -48,9 +48,9 @@ const emptyText: Record<FilterValue, string> = {
 };
 
 const priorityOptions: { value: Priority; label: string; dot: string }[] = [
-  { value: "low", label: "Nízká", dot: "bg-blue-400" },
-  { value: "medium", label: "Střední", dot: "bg-amber-500" },
-  { value: "high", label: "Vysoká", dot: "bg-red-500" },
+  { value: "low", label: "Nízká", dot: "bg-[var(--nm-tone-blue)]" },
+  { value: "medium", label: "Střední", dot: "bg-[var(--nm-tone-orange)]" },
+  { value: "high", label: "Vysoká", dot: "bg-[var(--nm-tone-red)]" },
 ];
 
 const priorityBadge: Record<Priority, { tone: "neutral" | "orange"; label: string }> = {
@@ -357,7 +357,7 @@ export default function TasksPage() {
                         {task.due && (
                           <span
                             className={`flex items-center gap-1 text-[10px] ${
-                              overdue ? "font-semibold text-red-500" : "text-[var(--nm-muted)]"
+                              overdue ? "font-semibold text-[var(--nm-tone-red)]" : "text-[var(--nm-muted)]"
                             }`}
                           >
                             <Clock size={10} weight="light" />
