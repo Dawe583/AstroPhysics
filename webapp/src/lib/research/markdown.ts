@@ -9,11 +9,19 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+const unescapeHtml = (s: string): string =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+const MARK = "\u0000";
+
 function renderTex(source: string, tex: string, display: boolean): string {
   try {
-    return renderToString(tex, { displayMode: display, output: "htmlAndMathml", throwOnError: true, strict: "warn", trust: false });
+    const rendered = renderToString(unescapeHtml(tex), { displayMode: display, output: "htmlAndMathml", throwOnError: true, strict: "warn", trust: false });
+    return display
+      ? `<div class="kh-tex-block" role="region" tabindex="0" aria-label="Posouvatelný matematický vzorec">${rendered}</div>`
+      : rendered;
   } catch {
-    return source;
+    return `<span class="kh-tex-fallback">${source}</span>`;
   }
 }
 
@@ -22,14 +30,17 @@ function inlineMd(s: string): string {
   const codes: string[] = [];
   s = s.replace(/`([^`]+)`/g, (_m, c) => {
     codes.push(`<code class="kh-code">${c}</code>`);
-    return `@@KHCODE${codes.length - 1}@@`;
+    return `${MARK}KHC${codes.length - 1}${MARK}`;
   });
+  // $ uvnitř URL markdown odkazu nesmí sežrat math regex; maskujeme jen href.
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_m, label, href) => `[${label}](${String(href).replace(/\$/g, `${MARK}KHD${MARK}`)})`);
   s = s.replace(/\$\$([^$]+)\$\$/g, (source, tex) => renderTex(source, tex, true));
   s = s.replace(/\$([^$\n]+)\$/g, (source, tex) => renderTex(source, tex, false));
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
-  s = s.replace(/@@KHCODE(\d+)@@/g, (_m, i) => codes[Number(i)] ?? "");
+  s = s.replace(new RegExp(`${MARK}KHD${MARK}`, "g"), "$");
+  s = s.replace(new RegExp(`${MARK}KHC(\\d+)${MARK}`, "g"), (_m, i) => codes[Number(i)] ?? "");
   return s;
 }
 

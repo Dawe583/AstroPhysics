@@ -30,7 +30,7 @@ self.addEventListener('fetch', (e) => {
   // Runtime cache pro Google Fonts (stale-while-revalidate)
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(request);
+      const hit = await c.match(request, { ignoreVary: true });
       const net = fetch(request).then((r) => { if (r.ok) c.put(request, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     }));
@@ -41,11 +41,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(request).then((r) => {
       if (r.ok) caches.open(CACHE).then((c) => c.put(request, r.clone()));
       return r;
-    }).catch(async () => (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/offline.html'))));
+    }).catch(async () => (await caches.match(request, { ignoreVary: true })) || (await caches.match('/index.html', { ignoreVary: true })) || (await caches.match('/offline.html', { ignoreVary: true }))));
     return;
   }
   // Ostatní: cache-first -> network
-  e.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((r) => {
+  e.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit || fetch(request).then((r) => {
     if (isHtml(r) && request.destination !== 'document') {
       return new Response('', { status: 503, statusText: 'Not found' });
     }

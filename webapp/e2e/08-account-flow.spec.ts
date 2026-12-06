@@ -24,7 +24,8 @@ async function mockApi(page: import("@playwright/test").Page): Promise<MockState
   });
   await page.route("**/api/auth/register", (route) => {
     state.loggedIn = true;
-    route.fulfill({ status: 201, body: JSON.stringify(AUTH.register) });
+    const body = route.request().postDataJSON() as { email: string };
+    route.fulfill({ status: 201, body: JSON.stringify({ email: body.email }) });
   });
   await page.route("**/api/auth/logout", (route) => {
     state.loggedIn = false;
@@ -356,6 +357,7 @@ test("delayed pull response after navigating away does not import", async ({ pag
 test("register flow creates an account and connects it", async ({ page }) => {
   await mockApi(page);
   await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
   await page.getByRole("button", { name: "Nemám účet — zaregistrovat" }).click();
   await page.getByLabel("E-mail").fill("novy@example.cz");
   await page.getByLabel("Heslo").fill("password123");
@@ -363,9 +365,15 @@ test("register flow creates an account and connects it", async ({ page }) => {
   await expect(page.getByText("novy@example.cz", { exact: true })).toBeVisible();
 });
 
-test("409 with null current_version offers push overwrite, not false restore", async ({ page }) => {
+test("409 with null current_version offers push overwrite that succeeds", async ({ page }) => {
   const state = await mockApi(page);
-  state.version = 3;
+  await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
+  await login(page);
+
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  await expect(page.getByText(/Data uložena na server/)).toBeVisible();
+
   await page.unroute("**/api/workspace/main");
   await page.route("**/api/workspace/main", (route) => {
     const body = route.request().postDataJSON() as { base_version: number | null };
@@ -375,12 +383,14 @@ test("409 with null current_version offers push overwrite, not false restore", a
     state.version += 1;
     return route.fulfill({ status: 201, body: JSON.stringify({ slot: "main", version: state.version, created_at: "2026-01-01T00:00:00" }) });
   });
-  await openSettings(page);
-  await login(page);
 
   await page.getByRole("button", { name: "Uložit na server" }).click();
-  await expect(page.getByRole("button", { name: "Přepsat serverová data lokálními" })).toBeVisible();
+  const overwrite = page.getByRole("button", { name: "Přepsat serverová data lokálními" });
+  await expect(overwrite).toBeVisible();
   await expect(page.getByRole("button", { name: /Přepsat server verzi/ })).toHaveCount(0);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await overwrite.click();
+  await expect(page.getByText(/Data uložena na server/)).toBeVisible();
 });
 
 test("401 on sync maps to unauthorized and keeps local data", async ({ page }) => {
@@ -389,6 +399,7 @@ test("401 on sync maps to unauthorized and keeps local data", async ({ page }) =
   await page.unroute("**/api/workspace/main");
   await page.route("**/api/workspace/main", (route) => route.fulfill({ status: 401, body: JSON.stringify({ detail: "Not authenticated" }) }));
   await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
   await login(page);
 
   await page.getByRole("button", { name: "Uložit na server" }).click();
@@ -404,8 +415,10 @@ test("401 on sync maps to unauthorized and keeps local data", async ({ page }) =
 test("unmounting settings does not clear sync state; still connected on return", async ({ page }) => {
   await mockApi(page);
   await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
   await login(page);
   await page.goto("/tasks");
   await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
   await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
 });

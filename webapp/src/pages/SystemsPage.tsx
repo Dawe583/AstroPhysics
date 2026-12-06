@@ -1,5 +1,6 @@
 import systems from "@/data/target-systems.json";
 import { SectionHeader } from "@/components/ui";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 interface SystemRecord {
   id: string;
@@ -79,13 +80,13 @@ export default function SystemsPage() {
               <tr>
                 <th scope="col">Planeta</th>
                 <th scope="col">Hostitel</th>
-                <th scope="col">P (d)</th>
-                <th scope="col">T₀ (BJD)</th>
-                <th scope="col">Rₚ (R⊕)</th>
-                <th scope="col">Mₚ (M⊕)</th>
-                <th scope="col">Hloubka (%)</th>
-                <th scope="col">d (pc)</th>
-                <th scope="col">T_eff (K)</th>
+                <th scope="col"><MathFormula tex="P\\,[\\mathrm{d}]" /></th>
+                <th scope="col"><MathFormula tex="T_0\\,[\\mathrm{BJD}]" /></th>
+                <th scope="col"><MathFormula tex="R_p\\,[R_\\oplus]" /></th>
+                <th scope="col"><MathFormula tex="M_p\\,[M_\\oplus]" /></th>
+                <th scope="col"><MathFormula tex="\\delta\\,[\\%]" /></th>
+                <th scope="col"><MathFormula tex="d\\,[\\mathrm{pc}]" /></th>
+                <th scope="col"><MathFormula tex="T_{\\mathrm{eff}}\\,[K]" /></th>
                 <th scope="col">Zdroj</th>
               </tr>
             </thead>

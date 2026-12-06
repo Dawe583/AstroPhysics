@@ -102,6 +102,6 @@ export async function pushSnapshot(): Promise<PushResult> {
   }
 }
 
-export async function restoreRemoteAfterConflict(version: number): Promise<void> {
+export async function restoreRemoteAfterConflict(version: number | null): Promise<void> {
   remoteVersion = version;
 }

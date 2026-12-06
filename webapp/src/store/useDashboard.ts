@@ -807,8 +807,14 @@ const readKey = (key: string): Partial<PersistedState> => {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return {};
-    const hydrated = hydratePersisted(JSON.parse(raw));
-    if (Object.keys(hydrated).length === 0) keepRawBackup(key, raw);
+    const parsed: unknown = JSON.parse(raw);
+    const hydrated = hydratePersisted(parsed);
+    const lostField =
+      parsed !== null && typeof parsed === "object" &&
+      Object.entries(parsed as Record<string, unknown>).some(
+        ([k, v]) => Array.isArray(v) && v.length > 0 && !(k in hydrated),
+      );
+    if (Object.keys(hydrated).length === 0 || lostField) keepRawBackup(key, raw);
     return hydrated;
   } catch {
     try {
@@ -1029,6 +1035,11 @@ export const initStore = (): void => {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
         const incoming = hydratePersisted(JSON.parse(event.newValue));
+        if (persistTimer) {
+          clearTimeout(persistTimer);
+          persistTimer = null;
+        }
+        pendingState = null;
         applyingExternal = true;
         useDashboard.setState(incoming);
         queueMicrotask(() => {

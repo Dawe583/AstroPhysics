@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { elementsOf, sampleConic, speedAtRadius, type Elements2D, type Vec2 } from "@/lib/astro/kepler2d";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 const MU_EARTH = 3.986004418e14;
 const R_EARTH_KM = 6378.137;
@@ -84,12 +85,12 @@ export default function OrbitPanel() {
   const periodText = el.periodS === null ? "—" : el.periodS >= 3600 ? `${cs(el.periodS / 3600, 2)} h` : `${cs(el.periodS / 60)} min`;
 
   const chips = [
-    { label: "a", value: `${cs(el.a / 1000, 0)} km` },
-    { label: "e", value: cs(el.e, 3) },
-    { label: "T", value: periodText },
-    { label: "r_p", value: `${cs(el.rp / 1000, 0)} km` },
-    { label: "r_a", value: Number.isFinite(el.ra) ? `${cs(el.ra / 1000, 0)} km` : "∞" },
-    { label: "v", value: `${cs(speedAtRadius(el.mu, el.a, el.r) / 1000, 3)} km/s` },
+    { label: "a", tex: "a", value: `${cs(el.a / 1000, 0)} km` },
+    { label: "e", tex: "e", value: cs(el.e, 3) },
+    { label: "T", tex: "T", value: periodText },
+    { label: "r_p", tex: "r_p", value: `${cs(el.rp / 1000, 0)} km` },
+    { label: "r_a", tex: "r_a", value: Number.isFinite(el.ra) ? `${cs(el.ra / 1000, 0)} km` : "∞" },
+    { label: "v", tex: "v", value: `${cs(speedAtRadius(el.mu, el.a, el.r) / 1000, 3)} km/s` },
   ];
 
   return (
@@ -142,7 +143,7 @@ export default function OrbitPanel() {
       <div className="flex flex-wrap gap-2">
         {chips.map((chip) => (
           <span key={chip.label} className="nm-pill mono px-3 py-1 text-xs text-[var(--nm-text)]">
-            {chip.label} = {chip.value}
+            <MathFormula tex={chip.tex} /> = {chip.value}
           </span>
         ))}
       </div>

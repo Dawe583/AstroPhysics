@@ -10,7 +10,7 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
   await expect(page.getByRole("heading", { name: /GW150914/ })).toBeVisible();
 
   const firstMass = await rows.first().locator("td").first().textContent();
-  await page.getByRole("button", { name: /m₁/ }).click();
+  await page.getByRole("button", { name: /Řadit podle m1/ }).click();
   const sortedMass = await rows.first().locator("td").first().textContent();
   expect(sortedMass).not.toBe(firstMass);
 

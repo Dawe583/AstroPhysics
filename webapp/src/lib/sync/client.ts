@@ -25,6 +25,14 @@ export class NetworkError extends Error {
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
+function timeoutSignal(): AbortSignal | undefined {
+  try {
+    return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  } catch {
+    return undefined;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -32,7 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       credentials: "same-origin",
       cache: "no-store",
       ...init,
-      signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: init?.signal ?? timeoutSignal(),
       headers: { ...JSON_HEADERS, ...init?.headers },
     });
   } catch {

@@ -253,6 +253,7 @@ export function AccountSection({
       return;
     }
     if (pendingOverwrite.kind === "push") {
+      await restoreRemoteAfterConflict(null);
       await handlePush();
       return;
     }

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import raw from "@/data/gw-events.json";
 import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
 import { SectionHeader } from "@/components/ui";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 const events = (raw as GwEvent[]).map(deriveGw);
 
@@ -9,14 +10,14 @@ const cs = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 });
 
 type SortKey = "id" | "m1" | "m2" | "totalMass" | "snr" | "dl" | "z";
 
-const COLUMNS: { key: SortKey; label: string }[] = [
+const COLUMNS: { key: SortKey; label: string; tex?: string }[] = [
   { key: "id", label: "Událost" },
-  { key: "m1", label: "m₁ [M☉]" },
-  { key: "m2", label: "m₂ [M☉]" },
-  { key: "totalMass", label: "M [M☉]" },
+  { key: "m1", label: "m1", tex: "m_1\\,[M_\\odot]" },
+  { key: "m2", label: "m2", tex: "m_2\\,[M_\\odot]" },
+  { key: "totalMass", label: "M", tex: "M\\,[M_\\odot]" },
   { key: "snr", label: "SNR" },
-  { key: "dl", label: "D_L [Mpc]" },
-  { key: "z", label: "z" },
+  { key: "dl", label: "D_L", tex: "D_L\\,[\\mathrm{Mpc}]" },
+  { key: "z", label: "z", tex: "z" },
 ];
 
 function value(row: DerivedGw, key: SortKey): number | string {
@@ -64,14 +65,14 @@ export default function GwEventsPage() {
                   scope="col"
                   aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
                 >
-                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)}>
-                    {col.label}
+                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={`Řadit podle ${col.label}`}>
+                    {col.tex ? <MathFormula tex={col.tex} /> : col.label}
                     {sort.key === col.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
                   </button>
                 </th>
               ))}
-              <th scope="col">m_c katalog</th>
-              <th scope="col">m_c výpočet</th>
+              <th scope="col"><MathFormula tex="m_c" /> katalog</th>
+              <th scope="col"><MathFormula tex="m_c" /> výpočet</th>
               <th scope="col">Odchylka</th>
               <th scope="col">Třída</th>
             </tr>

@@ -9,11 +9,17 @@
     <script>
       try {
         var t = localStorage.getItem("astrophysics-theme");
-        if (!t) { t = "dark"; try { localStorage.setItem("astrophysics-theme", "dark"); } catch (e) {} }
+        if (!t) {
+          try {
+            var d = localStorage.getItem("astrophysics-dashboard-v3");
+            if (d) { var s = JSON.parse(d); if (typeof s.dark === "boolean") t = s.dark ? "dark" : "light"; }
+          } catch (e) {}
+        }
+        if (!t) t = "dark";
         var dark = t === "dark";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document.documentElement.classList.toggle("dark", dark);
-      } catch (e) { document.documentElement.dataset.theme = "light"; }
+      } catch (e) { document.documentElement.dataset.theme = "dark"; }
     </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

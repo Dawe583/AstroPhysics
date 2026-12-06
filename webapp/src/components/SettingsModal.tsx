@@ -146,14 +146,12 @@ export function SettingsBody() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   useEffect(() => { setShowDepth(getDepthOverlay()); }, []);
-  useEffect(() => {
-    let live = true;
+  const handleConnect = () => {
     fetchSession()
-      .then((u) => { if (live) setUser(u); })
-      .catch(() => { if (live) setUser(null); })
-      .finally(() => { if (live) setSessionChecked(true); });
-    return () => { live = false; };
-  }, []);
+      .then((u) => { if (u) setUser(u); })
+      .catch(() => {})
+      .finally(() => { setSessionChecked(true); });
+  };
 
   const handleExport = () => {
     const blob = new Blob([exportState()], { type: "application/json" });
@@ -236,7 +234,7 @@ export function SettingsBody() {
           user={user}
           sessionChecked={sessionChecked}
           onUserChange={setUser}
-          onConnect={() => setSessionChecked(true)}
+          onConnect={handleConnect}
         />
       </section>
 

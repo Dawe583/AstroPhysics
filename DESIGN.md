@@ -53,3 +53,7 @@ Pravidlo: v dark režimu `box-shadow` na L1/L2 = `none`, hraniční 1px hairline
 ## Zakázáno
 
 Žádný FocusTimer na úvodní stránce, žádné „ Studie · Výpočty · Pozorování" hero, žádné gradient headline, žádné vnořené karty, žádné fabricated nuly, žádné `?? 0`/`|| 0` pro chybějící data — místo toho „—" / „není k dispozici".
+
+## Matematika
+
+Každý matematický zápis v UI (hlavičky tabulek, chips, popisky os, jednotky) je LaTeX přes KaTeX (`MathFormula`), ne ASCII náhražka typu `Rp/R*` nebo `m1`. Krátké značky v inline režimu, plné rovnice v display režimu. Výjimka: SVG osové popisky mohou zůstat krátké Unicode, pokud je plný LaTeX zápis uveden v popisku pod grafem.

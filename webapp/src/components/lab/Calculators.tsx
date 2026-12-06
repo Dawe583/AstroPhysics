@@ -181,7 +181,7 @@ export function KeplerEquationCalc() {
     } catch (err) { return { ok: false as const, text: err instanceof Error ? err.message : "Chyba" }; }
   }, [aAu, ecc, meanDeg, mMsun]);
   return (
-    <CalcCard title="Keplerova rovnice + energie dráhy" formula={"M = E - e\\sin E,\\quad r = a(1-e\\cos E),\\quad \\varepsilon = -\\frac{\\mu}{2a},\\quad r_H \\approx a\\sqrt[3]{\\frac{m}{3M}}"}
+    <CalcCard title="Keplerova rovnice + energie dráhy" formula={"M = E - e\\sin E,\\quad \\varepsilon = -\\frac{\\mu}{2a}"}
       explanation="Z hmotnosti středu v M☉ a velké poloosy v AU spočítá gravitační parametr μ = GM, řeší Keplerovu rovnici pro střední anomálii M, vrací excentrickou anomálii E, pravé anomálii ν, okamžitý radius, měrnou energii ε, periapsu/apoapsu, Hillovu sféru Země a Eggletonův Rocheův lalok pro q = 1. Excentricita musí být v [0, 1)."
       resultText={res.text} noteText={`a=${aAu} AU, e=${ecc}, M=${meanDeg}°, M_central=${mMsun} M☉`}>
       <NumField label="Velká poloosa a" unit="AU" value={aAu} onChange={setAAu} min={0} />
