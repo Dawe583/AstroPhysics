@@ -82,7 +82,7 @@ export default function RoadmapPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="DLUUHODOBÁ CESTA"
         title="Roadmapa"
         sub="Od bakalářských základů po vlastní frontier výzkum"

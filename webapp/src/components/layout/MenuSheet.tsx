@@ -30,6 +30,10 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label="Menu"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            document.querySelector<HTMLElement>('[aria-controls="mobile-menu-sheet"]')?.focus();
+          }}
           className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[var(--r-lg)] border-x border-t border-[color-mix(in_srgb,var(--nm-glass-border)_28%,transparent)] px-4 pb-[calc(var(--sp-6)+var(--sab))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >

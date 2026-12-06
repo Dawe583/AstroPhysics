@@ -27,10 +27,10 @@ function CosmologyGraphInner() {
       <div style={{ height: 280 }}>
         <ResponsiveContainer>
           <LineChart data={merged} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: "t (1/H₀)", position: "insideBottomRight", fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} />
-            <Tooltip />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
             {COSMO_PRESETS.map((p) => (
               <Line key={p.name} type="monotone" dataKey={p.name} stroke={p.color} dot={false} strokeWidth={1.5} opacity={0.75} isAnimationActive={false} />

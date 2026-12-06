@@ -120,7 +120,7 @@ export default function ObservatoryPage() {
   const c = fold.conclusion;
   return (
     <div className="obs-page">
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="REÁLNÁ FOTOMETRIE · TESS SEKTOR 70"
         title="TRAPPIST-1 b"
         sub="Vybraný systém · reálný produkt MAST, ne syntetická křivka"

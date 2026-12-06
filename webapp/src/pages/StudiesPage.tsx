@@ -74,7 +74,7 @@ export default function StudiesPage() {
 
   return (
     <div>
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="PRVNÍ BLOK"
         title="12týdenní plán"
         sub="Bakalářské základy: matematika, fyzika a první astrodata"

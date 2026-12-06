@@ -28,10 +28,10 @@ export default function SpectrumExplorer() {
       <div style={{ height: 280 }}>
         <ResponsiveContainer>
           <AreaChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="nm" tick={{ fontSize: 11 }} unit=" nm" domain={[350, 750]} type="number" />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(2)} />
-            <Tooltip formatter={(v) => [(v as number).toFixed(3), "intenzita"]} labelFormatter={(l) => `${l} nm`} />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => [(v as number).toFixed(3), "intenzita"]} labelFormatter={(l) => `${l} nm`} />
             <Area type="monotone" dataKey="intensity" stroke="var(--nm-orange)" fill="var(--nm-accent-soft)" strokeWidth={2} dot={false} />
             {lines.map((l) => (
               <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "var(--nm-violet)" : "var(--nm-red)"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />

@@ -33,7 +33,7 @@ export default function LabPage() {
   const [tab, setTab] = useState<Tab>("kalkulacky");
   return (
     <div className="page-stack">
-      <SectionHeader
+      <SectionHeader level={1}
         title="Laboratoř"
         sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
       />

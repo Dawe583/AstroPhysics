@@ -85,7 +85,7 @@ function ProjectsPage() {
 
   return (
     <div>
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="VÝZKUMNÉ FRONTY"
         title="Projekty"
         sub="Od numerických základů po kosmologii — každý projekt má kód, data a reflexi"

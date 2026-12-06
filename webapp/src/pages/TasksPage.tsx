@@ -157,7 +157,7 @@ export default function TasksPage() {
 
   return (
     <div>
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="PRODUCTIVITY"
         title="Úkoly"
         sub="Malé kroky každý den — velké skoky každý týden"

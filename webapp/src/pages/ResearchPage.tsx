@@ -139,6 +139,7 @@ export default function ResearchPage() {
   return (
     <div>
       <SectionHeader
+        level={1}
         eyebrow="LABORATOŘ POZNÁMEK"
         title="Výzkum"
         sub="Poznámky, myšlenky a zdroje na jednom místě"

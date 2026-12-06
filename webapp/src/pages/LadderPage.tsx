@@ -118,7 +118,7 @@ export default function LadderPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 pb-24">
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="Kosmologie"
         title="Žebříček vzdáleností"
         subtitle="Pět příček od paralaxy k Hubbleovu toku — každá kalibrovaná tou předchozí."

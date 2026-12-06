@@ -25,7 +25,7 @@ function HrDiagramInner() {
       <div style={{ height: 340 }}>
         <ResponsiveContainer>
           <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="tempK" type="number" reversed domain={[35000, 2000]} tick={{ fontSize: 11 }} name="Teplota" unit=" K" />
             <YAxis dataKey="lum" type="number" scale="log" domain={[0.0001, 300000]} tick={{ fontSize: 11 }} name="Svítivost" unit=" L☉" />
             <ZAxis range={[30, 120]} />

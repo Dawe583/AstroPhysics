@@ -29,6 +29,11 @@ function NeuProgressInner({
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <div
+        role="progressbar"
+        aria-valuenow={Math.round(clamped)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Průběh"
         className={cn(
           "nm-inset-sm w-full overflow-hidden",
           size === "sm" ? "h-2" : "h-3"

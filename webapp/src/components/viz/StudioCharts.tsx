@@ -37,12 +37,12 @@ function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
       {d.map((s) => (
         <Card key={s.title} title={s.title} sub={s.sub}>
           <LineChart data={s.rows} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="x" tick={{ fontSize: 10 }} type="number" domain={["auto", "auto"]} scale={s.logX ? "log" : "auto"} ticks={s.logX ? logTicks : undefined} />
             <YAxis tick={{ fontSize: 10 }} scale={s.logY ? "log" : "auto"} domain={["auto", "auto"]} width={64} tickFormatter={(v: number) => (s.logY ? Number(v).toExponential(0) : String(v))} />
-            <Tooltip formatter={(v) => (typeof v === "number" ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0) ? v.toExponential(2) : Number(v.toPrecision(4))) : v)} labelFormatter={(x) => `x = ${x}`} />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0) ? v.toExponential(2) : Number(v.toPrecision(4))) : v)} labelFormatter={(x) => `x = ${x}`} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            {s.refY !== undefined && <ReferenceLine y={s.refY} stroke="#94a3b8" strokeDasharray="4 4" />}
+            {s.refY !== undefined && <ReferenceLine y={s.refY} stroke="var(--nm-muted)" strokeDasharray="4 4" />}
             {s.lines.map((l) => (
               <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} dot={false} strokeWidth={2} isAnimationActive={false} />
             ))}
@@ -63,23 +63,23 @@ function build(id: string, m: ParamMap): Built[] {
     case "black-hole": {
       const ms = log(0.1, 100);
       const rows = ms.map((k) => ({ x: k, T: hawkingTemperature(k * MSUN), CMB: 2.725 }));
-      return [{ title: "T_H(M) log-log + CMB", sub: "Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725 K.", rows, lines: [{ key: "T", name: "T_H [K]", color: "#f59e0b" }, { key: "CMB", name: "CMB", color: "#38bdf8" }], logX: true, logY: true }];
+      return [{ title: "T_H(M) log-log + CMB", sub: "Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725 K.", rows, lines: [{ key: "T", name: "T_H [K]", color: "var(--nm-orange)" }, { key: "CMB", name: "CMB", color: "var(--nm-accent)" }], logX: true, logY: true }];
     }
     case "quasar": {
       const rows = lin(-0.2, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
-      return [{ title: "η(a*) — účinnost akrece", sub: "BPT účinnost 0 → Thorneův limit 0,321.", rows, lines: [{ key: "eta", name: "η", color: "#f59e0b" }], refY: 0.321 }];
+      return [{ title: "η(a*) — účinnost akrece", sub: "BPT účinnost 0 → Thorneův limit 0,321.", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
     }
     case "galaxy": {
       const rs = lin(1, 24);
       const v0 = 220;
       const rows = rs.map((r) => ({ x: Number(r.toFixed(2)), flat: v0, kepler: v0 * Math.sqrt(8 / r) }));
-      return [{ title: "v(r) — plochá vs keplerovská", sub: "MW kalibrace 220 km/s v 8 kpc; galaxie drží plochou.", rows, lines: [{ key: "flat", name: "plochá (halo)", color: "#38bdf8" }, { key: "kepler", name: "keplerovská", color: "#f59e0b" }] }];
+      return [{ title: "v(r) — plochá vs keplerovská", sub: "MW kalibrace 220 km/s v 8 kpc; galaxie drží plochou.", rows, lines: [{ key: "flat", name: "plochá (halo)", color: "var(--nm-accent)" }, { key: "kepler", name: "keplerovská", color: "var(--nm-orange)" }] }];
     }
     case "grav-waves": {
       const Ds = log(40, 4000, 40);
       const mc = 28.09 * MSUN;
       const rows = Ds.map((D) => ({ x: Number((D).toFixed(1)), h: (4 * Math.pow(6.6743e-11 * mc, 5 / 3) * Math.pow(Math.PI * 150, 2 / 3)) / (Math.pow(C, 4) * D * 1e6 * 3.0856775814913673e16) }));
-      return [{ title: "h(D) — strain vs vzdálenost", sub: "GW150914-like, f = 150 Hz; pásmo LIGO 1e-22–1e-20.", rows, lines: [{ key: "h", name: "h", color: "#a78bfa" }], logX: true, logY: true }];
+      return [{ title: "h(D) — strain vs vzdálenost", sub: "GW150914-like, f = 150 Hz; pásmo LIGO 1e-22–1e-20.", rows, lines: [{ key: "h", name: "h", color: "var(--nm-violet)" }], logX: true, logY: true }];
     }
     case "starship": {
       const acc = (m["accelG"] ?? 1) * 9.80665;
@@ -92,8 +92,8 @@ function build(id: string, m: ParamMap): Built[] {
       const betas = lin(0.05, 0.99, 40);
       const rows2 = betas.map((b) => ({ x: Number(b.toFixed(3)), rel: Math.exp(Math.atanh(b) ), newt: Math.exp(b) }));
       return [
-        { title: "TOF — loď vs Země (roky)", sub: `a = ${m["accelG"] ?? 1} g, profil brzdi uprostřed.`, rows, lines: [{ key: "ship", name: "t_ship", color: "#38bdf8" }, { key: "earth", name: "t_earth", color: "#f59e0b" }] },
-        { title: "R(β) — rel vs newtonská raketa", sub: "Hmotnostní poměr pro v_e = c (fotonová). R = √3 při β = 0,5.", rows: rows2, lines: [{ key: "rel", name: "relativistická", color: "#38bdf8" }, { key: "newt", name: "newtonská", color: "#94a3b8" }], logY: true },
+        { title: "TOF — loď vs Země (roky)", sub: `a = ${m["accelG"] ?? 1} g, profil brzdi uprostřed.`, rows, lines: [{ key: "ship", name: "t_ship", color: "var(--nm-accent)" }, { key: "earth", name: "t_earth", color: "var(--nm-orange)" }] },
+        { title: "R(β) — rel vs newtonská raketa", sub: "Hmotnostní poměr pro v_e = c (fotonová). R = √3 při β = 0,5.", rows: rows2, lines: [{ key: "rel", name: "relativistická", color: "var(--nm-accent)" }, { key: "newt", name: "newtonská", color: "var(--nm-muted)" }], logY: true },
       ];
     }
     case "transit": {
@@ -102,47 +102,47 @@ function build(id: string, m: ParamMap): Built[] {
       const aas = log(0.05, 2, 40);
       const rows2 = aas.map((a) => ({ x: Number(a.toPrecision(3)), p: geometricTransitProbability(1, a) * 100 }));
       return [
-        { title: "δ(Rp/R*) — hloubka tranzitu", sub: "δ = (Rp/R*)²; Země 83,86 ppm. Log-log.", rows, lines: [{ key: "d", name: "δ [ppm]", color: "#38bdf8" }], logX: true, logY: true },
-        { title: "p(a) — pravděpodobnost tranzitu", sub: "p = R*/a [%]; 0,465 % při 1 AU.", rows: rows2, lines: [{ key: "p", name: "p [%]", color: "#f59e0b" }], logX: true, logY: true },
+        { title: "δ(Rp/R*) — hloubka tranzitu", sub: "δ = (Rp/R*)²; Země 83,86 ppm. Log-log.", rows, lines: [{ key: "d", name: "δ [ppm]", color: "var(--nm-accent)" }], logX: true, logY: true },
+        { title: "p(a) — pravděpodobnost tranzitu", sub: "p = R*/a [%]; 0,465 % při 1 AU.", rows: rows2, lines: [{ key: "p", name: "p [%]", color: "var(--nm-orange)" }], logX: true, logY: true },
       ];
     }
     case "orbital": {
       const r2s = log(7000e3, 450000e3, 50);
       const rows = r2s.map((r2) => { const h = hohmannDeltaV(MU_EARTH, 6678e3, r2); return { x: Number((r2 / 1000).toFixed(0)), dv: h.total / 1000, tof: h.transferTimeS / 3600 }; });
-      return [{ title: "Δv / TOF(r₂) z LEO", sub: "Hohmann z 6678 km; GEO 3,89 km/s, TOF 5,275 h.", rows, lines: [{ key: "dv", name: "Δv [km/s]", color: "#38bdf8" }, { key: "tof", name: "TOF [h]", color: "#f59e0b" }], logX: true }];
+      return [{ title: "Δv / TOF(r₂) z LEO", sub: "Hohmann z 6678 km; GEO 3,89 km/s, TOF 5,275 h.", rows, lines: [{ key: "dv", name: "Δv [km/s]", color: "var(--nm-accent)" }, { key: "tof", name: "TOF [h]", color: "var(--nm-orange)" }], logX: true }];
     }
     case "warp-bubble": {
       const ds = log(1e-6, 3, 40);
       const R = m["R"] ?? 100, v = m["v"] ?? 1;
       const rows = ds.map((dd) => ({ x: dd, E: Math.abs(-((v * v * R * R) / (36 * dd))) }));
-      return [{ title: "|E|(Δ) — energie ∝ 1/Δ", sub: `R = ${R.toPrecision(3)} m, v = ${v.toPrecision(3)} c. Memoizovaná kvadratura v panelu.` , rows, lines: [{ key: "E", name: "|E| [m]", color: "#a78bfa" }], logX: true, logY: true }];
+      return [{ title: "|E|(Δ) — energie ∝ 1/Δ", sub: `R = ${R.toPrecision(3)} m, v = ${v.toPrecision(3)} c. Memoizovaná kvadratura v panelu.` , rows, lines: [{ key: "E", name: "|E| [m]", color: "var(--nm-violet)" }], logX: true, logY: true }];
     }
     case "wormhole": {
       const ps = lin(0.25, 4);
       const r0 = m["throatR"] ?? 100;
       const rows = ps.map((p) => ({ x: Number(p.toFixed(2)), bp: -p, nec: (-p - 1) / (8 * Math.PI * r0 * r0) }));
-      return [{ title: "b′(p), NEC(p) v hrdle", sub: `r₀ = ${Number(r0).toPrecision(3)} m; flare-out ∀p, NEC vždy < 0.`, rows, lines: [{ key: "bp", name: "b′", color: "#38bdf8" }, { key: "nec", name: "ρ+p_r (škál.)", color: "#f59e0b" }] }];
+      return [{ title: "b′(p), NEC(p) v hrdle", sub: `r₀ = ${Number(r0).toPrecision(3)} m; flare-out ∀p, NEC vždy < 0.`, rows, lines: [{ key: "bp", name: "b′", color: "var(--nm-accent)" }, { key: "nec", name: "ρ+p_r (škál.)", color: "var(--nm-orange)" }] }];
     }
     case "pulsar": {
       const Ps = log(0.05, 2, 50);
       const rows = Ps.map((P) => ({ x: Number(P.toPrecision(3)), edot: (4 * Math.PI * Math.PI * 1e38 * 4.21e-13 * (0.0335 / P)) / Math.pow(P, 3) }));
-      return [{ title: "Ė(P) ∝ P⁻⁴", sub: "Spin-down zářivost; kotva Krab 33,5 ms.", rows, lines: [{ key: "edot", name: "Ė [W]", color: "#38bdf8" }], logX: true, logY: true }];
+      return [{ title: "Ė(P) ∝ P⁻⁴", sub: "Spin-down zářivost; kotva Krab 33,5 ms.", rows, lines: [{ key: "edot", name: "Ė [W]", color: "var(--nm-accent)" }], logX: true, logY: true }];
     }
     case "timemachine": {
       const bs = lin(0.05, 0.99, 50);
       const rows = bs.map((b) => { const t = twinParadox(b, 1); return { x: Number(b.toFixed(3)), home: t.earthYears, ship: t.shipProperYears, gamma: timeDilationFactor(b) }; });
-      return [{ title: "Dvojčata: doma / loď (β)", sub: "β = 0,6, x = 4 ly → 40/3, 32/3, 8/3.", rows, lines: [{ key: "home", name: "doma", color: "#f59e0b" }, { key: "ship", name: "loď", color: "#38bdf8" }, { key: "gamma", name: "γ", color: "#a78bfa" }] }];
+      return [{ title: "Dvojčata: doma / loď (β)", sub: "β = 0,6, x = 4 ly → 40/3, 32/3, 8/3.", rows, lines: [{ key: "home", name: "doma", color: "var(--nm-orange)" }, { key: "ship", name: "loď", color: "var(--nm-accent)" }, { key: "gamma", name: "γ", color: "var(--nm-violet)" }] }];
     }
     case "curvature": {
       const bs = lin(1.5, 8, 50);
       const M = (m["mass"] ?? 1.2) * 1.98847e30;
       const rows = bs.map((k) => { const b = k * RSUN; const a = ((4 * 6.6743e-11 * M) / (C * C * b)) / 4.84813681109536e-6; return { x: Number(k.toFixed(2)), gr: a, newt: a / 2 }; });
-      return [{ title: "α(b) — OTR vs Newton", sub: "Úhel ohybu [″]; OTR přesně 2×; kalibrace 1,7512″ na limbu.", rows, lines: [{ key: "gr", name: "OTR", color: "#38bdf8" }, { key: "newt", name: "Newton", color: "#94a3b8" }] }];
+      return [{ title: "α(b) — OTR vs Newton", sub: "Úhel ohybu [″]; OTR přesně 2×; kalibrace 1,7512″ na limbu.", rows, lines: [{ key: "gr", name: "OTR", color: "var(--nm-accent)" }, { key: "newt", name: "Newton", color: "var(--nm-muted)" }] }];
     }
     default: {
       // quasar fallback shares eta chart already; drake-like N(L) not a preset — show eta
       const rows = lin(-0.2, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
-      return [{ title: "η(a*)", sub: "Účinnost akrece.", rows, lines: [{ key: "eta", name: "η", color: "#f59e0b" }] }];
+      return [{ title: "η(a*)", sub: "Účinnost akrece.", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
     }
   }
 }

@@ -1,5 +1,6 @@
 /** Markdown-lite + LaTeX-lite -> bezpečné HTML (bez závislostí). */
 import { renderToString } from "katex";
+import "katex/dist/katex.min.css";
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -42,7 +43,7 @@ export function renderMarkdownLite(md: string): string {
       if (inList) { html += "</ul>"; inList = false; }
       const level = t.startsWith("### ") ? 3 : t.startsWith("## ") ? 2 : 1;
       const cls = level === 1 ? "kh-h1" : level === 2 ? "kh-h2" : "kh-h3";
-      html += `<div class="${cls}">${inlineMd(t.replace(/^#{1,3}\s/, ""))}</div>`;
+      html += `<h${level} class="${cls}">${inlineMd(t.replace(/^#{1,3}\s/, ""))}</h${level}>`;
     } else if (/^[-*]\s+/.test(t)) {
       if (!inList) { html += '<ul class="kh-ul">'; inList = true; }
       html += `<li>${inlineMd(t.replace(/^[-*]\s+/, ""))}</li>`;

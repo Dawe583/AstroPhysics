@@ -65,7 +65,7 @@ export const CLS_LABEL: Record<StarDatum["cls"], string> = {
 };
 
 export const CLS_COLOR: Record<StarDatum["cls"], string> = {
-  main: "#3b82f6",
-  giant: "#ef4444",
-  dwarf: "#94a3b8",
+  main: "var(--nm-accent)",
+  giant: "var(--nm-red)",
+  dwarf: "var(--nm-muted)",
 };

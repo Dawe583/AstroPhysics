@@ -24,10 +24,10 @@ function LightCurveAnalyzerInner() {
       <div style={{ height: 280 }}>
         <ResponsiveContainer>
           <LineChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: "čas", position: "insideBottomRight", fontSize: 11 }} />
             <YAxis domain={[1 - depth * 2.5, 1 + depth]} tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(3)} />
-            <Tooltip formatter={(v) => [(v as number).toFixed(4), "tok"]} labelFormatter={(l) => `t = ${l}`} />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => [(v as number).toFixed(4), "tok"]} labelFormatter={(l) => `t = ${l}`} />
             <Line type="monotone" dataKey="flux" stroke="var(--nm-accent)" dot={false} strokeWidth={1.6} isAnimationActive={false} />
             {dipDots.map((p) => (
               <ReferenceDot key={p.t} x={p.t} y={p.flux} r={3} fill="var(--nm-red)" stroke="none" />

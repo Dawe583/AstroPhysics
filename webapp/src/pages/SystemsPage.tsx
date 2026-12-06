@@ -49,7 +49,7 @@ const kpi = [
 export default function SystemsPage() {
   return (
     <div className="obs-page">
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="KATALOG · LOKÁLNÍ ARCHIV"
         title="Systémy"
         sub="Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem"

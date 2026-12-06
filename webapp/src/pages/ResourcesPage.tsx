@@ -118,7 +118,7 @@ function ResourcesPage() {
 
   return (
     <div>
-      <SectionHeader
+      <SectionHeader level={1}
         eyebrow="KNIHOVNA"
         title="Zdroje a literatura"
         sub="Knihy, datasety, kurzy a nástroje pro každý projekt"

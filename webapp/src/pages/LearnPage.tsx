@@ -131,7 +131,7 @@ function QuizTab() {
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-black/5 pt-3 text-[15px] leading-relaxed text-[var(--nm-text)] dark:border-white/10">
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-[15px] leading-relaxed text-[var(--nm-text)]">
                 {current.back}
               </p>
               {current.equation && (
@@ -293,7 +293,7 @@ function ZooTab() {
                 </>
               )}
             </dl>
-            <p className="border-t border-black/5 pt-2 text-[13px] leading-relaxed text-[var(--nm-muted)] dark:border-white/10">{open.blurb}</p>
+            <p className="border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-2 text-[13px] leading-relaxed text-[var(--nm-muted)]">{open.blurb}</p>
           </div>
         )}
       </NeuModal>
@@ -376,8 +376,9 @@ export default function LearnPage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 pb-24">
       <SectionHeader
+        level={1}
         eyebrow="Výuka"
-        title="Learn"
+        title="Učení"
         subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · zoo · osa času.`}
         icon={GraduationCapIcon}
       />
