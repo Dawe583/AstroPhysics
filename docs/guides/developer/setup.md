@@ -59,7 +59,7 @@ Playwright matrix: 106 testů (routes, mobile dock, desktop dock, a11y, screensh
 ```bash
 # Python
 ruff check .
-mypy server
+pip install -e ".[server-check]" && mypy server  # v CI se nespouští
 
 # TypeScript
 cd webapp

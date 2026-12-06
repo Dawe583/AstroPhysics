@@ -28,7 +28,7 @@ All settings via environment variables:
 | `APP_PORT` | `8000` | Bind port |
 | `APP_SERVICE_NAME` | `astrophysics-server` | Service name |
 | `APP_VERSION` | `0.1.0` | API version |
-| `CORS_ORIGins` | *(empty)* | Comma-separated allowed origins |
+| `CORS_ORIGINS` | *(empty)* | Comma-separated allowed origins |
 | `DATABASE_URL` | `sqlite:///./astrolab.sqlite3` | Database URL |
 | `COOKIE_SECURE` | `true` | Secure cookie flag |
 | `SESSION_HOURS` | `24` | Session duration |
@@ -279,7 +279,8 @@ pytest tests server/tests -v
 # Lint
 ruff check server
 
-# Type check
+# Type check (optional extra; not in CI)
+pip install -e ".[server-check]"
 mypy server
 ```
 

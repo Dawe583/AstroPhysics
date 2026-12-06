@@ -41,7 +41,7 @@ AstroPhysics Study Lab je offline-first studijní dashboard pro astrofyziku v el
 | Zustand | 5 | Stav aplikace |
 | Recharts | 3 | Grafy |
 | React Router | 7 | Směrování |
-| Phosphor Icons | 2 | Ikony |
+| Lucide | 1 | Ikony (`lucide-react`) |
 | date-fns | 4 | Práce s daty |
 
 ## Vývoj

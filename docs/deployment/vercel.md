@@ -1,5 +1,7 @@
 # Deployment — Vercel
 
+Produkce: https://webapp-six-mocha-98.vercel.app (projekt `sitespot/webapp`).
+
 ## webapp/vercel.json
 
 ```json
@@ -7,7 +9,15 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "functions": {
+    "api/*.js": { "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/manifest.webmanifest", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
 }
 ```
 

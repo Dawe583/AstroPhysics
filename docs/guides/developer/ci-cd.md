@@ -42,7 +42,7 @@ Merge je blokován při FAIL.
 ```bash
 PYTHONPATH=src python3 -m pytest
 ruff check .
-mypy server
+# mypy se v CI nespouští; lokálně: pip install -e ".[server-check]" && mypy server
 ```
 
 ## Server CI

@@ -29,19 +29,22 @@ AstroPhysics webapp je plně offline-first PWA.
 
 ## Service Worker
 
-`webapp/public/sw.js` — template s placeholderem `__ASTROLAB_SHELL__`.
+`webapp/public/sw.js` — template se dvěma placeholdery: `__ASTROLAB_SHELL__` (precache seznam) a `__BUILD__` (hash názvu cache).
 
 Build proces (`npm run build`):
 1. `tsc -b` — TypeScript check.
 2. `vite build` — produkční build do `dist/`.
-3. `node scripts/generate-sw-precache.mjs` — nahradí placeholder kompletním seznamem souborů v `dist/`.
+3. `node scripts/generate-sw-precache.mjs` — nahradí `__ASTROLAB_SHELL__` seznamem souborů z `dist/` a `__BUILD__` desetiznakovým SHA-256 hashem (výsledná cache `astrolab-<hash>`).
 
 ### Precache strategie
 
-- Všechny assety z `dist/` (kromě `.map`, `download/`, `DS_Store`).
+- Všechny assety z `dist/` (kromě `.map`, `.woff`, `.ttf`, `.DS_Store` a adresáře `download/`; `.woff2` se cachují, `sw.js` se do seznamu nepřidává).
 - Priorita: `/`, `/index.html`, `/offline.html`, `/manifest.webmanifest`, ikony.
-- Cache-first: requesty jdou do cache, pak síť.
-- Offline fallback: `/offline.html`.
+- Navigace (HTML): network-first → cache → `/index.html` → `/offline.html`.
+- Same-origin `/api/**`: service worker request obchází, vždy síť (žádné cachování sezení ani verzí).
+- Google Fonts: stale-while-revalidate.
+- Ostatní assety: cache-first → network; úspěšné same-origin odpovědi se ukládají do runtime cache.
+- Offline fallback: `/offline.html` jen pro navigace; ostatní requesty bez cache vracejí 503.
 
 ## Instalace (iOS)
 
