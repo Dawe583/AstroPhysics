@@ -53,3 +53,35 @@ export function semiMajorFromPeriod(periodDays: number, starMassSolar: number): 
   const p = periodDays * SIDEREAL_DAY;
   return Math.cbrt(((G * starMassSolar * MSUN * p * p) / (4 * Math.PI * Math.PI)));
 }
+
+const C_LIGHT = 299792458;
+
+/** Dopplerovsky posunutá vlnová délka λ = λ₀·√((1+β)/(1−β)) [m]; β = v/c, kladné = vzdalování. */
+export function dopplerWavelength(restM: number, velocityMps: number): number {
+  if (!Number.isFinite(restM) || restM <= 0) throw new Error("Vlnová délka musí být kladná.");
+  if (!Number.isFinite(velocityMps)) throw new Error("Rychlost musí být číslo.");
+  const beta = velocityMps / C_LIGHT;
+  if (Math.abs(beta) >= 1) throw new Error("Rychlost musí být menší než c.");
+  return restM * Math.sqrt((1 + beta) / (1 - beta));
+}
+
+/** Rudý posuv z vlnových délek z = λ_obs/λ_rest − 1 [–]. */
+export function redshiftFromWavelength(restM: number, observedM: number): number {
+  if (!Number.isFinite(restM) || restM <= 0) throw new Error("Klidová vlnová délka musí být kladná.");
+  if (!Number.isFinite(observedM) || observedM <= 0) throw new Error("Pozorovaná vlnová délka musí být kladná.");
+  return observedM / restM - 1;
+}
+
+/** Relativistická radiální rychlost z rudého posuvu v = c·((1+z)²−1)/((1+z)²+1) [m/s]. */
+export function radialVelocityFromRedshift(redshift: number): number {
+  if (!Number.isFinite(redshift) || redshift <= -1) throw new Error("Rudý posuv musí být větší než −1.");
+  const u = Math.pow(1 + redshift, 2);
+  return (C_LIGHT * (u - 1)) / (u + 1);
+}
+
+/** Vlnová délka pro rudý posuv λ = λ₀·(1+z) [m]. */
+export function wavelengthFromRedshift(restM: number, redshift: number): number {
+  if (!Number.isFinite(restM) || restM <= 0) throw new Error("Klidová vlnová délka musí být kladná.");
+  if (!Number.isFinite(redshift) || redshift <= -1) throw new Error("Rudý posuv musí být větší než −1.");
+  return restM * (1 + redshift);
+}

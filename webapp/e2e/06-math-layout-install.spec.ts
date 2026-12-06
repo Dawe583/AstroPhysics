@@ -56,7 +56,7 @@ test("math: lab calculator formulas render as local block KaTeX formulas", async
   await expect(formulas.first()).toBeVisible();
   await expect(formulas.first().locator(".katex")).toBeVisible();
   await expect(formulas.first().locator(".katex-mathml")).toBeAttached();
-  await expect(formulas).toHaveCount(8);
+  await expect(formulas).toHaveCount(9);
 });
 
 

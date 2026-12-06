@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import CalcCard, { NumField } from "./CalcCard";
-import { keplerPeriod, keplerSemiMajor, orbitalVelocity, escapeVelocity, rocheLimit, orbitStateFromMeanAnomaly, orbitalEnergy, hillSphere, rocheLobeRatio, getG } from "@/lib/astro/orbital";
+import { keplerPeriod, keplerSemiMajor, orbitalVelocity, escapeVelocity, rocheLimit, orbitStateFromMeanAnomaly, orbitalEnergy, hillSphere, rocheLobeRatio, getG, synodicPeriodDays, conjunctionPhase } from "@/lib/astro/orbital";
 import { hubbleDistanceMpc, hubbleRedshift, comovingDistanceMpc, luminosityDistanceMpc, lookbackTimeGyr } from "@/lib/astro/cosmology";
 import { distanceModulus, distanceFromModulus, apparentMag, absoluteMag, eddingtonLuminosity } from "@/lib/astro/photometry";
 import { wienPeak, stefanBoltzmann } from "@/lib/astro/spectra";
+import { planckLength, planckMass, planckTime, planckTemperature } from "@/lib/astro/quantum";
 
 const AU = 149597870700;
 const MSUN = 1.98847e30;
@@ -188,6 +189,32 @@ export function KeplerEquationCalc() {
       <NumField label="Excentricita e" unit="–" value={ecc} onChange={setEcc} min={0} />
       <NumField label="Střední anomálie M" unit="°" value={meanDeg} onChange={setMeanDeg} />
       <NumField label="Hmotnost středu" unit="M☉" value={mMsun} onChange={setMMsun} min={0} />
+    </CalcCard>
+  );
+}
+
+export function PlanckSynodicCalc() {
+  const [pa, setPa] = useState("365.256");
+  const [pb, setPb] = useState("686.98");
+  const res = useMemo(() => {
+    try {
+      const lp = planckLength();
+      const tp = planckTime();
+      const mp = planckMass();
+      const tPlanck = planckTemperature();
+      const syn = synodicPeriodDays(parseNum(pa), parseNum(pb));
+      const phase = conjunctionPhase(parseNum(pa), parseNum(pb), syn);
+      return { ok: true as const, text: `l_P = ${fmt(lp)} m · t_P = ${fmt(tp)} s · m_P = ${fmt(mp)} kg · T_P = ${fmt(tPlanck)} K · T_syn = ${fmt(syn)} d · φ(T_syn) = ${fmt(phase)}` };
+    } catch (err) {
+      return { ok: false as const, text: err instanceof Error ? err.message : "Chyba" };
+    }
+  }, [pa, pb]);
+  return (
+    <CalcCard title="Planckovy jednotky + synodická perioda" formula={"\\ell_P = \\sqrt{\\frac{\\hbar G}{c^3}},\\quad T_{syn} = \\frac{T_A T_B}{|T_A - T_B|}"}
+      explanation="Planckovy jednotky jsou odvozené z ħ, G, c (a kB pro teplotu). Synodická perioda je doba mezi dvěma konjunkcemi dvou oběžných period; fázový úhel φ(T_syn) musí vyjít 0."
+      resultText={res.text} noteText={`T_A=${pa} d, T_B=${pb} d`}>
+      <NumField label="Perioda A" unit="dny" value={pa} onChange={setPa} min={0} />
+      <NumField label="Perioda B" unit="dny" value={pb} onChange={setPb} min={0} />
     </CalcCard>
   );
 }

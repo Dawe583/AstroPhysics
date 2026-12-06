@@ -92,3 +92,36 @@ export function hubbleDistanceMpcFlat(vKmS: number, h0 = 67.36): number {
   if (!Number.isFinite(vKmS) || vKmS < 0) throw new Error("Rychlost musí být ≥ 0.");
   return vKmS / h0;
 }
+
+const KB = 1.380649e-23;
+const EPS0 = 8.8541878188e-12;
+
+/** Planckova délka l_P = √(ħG/c³) [m]. */
+export function planckLength(): number {
+  return Math.sqrt((HBAR * G) / Math.pow(C, 3));
+}
+
+/** Planckova hmotnost m_P = √(ħc/G) [kg]. */
+export function planckMass(): number {
+  return Math.sqrt((HBAR * C) / G);
+}
+
+/** Planckův čas t_P = l_P/c [s]. */
+export function planckTime(): number {
+  return planckLength() / C;
+}
+
+/** Planckova teplota T_P = √(ħc⁵/(G·kB²)) [K]. */
+export function planckTemperature(): number {
+  return Math.sqrt((HBAR * Math.pow(C, 5)) / (G * KB * KB));
+}
+
+/** Planckova energie E_P = m_P·c² [J]. */
+export function planckEnergy(): number {
+  return planckMass() * C * C;
+}
+
+/** Planckův náboj q_P = √(4πε₀·ħc) [C]. */
+export function planckCharge(): number {
+  return Math.sqrt(4 * Math.PI * EPS0 * HBAR * C);
+}

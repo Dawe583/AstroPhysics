@@ -125,3 +125,21 @@ export function rocheLobeRatio(massRatio: number): number {
   const q2 = Math.pow(q, 2 / 3);
   return (0.49 * q2) / (0.6 * q2 + Math.log(1 + Math.cbrt(q)));
 }
+
+/** Synodická perioda dvou oběžných period T_syn = T_A·T_B/|T_A − T_B| [dny]. */
+export function synodicPeriodDays(periodADays: number, periodBDays: number): number {
+  assertPositive(periodADays, "Perioda A");
+  assertPositive(periodBDays, "Perioda B");
+  const diff = Math.abs(periodADays - periodBDays);
+  if (diff < 1e-12) throw new Error("Periody se musí lišit.");
+  return (periodADays * periodBDays) / diff;
+}
+
+/** Fázový úhel konjunkce φ(t) = frac(t/T_A − t/T_B) v intervalu [0, 1). */
+export function conjunctionPhase(periodADays: number, periodBDays: number, tDays: number): number {
+  assertPositive(periodADays, "Perioda A");
+  assertPositive(periodBDays, "Perioda B");
+  if (!Number.isFinite(tDays)) throw new Error("Čas musí být číslo.");
+  const x = tDays / periodADays - tDays / periodBDays;
+  return ((x % 1) + 1) % 1;
+}

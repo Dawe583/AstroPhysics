@@ -13,7 +13,7 @@ import { SatellitePanel } from "@/components/surge/SatellitePanel";
 import { SnrCalculator } from "@/components/surge/SnrCalculator";
 import { SpectralLinesPanel } from "@/components/surge/SpectralLinesPanel";
 const LightcurveLab = lazy(() => import("@/components/surge/LightcurveLab").then((m) => ({ default: m.LightcurveLab })));
-import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc, KeplerEquationCalc } from "@/components/lab/Calculators";
+import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc, KeplerEquationCalc, PlanckSynodicCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
 import { cn } from "@/lib/cn";
 
@@ -64,6 +64,7 @@ export default function LabPage() {
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <KeplerCalc />
           <KeplerEquationCalc />
+          <PlanckSynodicCalc />
           <EscapeCalc />
           <RedshiftCalc />
           <DistModCalc />
