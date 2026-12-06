@@ -58,6 +58,7 @@ export interface UserResponse {
 export interface SnapshotSaveResponse {
   slot: string;
   version: number;
+  payload: unknown;
   created_at: string;
 }
 

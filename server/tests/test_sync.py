@@ -1,4 +1,3 @@
-
 """Test suite for the workspace sync feature."""
 
 import json
@@ -74,7 +73,7 @@ def test_save_and_latest_success(client, registered_user):
     assert data["slot"] == slot
     assert data["version"] == 1
     assert "created_at" in data
-    # SnapshotSaveResponse does not echo payload back
+    assert data["payload"] == payload
 
     # Fetch latest
     latest_resp = client.get(
