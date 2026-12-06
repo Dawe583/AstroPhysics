@@ -1,0 +1,47 @@
+[
+  {
+    "id": "kepler-12b-limbs",
+    "title": "JWST rozlišil teploty ranního a večerního okraje horkého Jupitera Kepler-12 b",
+    "numbers": "T (1 mbar): večer 1546 K, ráno 900 K; kontrast 650 K",
+    "uncertainty": "Variabilita mezi návštěvami nalezena, původ (oblaka vs. hvězdná variabilita) nerozhodnut.",
+    "status": "Recenzováno (ApJL, přijato)",
+    "source": "arXiv:2611.41912",
+    "url": "https://arxiv.org/abs/2611.41912"
+  },
+  {
+    "id": "ltt1445a-bare-rock",
+    "title": "Sekundární zatmění JWST/MIRI: LTT 1445 A b je holá skála bez podstatné atmosféry",
+    "numbers": "hloubka zatmění b = 157 ppm, c = 154 ppm; jasové teploty 528 K a 625 K",
+    "uncertainty": "Pro c může zatmění klouzat po okraji; vyloučeny jen tlusté CO₂ atmosféry (≥ 1 bar).",
+    "status": "Preprint (odesláno)",
+    "source": "arXiv:2611.17300",
+    "url": "https://arxiv.org/abs/2611.17300"
+  },
+  {
+    "id": "meerkat-pta",
+    "title": "Nanohertzové gravitační pozadí: výsledek MeerKAT PTA za 4,5 roku",
+    "numbers": "83 milisekundových pulsarů, 4,5 roku; h_c,yr = 7,5×10⁻¹⁵ při α = −0,26 (4,8×10⁻¹⁵ při α = −2/3)",
+    "uncertainty": "Hellings–Downs korelace jsou 3–3,4σ jen při jednom modelu šumu; žádná komunitní > 5σ detekce.",
+    "status": "Publikováno (MNRAS)",
+    "source": "arXiv:2412.01153",
+    "url": "https://arxiv.org/abs/2412.01153"
+  },
+  {
+    "id": "fermi-pta-limit",
+    "title": "Fermi-LAT gama PTA zpřísnil horní mez na nHz gravitační pozadí",
+    "numbers": "17,6 roku dat; 95% horní mez A_GWB < 3,72×10⁻¹⁵ při 1 yr⁻¹",
+    "uncertainty": "Je to limit, ne detekce; předpokládá pevný spektrální index.",
+    "status": "Preprint",
+    "source": "arXiv:2611.35404",
+    "url": "https://arxiv.org/abs/2611.35404"
+  },
+  {
+    "id": "toi-2535b-vanish",
+    "title": "TESS zachytil, jak tranzity planety TOI-2535 b fyzicky mizí",
+    "numbers": "impaktový parametr ḃ = 0,16 yr⁻¹; odchylky středů tranzitů ±6 h od lineární efemeridy",
+    "uncertainty": "Perturber hmotnost jen dolní mez (Saturn-mass nebo více), sklon ≳ 5°.",
+    "status": "Publikováno (ApJL)",
+    "source": "arXiv:2611.13343",
+    "url": "https://arxiv.org/abs/2611.13343"
+  }
+]

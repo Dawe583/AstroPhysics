@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import fold from "@/data/trappist1-b-fold.json";
+import recent from "@/data/recent-results.json";
 import { NeuCard, SectionHeader } from "@/components/ui";
 
 type Provenance = "quoted" | "derived" | "cross-check" | "numeric";
@@ -182,6 +183,24 @@ export default function ObservatoryPage() {
       </div>
 
       <p className="obs-source">SHA-256 zdroje: {fold.sha256}</p>
+
+      <section className="obs-page" aria-labelledby="recent-heading">
+        <h2 id="recent-heading" className="obs-h2">Nedávné výsledky astrofyziky</h2>
+        <div className="obs-kpi-grid">
+          {recent.map((item) => (
+            <article key={item.id} className="obs-kpi">
+              <div className="obs-kpi-label">{item.status}</div>
+              <h3 className="obs-recent-title">{item.title}</h3>
+              <p className="obs-recent-numbers">{item.numbers}</p>
+              <p className="obs-recent-uncertain"><strong>Nejisté:</strong> {item.uncertainty}</p>
+              <div className="obs-kpi-foot">
+                <ObsBadge kind="quoted" />
+                <a className="obs-link" href={item.url} target="_blank" rel="noopener noreferrer">{item.source} ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
