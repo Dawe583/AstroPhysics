@@ -320,7 +320,8 @@ export function displaySymbol(p: Particle): string {
 
 export function massDisplay(p: Particle): string {
   if (p.family === "hypothetical") return "—";
-  if (p.massMeV === 0) return p.massNote ?? "0";
+  if (p.massMeV === 0 && !p.massNote) return "0";
+  if (p.massMeV === 0) return p.massNote ?? "—";
   if (p.massMeV >= 1000) return `${trim(p.massMeV / 1000)} GeV`;
   if (p.massMeV >= 1) return `${trim(p.massMeV)} MeV`;
   return `${trim(p.massMeV * 1000)} keV`;
@@ -367,7 +368,8 @@ export function symbolTex(p: Particle): string {
 
 export function massTex(p: Particle): string {
   if (p.family === "hypothetical") return "\\text{—}";
-  if (p.massMeV === 0) return "0";
+  if (p.massMeV === 0 && !p.massNote) return "0";
+  if (p.massMeV === 0) return `\\text{${(p.massNote ?? "").replace(/([%&])/g, "\\$1")}}`;
   if (p.massMeV >= 1000) return `${trimTex(p.massMeV / 1000)}\\,\\mathrm{GeV}`;
   if (p.massMeV >= 1) return `${trimTex(p.massMeV)}\\,\\mathrm{MeV}`;
   return `${trimTex(p.massMeV * 1000)}\\,\\mathrm{keV}`;

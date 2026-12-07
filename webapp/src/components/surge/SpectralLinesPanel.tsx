@@ -3,11 +3,11 @@ import { useMemo, useState } from "react";
 import { NeuCard, NeuInput } from "@/components/ui";
 import { searchLines, redshifted, redshiftFromObserved, SPECTRAL_LINES } from "@/lib/surge";
 
-const ELEMENTS = ["vse", ...Array.from(new Set(SPECTRAL_LINES.map((l) => l.element)))];
+const ELEMENTS = ["vše", ...Array.from(new Set(SPECTRAL_LINES.map((l) => l.element)))];
 
 function SpectralLinesPanelInner() {
   const [q, setQ] = useState("");
-  const [el, setEl] = useState("vse");
+  const [el, setEl] = useState("vše");
   const [z, setZ] = useState("0.05");
   const [obs, setObs] = useState("689.1");
   const zNum = Number(z.replace(",", ".")) || 0;
@@ -15,7 +15,7 @@ function SpectralLinesPanelInner() {
   const rows = useMemo(() => searchLines(q, el), [q, el]);
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">SPEKTRALNI CARY</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">SPEKTRALNÍ ČÁRY</p>
       <h2 className="mt-1 text-xl font-extrabold">Databáze čar + redshift</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <NeuInput label="Hledat (název, prvek, poznámka)" value={q} onChange={(v) => setQ(v)} placeholder="H-alfa, OIII, Balmer…" />

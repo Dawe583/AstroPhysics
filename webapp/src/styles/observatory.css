@@ -64,7 +64,7 @@
 .obs-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .obs-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--nm-glass-border); border-radius: var(--r-sm); color: var(--nm-accent); font-size: 14px; }
 .obs-link:hover { border-color: var(--nm-accent); }
-.obs-source { font-family: var(--font-mono); font-size: 11px; color: var(--nm-muted); overflow-wrap: anywhere; }
+.obs-source { font-family: var(--font-mono); font-size: 12px; color: var(--nm-muted); overflow-wrap: anywhere; }
 .obs-muted { color: var(--nm-muted); font-size: 11px; }
 .obs-source-cell { font-family: var(--font-mono); font-size: 11px; color: var(--nm-muted); white-space: nowrap; }
 .obs-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }

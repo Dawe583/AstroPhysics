@@ -35,7 +35,7 @@ export const SPECTRAL_LINES: SpectralLine[] = [
 export function searchLines(query: string, element?: string): SpectralLine[] {
   const q = query.trim().toLowerCase();
   return SPECTRAL_LINES.filter((l) => {
-    if (element && element !== "vse" && l.element !== element) return false;
+    if (element && element !== "vše" && l.element !== element) return false;
     if (!q) return true;
     return (
       l.label.toLowerCase().includes(q) ||

@@ -74,6 +74,7 @@ function QuizTab() {
   const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
   const due = countDue(store, ids);
   const mastered = masteredCount(store, ids);
+  const streak = currentStreak(store);
 
   const grade = useCallback((g: SrsGrade): void => {
     if (!current) return;
@@ -114,7 +115,7 @@ function QuizTab() {
       <div className="obs-kpi-grid">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
-          { l: "Série", v: `${currentStreak(store)}`, s: currentStreak(store) === 1 ? "den v řadě" : "dní v řadě" },
+          { l: "Série", v: `${streak}`, s: streak === 1 ? "den v řadě" : "dní v řadě" },
           { l: "Zvládnuto", v: `${mastered}`, s: `z ${ids.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
         ].map((s) => (
           <div key={s.l} className="obs-kpi">
@@ -153,7 +154,7 @@ function QuizTab() {
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" role="region" aria-live="polite" lang={current.lang}>
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" aria-live="polite" lang={current.lang}>
                 <MathText text={current.back} lang={current.lang} />
               </p>
               {current.equation && (
@@ -240,12 +241,12 @@ function ParticleCell({ p, onOpen }: { p: Particle; onOpen: (p: Particle) => voi
   return (
     <button
       onClick={() => onOpen(p)}
-      className="nm-raised-sm rounded-xl px-2 py-3 text-center"
-      aria-label={`${p.name}, detail`}
+      className="obs-panel rounded-xl px-2 py-3 text-center shadow-none"
+      aria-label={`${p.name}, detail`} lang="en"
     >
       <div className="text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
-      <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]">{p.name}</div>
-      <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" /></div>
+      <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]" lang="en">{p.name}</div>
+      <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
     </button>
   );
 }
@@ -304,13 +305,13 @@ function ZooTab() {
       <NeuModal open={open !== null} onClose={() => setOpen(null)} title={open ? open.name : ""}>
         {open && (
           <div className="space-y-2 text-sm">
-            <div className="text-center text-4xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(open)} display label={open.name} /></div>
+            <div className="text-center text-[32px] font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(open)} display label={open.name} /></div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="text-right"><MathFormula tex={massTex(open)} label="hmotnost" />{open.massNote ? ` (${open.massNote})` : ""}</dd>
+              <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="text-right"><MathFormula tex={massTex(open)} label="hmotnost" />{open.massNote ? <span lang="en"> ({open.massNote})</span> : ""}</dd>
               <dt className="text-[var(--nm-muted)]">Náboj</dt><dd className="text-right"><MathFormula tex={`${chargeTex(open)}\\,e`} label="náboj" /></dd>
               <dt className="text-[var(--nm-muted)]">Spin</dt><dd className="text-right"><MathFormula tex={spinTex(open)} label="spin" /></dd>
-              <dt className="text-[var(--nm-muted)]">Rodina</dt><dd className="text-right">{open.family}</dd>
-              <dt className="text-[var(--nm-muted)]">Antičástice</dt><dd className="text-right">{open.antiparticle}</dd>
+              <dt className="text-[var(--nm-muted)]">Rodina</dt><dd className="text-right" lang="en">{open.family}</dd>
+              <dt className="text-[var(--nm-muted)]">Antičástice</dt><dd className="text-right" lang="en">{open.antiparticle}</dd>
               <dt className="text-[var(--nm-muted)]">Objeveno</dt><dd className="tnum text-right">{open.discovered === 0 ? "nepozorováno" : open.discovered}</dd>
               {particleWidth(open.id) !== undefined && (
                 <>

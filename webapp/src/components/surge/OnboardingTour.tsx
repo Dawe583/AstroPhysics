@@ -12,7 +12,7 @@ function OnboardingTourInner() {
   const s = TOUR_STEPS[step];
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">PRUVODCE ({step + 1}/{TOUR_STEPS.length})</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">PRŮVODCE ({step + 1}/{TOUR_STEPS.length})</p>
       <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
       <p className="mt-1 text-sm">{s.text}</p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -28,7 +28,7 @@ function OnboardingTourInner() {
 export function ShortcutsHelpSurge() {
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">KLAVESOVE ZKRATKY</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">KLÁVESOVÉ ZKRATKY</p>
       <ul className="mt-2 space-y-1 text-sm">{SHORTCUTS.map((s) => <li key={s.keys}><code className="nm-inset rounded-lg px-2 py-0.5 mono text-xs">{s.keys}</code> — {s.action}</li>)}</ul>
     </NeuCard>
   );

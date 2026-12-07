@@ -12,7 +12,7 @@ function WeatherScoringWidgetInner() {
   const r = useMemo(() => scoreObserving({ cloudPct: Number(cloud) || 0, windKmh: Number(wind) || 0, humidityPct: Number(hum) || 0, tempC: Number(temp) || 0, seeing: Number(seeing) || 3 }), [cloud, wind, hum, temp, seeing]);
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">POCASI PRO POZOROVANI</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">POČASÍ PRO POZOROVÁNÍ</p>
       <h2 className="mt-1 text-lg font-extrabold">Skóre noci: {r.score} / 100 — {r.grade}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-5">
         <NeuInput label="Oblačnost %" value={cloud} onChange={(v) => setCloud(v)} />

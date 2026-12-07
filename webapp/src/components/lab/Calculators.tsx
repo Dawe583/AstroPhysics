@@ -135,7 +135,7 @@ export function RocheCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [r, rhop, rhos]);
   return (
-    <CalcCard title="Rocheova mez" formula={"d = R_p\\left(\\frac{2\\rho_p}{\\rho_s}\\right)^{1/3}\\;\\text{(tuha)},\\quad d_{\\mathrm{tekuta}} = d\\,\\frac{2{,}44}{1{,}26}"}
+    <CalcCard title="Rocheova mez" formula={"d = R_p\\left(\\frac{2\\rho_p}{\\rho_s}\\right)^{1/3}\\;\\text{(tuhá)},\\quad d_{\\mathrm{tekuta}} = d\\,\\frac{2{,}44}{1{,}26}"}
       explanation="Vzdálenost, uvnitř níž slapové síly roztrhají měsíc/družici. Poloměr primáru v R☉, hustoty v kg/m³. Předvolba Slunce–Země."
       resultText={res} noteText={`R=${r} R☉, ρp=${rhop}, ρs=${rhos} kg/m³`}>
       <NumField label="Poloměr primáru" unit="R☉" value={r} onChange={setR} min={0} />

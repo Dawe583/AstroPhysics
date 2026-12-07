@@ -12,7 +12,7 @@ function LightcurveLabInner() {
   const loadFile = (f: File) => { void f.text().then(setCsv); };
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">FITS-LITE · SVETELNE KRIVKY</p>
+      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">FITS-LITE · SVĚTELNÉ KŘIVKY</p>
       <h2 className="mt-1 text-xl font-extrabold">CSV → graf + statistika</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <label className="nm-inset cursor-pointer rounded-xl px-4 py-2 text-sm font-bold">Nahrát CSV<input type="file" accept=".csv,.txt" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) loadFile(f); }} /></label>

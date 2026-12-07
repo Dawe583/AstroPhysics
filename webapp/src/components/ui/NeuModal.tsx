@@ -19,7 +19,7 @@ const FOCUSABLE =
 
 function getFocusable(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => el.getAttribute("aria-hidden") !== "true" && el.offsetParent !== null,
+    (el) => el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("hidden") && (el.offsetParent !== null || getComputedStyle(el).position === "fixed"),
   );
 }
 

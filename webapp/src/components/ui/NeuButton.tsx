@@ -28,7 +28,7 @@ export interface NeuButtonProps {
 const ICON_SIZE = { sm: 17, md: 17, lg: 20 } as const;
 
 const sizeMap: Record<NonNullable<NeuButtonProps["size"]>, string> = {
-  sm: "px-4 py-2.5 text-[13px] gap-2 min-h-[2.75rem]",
+  sm: "px-4 py-2.5 text-sm gap-2 min-h-[2.75rem]",
   md: "px-5 py-3 text-sm gap-2.5 min-h-[3rem]",
   lg: "px-7 py-4 text-base gap-3 min-h-[3.5rem]",
 };

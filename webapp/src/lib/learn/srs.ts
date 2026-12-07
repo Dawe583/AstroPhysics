@@ -46,6 +46,18 @@ export function emptySrsStore(): SrsStore {
   return { cards: {}, lastDay: null, streakDays: 0, reviewCount: 0 };
 }
 
+function sanitizeCards(input: unknown): Record<string, SrsState> {
+  const out: Record<string, SrsState> = {};
+  if (!input || typeof input !== "object") return out;
+  for (const [id, raw] of Object.entries(input as Record<string, unknown>)) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const num = (v: unknown, d: number, min: number): number => (typeof v === "number" && Number.isFinite(v) && v >= min ? v : d);
+    out[id] = { ease: num(r.ease, 2.5, 1.3), intervalDays: num(r.intervalDays, 0, 0), dueAt: num(r.dueAt, 0, 0), reps: num(r.reps, 0, 0) };
+  }
+  return out;
+}
+
 export function loadSrsStore(): SrsStore {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -53,7 +65,7 @@ export function loadSrsStore(): SrsStore {
     const parsed = JSON.parse(raw) as Partial<SrsStore>;
     if (!parsed || typeof parsed !== "object" || !parsed.cards) return emptySrsStore();
     return {
-      cards: parsed.cards as Record<string, SrsState>,
+      cards: sanitizeCards(parsed.cards),
       lastDay: typeof parsed.lastDay === "string" ? parsed.lastDay : null,
       streakDays: typeof parsed.streakDays === "number" && Number.isFinite(parsed.streakDays) && parsed.streakDays > 0 ? parsed.streakDays : 0,
       reviewCount: typeof parsed.reviewCount === "number" && Number.isFinite(parsed.reviewCount) && parsed.reviewCount >= 0 ? parsed.reviewCount : 0,
@@ -77,14 +89,17 @@ function defaultState(): SrsState {
 }
 
 export function cardState(store: SrsStore, id: string): SrsState {
-  return store.cards[id] ?? defaultState();
+  const s = store.cards[id];
+  if (!s) return defaultState();
+  const num = (v: number, d: number, min: number): number => (Number.isFinite(v) && v >= min ? v : d);
+  return { ease: num(s.ease, 2.5, 1.3), intervalDays: num(s.intervalDays, 0, 0), dueAt: num(s.dueAt, 0, 0), reps: num(s.reps, 0, 0) };
 }
 
 /** Je karta splatna? Nove (nezname) karty jsou splatne vzdy. */
 export function isDue(store: SrsStore, id: string, now = Date.now()): boolean {
   const s = store.cards[id];
   if (!s) return true;
-  return s.dueAt <= now;
+  return Number.isFinite(s.dueAt) && s.dueAt <= now;
 }
 
 export function countDue(store: SrsStore, ids: string[], now = Date.now()): number {
