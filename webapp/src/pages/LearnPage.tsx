@@ -59,6 +59,7 @@ function QuizTab() {
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [gradeAnnounce, setGradeAnnounce] = useState("");
   const storeRef = useRef<SrsStore>(store);
   useEffect(() => { storeRef.current = store; }, [store]);
 
@@ -80,6 +81,7 @@ function QuizTab() {
     if (!current) return;
     const next = gradeCard(store, current.id, g);
     setStore(next);
+    setGradeAnnounce(`Hodnocení ${GRADES.find((x) => x.id === g)?.label ?? g}. ${next.reviewCount} ohodnocení, série ${next.streakDays}.`);
     setSaveFailed(!saveSrsStore(next));
     setRevealed(false);
     setQueue((q) => {
@@ -146,6 +148,7 @@ function QuizTab() {
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang}><MathText text={current.front} lang={current.lang} /></h3>
           <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
+          <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
           {!revealed ? (
             <>
               <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
