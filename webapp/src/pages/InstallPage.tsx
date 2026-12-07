@@ -15,7 +15,6 @@ import { useInstallPrompt } from "@/lib/installPrompt";
 import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
-const WEB_APP_URL = "https://astro-physics.vercel.app/install";
 const VERSION = `AstroLab ${ASTROLAB_RELEASE_VERSION}`;
 
 function useInstallEnvironment() {
@@ -47,7 +46,7 @@ function StatusPill({ children, ok = false }: { children: string; ok?: boolean }
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex min-w-0 gap-3">
-      <span className="nm-inset flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
+      <span className="nm-inset flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]" aria-hidden="true">{n}</span>
       <span className="min-w-0 pt-1 text-sm leading-6 text-[var(--nm-muted)]">{children}</span>
     </li>
   );
@@ -85,7 +84,7 @@ function InstallPage() {
               <StatusPill>{VERSION}</StatusPill>
             </div>
             <div className="space-y-2">
-              <span className="nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent-strong)]">
+              <span className="nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent-strong)]">
                 <span className="inline-block size-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
                 DISTRIBUCE
               </span>
@@ -171,7 +170,7 @@ function InstallPage() {
           {ASTROLAB_DMG_PUBLISHED ? (
             <a
               href={ASTROLAB_DMG_URL}
-              className="nm-btn nm-btn-primary inline-flex min-h-[2.75rem] max-w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+              className="nm-btn nm-btn-primary inline-flex min-h-[2.75rem] max-w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
             >
               <DownloadSimple size={17} weight="bold" aria-hidden="true" />
               Stáhnout AstroLab-macOS.dmg
@@ -203,18 +202,11 @@ function InstallPage() {
               ["Prompt podporován", promptCapability],
             ].map(([label, value]) => (
               <div key={String(label)} className="nm-inset min-w-0 rounded-2xl p-3">
-                <dt className="truncate text-xs text-[var(--nm-muted)]">{label}</dt>
+                <dt className="break-words text-xs text-[var(--nm-muted)]">{label}</dt>
                 <dd className="mt-1 font-bold text-[var(--nm-text)]">{value ? "ano" : "ne"}</dd>
               </div>
             ))}
           </dl>
-          <a
-            href={WEB_APP_URL}
-            className="nm-btn inline-flex min-h-[2.75rem] max-w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
-          >
-            <Browser size={17} weight="bold" aria-hidden="true" />
-            Otevřít veřejnou instalační trasu
-          </a>
         </Panel>
       </div>
     </div>
