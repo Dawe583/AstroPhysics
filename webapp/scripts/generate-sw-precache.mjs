@@ -21,7 +21,15 @@ let sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 const needle = "self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html']";
 if (!sw.includes(needle)) { console.error('SW template needle not found'); process.exit(1); }
 sw = sw.replace(needle, JSON.stringify(shell));
-const build = createHash('sha256').update(JSON.stringify(shell)).digest('hex').slice(0, 10);
+const build = (() => {
+  const hash = createHash('sha256');
+  for (const f of shell) {
+    hash.update(f + '\0');
+    if (f !== '/') hash.update(readFileSync(join(dist, f.slice(1))));
+  }
+  hash.update(sw);
+  return hash.digest('hex').slice(0, 10);
+})();
 const cacheNeedle = "'astrolab-__BUILD__'";
 if (!sw.includes(cacheNeedle)) { console.error('SW cache needle not found'); process.exit(1); }
 sw = sw.replace(cacheNeedle, JSON.stringify(`astrolab-${build}`));
