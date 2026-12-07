@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
@@ -75,7 +75,7 @@ function QuizTab() {
   const due = countDue(store, ids);
   const mastered = masteredCount(store, ids);
 
-  const grade = (g: SrsGrade): void => {
+  const grade = useCallback((g: SrsGrade): void => {
     if (!current) return;
     const next = gradeCard(store, current.id, g);
     setStore(next);
@@ -86,7 +86,19 @@ function QuizTab() {
       if (g === "again") return [...rest, current.id];
       return rest.length > 0 ? rest : buildQueue(next, topic, Date.now());
     });
-  };
+  }, [store, current, topic]);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const onKey = (e: KeyboardEvent): void => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const i = ["1", "2", "3", "4"].indexOf(e.key);
+      if (i >= 0) { e.preventDefault(); grade(GRADES[i].id); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [revealed, grade]);
 
   const doReset = (): void => {
     const { store: fresh, ok } = resetSrs();
@@ -102,7 +114,7 @@ function QuizTab() {
       <div className="obs-kpi-grid">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
-          { l: "Série", v: `${currentStreak(store)}`, s: "dní v řadě" },
+          { l: "Série", v: `${currentStreak(store)}`, s: currentStreak(store) === 1 ? "den v řadě" : "dní v řadě" },
           { l: "Zvládnuto", v: `${mastered}`, s: `z ${ids.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
         ].map((s) => (
           <div key={s.l} className="obs-kpi">
@@ -131,7 +143,7 @@ function QuizTab() {
             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
             <span className="tnum">{total} v sezení</span>
           </div>
-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]"><MathText text={current.front} /></h3>
+          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang}><MathText text={current.front} lang={current.lang} /></h3>
           {!revealed ? (
             <>
               <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
@@ -141,8 +153,8 @@ function QuizTab() {
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" role="region" aria-live="polite">
-                <MathText text={current.back} />
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" role="region" aria-live="polite" lang={current.lang}>
+                <MathText text={current.back} lang={current.lang} />
               </p>
               {current.equation && (
                 <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
@@ -150,7 +162,7 @@ function QuizTab() {
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {GRADES.map((g) => (
                   <div key={g.id}>
-                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={g.label}>
+                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={g.label} aria-describedby={`grade-${g.id}`}>
                       {g.label}
                     </NeuButton>
                     <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{g.hint}</div>

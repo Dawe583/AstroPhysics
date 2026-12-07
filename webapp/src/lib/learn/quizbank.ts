@@ -13,6 +13,7 @@ export interface QuizCard {
   equation?: string;
   topic: string;
   kind: QuizCardKind;
+  lang?: string;
 }
 
 export const GLOSSARY_TOPIC = "Glosář";
@@ -97,7 +98,7 @@ function buildDeck(): QuizCard[] {
   };
   for (const t of GLOSSARY_TERMS) {
     if (!t.termEN.trim() || !t.definitionEN.trim()) continue;
-    push({ id: `def.${t.id}`, front: t.termEN, back: t.definitionEN, topic: GLOSSARY_TOPIC, kind: "definition" });
+    push({ id: `def.${t.id}`, front: t.termEN, back: t.definitionEN, topic: GLOSSARY_TOPIC, kind: "definition", lang: "en" });
   }
   for (const f of FORMULA_SEEDS) {
     push({
