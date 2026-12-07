@@ -145,6 +145,7 @@ function QuizTab() {
             <span className="tnum">{total} v sezení</span>
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang}><MathText text={current.front} lang={current.lang} /></h3>
+          <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
           {!revealed ? (
             <>
               <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
@@ -154,7 +155,7 @@ function QuizTab() {
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" aria-live="polite" lang={current.lang}>
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" lang={current.lang}>
                 <MathText text={current.back} lang={current.lang} />
               </p>
               {current.equation && (
