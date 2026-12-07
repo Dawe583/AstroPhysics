@@ -4,7 +4,7 @@ const MSUN = 1.98847e30;
 const MEARTH = 5.97217e24;
 const RSUN = 6.957e8;
 const AU = 1.495978707e11;
-const SIDEREAL_DAY = 86164.0905;
+const DAY = 86400;
 
 /** Hloubka tranzitu δ = (Rp/R*)²·1e6 [ppm]. */
 export function transitDepthPpm(rpOverRstar: number): number {
@@ -19,7 +19,7 @@ export function radialVelocityAmplitude(planetMassEarth: number, starMassSolar: 
   }
   const mp = planetMassEarth * MEARTH;
   const ms = starMassSolar * MSUN;
-  const p = periodDays * SIDEREAL_DAY;
+  const p = periodDays * DAY;
   return (Math.pow((2 * Math.PI) / p, 1 / 3) * Math.pow(G, 1 / 3) * mp) / Math.pow(ms, 2 / 3);
 }
 
@@ -50,7 +50,7 @@ export function kopparapuHZOuter(luminositySolar: number, teffStar = 5780): numb
 export function semiMajorFromPeriod(periodDays: number, starMassSolar: number): number {
   if (!Number.isFinite(periodDays) || periodDays <= 0) throw new Error("Perioda musí být kladná.");
   if (!Number.isFinite(starMassSolar) || starMassSolar <= 0) throw new Error("Hmotnost hvězdy musí být kladná.");
-  const p = periodDays * SIDEREAL_DAY;
+  const p = periodDays * DAY;
   return Math.cbrt(((G * starMassSolar * MSUN * p * p) / (4 * Math.PI * Math.PI)));
 }
 

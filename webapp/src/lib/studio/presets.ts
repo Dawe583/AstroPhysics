@@ -64,7 +64,7 @@ export const iscoRadius = (rs: number) => 3 * rs;
 export const photonSphereRadius = (rs: number) => 1.5 * rs;
 export const eddingtonLuminosityW = (m: number) => ((4 * Math.PI * G * m * M_PROTON * C) / SIGMA_T);
 export function iscoRadiusOverM(aStar: number): number {
-  const z1 = 1 + Math.pow(1 - aStar * aStar, 1 / 3) * (Math.pow(1 + aStar, 2 / 3) + Math.pow(1 - aStar, 2 / 3));
+  const z1 = 1 + Math.pow(1 - aStar * aStar, 1 / 3) * (Math.pow(1 + aStar, 1 / 3) + Math.pow(1 - aStar, 1 / 3));
   const z2 = Math.sqrt(3 * aStar * aStar + z1 * z1);
   return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
 }
