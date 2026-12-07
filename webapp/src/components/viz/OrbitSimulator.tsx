@@ -73,6 +73,7 @@ function OrbitSimulatorInner() {
         }
       }
       draw();
+      if (prefersReduced && !playing) return;
       raf = requestAnimationFrame(loop);
     };
     const draw = () => {
@@ -127,7 +128,7 @@ function OrbitSimulatorInner() {
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [playing, speed, method]);
+  }, [playing, speed, method, prefersReduced]);
 
   return (
     <div className="nm-card p-5">

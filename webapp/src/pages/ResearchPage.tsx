@@ -178,6 +178,7 @@ export default function ResearchPage() {
         <div className="flex flex-col gap-3">
           <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} />
           <textarea
+            aria-label="Obsah poznámky"
             className="nm-input p-4 w-full resize-none"
             rows={3}
             placeholder="Obsah poznámky..."
@@ -268,6 +269,7 @@ export default function ResearchPage() {
                           placeholder="Název poznámky"
                         />
                         <textarea
+                          aria-label="Obsah upravované poznámky"
                           className="nm-input p-4 w-full resize-none"
                           rows={3}
                           value={editingContent}

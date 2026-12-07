@@ -60,7 +60,7 @@ export default function Topbar({ title }: TopbarProps) {
           <span className="ap-truncate display text-lg font-bold leading-none">AstroPhysics</span>
           <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] md:block">study lab</span>
         </div>
-        <div className="display hidden shrink-0 text-sm font-semibold text-[var(--nm-muted)] lg:block" role="status" aria-live="polite">{title}</div>
+        <div className="display hidden shrink-0 text-sm font-semibold text-[var(--nm-muted)] lg:block">{title}</div>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
           <NeuTooltip content="Hledat (Ctrl+K)">
             <button type="button" onClick={openPalette} title="Hledat" aria-label="Hledat" className="nm-btn min-h-[44px] min-w-[44px] p-2.5">

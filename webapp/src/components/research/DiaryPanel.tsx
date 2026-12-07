@@ -59,7 +59,7 @@ function DiaryPanelInner() {
             <input type="range" min={1} max={5} value={focus} onChange={(e) => setFocus(Number(e.target.value))} />
           </label>
         </div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3}
+        <textarea aria-label="Zápis do deníku" value={text} onChange={(e) => setText(e.target.value)} rows={3}
           placeholder="Co jsem dnes zjistil/a, co dál…" className="nm-input p-4 w-full resize-none mt-3" />
         <div className="grid gap-3 md:grid-cols-2 mt-3">
           <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">

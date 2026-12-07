@@ -49,7 +49,7 @@ function ObsLogPanelInner() {
           <NeuInput placeholder="Dalekohled (např. Newton 150/750)" value={telescope} onChange={setTelescope} />
           <NeuInput placeholder="Podmínky (seeing, oblačnost, Měsíc…)" value={conditions} onChange={setConditions} />
         </div>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2}
+        <textarea aria-label="Výsledek nebo poznámka k pozorování" value={note} onChange={(e) => setNote(e.target.value)} rows={2}
           placeholder="Výsledek / poznámka…" className="nm-input p-4 w-full resize-none mt-3" />
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {results.map((r) => (

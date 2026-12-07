@@ -33,7 +33,7 @@ function LightcurveLabInner() {
           {stats ? (<ul className="space-y-1"><li><b>Bodů:</b> {stats.n}</li><li><b>Průměr:</b> {stats.mean.toFixed(3)} mag</li><li><b>Medián:</b> {stats.median.toFixed(3)} mag</li><li><b>σ:</b> {stats.std.toFixed(3)} mag</li><li><b>Min–max:</b> {stats.min.toFixed(2)} – {stats.max.toFixed(2)}</li><li><b>Amplituda:</b> {stats.amplitude.toFixed(3)} mag</li></ul>) : <p>Žádná platná data. Formát: <code>time,mag</code> na řádek.</p>}
         </div>
       </div>
-      <textarea className="nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs" value={csv} onChange={(e) => setCsv(e.currentTarget.value)} />
+      <textarea aria-label="CSV data světelné křivky" className="nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs" value={csv} onChange={(e) => setCsv(e.currentTarget.value)} />
     </NeuCard>
   );
 

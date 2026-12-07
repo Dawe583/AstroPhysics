@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { transitionSmooth } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
@@ -26,6 +26,7 @@ function NeuProgressInner({
   className,
 }: NeuProgressProps) {
   const clamped = Math.min(100, Math.max(0, value));
+  const reduceMotion = useReducedMotion();
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <div
@@ -42,9 +43,9 @@ function NeuProgressInner({
         <motion.div
           className="h-full rounded-full"
           style={{ background: toneGradient[tone] }}
-          initial={{ width: 0 }}
+          initial={reduceMotion ? false : { width: 0 }}
           animate={{ width: `${clamped}%` }}
-          transition={transitionSmooth}
+          transition={reduceMotion ? { duration: 0 } : transitionSmooth}
         />
       </div>
       {showLabel && (

@@ -153,7 +153,7 @@ function InstallPage() {
       )}
 
       {promptResult && (
-        <p data-testid="install-prompt-status" role="status" aria-live="polite" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
+        <p data-testid="install-prompt-status" role="status" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
           {promptResult}
         </p>
       )}
