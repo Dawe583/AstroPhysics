@@ -1,3 +1,5 @@
+import { eddingtonLuminosityW } from "./compact";
+
 function assertFinite(v: number, label: string): void {
   if (!Number.isFinite(v)) throw new Error(`${label} musí být konečné číslo.`);
 }
@@ -28,9 +30,9 @@ export function absoluteMag(appMag: number, distancePc: number): number {
   return appMag - 5 * Math.log10(distancePc) + 5;
 }
 
-/** Eddingtonova limita: L_edd [W] = 1.26e31 × (M/M☉); vrací i násobek L☉. */
+/** Eddingtonova limita: L_edd [W] = 4πGM·m_p·c/σ_T; vrací i násobek L☉. */
 export function eddingtonLuminosity(massKg: number): { watts: number; solar: number } {
   if (!Number.isFinite(massKg) || massKg <= 0) throw new Error("Hmotnost musí být kladná.");
-  const watts = 1.256e31 * (massKg / 1.98847e30);
+  const watts = eddingtonLuminosityW(massKg);
   return { watts, solar: watts / 3.828e26 };
 }

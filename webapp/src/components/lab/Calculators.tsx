@@ -115,7 +115,7 @@ export function EddingtonCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [m]);
   return (
-    <CalcCard title="Eddingtonova limita" formula={"L_{\\mathrm{Edd}} \\approx 1{,}26\\times10^{31}\\left(\\frac{M}{M_\\odot}\\right)\\,\\mathrm{W}"}
+    <CalcCard title="Eddingtonova limita" formula={"L_{\\mathrm{Edd}} \\approx 1{,}257\\times10^{31}\\left(\\frac{M}{M_\\odot}\\right)\\,\\mathrm{W}"}
       explanation="Rovnováha zářivého tlaku (thomsonův rozptyl na elektronech) a gravitace pro čistý vodík. Nad limitou hvězda odfukuje obálku — důležité pro hmotné hvězdy a akreci na kompaktní objekty."
       resultText={res} noteText={`M=${m} M☉`}>
       <NumField label="Hmotnost M" unit="M☉" value={m} onChange={setM} min={0} />
@@ -176,7 +176,7 @@ export function KeplerEquationCalc() {
       const s = orbitStateFromMeanAnomaly(a, e, M, mu);
       const en = orbitalEnergy(a, e, mu);
       const epsFromState = (s.vx * s.vx + s.vy * s.vy) / 2 - mu / s.radius;
-      const rh = hillSphere(a, 5.972e24, parseNum(mMsun) * MSUN);
+      const rh = hillSphere(a, 5.97217e24, parseNum(mMsun) * MSUN);
       const rl = rocheLobeRatio(1);
       return { ok: true as const, text: `E = ${fmt((s.eccentricAnomaly * 180) / Math.PI)}° · r = ${fmt(s.radius / AU)} AU · ν = ${fmt((s.trueAnomaly * 180) / Math.PI)}° · ε = ${fmt(en.specificEnergy)} J/kg · r_p = ${fmt(en.periapsis / AU)} AU · r_a = ${fmt(en.apoapsis / AU)} AU · r_H = ${fmt(rh / AU)} AU · r_L/a (q=1) = ${fmt(rl)} · kontrola ε(stav) − ε(a) = ${fmt(epsFromState - en.specificEnergy)} J/kg` };
     } catch (err) { return { ok: false as const, text: err instanceof Error ? err.message : "Chyba" }; }

@@ -18,7 +18,7 @@ export const LENGTH_TO_M: Record<LengthUnit, number> = {
 
 export const MASS_TO_KG: Record<MassUnit, number> = {
   kg: 1, g: 1e-3, t: 1e3,
-  Msun: 1.98847e30, Mearth: 5.9722e24, Mjup: 1.89813e27, mp: 1.67262192595e-27, u: 1.66053906892e-27,
+  Msun: 1.98847e30, Mearth: 5.97217e24, Mjup: 1.89813e27, mp: 1.67262192595e-27, u: 1.66053906892e-27,
 };
 
 export const TIME_TO_S: Record<TimeUnit, number> = {
