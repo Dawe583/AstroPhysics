@@ -4,7 +4,6 @@ import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { HighContrastToggle } from "@/components/ui/HighContrastToggle";
-import { PWAInstallBanner } from "@/components/ui/PWAInstallBanner";
 import { AccountSection } from "@/components/AccountSection";
 import {
   DownloadSimple,
@@ -30,7 +29,6 @@ import {
   getExistingSubscription,
 } from "@/lib/push";
 
-const TECH_STACK = ["React", "TypeScript", "Vite", "Tailwind", "Framer Motion", "Lucide"];
 
 const ActionRow = ({
   icon: IconCmp,
@@ -132,7 +130,6 @@ function NotificationsSection() {
           label={t("Notifikace")}
         />
       </NeuCard>
-      <PWAInstallBanner />
     </div>
   );
 }
@@ -142,10 +139,9 @@ export function SettingsBody() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [showDepth, setShowDepth] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
-  useEffect(() => { setShowDepth(getDepthOverlay()); }, []);
   const handleConnect = () => {
     fetchSession()
       .then((u) => { if (u) setUser(u); })
@@ -168,9 +164,9 @@ export function SettingsBody() {
     reader.onload = () => {
       const result = importState(String(reader.result));
       if (result.ok) {
-        alert("Import proběhl v pořádku.");
+        setImportStatus("Import proběhl v pořádku.");
       } else {
-        alert(result.error ?? "Import se nezdařil.");
+        setImportStatus(result.error ?? "Import se nezdařil.");
       }
     };
     reader.readAsText(file);
@@ -184,41 +180,25 @@ export function SettingsBody() {
   return (
     <div className="space-y-8">
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Vzhled
         </div>
         <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Tmavý režim (beta)")}</div>
+            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Void")}</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              {t("Design je optimalizovaný pro světlý vzhled — tmavý režim je experimentální.")}
+              {t("Void je výchozí vzhled.")}
             </div>
           </div>
-          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={t("Tmavý režim (beta)")} />
+          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={t("Void")} />
         </NeuCard>
         <LanguageSelector />
         <HighContrastToggle />
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          Debug design-systému
-        </div>
-        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Hloubka vrstev (data-depth overlay)")}</div>
-            <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              {t("Zvýrazní vrstvy L0–L4 barevným obrysem + štítkem. Slouží ke kontrole 3D hloubky.")}
-            </div>
-          </div>
-          <NeuToggle checked={showDepth} onChange={(v) => { setShowDepth(v); setDepthOverlay(v); }} label="Depth overlay" />
-        </NeuCard>
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Bell className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           {t("Notifikace")}
         </div>
@@ -226,7 +206,7 @@ export function SettingsBody() {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Planet className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Účet
         </div>
@@ -239,7 +219,7 @@ export function SettingsBody() {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Database className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           Data
         </div>
@@ -256,6 +236,7 @@ export function SettingsBody() {
             description="Nahraje data z předchozího exportu"
             onClick={() => fileRef.current?.click()}
           />
+          {importStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{importStatus}</p>}
           <input
             ref={fileRef}
             type="file"
@@ -278,24 +259,16 @@ export function SettingsBody() {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="fill" />
           {t("O aplikaci")}
         </div>
         <NeuCard className="space-y-4 px-5 py-5">
           <div className="flex items-center justify-between gap-4">
             <div className="text-sm text-[var(--nm-text)]">
-              Offline-first astrofyzikální dashboard. Všechna data se ukládají pouze lokálně
-              (localStorage), bez externích API a serverů.
+              Offline-first astrofyzikální dashboard. Data jsou uložena lokálně
+              (localStorage); volitelná synchronizace účtu používá server.
             </div>
-            <span className="nm-pill shrink-0 px-3 py-1 text-xs font-semibold">v2.1.0</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {TECH_STACK.map((tech) => (
-              <span key={tech} className="nm-pill px-3 py-1 text-xs">
-                {tech}
-              </span>
-            ))}
           </div>
         </NeuCard>
       </section>

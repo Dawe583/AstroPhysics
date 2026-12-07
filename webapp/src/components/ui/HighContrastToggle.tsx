@@ -38,7 +38,7 @@ export function HighContrastToggle() {
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{t("Zvýšit kontrast pro lepší čitelnost")}</div>
           </div>
         </div>
-        <NeuToggle checked={false} onChange={() => {}} disabled />
+        <NeuToggle checked={false} onChange={() => {}} disabled label={t("Vysoký kontrast")} />
       </NeuCard>
     );
   }
