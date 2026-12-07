@@ -33,7 +33,7 @@ export default function BlackbodyChart() {
           className="w-full accent-[var(--nm-accent)]"
           aria-valuetext={`${temp} kelvinů`}
         />
-        <span className="flex justify-between text-[10px] text-[var(--nm-muted)]"><span>500 K</span><span>40 000 K</span></span>
+        <span className="flex justify-between text-xs text-[var(--nm-muted)]"><span>500 K</span><span>40 000 K</span></span>
       </label>
       <div
         className="h-72 w-full"

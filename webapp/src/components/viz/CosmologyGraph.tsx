@@ -10,7 +10,7 @@ function CosmologyGraphInner() {
     const series = COSMO_PRESETS.map((p) => ({ ...p, data: scaleFactor(p.om, p.ol, 120) }));
     return scaleFactor(om, ol, 120).map((pt, i) => {
       const row: Record<string, number> = { t: pt.t, "vlastní": pt.a };
-      for (const s of series) row[s.name] = s.data[i]?.a ?? 0;
+      for (const s of series) if (s.data[i]?.a !== undefined) row[s.name] = s.data[i]?.a;
       return row;
     });
   }, [om, ol]);

@@ -78,8 +78,8 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
             <div key={r.name} className="border-b border-black/5 pb-2">
               <div className="flex justify-between items-start gap-2">
                 <span className="text-sm font-semibold">{r.name}</span>
-                <span className={cn("font-mono text-[10px] font-bold px-2 py-0.5 rounded-full nm-inset",
-                  r.ok ? "text-[var(--nm-green)]" : "text-red-700")}>{r.ok ? "PASS" : "FAIL"}</span>
+                <span className={cn("font-mono text-xs font-bold px-2 py-0.5 rounded-full nm-inset",
+                  r.ok ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>{r.ok ? "PASS" : "FAIL"}</span>
               </div>
               <div className="font-mono text-[11px] text-[var(--nm-muted)]">očekáváno: {r.expect}</div>
               <div className="font-mono text-xs">{r.actual}</div>
@@ -88,7 +88,7 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
           ))}
         </div>
         <div className="flex items-center gap-3 mt-4 flex-wrap">
-          <span className={cn("nm-inset rounded-full px-3 py-1 text-xs font-bold", allOK ? "text-[var(--nm-green)]" : "text-red-700")}>
+          <span className={cn("nm-inset rounded-full px-3 py-1 text-xs font-bold", allOK ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>
             {allOK ? `Vše drží pro ${preset.title} při těchto parametrech` : "Aspoň jedna identita selhává — čti která, výše"}
           </span>
           <button onClick={copy} className="nm-btn px-3 py-1.5 text-xs font-mono">{copied ? "Zkopírováno ✓" : "Copy JSON"}</button>

@@ -72,11 +72,11 @@ export function NeutronStarCalc() {
       const isBH = comp >= 1;
       const overTOV = mSol > 2.3;
       const verdict = isBH ? "černá díra" : overTOV ? "nad TOV limitem — kolaps" : "neutronová hvězda";
-      return `kompaktnost r_s/R = ${fmt(comp)} · ⟨ρ⟩ = ${fmt(rho)} kg/m³ · pF/(mn·c) = ${fmt(pf)} · verdikt: ${verdict} · kotva kompaktnost < 1 pro NS: ${pass(!isBH || true)}`;
+      return `kompaktnost r_s/R = ${fmt(comp)} · ⟨ρ⟩ = ${fmt(rho)} kg/m³ · pF/(m_n·c) = ${fmt(pf)} · verdikt: ${verdict} · kotva kompaktnost < 1 pro NS: ${pass(!isBH)}`;
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, rKm]);
   return (
-    <CalcCard title="Neutronová hvězda — test stlačení" formula={"\\mathrm{kompaktnost}=\\frac{r_s}{R},\\quad \\langle\\rho\\rangle = \\frac{3M}{4\\pi R^3},\\quad p_F = \\hbar\\left(\\frac{3\\pi^2\\rho}{m_p}\\right)^{1/3}"}
+    <CalcCard title="Neutronová hvězda — test stlačení" formula={"\\mathrm{kompaktnost}=\\frac{r_s}{R},\\quad \\langle\\rho\\rangle = \\frac{3M}{4\\pi R^3},\\quad p_F = \\hbar\\left(\\frac{3\\pi^2\\rho}{m_n}\\right)^{1/3}"}
       explanation="Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop 2,3 M☉ rozhodnou verdikt."
       resultText={res} noteText={`logM=${logM}, R=${rKm} km`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} step="0.01" />
@@ -102,7 +102,7 @@ export function AgnCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, lam]);
   return (
-    <CalcCard title="AGN — Eddingtonův rozpočet" formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_pc}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = 450\\,\\mathrm{Myr}\\,\\frac{\\eta}{\\lambda},\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
+    <CalcCard title="AGN — Eddingtonův rozpočet" formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_p c}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = 450\\,\\mathrm{Myr}\\,\\frac{\\eta}{\\lambda},\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
       explanation="Akrece na supermasivní díru má strop v Eddingtonově limitě; spin určuje účinnost přeměny hmoty na světlo."
       resultText={res} noteText={`logM=${logM}, λ=${lam}`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} step="0.1" />
@@ -127,7 +127,7 @@ export function CosmoLcdmCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [z]);
   return (
-    <CalcCard title="Kosmologie — ploché ΛCDM" formula={"t_0 = \\int_0^1\\frac{da}{aH(a)},\\quad a = \\frac{1}{1+z},\\quad \\alpha = \\frac{4GM}{c^2b}"}
+    <CalcCard title="Kosmologie — ploché ΛCDM" formula={"t_0 = \\int_0^1\\frac{da}{aH(a)},\\quad a = \\frac{1}{1+z},\\quad \\alpha = \\frac{4GM}{c^2 b}"}
       explanation="Planck parametry H₀=67,36 a Ωm=0,3153; kvadratura spočte věk vesmíru při daném rudém posuvu."
       resultText={res} noteText={`z=${z}`}>
       <NumField label="Rudý posuv z" value={z} onChange={setZ} min={0} step="0.01" />
