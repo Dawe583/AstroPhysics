@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
@@ -11,16 +11,18 @@ import { GLOSSARY_TERMS } from "@/lib/learn/glossary";
 import { QUIZ_CARDS, quizTopics, type QuizCard, type QuizCardKind } from "@/lib/learn/quizbank";
 import {
   loadSrsStore, saveSrsStore, gradeCard, countDue, masteredCount, resetSrs,
-  MASTERED_INTERVAL_DAYS, type SrsGrade, type SrsStore,
+  MASTERED_INTERVAL_DAYS, currentStreak, isDue, type SrsGrade, type SrsStore,
 } from "@/lib/learn/srs";
 import {
   generationColumns, gaugeBosons, higgsParticle, hypotheticalParticles,
-  massDisplay, chargeDisplay, spinDisplay, displaySymbol, particleWidth,
+  particleWidth,
+  massTex, chargeTex, spinTex, symbolTex, particleWidthTex,
   type Particle,
 } from "@/lib/learn/particles";
 import { timelineByDecade, timelineTracks, TRACK_LABELS } from "@/lib/learn/timeline";
 
 import { MathFormula } from "@/components/ui/MathFormula";
+import { MathText } from "@/components/ui/MathText";
 const KIND_LABEL: Record<QuizCardKind, string> = {
   definition: "Definice",
   formula: "Vzorec",
@@ -39,40 +41,45 @@ const GRADES: { id: SrsGrade; label: string; hint: string }[] = [
 
 function buildQueue(store: SrsStore, topic: string | null, now: number): string[] {
   const cards = topic ? QUIZ_CARDS.filter((c) => c.topic === topic) : QUIZ_CARDS;
-  const due = cards.filter((c) => {
-    const s = store.cards[c.id];
-    return !s || s.dueAt <= now;
-  });
   const order = new Map(QUIZ_CARDS.map((c, i) => [c.id, i]));
-  due.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  const due = cards.filter((c) => isDue(store, c.id, now));
+  due.sort((a, b) => {
+    const da = store.cards[a.id]?.dueAt ?? 0;
+    const db = store.cards[b.id]?.dueAt ?? 0;
+    if (da !== db) return da - db;
+    return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
+  });
   return due.map((c) => c.id);
 }
 
 function QuizTab() {
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
   const [topic, setTopic] = useState<string | null>(null);
-  const [queue, setQueue] = useState<string[]>(() => buildQueue(loadSrsStore(), null, Date.now()));
+  const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const storeRef = useRef<SrsStore>(store);
+  useEffect(() => { storeRef.current = store; }, [store]);
 
   useEffect(() => {
-    setQueue(buildQueue(store, topic, Date.now()));
+    setQueue(buildQueue(storeRef.current, topic, Date.now()));
     setRevealed(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topic]);
 
   const total = queue.length;
   const current: QuizCard | undefined = queue.length > 0 ? QUIZ_CARDS.find((c) => c.id === queue[0]) : undefined;
   const topics = useMemo(() => quizTopics(), []);
   const allIds = useMemo(() => QUIZ_CARDS.map((c) => c.id), []);
-  const due = countDue(store, topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds);
-  const mastered = masteredCount(store, allIds);
+  const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
+  const due = countDue(store, ids);
+  const mastered = masteredCount(store, ids);
 
   const grade = (g: SrsGrade): void => {
     if (!current) return;
     const next = gradeCard(store, current.id, g);
     setStore(next);
-    saveSrsStore(next);
+    setSaveFailed(!saveSrsStore(next));
     setRevealed(false);
     setQueue((q) => {
       const rest = q.slice(1);
@@ -82,34 +89,37 @@ function QuizTab() {
   };
 
   const doReset = (): void => {
-    const fresh = resetSrs();
+    const { store: fresh, ok } = resetSrs();
     setStore(fresh);
     setQueue(buildQueue(fresh, topic, Date.now()));
     setRevealed(false);
     setConfirmReset(false);
+    setSaveFailed(!ok);
   };
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="obs-kpi-grid">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
-          { l: "Streak", v: `${store.streakDays}`, s: "dní v řadě" },
-          { l: "Zvládnuto", v: `${mastered}`, s: `z ${QUIZ_CARDS.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
+          { l: "Série", v: `${currentStreak(store)}`, s: "dní v řadě" },
+          { l: "Zvládnuto", v: `${mastered}`, s: `z ${ids.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
         ].map((s) => (
-          <div key={s.l} className="nm-inset rounded-xl px-3 py-2.5 text-center">
-            <div className="tnum text-lg font-bold text-[var(--nm-text)]">{s.v}</div>
-            <div className="mt-0.5 text-[11px] text-[var(--nm-muted)]">{s.l} · {s.s}</div>
+          <div key={s.l} className="obs-kpi">
+            <div className="obs-kpi-label">{s.l}</div>
+            <div className="obs-kpi-value tnum">{s.v}</div>
+            <div className="obs-kpi-note">{s.s}</div>
           </div>
         ))}
       </div>
+      {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">Pokrok se neukládá, ukládání do prohlížeče selhalo.</p>}
 
-      <div className="flex flex-wrap gap-1.5">
-        <NeuButton size="sm" variant={topic === null ? "primary" : "default"} onClick={() => setTopic(null)}>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Téma">
+        <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
           Vše ({countDue(store, allIds)})
         </NeuButton>
         {topics.map((t) => (
-          <NeuButton key={t} size="sm" variant={topic === t ? "primary" : "default"} onClick={() => setTopic(t)}>
+          <NeuButton key={t} size="sm" variant={topic === t ? "primary" : "default"} aria-pressed={topic === t} onClick={() => setTopic(t)}>
             {t} ({countDue(store, QUIZ_CARDS.filter((c) => c.topic === t).map((c) => c.id))})
           </NeuButton>
         ))}
@@ -121,27 +131,30 @@ function QuizTab() {
             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
             <span className="tnum">{total} v sezení</span>
           </div>
-          <p className="mt-3 text-xl font-medium text-[var(--nm-text)]">{current.front}</p>
+          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]"><MathText text={current.front} /></h3>
           {!revealed ? (
             <>
-              <p className="mt-1 text-[13px] text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
+              <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
               <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => setRevealed(true)}>
                 Ukázat odpověď
               </NeuButton>
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-[15px] leading-relaxed text-[var(--nm-text)]">
-                {current.back}
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" role="region" aria-live="polite">
+                <MathText text={current.back} />
               </p>
               {current.equation && (
-                <MathFormula tex={current.equation} display className="mt-2 text-[15px]" label={`Vzorec: ${current.front}`} />
+                <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
               )}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {GRADES.map((g) => (
-                  <NeuButton key={g.id} size="sm" onClick={() => grade(g.id)} title={g.hint}>
-                    {g.label}
-                  </NeuButton>
+                  <div key={g.id}>
+                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={g.label}>
+                      {g.label}
+                    </NeuButton>
+                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{g.hint}</div>
+                  </div>
                 ))}
               </div>
             </>
@@ -151,7 +164,7 @@ function QuizTab() {
         <NeuCard className="p-6 text-center">
           <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
           <p className="mt-2 font-medium text-[var(--nm-text)]">Hotovo — nic není splatného.</p>
-          <p className="mt-1 text-[13px] text-[var(--nm-muted)]">Zkus jiné téma, nebo se vrať zítra. Streak roste s každým dnem hodnocení.</p>
+          <p className="mt-1 text-sm text-[var(--nm-muted)]">Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.</p>
         </NeuCard>
       )}
 
@@ -178,10 +191,11 @@ function GlossaryTab() {
   const [q, setQ] = useState("");
   const [cs, setCs] = useState(false);
   const list = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const fold = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const needle = fold(q.trim());
     if (!needle) return GLOSSARY_TERMS;
     return GLOSSARY_TERMS.filter((t) =>
-      `${t.termEN} ${t.termCS} ${t.definitionEN} ${t.definitionCS}`.toLowerCase().includes(needle),
+      fold(`${t.termEN} ${t.termCS} ${t.definitionEN} ${t.definitionCS}`).includes(needle),
     );
   }, [q]);
   return (
@@ -190,17 +204,17 @@ function GlossaryTab() {
         <div className="min-w-[200px] flex-1">
           <NeuInput value={q} onChange={setQ} placeholder="Hledat pojem…" icon={MagnifyingGlass} ariaLabel="Hledat v glosáři" />
         </div>
-        <div className="flex gap-2">
-          <NeuButton size="sm" variant={!cs ? "primary" : "default"} onClick={() => setCs(false)}>EN</NeuButton>
-          <NeuButton size="sm" variant={cs ? "primary" : "default"} onClick={() => setCs(true)}>CS</NeuButton>
+        <div className="flex gap-2" role="group" aria-label="Jazyk definic">
+          <NeuButton size="sm" variant={!cs ? "primary" : "default"} aria-pressed={!cs} onClick={() => setCs(false)}>EN</NeuButton>
+          <NeuButton size="sm" variant={cs ? "primary" : "default"} aria-pressed={cs} onClick={() => setCs(true)}>CS</NeuButton>
         </div>
       </div>
       <p className="text-xs text-[var(--nm-muted)]">{list.length} z {GLOSSARY_TERMS.length} pojmů</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {list.map((t) => (
           <NeuCard key={t.id} className="p-4">
-            <h4 className="text-sm font-semibold text-[var(--nm-text)]">{cs ? t.termCS : t.termEN}</h4>
-            <p className="mt-1 text-[13px] leading-relaxed text-[var(--nm-muted)]">{cs ? t.definitionCS : t.definitionEN}</p>
+            <h3 className="text-sm font-semibold text-[var(--nm-text)]" lang={cs ? "cs" : "en"}>{cs ? t.termCS : t.termEN}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang={cs ? "cs" : "en"}><MathText text={cs ? t.definitionCS : t.definitionEN} /></p>
           </NeuCard>
         ))}
       </div>
@@ -208,18 +222,18 @@ function GlossaryTab() {
   );
 }
 
-// ---------- Zoo ----------
+// ---------- Částice ----------
 
 function ParticleCell({ p, onOpen }: { p: Particle; onOpen: (p: Particle) => void }) {
   return (
     <button
       onClick={() => onOpen(p)}
-      className="nm-raised-sm rounded-xl px-2 py-3 text-center transition-transform hover:scale-[1.03]"
+      className="nm-raised-sm rounded-xl px-2 py-3 text-center"
       aria-label={`${p.name}, detail`}
     >
-      <div className="text-xl font-bold text-[var(--nm-accent)]">{displaySymbol(p)}</div>
-      <div className="mt-0.5 truncate text-[11px] font-medium text-[var(--nm-text)]">{p.name}</div>
-      <div className="tnum text-[10px] text-[var(--nm-muted)]">{massDisplay(p)}</div>
+      <div className="text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
+      <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]">{p.name}</div>
+      <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" /></div>
     </button>
   );
 }
@@ -231,13 +245,13 @@ function ZooTab() {
   const higgs = higgsParticle();
   const hypo = useMemo(() => hypotheticalParticles(), []);
   const labels: (keyof (typeof cols)[number])[] = ["upQuark", "downQuark", "chargedLepton", "neutrino"];
-  const rowNames = ["Kvark +2/3", "Kvark −1/3", "Nabitý lepton", "Neutrino"];
+  const rowNames = ["\\text{Kvark }+\\tfrac{2}{3}", "\\text{Kvark }-\\tfrac{1}{3}", "\\text{Nabitý lepton}", "\\text{Neutrino}"];
   return (
     <div className="space-y-5">
-      <p className="text-[13px] text-[var(--nm-muted)]">Sloupce jsou generace, pak nosiče sil a skalár. Klepni na buňku pro detail (PDG 2024).</p>
+      <p className="text-sm text-[var(--nm-muted)]">Sloupce jsou generace, pak nosiče sil a skalár. Klepni na buňku pro detail (PDG 2024).</p>
       {[1, 2, 3].map((g, gi) => (
         <div key={g}>
-          <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Generace {["I", "II", "III"][gi]}</h4>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Generace {["I", "II", "III"][gi]}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {labels.map((k, ri) => {
               const col = cols[gi];
@@ -245,7 +259,7 @@ function ZooTab() {
               if (!p) return <div key={k} />;
               return (
                 <div key={k}>
-                  <div className="mb-1 text-[10px] uppercase tracking-wide text-[var(--nm-muted)]">{rowNames[ri]}</div>
+                  <div className="mb-1 text-xs uppercase tracking-wide text-[var(--nm-muted)]"><MathFormula tex={rowNames[ri]} label="typ" /></div>
                   <ParticleCell p={p} onOpen={setOpen} />
                 </div>
               );
@@ -254,7 +268,7 @@ function ZooTab() {
         </div>
       ))}
       <div>
-        <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Bosony</h4>
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Bosony</h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {bosons.map((p) => <ParticleCell key={p.id} p={p} onOpen={setOpen} />)}
         </div>
@@ -262,13 +276,13 @@ function ZooTab() {
       <div className="grid gap-2 sm:grid-cols-2">
         {higgs && (
           <div>
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Skalár</h4>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Skalár</h3>
             <ParticleCell p={higgs} onOpen={setOpen} />
           </div>
         )}
         {hypo.length > 0 && (
           <div>
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Nepozorováno</h4>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">Nepozorováno</h3>
             <div className="grid gap-2">
               {hypo.map((p) => <ParticleCell key={p.id} p={p} onOpen={setOpen} />)}
             </div>
@@ -278,22 +292,22 @@ function ZooTab() {
       <NeuModal open={open !== null} onClose={() => setOpen(null)} title={open ? open.name : ""}>
         {open && (
           <div className="space-y-2 text-sm">
-            <div className="text-center text-4xl font-bold text-[var(--nm-accent)]">{displaySymbol(open)}</div>
+            <div className="text-center text-4xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(open)} display label={open.name} /></div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="tnum text-right">{massDisplay(open)}{open.massNote ? ` (${open.massNote})` : ""}</dd>
-              <dt className="text-[var(--nm-muted)]">Náboj</dt><dd className="tnum text-right">{chargeDisplay(open)} e</dd>
-              <dt className="text-[var(--nm-muted)]">Spin</dt><dd className="tnum text-right">{spinDisplay(open)}</dd>
+              <dt className="text-[var(--nm-muted)]">Hmotnost</dt><dd className="text-right"><MathFormula tex={massTex(open)} label="hmotnost" />{open.massNote ? ` (${open.massNote})` : ""}</dd>
+              <dt className="text-[var(--nm-muted)]">Náboj</dt><dd className="text-right"><MathFormula tex={`${chargeTex(open)}\\,e`} label="náboj" /></dd>
+              <dt className="text-[var(--nm-muted)]">Spin</dt><dd className="text-right"><MathFormula tex={spinTex(open)} label="spin" /></dd>
               <dt className="text-[var(--nm-muted)]">Rodina</dt><dd className="text-right">{open.family}</dd>
               <dt className="text-[var(--nm-muted)]">Antičástice</dt><dd className="text-right">{open.antiparticle}</dd>
               <dt className="text-[var(--nm-muted)]">Objeveno</dt><dd className="tnum text-right">{open.discovered === 0 ? "nepozorováno" : open.discovered}</dd>
               {particleWidth(open.id) !== undefined && (
                 <>
                   <dt className="text-[var(--nm-muted)]">Šířka Γ (PDG)</dt>
-                  <dd className="tnum text-right">{particleWidth(open.id)} MeV</dd>
+                  <dd className="text-right"><MathFormula tex={`\\Gamma = ${particleWidthTex(open.id)}`} label="šířka" /></dd>
                 </>
               )}
             </dl>
-            <p className="border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-2 text-[13px] leading-relaxed text-[var(--nm-muted)]">{open.blurb}</p>
+            <p className="border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-2 text-sm leading-relaxed text-[var(--nm-muted)]" lang="en"><MathText text={open.blurb} lang="en" /></p>
           </div>
         )}
       </NeuModal>
@@ -309,32 +323,34 @@ function TimelineTab() {
   const groups = useMemo(() => timelineByDecade(track), [track]);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
-        <NeuButton size="sm" variant={track === null ? "primary" : "default"} onClick={() => setTrack(null)}>Vše</NeuButton>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Oblast">
+        <NeuButton size="sm" variant={track === null ? "primary" : "default"} aria-pressed={track === null} onClick={() => setTrack(null)}>Vše</NeuButton>
         {tracks.map((t) => (
-          <NeuButton key={t} size="sm" variant={track === t ? "primary" : "default"} onClick={() => setTrack(t)}>
+          <NeuButton key={t} size="sm" variant={track === t ? "primary" : "default"} aria-pressed={track === t} onClick={() => setTrack(t)}>
             {TRACK_LABELS[t] ?? t}
           </NeuButton>
         ))}
       </div>
       {groups.map((g) => (
         <div key={g.decade}>
-          <h4 className="tnum mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">{g.decade}. léta</h4>
-          <div className="relative space-y-2 border-l-2 border-[var(--nm-accent)] pl-4">
+          <h3 className="tnum mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">{g.decade}–{g.decade + 9}</h3>
+          <ol className="relative space-y-2 border-l border-[var(--nm-glass-border)] pl-4">
             {g.items.map((e) => (
-              <NeuCard key={e.id} className="p-3.5">
+              <li key={e.id}>
+              <NeuCard className="p-3.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="tnum text-xs font-bold text-[var(--nm-accent)]">{e.year}</span>
+                  <time className="tnum text-xs font-bold text-[var(--nm-accent)]" dateTime={`${e.year}`}>{e.year}</time>
                   <NeuBadge tone="neutral">{TRACK_LABELS[e.track] ?? e.track}</NeuBadge>
                 </div>
-                <h5 className="mt-1 text-sm font-semibold text-[var(--nm-text)]">{e.title}</h5>
-                <p className="mt-0.5 text-[13px] text-[var(--nm-muted)]">{e.text}</p>
+                <h4 className="mt-1 text-sm font-semibold text-[var(--nm-text)]" lang="en">{e.title}</h4>
+                <p className="mt-0.5 text-sm text-[var(--nm-muted)]" lang="en"><MathText text={e.text} lang="en" /></p>
                 {e.equation && (
-                  <MathFormula tex={e.equation} display className="mt-2 text-[13px]" label={`Rovnice časové osy: ${e.title}`} />
+                  <MathFormula tex={e.equation} display className="mt-2 text-sm" label={`Rovnice časové osy: ${e.title}`} />
                 )}
               </NeuCard>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       ))}
     </div>
@@ -347,23 +363,23 @@ function ConceptsTab() {
   const concepts = useMemo(() => QUIZ_CARDS.filter((c) => c.kind === "concept"), []);
   return (
     <div className="space-y-3">
-      <p className="text-[13px] text-[var(--nm-muted)]">
+      <p className="text-sm text-[var(--nm-muted)]">
         Koncepty z KnowledgeBase — argumenty k zapamatování. Prolinky vedou na žebříček a laboratoř.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {concepts.map((c) => (
           <NeuCard key={c.id} className="p-4">
-            <h4 className="text-sm font-semibold text-[var(--nm-text)]">{c.front}</h4>
-            <p className="mt-1 text-[13px] leading-relaxed text-[var(--nm-muted)]">{c.back}</p>
+            <h3 className="text-sm font-semibold text-[var(--nm-text)]"><MathText text={c.front} /></h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]"><MathText text={c.back} /></p>
             {c.equation && (
-              <MathFormula tex={c.equation} display className="mt-2 text-[13px]" label={`Vzorec: ${c.front}`} />
+              <MathFormula tex={c.equation} display className="mt-2 text-sm" label={`Vzorec: ${c.front}`} />
             )}
           </NeuCard>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/ladder"><NeuButton size="sm">Otevřít žebříček</NeuButton></Link>
-        <Link to="/lab"><NeuButton size="sm">Otevřít laboratoř</NeuButton></Link>
+        <Link to="/ladder" className="obs-link">Otevřít žebříček</Link>
+        <Link to="/lab" className="obs-link">Otevřít laboratoř</Link>
       </div>
     </div>
   );
@@ -373,31 +389,42 @@ function ConceptsTab() {
 
 export default function LearnPage() {
   const [tab, setTab] = useState("quiz");
+  const panels: { id: string; label: string; render: () => ReactElement }[] = [
+    { id: "quiz", label: "Kvízy", render: () => <QuizTab /> },
+    { id: "glossary", label: "Glosář", render: () => <GlossaryTab /> },
+    { id: "zoo", label: "Částice", render: () => <ZooTab /> },
+    { id: "timeline", label: "Časová osa", render: () => <TimelineTab /> },
+    { id: "concepts", label: "Koncepty", render: () => <ConceptsTab /> },
+  ];
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 pb-24">
+    <section className="obs-page mx-auto w-full max-w-5xl space-y-6 pb-24">
       <SectionHeader
         level={1}
         eyebrow="Výuka"
         title="Učení"
-        subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · zoo · osa času.`}
+        subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · SRS lokálně.`}
         icon={GraduationCapIcon}
       />
       <NeuTabs
         active={tab}
         onChange={setTab}
-        tabs={[
-          { id: "quiz", label: "Kvízy", icon: GraduationCapIcon },
-          { id: "glossary", label: "Glosář", icon: Book },
-          { id: "zoo", label: "Zoo", icon: Atom },
-          { id: "timeline", label: "Osa", icon: Clock },
-          { id: "concepts", label: "Koncepty", icon: Sparkle },
-        ]}
+        ariaLabel="Režimy učení"
+        tabs={panels.map((pn, i) => ({ id: pn.id, label: pn.label, icon: [GraduationCapIcon, Book, Atom, Clock, Sparkle][i] }))}
       />
-      {tab === "quiz" && <QuizTab />}
-      {tab === "glossary" && <GlossaryTab />}
-      {tab === "zoo" && <ZooTab />}
-      {tab === "timeline" && <TimelineTab />}
-      {tab === "concepts" && <ConceptsTab />}
-    </div>
+      {panels.map((pn) => (
+        <div
+          key={pn.id}
+          role="tabpanel"
+          id={`neu-tabpanel-${pn.id}`}
+          aria-labelledby={`neu-tab-${pn.id}`}
+          hidden={tab !== pn.id}
+          tabIndex={0}
+        >
+          <h2 className="sr-only">{pn.label}</h2>
+          {tab === pn.id && pn.render()}
+        </div>
+      ))}
+      <p className="obs-source">Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace.</p>
+    </section>
   );
 }

@@ -31,7 +31,15 @@ function todayKey(now = Date.now()): string {
 }
 
 function yesterdayKey(now = Date.now()): string {
-  return todayKey(now - DAY_MS);
+  const d = new Date(now);
+  return todayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1).getTime());
+}
+
+export function currentStreak(store: SrsStore, now = Date.now()): number {
+  if (!store.lastDay || !Number.isFinite(store.streakDays) || store.streakDays <= 0) return 0;
+  const today = todayKey(now);
+  if (store.lastDay === today || store.lastDay === yesterdayKey(now)) return store.streakDays;
+  return 0;
 }
 
 export function emptySrsStore(): SrsStore {
@@ -47,19 +55,20 @@ export function loadSrsStore(): SrsStore {
     return {
       cards: parsed.cards as Record<string, SrsState>,
       lastDay: typeof parsed.lastDay === "string" ? parsed.lastDay : null,
-      streakDays: typeof parsed.streakDays === "number" ? parsed.streakDays : 0,
-      reviewCount: typeof parsed.reviewCount === "number" ? parsed.reviewCount : 0,
+      streakDays: typeof parsed.streakDays === "number" && Number.isFinite(parsed.streakDays) && parsed.streakDays > 0 ? parsed.streakDays : 0,
+      reviewCount: typeof parsed.reviewCount === "number" && Number.isFinite(parsed.reviewCount) && parsed.reviewCount >= 0 ? parsed.reviewCount : 0,
     };
   } catch {
     return emptySrsStore();
   }
 }
 
-export function saveSrsStore(store: SrsStore): void {
+export function saveSrsStore(store: SrsStore): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    return true;
   } catch {
-    // uloziste nedostupne — plan ignoruje chybu, schedule zustane v pameti
+    return false;
   }
 }
 
@@ -124,11 +133,11 @@ export function gradeCard(store: SrsStore, id: string, grade: SrsGrade, now = Da
   };
 }
 
-export function resetSrs(): SrsStore {
+export function resetSrs(): { store: SrsStore; ok: boolean } {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    return { store: emptySrsStore(), ok: true };
   } catch {
-    // ignoruj
+    return { store: emptySrsStore(), ok: false };
   }
-  return emptySrsStore();
 }

@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, type ReactNode } from "react";
+import { memo, useEffect, useId, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@/lib/icons";
 import { modalEnter, transitionOpen } from "@/lib/motion";
@@ -14,17 +14,49 @@ export interface NeuModalProps {
   wide?: boolean;
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusable(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.getAttribute("aria-hidden") !== "true" && el.offsetParent !== null,
+  );
+}
+
 function NeuModalInner({ open, onClose, title, children, footer, className, wide = false }: NeuModalProps) {
   const titleId = useId();
   const descId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const panel = panelRef.current;
+    panel?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !panel) return;
+      const items = getFocusable(panel);
+      if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panel || !panel.contains(active))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (active === last || active === panel || !panel.contains(active))) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
-  }, [open, onClose]);
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; restoreRef.current?.focus(); };
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -38,8 +70,10 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
           onClick={onClose} role="presentation"
         >
           <motion.div
+            ref={panelRef}
             role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId}
             onClick={(e) => e.stopPropagation()}
+            tabIndex={-1}
             data-depth={4}
             initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={modalEnter}

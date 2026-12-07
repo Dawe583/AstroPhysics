@@ -20,6 +20,7 @@ export interface NeuButtonProps {
   type?: "button" | "submit" | "reset";
   magnetic?: boolean;
   title?: string;
+  "aria-pressed"?: boolean;
 }
 
 /* Ikonky jen 17 / 20 / 24. Tlacitka: sm+md 17, lg 20. */
@@ -46,6 +47,7 @@ export function NeuButton({
   type = "button",
   title,
   magnetic,
+  "aria-pressed": ariaPressed,
 }: NeuButtonProps) {
   const isDisabled = disabled || loading;
   const canHover = useCanHover();
@@ -73,6 +75,7 @@ export function NeuButton({
       aria-disabled={isDisabled}
       aria-busy={loading || undefined}
       aria-label={ariaLabel ?? ariaLabelAttribute}
+      aria-pressed={ariaPressed}
       animate={hasMagnet ? magnet : undefined}
       transition={hasMagnet ? springTap : undefined}
       onPointerMove={handlePointerMove}

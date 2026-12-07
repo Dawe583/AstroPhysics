@@ -319,7 +319,7 @@ export function displaySymbol(p: Particle): string {
 }
 
 export function massDisplay(p: Particle): string {
-  if (p.family === "hypothetical") return "0 (predpověď)";
+  if (p.family === "hypothetical") return "—";
   if (p.massMeV === 0) return p.massNote ?? "0";
   if (p.massMeV >= 1000) return `${trim(p.massMeV / 1000)} GeV`;
   if (p.massMeV >= 1) return `${trim(p.massMeV)} MeV`;
@@ -341,7 +341,56 @@ export function chargeDisplay(p: Particle): string {
 
 export function spinDisplay(p: Particle): string {
   if (p.spin === 0.5) return "1/2";
-  return Number.isInteger(p.spin) ? `${p.spin}` : `${p.spin}`;
+  return `${p.spin}`;
+}
+
+function trimTex(v: number): string {
+  return String(Number(v.toPrecision(4))).replace(".", "{,}");
+}
+
+const SYMBOL_TEX: Record<string, string> = {
+  "electron-neutrino": "\\nu_{e}",
+  "muon-neutrino": "\\nu_{\\mu}",
+  "tau-neutrino": "\\nu_{\\tau}",
+  muon: "\\mu",
+  tau: "\\tau",
+  photon: "\\gamma",
+  "w-boson": "W",
+  "z-boson": "Z",
+  higgs: "H",
+  graviton: "G",
+};
+
+export function symbolTex(p: Particle): string {
+  return SYMBOL_TEX[p.id] ?? p.symbol;
+}
+
+export function massTex(p: Particle): string {
+  if (p.family === "hypothetical") return "\\text{—}";
+  if (p.massMeV === 0) return "0";
+  if (p.massMeV >= 1000) return `${trimTex(p.massMeV / 1000)}\\,\\mathrm{GeV}`;
+  if (p.massMeV >= 1) return `${trimTex(p.massMeV)}\\,\\mathrm{MeV}`;
+  return `${trimTex(p.massMeV * 1000)}\\,\\mathrm{keV}`;
+}
+
+export function chargeTex(p: Particle): string {
+  if (p.chargeE === 0) return "0";
+  const thirds = Math.round(p.chargeE * 3);
+  if (Math.abs(p.chargeE * 3 - thirds) < 1e-6 && Math.abs(thirds) !== 3) {
+    return `${thirds < 0 ? "-" : "+"}\\frac{${Math.abs(thirds)}}{3}`;
+  }
+  return p.chargeE > 0 ? `+${Math.trunc(p.chargeE)}` : `${Math.trunc(p.chargeE)}`;
+}
+
+export function spinTex(p: Particle): string {
+  if (p.spin === 0.5) return "\\frac{1}{2}";
+  return `${p.spin}`;
+}
+
+export function particleWidthTex(id: string): string {
+  const w = particleWidth(id);
+  if (w === undefined) return "\\text{—}";
+  return `${trimTex(w)}\\,\\mathrm{MeV}`;
 }
 
 export interface GenerationColumn {

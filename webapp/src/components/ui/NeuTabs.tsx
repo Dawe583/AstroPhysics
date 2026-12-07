@@ -20,22 +20,25 @@ export interface NeuTabsProps {
 
 function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložky" }: NeuTabsProps) {
   const onKey = (e: React.KeyboardEvent, idx: number) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      const dir = e.key === "ArrowRight" ? 1 : -1;
-      const next = tabs[(idx + dir + tabs.length) % tabs.length];
-      onChange(next.id);
-      document.getElementById(`neu-tab-${next.id}`)?.focus();
-    }
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") nextIndex = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") nextIndex = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const next = tabs[nextIndex];
+    onChange(next.id);
+    document.getElementById(`neu-tab-${next.id}`)?.focus();
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1.5 overflow-x-auto", className)}>
+    <div role="tablist" aria-label={ariaLabel} aria-orientation="horizontal" data-local-scroll className={cn("nm-tabs inline-flex max-w-full gap-1.5 overflow-x-auto", className)}>
       {tabs.map((t, i) => {
         const selected = t.id === active;
         const Icon = t.icon;
         return (
           <button
-            key={t.id} id={`neu-tab-${t.id}`} role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1}
+            key={t.id} id={`neu-tab-${t.id}`} role="tab" aria-selected={selected} aria-controls={`neu-tabpanel-${t.id}`} tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)} onKeyDown={(e) => onKey(e, i)}
             className="nm-tab relative flex min-h-[44px] shrink-0 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
@@ -44,7 +47,7 @@ function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložk
               {Icon && <Icon size={15} weight={selected ? "fill" : "regular"} aria-hidden="true" />}
               {t.label}
               {typeof t.count === "number" && (
-                <span className="tnum mono rounded-full bg-[var(--nm-accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--nm-accent)]">{t.count}</span>
+                <span className="tnum mono rounded-full bg-[var(--nm-accent-soft)] px-1.5 py-0.5 text-xs font-bold text-[var(--nm-accent)]" aria-label={`${t.count}`}>{t.count}</span>
               )}
             </span>
           </button>

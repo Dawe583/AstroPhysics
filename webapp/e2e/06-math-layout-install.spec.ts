@@ -84,7 +84,7 @@ test("math: visualization authored relations render with KaTeX", async ({ page }
 
 test("math: learn timeline equations render with KaTeX", async ({ page }) => {
   await waitForApp(page, "/learn");
-  await page.getByRole("tab", { name: "Osa" }).click();
+  await page.getByRole("tab", { name: "Časová osa" }).click();
 
   const timelineEquations = page.locator('[aria-label^="Rovnice časové osy:"]');
   await expect(timelineEquations).toHaveCount(4);
