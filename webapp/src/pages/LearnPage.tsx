@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
   ArrowClockwise, CheckCircle,
@@ -400,7 +400,9 @@ function ConceptsTab() {
 // ---------- Stránka ----------
 
 export default function LearnPage() {
-  const [tab, setTab] = useState("quiz");
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "quiz";
+  const setTab = (id: string): void => { setParams((p) => { p.set("tab", id); return p; }, { replace: true }); };
   const panels: { id: string; label: string; render: () => ReactElement }[] = [
     { id: "quiz", label: "Kvízy", render: () => <QuizTab /> },
     { id: "glossary", label: "Glosář", render: () => <GlossaryTab /> },
@@ -436,6 +438,7 @@ export default function LearnPage() {
           {tab === pn.id && pn.render()}
         </div>
       ))}
+      <p className="obs-opinion">Co nevíme: koncepty a karty jsou shrnutí, ne důkaz; vzorce a čísla mají zdroj, nejistota není nahrazena nulou.</p>
       <p className="obs-source">Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace.</p>
     </section>
   );
