@@ -1,5 +1,12 @@
 import { useEffect, useRef } from "react";
 
+const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || EDITABLE_TAGS.has(target.tagName);
+}
+
 export function useKeyboardShortcut(combo: string, handler: () => void): void {
   const handlerRef = useRef(handler);
 
@@ -20,6 +27,7 @@ export function useKeyboardShortcut(combo: string, handler: () => void): void {
       if (needShift !== event.shiftKey) return;
       if (needAlt !== event.altKey) return;
       if (event.key.toLowerCase() !== key) return;
+      if (event.isComposing || isEditableTarget(event.target)) return;
       event.preventDefault();
       handlerRef.current();
     };
