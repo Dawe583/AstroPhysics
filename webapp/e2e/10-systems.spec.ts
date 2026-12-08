@@ -72,6 +72,17 @@ test("L 98-59 footer cites MAST product and sha256", async ({ page }) => {
   await expect(page.getByText(/516d3ee2[0-9a-f]{56}/).first()).toBeVisible();
 });
 
+test("L 98-59 transit depths table compares measured vs catalog", async ({ page }) => {
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Hloubky tranzitů planet" })).toBeVisible();
+  const depths = page.locator("table.obs-table").filter({ has: page.locator("caption", { hasText: /Hloubka tranzitu každé/ }) });
+  const rowB = depths.getByRole("row", { name: /L 98-59 b/ });
+  await expect(rowB).toContainText("589");
+  await expect(rowB).toContainText(/500,\d/);
+  await expect(depths.getByRole("row", { name: /L 98-59 c/ })).toContainText("1486");
+  await expect(page.getByText(/Vyřazeny ze složení fází: L 98-59 e/)).toBeVisible();
+});
+
 test("systems page heading order stays clean with science panel", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /L 98-59 · TESS sektor 2/ })).toBeVisible();

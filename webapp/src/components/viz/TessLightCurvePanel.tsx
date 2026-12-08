@@ -11,7 +11,7 @@ const PAD_T = 12;
 const PLOT_H = 232;
 
 export default function TessLightCurvePanel() {
-  const { product, stats, series } = artifact;
+  const { product, stats, series, ephemeris, folds, vylouceni } = artifact;
   const points: [number, number][] = series.points.map((p) => [p[0], p[1]]);
   const xMin = stats.btjd_min;
   const xMax = stats.btjd_max;
@@ -87,6 +87,12 @@ export default function TessLightCurvePanel() {
             <dd style={{ margin: 0 }}>{value}{badge("numeric")}</dd>
           </div>
         ))}
+        {ephemeris.zdroje.map((z, i) => (
+          <div key={z.soubor} style={{ display: "contents" }}>
+            <dt style={{ fontWeight: 600 }}>Zdroj efemeridy {i + 1}</dt>
+            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
+          </div>
+        ))}
       </dl>
 
       <figure className="m-0">
@@ -106,6 +112,55 @@ export default function TessLightCurvePanel() {
         z {cs(series.n_bins, 0)} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.
         {badge("derived")}
       </p>
+
+      <h3 style={{ margin: "16px 0 8px" }}>Hloubky tranzitů planet</h3>
+      <div className="ap-table-scroll">
+        <table className="obs-table">
+          <caption>
+            Hloubka tranzitu každé složené planety. Sloupeček katalogu je citovaný z PSComp
+            (pl_trandep × 10⁴ ppm), měření je spočítané z této světelné křivky a rozdíl
+            Δ = změřeno − katalog.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Planeta</th>
+              <th scope="col">Katalog [ppm]{badge("quoted")}</th>
+              <th scope="col">Změřeno [ppm]{badge("numeric")}</th>
+              <th scope="col">Δ změřeno − katalog [ppm]{badge("derived")}</th>
+              <th scope="col">Body vstup</th>
+              <th scope="col">Body výstup</th>
+            </tr>
+          </thead>
+          <tbody>
+            {folds.map((fold) => (
+              <tr key={fold.pl_name}>
+                <th scope="row">
+                  {fold.pl_name}
+                  <div>{`P ${cs(fold.period_d, 4)} d · dur ${cs(fold.dur_h, 2)} h`}</div>
+                </th>
+                <td className="mono">{cs(fold.hloubka.catalog_ppm, 0)}</td>
+                <td className="mono">{`${cs(fold.hloubka.depth_ppm, 1)} ± ${cs(fold.hloubka.err_ppm, 1)}`}</td>
+                <td className="mono">{cs(fold.hloubka.delta_ppm, 1)}</td>
+                <td className="mono">{cs(fold.hloubka.n_in, 0)}</td>
+                <td className="mono">{cs(fold.hloubka.n_out, 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="obs-caption">
+        Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm;
+        vnitřek |fáze| &lt; dur/2, vně dur/2 &lt; |fáze| ≤ 2·dur; body uvnitř tranzitu jiné
+        planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.
+        {badge("numeric")}
+      </p>
+      {vylouceni.length > 0 && (
+        <p className="obs-caption">
+          Vyřazeny ze složení fází:{" "}
+          {vylouceni.map((v) => `${v.pl_name} (${v.duvod}: chybí ${v.chybejici.join(", ")})`).join(", ")}
+          {badge("derived")}
+        </p>
+      )}
 
       <details className="obs-details">
         <summary>Tabulka hodnot (textová alternativa)</summary>
