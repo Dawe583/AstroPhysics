@@ -132,13 +132,6 @@
   --font-display: "Chakra Petch", "Sora", system-ui, sans-serif;
   --font-ui: "Sora", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --fs-12: 12px;
-  --fs-13: 13px;
-  --fs-14: 14px;
-  --fs-16: 16px;
-  --fs-20: 20px;
-  --fs-24: 24px;
-  --fs-32: 32px;
 
   /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo) ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

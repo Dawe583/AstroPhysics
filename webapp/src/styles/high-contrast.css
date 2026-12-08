@@ -38,7 +38,7 @@
   /* Semantic colors - high contrast versions */
   --nm-blue: #0000ee;
   --nm-green: #006600;
-  --nm-orange: #cc6600;
+  --nm-orange: #a34700;
   --nm-red: #cc0000;
   --nm-violet: #800080;
   
@@ -167,8 +167,7 @@
 }
 
 /* Badges - ensure text contrast */
-[data-high-contrast="true"] .nm-pill,
-[data-high-contrast="true"] .NeuBadge {
+[data-high-contrast="true"] .nm-pill {
   border: 1px solid var(--nm-text);
 }
 
