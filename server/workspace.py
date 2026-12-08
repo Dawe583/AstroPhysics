@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as OrmSession
 
@@ -23,6 +23,7 @@ _SLOT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _MAX_PAYLOAD_BYTES = 512 * 1024
 _DEFAULT_HISTORY_LIMIT = 20
 _MAX_HISTORY_LIMIT = 100
+_MAX_SNAPSHOTS_PER_SLOT = 100
 
 
 class SnapshotSaveRequest(BaseModel):
@@ -112,7 +113,14 @@ def save_snapshot(
     db: OrmSession = Depends(get_db),
 ) -> SnapshotSaveResponse | JSONResponse:
     slot = _validate_slot(slot)
-    data = json.dumps(body.payload, separators=(",", ":")).encode("utf-8")
+    try:
+        data = json.dumps(
+            body.payload, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+    except UnicodeEncodeError:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Payload is not valid UTF-8 text"
+        ) from None
     if len(data) > _MAX_PAYLOAD_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Payload too large")
     current = _latest_snapshot(db, user.id, slot)
@@ -134,6 +142,13 @@ def save_snapshot(
             )
         version = current.version + 1
     db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
+    db.execute(
+        delete(WorkspaceSnapshot).where(
+            WorkspaceSnapshot.user_id == user.id,
+            WorkspaceSnapshot.slot == slot,
+            WorkspaceSnapshot.version < version - _MAX_SNAPSHOTS_PER_SLOT + 1,
+        )
+    )
     try:
         db.commit()
     except IntegrityError:
@@ -186,4 +201,19 @@ def read_snapshot_history(
             )
             for row in rows
         ],
+    )
+
+
+@workspace_router.delete("/{slot}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_slot_snapshots(
+    slot: str,
+    user: User = Depends(get_current_user),
+    db: OrmSession = Depends(get_db),
+) -> None:
+    slot = _validate_slot(slot)
+    db.execute(
+        delete(WorkspaceSnapshot).where(
+            WorkspaceSnapshot.user_id == user.id,
+            WorkspaceSnapshot.slot == slot,
+        )
     )

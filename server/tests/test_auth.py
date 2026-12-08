@@ -175,3 +175,119 @@ def test_validation_error_does_not_echo_password(client):
     assert response.status_code == 422
     assert "input" not in response.text
     assert all("ctx" not in error for error in response.json()["detail"])
+
+
+def test_login_rate_limited_after_repeated_failures(client):
+    client.post(
+        "/api/auth/register",
+        json={"email": "rl@example.com", "password": "longenough1"},
+    )
+    client.app.state.auth_email_limiter = auth.AttemptLimiter(2, 60)
+    for _ in range(2):
+        response = client.post(
+            "/api/auth/login",
+            json={"email": "rl@example.com", "password": "wrong-pass-1"},
+        )
+        assert response.status_code == 401
+    blocked = client.post(
+        "/api/auth/login",
+        json={"email": "rl@example.com", "password": "longenough1"},
+    )
+    assert blocked.status_code == 429
+    assert "astrolab_session" not in blocked.cookies
+
+
+def test_register_rate_limited_per_ip(client):
+    client.app.state.auth_ip_limiter = auth.AttemptLimiter(1, 60)
+    first = client.post(
+        "/api/auth/register",
+        json={"email": "a1@example.com", "password": "longenough1"},
+    )
+    second = client.post(
+        "/api/auth/register",
+        json={"email": "a2@example.com", "password": "longenough1"},
+    )
+    assert first.status_code == 201
+    assert second.status_code == 429
+
+
+def test_dummy_password_hash_is_cached_argon2id():
+    dummy = auth.dummy_password_hash()
+    assert dummy.startswith("$argon2id$")
+    assert dummy == auth.dummy_password_hash()
+    assert not auth.verify_password("longenough1", dummy)
+
+
+def test_login_unknown_email_still_verifies_once(client, monkeypatch):
+    calls: list[str] = []
+    real_verify = auth.verify_password
+
+    def spy(password: str, stored: str) -> bool:
+        calls.append(stored)
+        return real_verify(password, stored)
+
+    monkeypatch.setattr(auth, "verify_password", spy)
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "ghost@example.com", "password": "longenough1"},
+    )
+    assert response.status_code == 401
+    assert calls == [auth.dummy_password_hash()]
+
+
+def test_argon2_busy_when_permits_exhausted():
+    dummy = auth.dummy_password_hash()
+    assert auth._argon2_semaphore.acquire(blocking=False)
+    assert auth._argon2_semaphore.acquire(blocking=False)
+    try:
+        with pytest.raises(auth.Argon2Busy):
+            auth.hash_password("longenough1")
+        with pytest.raises(auth.Argon2Busy):
+            auth.verify_password("longenough1", dummy)
+    finally:
+        auth._argon2_semaphore.release()
+        auth._argon2_semaphore.release()
+
+
+def test_login_returns_429_when_argon2_busy(client):
+    client.post(
+        "/api/auth/register",
+        json={"email": "busy@example.com", "password": "longenough1"},
+    )
+    assert auth._argon2_semaphore.acquire(blocking=False)
+    assert auth._argon2_semaphore.acquire(blocking=False)
+    try:
+        response = client.post(
+            "/api/auth/login",
+            json={"email": "busy@example.com", "password": "longenough1"},
+        )
+    finally:
+        auth._argon2_semaphore.release()
+        auth._argon2_semaphore.release()
+    assert response.status_code == 429
+
+
+def test_login_purges_expired_tokens(client):
+    first = client.post(
+        "/api/auth/register",
+        json={"email": "purge1@example.com", "password": "longenough1"},
+    )
+    raw1 = first.cookies["astrolab_session"]
+    second = client.post(
+        "/api/auth/register",
+        json={"email": "purge2@example.com", "password": "longenough1"},
+    )
+    raw2 = second.cookies["astrolab_session"]
+    engine = client.app.state.engine
+    with make_session_factory(engine)() as session:
+        for raw in (raw1, raw2):
+            row = session.get(SessionToken, auth.hash_token(raw))
+            row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+        session.commit()
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "purge1@example.com", "password": "longenough1"},
+    )
+    assert login.status_code == 200
+    with make_session_factory(engine)() as session:
+        assert session.query(SessionToken).count() == 1

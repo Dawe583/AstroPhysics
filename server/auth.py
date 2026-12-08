@@ -5,25 +5,113 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import hmac
+import math
 import secrets
+import threading
+import time
+from collections import deque
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
 _hasher = PasswordHasher()
 
+_ARGON2_PERMITS = 2
+_argon2_semaphore = threading.BoundedSemaphore(_ARGON2_PERMITS)
+
+
+class Argon2Busy(RuntimeError):
+    pass
+
 
 def hash_password(password: str) -> str:
     if not password or len(password) < 8:
         raise ValueError("password must be at least 8 characters")
-    return _hasher.hash(password)
+    if not _argon2_semaphore.acquire(blocking=False):
+        raise Argon2Busy
+    try:
+        return _hasher.hash(password)
+    finally:
+        _argon2_semaphore.release()
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    if not _argon2_semaphore.acquire(blocking=False):
+        raise Argon2Busy
     try:
         return _hasher.verify(password_hash, password)
     except (VerificationError, InvalidHashError):
         return False
+    finally:
+        _argon2_semaphore.release()
+
+
+_dummy_hash: str | None = None
+
+
+def dummy_password_hash() -> str:
+    global _dummy_hash
+    if _dummy_hash is None:
+        _dummy_hash = _hasher.hash("dummy-password-for-login-timing")
+    return _dummy_hash
+
+
+AUTH_IP_MAX_ATTEMPTS = 30
+AUTH_IP_WINDOW_SECONDS = 60.0
+AUTH_EMAIL_MAX_ATTEMPTS = 5
+AUTH_EMAIL_WINDOW_SECONDS = 900.0
+
+
+class AttemptLimiter:
+    def __init__(
+        self, max_attempts: int, window_seconds: float, max_keys: int = 10_000
+    ) -> None:
+        self._max_attempts = max_attempts
+        self._window_seconds = window_seconds
+        self._max_keys = max_keys
+        self._events: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def _prune(self, key: str, now: float) -> deque[float] | None:
+        events = self._events.get(key)
+        if events is None:
+            return None
+        cutoff = now - self._window_seconds
+        while events and events[0] <= cutoff:
+            events.popleft()
+        if not events:
+            del self._events[key]
+            return None
+        return events
+
+    def allowed(self, key: str, now: float | None = None) -> bool:
+        with self._lock:
+            moment = time.monotonic() if now is None else now
+            events = self._prune(key, moment)
+            return events is None or len(events) < self._max_attempts
+
+    def record(self, key: str, now: float | None = None) -> None:
+        moment = time.monotonic() if now is None else now
+        with self._lock:
+            events = self._prune(key, moment)
+            if events is None:
+                if len(self._events) >= self._max_keys:
+                    del self._events[next(iter(self._events))]
+                events = deque()
+                self._events[key] = events
+            events.append(moment)
+
+    def clear(self, key: str) -> None:
+        with self._lock:
+            self._events.pop(key, None)
+
+    def retry_after(self, key: str, now: float | None = None) -> int:
+        moment = time.monotonic() if now is None else now
+        with self._lock:
+            events = self._prune(key, moment)
+            if events is None:
+                return 0
+            return max(1, math.ceil(events[0] + self._window_seconds - moment))
 
 
 def new_session_token() -> tuple[str, str]:

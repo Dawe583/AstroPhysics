@@ -7,7 +7,7 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as OrmSession
 
@@ -69,6 +69,14 @@ def _set_session_cookie(response: Response, raw_token: str, settings: Settings) 
     )
 
 
+def _too_many_attempts(retry_after: int) -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "Too many attempts",
+        headers={"Retry-After": str(retry_after)},
+    )
+
+
 @auth_router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(
     body: RegisterRequest,
@@ -79,9 +87,18 @@ def register(
     settings: Settings = request.app.state.settings
     if not settings.registration_enabled:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Registration is disabled")
+    ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
+    ip_key = request.client.host if request.client else "unknown"
+    if not ip_limiter.allowed(ip_key):
+        raise _too_many_attempts(ip_limiter.retry_after(ip_key))
+    ip_limiter.record(ip_key)
     if db.scalar(select(User).where(User.email == body.email)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
-    user = User(email=body.email, password_hash=auth.hash_password(body.password))
+    try:
+        password_hash = auth.hash_password(body.password)
+    except auth.Argon2Busy:
+        raise _too_many_attempts(1) from None
+    user = User(email=body.email, password_hash=password_hash)
     db.add(user)
     try:
         db.flush()
@@ -111,17 +128,32 @@ def login(
     db: OrmSession = Depends(get_db),
 ) -> UserResponse:
     settings: Settings = request.app.state.settings
+    ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
+    email_limiter: auth.AttemptLimiter = request.app.state.auth_email_limiter
+    ip_key = request.client.host if request.client else "unknown"
+    if not ip_limiter.allowed(ip_key):
+        raise _too_many_attempts(ip_limiter.retry_after(ip_key))
+    ip_limiter.record(ip_key)
+    if not email_limiter.allowed(body.email):
+        raise _too_many_attempts(email_limiter.retry_after(body.email))
     user = db.scalar(select(User).where(User.email == body.email))
-    if user is None or not auth.verify_password(body.password, user.password_hash):
+    stored_hash = user.password_hash if user is not None else auth.dummy_password_hash()
+    try:
+        password_ok = auth.verify_password(body.password, stored_hash)
+    except auth.Argon2Busy:
+        raise _too_many_attempts(1) from None
+    if user is None or not password_ok:
+        email_limiter.record(body.email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+    email_limiter.clear(body.email)
+    now = dt.datetime.now(dt.UTC)
+    db.execute(delete(SessionToken).where(SessionToken.expires_at <= now))
     raw_token, token_hash = auth.new_session_token()
     db.add(
         SessionToken(
             token_hash=token_hash,
             user_id=user.id,
-            expires_at=auth.session_expiry(
-                dt.datetime.now(dt.UTC), settings.session_hours
-            ),
+            expires_at=auth.session_expiry(now, settings.session_hours),
         )
     )
     _set_session_cookie(response, raw_token, settings)

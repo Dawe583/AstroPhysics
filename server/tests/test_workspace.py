@@ -210,3 +210,63 @@ def test_snapshots_isolated_between_users(client):
     latest = client.get("/api/workspace/shared/latest")
     assert latest.json()["version"] == 1
     assert latest.json()["payload"] == {"owner": "a"}
+
+
+def test_czech_payload_measured_as_utf8_not_escaped(client):
+    register_and_get_client(client, "utf8@example.com")
+    payload = {"blob": "á" * 200_000}
+    utf8_size = len(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+    )
+    assert utf8_size == 400_011
+    saved = save(client, "main", None, payload)
+    assert saved.status_code == 201, saved.text
+    assert client.get("/api/workspace/main/latest").json()["payload"] == payload
+    history = client.get("/api/workspace/main/history").json()["snapshots"]
+    assert history[0]["size"] == utf8_size
+
+
+def test_lone_surrogate_payload_rejected_without_poisoning_slot(client):
+    register_and_get_client(client, "surr@example.com")
+    body = b'{"base_version":null,"payload":{"s":"\\ud800"}}'
+    response = client.put(
+        "/api/workspace/main",
+        content=body,
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422
+    assert client.get("/api/workspace/main/latest").status_code == 404
+
+
+def test_save_prunes_to_last_100_versions_per_slot(client):
+    from sqlalchemy import select
+
+    from server.models import WorkspaceSnapshot
+
+    register_and_get_client(client, "prune@example.com")
+    assert save(client, "other", None, {"v": 1}).status_code == 201
+    for version in range(1, 104):
+        base = None if version == 1 else version - 1
+        assert save(client, "main", base, {"v": version}).status_code == 201
+    with client.app.state.session_factory() as db:
+        versions = db.scalars(
+            select(WorkspaceSnapshot.version)
+            .where(WorkspaceSnapshot.slot == "main")
+            .order_by(WorkspaceSnapshot.version)
+        ).all()
+        other = db.scalars(
+            select(WorkspaceSnapshot.version).where(WorkspaceSnapshot.slot == "other")
+        ).all()
+    assert versions == list(range(4, 104))
+    assert other == [1]
+    assert client.get("/api/workspace/main/latest").json()["version"] == 103
+
+
+def test_delete_slot_removes_history_and_is_idempotent(client):
+    register_and_get_client(client, "del@example.com")
+    assert save(client, "main", None, {"v": 1}).status_code == 201
+    assert save(client, "main", 1, {"v": 2}).status_code == 201
+    assert client.delete("/api/workspace/main").status_code == 204
+    assert client.get("/api/workspace/main/latest").status_code == 404
+    assert client.get("/api/workspace/main/history").json()["snapshots"] == []
+    assert client.delete("/api/workspace/main").status_code == 204
