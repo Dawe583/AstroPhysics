@@ -4626,7 +4626,7 @@
    "galaxies",
    "cosmology"
   ],
-  "annotation": "Šest fotometrických kandidátů na массивní galaxie (z = 7,4–9,1, M⋆ > 10¹⁰ M☉) z JWST. Podmíněné tvrzení: bez spektroskopického potvrzení nelze říct, zda jde o skutečnou populaci — podmíněné spektroskopickým potvrzením. Jediný zdroj O6-21.",
+  "annotation": "Šest fotometrických kandidátů na массивní galaxie (z = 7,4–9,1, M⋆ > 10¹⁰ M☉, jeden ~10¹¹ M☉) z JWST. Spektroskopický follow-up (RUBIES, Wang et al. 2024): dva headline kandidáti (38094, 14924) mají potvrzené vysoké z a silné Balmerovy zlomy (2,44±0,10 a 1,96±0,14), hmotnosti však zůstávají v rozsahu 10⁹–10¹¹ M☉ podle podílu zaprášeného AGN; jeden jasný červený objekt je AGN na z = 5,62. Podmíněné tvrzení — kandidáti, dokud spektroskopie nerozhodne per objekt.",
   "url": "https://arxiv.org/abs/2207.12446"
  },
  {
