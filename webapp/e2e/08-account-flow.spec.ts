@@ -154,9 +154,11 @@ test("connect → login → save → conflict → restore flow", async ({ page }
   await expect(page.getByRole("status").last()).toContainText("Konflikt verzí — server má novější data (verze 6).");
   await expect(page.getByRole("button", { name: "Přepsat server verzi 6 lokálními daty" })).toBeVisible();
 
-  page.once("dialog", (dialog) => void dialog.accept());
+  let dialogMessage = "";
+  page.once("dialog", (dialog) => { dialogMessage = dialog.message(); void dialog.accept(); });
   await page.getByRole("button", { name: "Přepsat server verzi 6 lokálními daty" }).click();
   await expect(page.getByRole("status").last()).toContainText("Data uložena na server (verze 7).");
+  expect(dialogMessage).toBe("Přepsat verzi 6 na serveru lokálními daty?");
 });
 
 test("restore-after-conflict keeps local state intact on cancel", async ({ page }) => {
@@ -387,6 +389,7 @@ test("409 with null current_version offers push overwrite that succeeds", async 
   await page.getByRole("button", { name: "Uložit na server" }).click();
   const overwrite = page.getByRole("button", { name: "Přepsat serverová data lokálními" });
   await expect(overwrite).toBeVisible();
+  await expect(page.getByRole("status").last()).toContainText("Na serveru zatím nejsou pro tento účet uložená žádná data.");
   await expect(page.getByRole("button", { name: /Přepsat server verzi/ })).toHaveCount(0);
   page.once("dialog", (dialog) => void dialog.accept());
   await overwrite.click();
@@ -403,9 +406,9 @@ test("401 on sync maps to unauthorized and keeps local data", async ({ page }) =
   await login(page);
 
   await page.getByRole("button", { name: "Uložit na server" }).click();
-  // 401 -> unauthorized: user is reset to null, UI returns to signed-out AuthSection.
-  // The status <p> lives in the connected branch and unmounts; appka neprenasi zpravu.
+  // 401 -> unauthorized: user is reset to null and the expiry notice stays visible.
   await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeVisible();
+  await expect(page.getByRole("status").last()).toHaveText("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají.");
   await expect(page.getByText("a@b.cz", { exact: true })).toHaveCount(0);
   // Local data untouched and persisted.
   const stored = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3"));
@@ -417,8 +420,28 @@ test("unmounting settings does not clear sync state; still connected on return",
   await openSettings(page);
   await page.getByRole("button", { name: "Připojit k serveru" }).click();
   await login(page);
-  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  await expect(page.getByRole("status").last()).toContainText("Data uložena na server (verze 1).");
+  // SPA navigation (no document reload): page.goto would reset module state legitimately.
+  await page.getByRole("link", { name: "Úkoly" }).first().click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await page.getByRole("link", { name: "Nastavení" }).first().click();
+  await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
+  const saveRequest = page.waitForRequest("**/api/workspace/main");
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  expect((await saveRequest).postDataJSON()).toMatchObject({ base_version: 1 });
+  await expect(page.getByRole("status").last()).toContainText("Data uložena na server (verze 2).");
+});
+
+test("logout with an expired session (401) signs out locally", async ({ page }) => {
+  await mockApi(page);
   await openSettings(page);
   await page.getByRole("button", { name: "Připojit k serveru" }).click();
-  await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
+  await login(page);
+  await page.unroute("**/api/auth/logout");
+  await page.route("**/api/auth/logout", (route) =>
+    route.fulfill({ status: 401, body: JSON.stringify({ detail: "Not authenticated" }) }));
+  await page.getByRole("button", { name: "Odhlásit" }).click();
+  await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeVisible();
+  await expect(page.getByText("a@b.cz", { exact: true })).toHaveCount(0);
 });

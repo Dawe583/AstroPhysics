@@ -163,7 +163,9 @@ export function SettingsBody() {
     const reader = new FileReader();
     reader.onload = () => {
       const result = importState(String(reader.result));
-      if (result.ok) {
+      if (result.ok && result.dropped?.length) {
+        setImportStatus(`Import proběhl, ale část dat byla přeskočena: ${result.dropped.join(", ")}.`);
+      } else if (result.ok) {
         setImportStatus("Import proběhl v pořádku.");
       } else {
         setImportStatus(result.error ?? "Import se nezdařil.");

@@ -15,14 +15,16 @@ const localStorageMock = (() => {
 Object.defineProperty(window, 'localStorage', { value: localStorageMock, writable: true })
 
 // Mock the store exports — use vi.hoisted so factory references are hoist-safe.
-const { mockExportState, mockImportState } = vi.hoisted(() => ({
+const { mockExportState, mockImportState, mockBackupBeforeRestore } = vi.hoisted(() => ({
   mockExportState: vi.fn(),
   mockImportState: vi.fn(),
+  mockBackupBeforeRestore: vi.fn(),
 }))
 
 vi.mock('@/store', () => ({
   exportState: () => mockExportState(),
   importState: (json: string) => mockImportState(json),
+  backupBeforeRestore: () => mockBackupBeforeRestore(),
 }))
 
 // Mock the api client — use vi.hoisted for hoist-safe mock references.
@@ -62,6 +64,7 @@ describe('syncStore', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorageMock.clear()
+    mockBackupBeforeRestore.mockReturnValue(true)
     resetSyncState()
   })
 
@@ -113,6 +116,31 @@ describe('syncStore', () => {
       expect(mockImportState).toHaveBeenCalled()
     })
 
+    it('aborts pull and does not import when backup fails', async () => {
+      mockBackupBeforeRestore.mockReturnValue(false)
+      mockLatestSnapshot.mockResolvedValue({
+        slot: SYNC_SLOT, version: 5,
+        payload: { weeks: [{ id: 1, title: 'Test' }] },
+        created_at: '2026-01-01T00:00:00',
+      })
+      const result = await pullLatest()
+      expect(result).toEqual({
+        ok: false, reason: 'error',
+        message: 'Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.',
+      })
+      expect(mockImportState).not.toHaveBeenCalled()
+    })
+
+    it('clears remoteVersion when server has no snapshot', async () => {
+      restoreRemoteAfterConflict(7)
+      mockLatestSnapshot.mockResolvedValue(null)
+      await pullLatest()
+      mockExportState.mockReturnValue(JSON.stringify({ weeks: [] }))
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 1, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, null, { weeks: [] })
+    })
+
     it('returns error when importState fails', async () => {
       mockLatestSnapshot.mockResolvedValue({
         slot: SYNC_SLOT,
@@ -162,7 +190,7 @@ describe('syncStore', () => {
 
   describe('pushSnapshot', () => {
     it('returns too-large when payload exceeds limit', async () => {
-      const largePayload = 'x'.repeat(MAX_REMOTE_BYTES + 1)
+      const largePayload = JSON.stringify({ text: 'x'.repeat(MAX_REMOTE_BYTES + 1) })
       mockExportState.mockReturnValue(largePayload)
 
       const result = await pushSnapshot()
@@ -211,6 +239,15 @@ describe('syncStore', () => {
       const result = await pushSnapshot()
 
       expect(result).toEqual({ ok: false, reason: 'conflict', currentVersion: 3 })
+    })
+
+    it('returns too-large when server returns 413', async () => {
+      mockExportState.mockReturnValue(JSON.stringify({ weeks: [] }))
+      mockSaveSnapshot.mockRejectedValue(new mockApiError(413, { detail: 'Payload too large' }))
+
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({ ok: false, reason: 'too-large' })
     })
 
     it('returns network error when fetch fails', async () => {

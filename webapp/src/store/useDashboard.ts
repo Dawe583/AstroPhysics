@@ -507,6 +507,7 @@ interface PersistedState {
   library: LibraryItem[];
   observations: Observation[];
   dark: boolean;
+  schemaVersion?: number;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -793,36 +794,63 @@ const hydratePersisted = (raw: unknown): Partial<PersistedState> => {
   return result;
 };
 
+export const SCHEMA_VERSION = 3;
+
+const PERSISTED_ARRAY_KEYS = ["weeks", "projects", "notes", "tasks", "resources",
+  "roadmap", "monthlyGoals", "habits", "diary", "library", "observations"] as const;
+
+const droppedFields = (parsed: unknown, hydrated: Partial<PersistedState>): string[] => {
+  if (!isRecord(parsed) || Array.isArray(parsed)) return ["<root>"];
+  const dropped: string[] = [];
+  for (const k of PERSISTED_ARRAY_KEYS) {
+    if (!(k in parsed)) continue;
+    const v = parsed[k];
+    if (!Array.isArray(v)) { dropped.push(k); continue; }
+    const h = hydrated[k];
+    if (h === undefined ? v.length > 0 : h.length !== v.length) dropped.push(k);
+  }
+  if ("dark" in parsed && typeof parsed.dark !== "boolean") dropped.push("dark");
+  const sv = parsed.schemaVersion;
+  if (typeof sv === "number" && sv > SCHEMA_VERSION) dropped.push("schemaVersion");
+  return dropped;
+};
+
 const backupKey = (key: string) => `${key}.backup`;
 
-const keepRawBackup = (key: string, raw: string) => {
+const rotateRawBackup = (key: string, raw: string): boolean => {
   try {
-    if (!localStorage.getItem(backupKey(key))) localStorage.setItem(backupKey(key), raw);
+    const prev = localStorage.getItem(backupKey(key));
+    if (prev !== null && prev !== raw) {
+      try { localStorage.setItem(`${backupKey(key)}.prev`, prev); } catch { /* ignore */ }
+    }
+    localStorage.setItem(backupKey(key), raw);
+    return localStorage.getItem(backupKey(key)) === raw;
   } catch {
-    /* storage unavailable */
+    toast.error("Záloha poškozených dat se nezdařila", {
+      id: "backup-failed",
+      description: "Data v úložišti jsou poškozená a nemusí se podařit obnovit. Exportuj si data v Nastavení.",
+    });
+    return false;
   }
 };
 
 const readKey = (key: string): Partial<PersistedState> => {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return {};
+    raw = localStorage.getItem(key);
+  } catch {
+    return {};
+  }
+  if (!raw) return {};
+  try {
     const parsed: unknown = JSON.parse(raw);
     const hydrated = hydratePersisted(parsed);
-    const lostField =
-      parsed !== null && typeof parsed === "object" &&
-      Object.entries(parsed as Record<string, unknown>).some(
-        ([k, v]) => Array.isArray(v) && v.length > 0 && !(k in hydrated),
-      );
-    if (Object.keys(hydrated).length === 0 || lostField) keepRawBackup(key, raw);
+    if (Object.keys(hydrated).length === 0 || droppedFields(parsed, hydrated).length > 0) {
+      rotateRawBackup(key, raw);
+    }
     return hydrated;
   } catch {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw) keepRawBackup(key, raw);
-    } catch {
-      /* storage unavailable */
-    }
+    rotateRawBackup(key, raw);
     return {};
   }
 };
@@ -925,7 +953,18 @@ export const useDashboard = create<DashboardState>()((set) => ({
   importTasks: (incoming) =>
     set((state) => {
       const ids = new Set(state.tasks.map((t) => t.id));
-      const fresh = incoming.filter((t) => t && typeof t.id === "string" && typeof t.title === "string" && !ids.has(t.id));
+      const seen = new Set<string>();
+      const fresh: Task[] = [];
+      for (const t of incoming) {
+        if (!t || typeof t.id !== "string" || typeof t.title !== "string") continue;
+        if (ids.has(t.id) || seen.has(t.id)) continue;
+        seen.add(t.id);
+        fresh.push({
+          ...t,
+          done: typeof t.done === "boolean" ? t.done : false,
+          priority: isOneOf(t.priority, validPriorities) ? t.priority : "medium",
+        });
+      }
       return { tasks: [...state.tasks, ...fresh] };
     }),
   addGoal: (g) => set((state) => ({ monthlyGoals: [g, ...state.monthlyGoals] })),
@@ -977,8 +1016,10 @@ const persistNow = (state: DashboardState): boolean => {
       library: state.library,
       observations: state.observations,
       dark: state.dark,
+      schemaVersion: SCHEMA_VERSION,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* ignore */ }
     return true;
   } catch {
     toast.error("Změny se nepodařilo uložit", {
@@ -993,14 +1034,29 @@ const persistNow = (state: DashboardState): boolean => {
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingState: DashboardState | null = null;
 let applyingExternal = false;
+let persistRetryAttempt = 0;
+const PERSIST_RETRY_MAX_ATTEMPTS = 5;
+const schedulePersist = (delay: number) => {
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    if (!pendingState) return;
+    if (persistNow(pendingState)) {
+      pendingState = null;
+      persistRetryAttempt = 0;
+      return;
+    }
+    if (persistRetryAttempt >= PERSIST_RETRY_MAX_ATTEMPTS) return;
+    const retryDelay = Math.min(1000 * 2 ** persistRetryAttempt, 30_000);
+    persistRetryAttempt += 1;
+    schedulePersist(retryDelay);
+  }, delay);
+};
 const persist = (state: DashboardState) => {
   if (applyingExternal) return;
   pendingState = state;
   if (persistTimer) return;
-  persistTimer = setTimeout(() => {
-    persistTimer = null;
-    if (pendingState && persistNow(pendingState)) pendingState = null;
-  }, 150);
+  persistRetryAttempt = 0;
+  schedulePersist(150);
 };
 
 let storeInitialized = false;
@@ -1032,14 +1088,23 @@ export const initStore = (): void => {
       if (document.visibilityState === "hidden") flush();
     });
     window.addEventListener("storage", (event) => {
-      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      if (event.key !== STORAGE_KEY) return;
+      if (event.newValue === null) {
+        if (pendingState) return;
+        applyingExternal = true;
+        useDashboard.setState(defaultPersistedState());
+        queueMicrotask(() => {
+          applyingExternal = false;
+        });
+        return;
+      }
+      if (!event.newValue) return;
       try {
-        const incoming = hydratePersisted(JSON.parse(event.newValue));
-        if (persistTimer) {
-          clearTimeout(persistTimer);
-          persistTimer = null;
-        }
-        pendingState = null;
+        const parsed: unknown = JSON.parse(event.newValue);
+        if (isRecord(parsed) && typeof parsed.schemaVersion === "number" && parsed.schemaVersion > SCHEMA_VERSION) return;
+        const incoming = hydratePersisted(parsed);
+        if (pendingState) return;
+        if (Object.keys(incoming).length === 0) return;
         applyingExternal = true;
         useDashboard.setState(incoming);
         queueMicrotask(() => {
@@ -1072,6 +1137,7 @@ export function exportState(): string {
     library: s.library,
     observations: s.observations,
     dark: s.dark,
+    schemaVersion: SCHEMA_VERSION,
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -1079,6 +1145,7 @@ export function exportState(): string {
 export interface ImportResult {
   ok: boolean;
   error?: string;
+  dropped?: string[];
 }
 
 /** Obnova stavu z JSON (validovano pres hydrataci). */
@@ -1086,15 +1153,25 @@ export function importState(json: string, options?: { replace?: boolean }): Impo
   try {
     const parsed: unknown = JSON.parse(json);
     if (!isRecord(parsed)) return { ok: false, error: "Soubor neobsahuje objekt se stavem." };
+    if (typeof parsed.schemaVersion === "number" && parsed.schemaVersion > SCHEMA_VERSION)
+      return { ok: false, error: "Soubor pochází z novější verze aplikace. Aktualizuj aplikaci a zkus to znovu." };
     const data = hydratePersisted(parsed);
     if (Object.keys(data).length === 0)
       return { ok: false, error: "Neplatný formát souboru: žádná rozpoznaná data." };
-    useDashboard.setState(options?.replace ? { ...defaultPersistedState(), ...data } : data);
-    return { ok: true };
+    if (!backupBeforeRestore())
+      return { ok: false, error: "Zálohu aktuálních dat před importem se nepodařilo uložit. Import byl zrušen." };
+    useDashboard.setState(options?.replace ? { ...emptyPersistedState(), ...data } : data);
+    const dropped = droppedFields(parsed, data);
+    return dropped.length > 0 ? { ok: true, dropped } : { ok: true };
   } catch {
     return { ok: false, error: "Import se nezdařil: soubor není platný JSON." };
   }
 }
+
+const emptyPersistedState = (): PersistedState => ({
+  weeks: [], projects: [], notes: [], tasks: [], resources: [], roadmap: [],
+  monthlyGoals: [], habits: [], diary: [], library: [], observations: [], dark: true,
+});
 
 const defaultPersistedState = (): PersistedState => ({
   weeks: seedWeeks.map((w) => ({ ...w })),
@@ -1111,22 +1188,37 @@ const defaultPersistedState = (): PersistedState => ({
   dark: true,
 });
 
-/** Zaloha lokalniho stavu pred obnovou ze serveru. */
-export function backupBeforeRestore(): void {
+/** Zaloha lokalniho stavu pred obnovou ze serveru; true jen pri overenem zapisu. */
+export function backupBeforeRestore(): boolean {
   try {
-    localStorage.setItem(`${STORAGE_KEY}.pre-restore`, exportState());
+    const raw = exportState();
+    localStorage.setItem(`${STORAGE_KEY}.pre-restore`, raw);
+    return localStorage.getItem(`${STORAGE_KEY}.pre-restore`) === raw;
   } catch {
-    /* storage unavailable */
+    return false;
   }
 }
 
+const RESET_KEYS: string[] = [
+  STORAGE_KEY, LEGACY_STORAGE_KEY,
+  backupKey(STORAGE_KEY), backupKey(LEGACY_STORAGE_KEY),
+  `${backupKey(STORAGE_KEY)}.prev`, `${backupKey(LEGACY_STORAGE_KEY)}.prev`,
+  `${STORAGE_KEY}.pre-restore`, `${LEGACY_STORAGE_KEY}.pre-restore`,
+  "astrophysics-theme",
+  "astrophysics.srs.v1",
+  "astrophysics-study-activity-v1",
+  "astrophysics-focus-timer-v1",
+];
+
 /** Smaze perzistenci (v2+v3) a vrati store do vychoziho stavu. */
 export function resetAll(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
-  } catch {
-    /* ignore */
+  persistRetryAttempt = 0;
+  if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; }
+  pendingState = null;
+  for (const key of RESET_KEYS) {
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
+  applyingExternal = true;
   useDashboard.setState(defaultPersistedState());
+  queueMicrotask(() => { applyingExternal = false; });
 }

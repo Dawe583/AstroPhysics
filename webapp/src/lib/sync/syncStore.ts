@@ -58,9 +58,16 @@ export async function pullLatest(): Promise<PullResult> {
   }
   if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
   if (remote === null) {
+    remoteVersion = null;
     return { ok: true, applied: false, version: null };
   }
-  backupBeforeRestore();
+  if (!backupBeforeRestore()) {
+    return {
+      ok: false,
+      reason: "error",
+      message: "Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.",
+    };
+  }
   const result = importState(JSON.stringify(remote.payload), { replace: true });
   if (!result.ok) {
     return {
@@ -97,6 +104,9 @@ export async function pushSnapshot(): Promise<PushResult> {
     if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
     if (err instanceof ApiError && err.status === 409) {
       return { ok: false, reason: "conflict", currentVersion: api.conflictVersion(err) };
+    }
+    if (err instanceof ApiError && err.status === 413) {
+      return { ok: false, reason: "too-large" };
     }
     return failureOf(err, "Uložení na server se nezdařilo.");
   }

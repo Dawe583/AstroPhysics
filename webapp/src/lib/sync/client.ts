@@ -25,6 +25,13 @@ export class NetworkError extends Error {
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
+function isAbortOrTimeout(err: unknown): boolean {
+  return (
+    err instanceof DOMException &&
+    (err.name === "AbortError" || err.name === "TimeoutError")
+  );
+}
+
 function timeoutSignal(): AbortSignal | undefined {
   try {
     return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
@@ -50,13 +57,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let body: unknown = null;
     try {
       body = await response.json();
-    } catch {
+    } catch (err) {
+      if (isAbortOrTimeout(err)) throw new NetworkError();
       body = null;
     }
     throw new ApiError(response.status, body);
   }
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch (err) {
+    if (isAbortOrTimeout(err)) throw new NetworkError();
+    throw err;
+  }
 }
 
 export interface UserResponse {

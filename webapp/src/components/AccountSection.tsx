@@ -17,7 +17,7 @@ import {
   resetSyncState,
   restoreRemoteAfterConflict,
 } from "@/lib/sync/syncStore";
-import { NetworkError } from "@/lib/sync/client";
+import { ApiError, NetworkError } from "@/lib/sync/client";
 
 type Mode = "login" | "register";
 
@@ -124,10 +124,17 @@ export function AccountSection({
   const [status, setStatus] = useState<string | null>(null);
   const [pendingOverwrite, setPendingOverwrite] = useState<PendingOverwrite>(null);
   const mountedRef = useRef(true);
+  const previousEmailRef = useRef<string | undefined>(undefined);
+  const identitySeenRef = useRef(false);
 
   useLayoutEffect(() => {
     mountedRef.current = true;
-    resetSyncState();
+    const email = user?.email;
+    if (identitySeenRef.current && previousEmailRef.current !== undefined && previousEmailRef.current !== email) {
+      resetSyncState();
+    }
+    identitySeenRef.current = true;
+    previousEmailRef.current = email;
     return () => {
       mountedRef.current = false;
       cancelPendingSync();
@@ -160,6 +167,12 @@ export function AccountSection({
       toast.info("Odhlášeno — data zůstávají v prohlížeči.");
     } catch (err) {
       if (!isCurrent(myGeneration)) return;
+      if (err instanceof ApiError && err.status === 401) {
+        setBusy(false);
+        onUserChange(null);
+        toast.info("Odhlášeno — data zůstávají v prohlížeči.");
+        return;
+      }
       setStatus(
         err instanceof NetworkError
           ? "Server je nedostupný — zůstáváte přihlášeni."
@@ -188,7 +201,7 @@ export function AccountSection({
         );
         setStatus(
           result.currentVersion === null
-            ? "Na serveru už existují jiná data (jiný účet nebo zařízení). Uložením je přepíšete."
+            ? "Na serveru zatím nejsou pro tento účet uložená žádná data. Uložením se lokální data nahrají na server."
             : `Konflikt verzí — server má novější data (verze ${result.currentVersion}).`,
         );
       } else if (result.reason === "too-large") {
@@ -243,7 +256,7 @@ export function AccountSection({
     const myGeneration = getSyncGeneration();
     const message =
       pendingOverwrite.kind === "restore"
-        ? `Přepsat lokální daty verzi ${pendingOverwrite.version} na serveru?`
+        ? `Přepsat verzi ${pendingOverwrite.version} na serveru lokálními daty?`
         : "Přepsat data na serveru lokálními?";
     const confirmed = window.confirm(message);
     if (!isCurrent(myGeneration)) return;
@@ -267,9 +280,17 @@ export function AccountSection({
     }
   };
 
+  const statusNotice =
+    status !== null ? (
+      <p role="status" className="text-xs text-[var(--nm-muted)]">
+        {status}
+      </p>
+    ) : null;
+
   if (!user) {
     return (
       <NeuCard className="space-y-5 px-5 py-5">
+        {statusNotice}
         {!sessionChecked ? (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -307,11 +328,7 @@ export function AccountSection({
           Odhlásit
         </NeuButton>
       </div>
-      {status !== null && (
-        <p role="status" className="text-xs text-[var(--nm-muted)]">
-          {status}
-        </p>
-      )}
+      {statusNotice}
       <div className="flex flex-wrap gap-2">
         <NeuButton size="sm" icon={CloudArrowUp} onClick={() => void handlePush()} disabled={busy}>
           Uložit na server

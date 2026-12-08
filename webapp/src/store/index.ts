@@ -12,6 +12,7 @@ export {
   hydrateLibrary,
   hydrateObs,
   STORAGE_KEY,
+  SCHEMA_VERSION,
   type DashboardState,
   type ImportResult,
 } from "./useDashboard";
