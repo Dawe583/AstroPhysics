@@ -4381,13 +4381,17 @@
  {
   "arxiv": "2308.02654",
   "doi": null,
-  "title": "UHZ1: a heavy black-hole seed candidate at z = 10.1 (Natarajan et al.)",
+  "title": "First Detection of an Over-Massive Black Hole Galaxy UHZ1: Evidence for Heavy Black Hole Seed Formation from Direct Collapse",
   "authors": [
    "Priyamvada Natarajan",
-   "et al."
+   "Fabio Pacucci",
+   "Angelo Ricarte",
+   "Akos Bogdan",
+   "Andy D. Goulding",
+   "Nico Cappelluti"
   ],
   "year": 2023,
-  "primaryCategory": "astro-ph.GA",
+  "primaryCategory": "astro-ph.HE",
   "topics": [
    "supermassive black holes",
    "galaxies"
@@ -4399,9 +4403,12 @@
  {
   "arxiv": "2603.24893",
   "doi": null,
-  "title": "Revisiting UHZ1 with the full Chandra exposure (Zou et al.)",
+  "title": "Revisiting the Claim for a Direct-Collapse Black Hole in UHZ1 at z = 10.05",
   "authors": [
-   "Zou et al."
+   "Fan Zou",
+   "Elena Gallo",
+   "Zihao Zuo",
+   "et al."
   ],
   "year": 2026,
   "primaryCategory": "astro-ph.GA",
@@ -4450,7 +4457,7 @@
  {
   "arxiv": "2009.05472",
   "doi": null,
-  "title": "The mass gap and black hole spins (Fishbach & Holz)",
+  "title": "Minding the gap: GW190521 as a straddling binary",
   "authors": [
    "Maya Fishbach",
    "Daniel E. Holz"
@@ -4468,9 +4475,12 @@
  {
   "arxiv": "2509.04151",
   "doi": null,
-  "title": "The lower edge of the pair-instability mass gap (Tong et al.)",
+  "title": "Evidence of the pair instability gap from black hole masses",
   "authors": [
-   "Tong et al."
+   "Hui Tong",
+   "Maya Fishbach",
+   "Eric Thrane",
+   "et al."
   ],
   "year": 2025,
   "primaryCategory": "astro-ph.HE",
@@ -4485,9 +4495,10 @@
  {
   "arxiv": "2510.18867",
   "doi": null,
-  "title": "No sharp drop at the pair-instability edge (Ray & Kalogera)",
+  "title": "Reexamining Evidence of a Pair-Instability Mass Gap in the Binary Black Hole Population",
   "authors": [
-   "Ray & Kalogera"
+   "Anarya Ray",
+   "Vicky Kalogera"
   ],
   "year": 2025,
   "primaryCategory": "astro-ph.HE",
@@ -4586,8 +4597,8 @@
  },
  {
   "arxiv": "2503.14738",
-  "doi": null,
-  "title": "DESI DR2 Results II",
+  "doi": "10.1103/tr6y-kpc6",
+  "title": "DESI DR2 Results II: Measurements of Baryon Acoustic Oscillations and Cosmological Constraints",
   "authors": [
    "DESI Collaboration"
   ],

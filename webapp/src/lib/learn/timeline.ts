@@ -1,5 +1,5 @@
 /**
- * Casova osa fyziky — data z `src/data/timeline.json` (read-only port SLSeedData.milestones).
+ * Casova osa fyziky — TIMELINE konstanta nize (historicky port SLSeedData.milestones).
  */
 export interface TimelineEntry {
   id: string;

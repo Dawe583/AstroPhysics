@@ -105,7 +105,7 @@ const CONCEPT_SEEDS: ConceptSeed[] = [
   { id: "drake", title: "Drakeova rovnice jako rovnováha", summary: "dN/dt = λ − N/L ⇒ N = λL; nejistotě dominuje samotné L (9,7 řádů)." },
   { id: "transit", title: "Tranzitní fotometrie", summary: "Hloubka δ = (R_p/R_★)²; TRAPPIST-1 b ztmaví hvězdu o ~0,74 % (≈7 400 ppm), protože malá hvězda tranzit prohlubuje." },
   { id: "hohmann", title: "Hohmannův přechod", summary: "Nejlevnější přechod mezi kruhovými dráhami: LEO→GEO stojí celkem 3,90 km/s." },
-  { id: "tov", title: "Limit neutronových hvězd (TOV)", summary: "Nad ~2,2 M☉ degenerace neutronů neudrží hvězdu — zhroutí se do černé díry." },
+  { id: "tov", title: "Limit neutronových hvězd (TOV)", summary: "Nad ~2,0–2,3 M☉ (podle stavové rovnice jádra) degenerace neutronů neudrží hvězdu — zhroutí se do černé díry." },
   { id: "rocket", title: "Relativistická raketová rovnice", summary: "Poměr hmot roste jako exp((c/v_e) artanh β); 0,5c s fotonovým pohonem chce √3 ≈ 1,73 t na tunu." },
   { id: "godel-kerr", title: "Uzavřené časupodobné křivky", summary: "Kerr je připouští uvnitř vnitřního obzoru; Gödel nad u > ln(1+√2). Hawkingova ochrana chronologie říká, že kvanta smyčky zničí." },
   { id: "olbers", title: "Proč je noční obloha tmavá?", summary: "V nekonečném, věčném a statickém vesmíru by každý paprsek dříve či později skončil na povrchu hvězdy a obloha by zářila jako Slunce. Temnota je doklad konečného věku a expanze vesmíru." },

@@ -71,13 +71,13 @@ export function NeutronStarCalc() {
       const pf = fermiMomentumNeutron(rho);
       const isBH = comp >= 1;
       const overTOV = mSol > 2.3;
-      const verdict = isBH ? "černá díra" : overTOV ? "nad TOV limitem — kolaps" : "neutronová hvězda";
+      const verdict = isBH ? "černá díra" : overTOV ? "nad TOV limitem — kolaps" : mSol > 2.0 ? "v pásmu TOV (~2,0–2,3 M☉, EOS-závislé)" : "neutronová hvězda";
       return `kompaktnost r_s/R = ${fmt(comp)} · ⟨ρ⟩ = ${fmt(rho)} kg/m³ · pF/(m_n·c) = ${fmt(pf)} · verdikt: ${verdict} · kotva kompaktnost < 1 pro NS: ${pass(!isBH)}`;
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [logM, rKm]);
   return (
     <CalcCard title="Neutronová hvězda — test stlačení" formula={"\\mathrm{kompaktnost}=\\frac{r_s}{R},\\quad \\langle\\rho\\rangle = \\frac{3M}{4\\pi R^3},\\quad p_F = \\hbar\\left(\\frac{3\\pi^2\\rho}{m_n}\\right)^{1/3}"}
-      explanation="Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop 2,3 M☉ rozhodnou verdikt."
+      explanation="Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop ~2,0–2,3 M☉ podle EOS rozhodnou verdikt."
       resultText={res} noteText={`logM=${logM}, R=${rKm} km`}>
       <NumField label="log₁₀(M/M☉)" value={logM} onChange={setLogM} step="0.01" />
       <NumField label="Poloměr R" unit="km" value={rKm} onChange={setRKm} min={0} step="0.1" />
