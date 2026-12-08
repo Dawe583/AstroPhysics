@@ -1,0 +1,4267 @@
+[
+ {
+  "arxiv": null,
+  "doi": "10.1086/148307",
+  "title": "A Measurement of Excess Antenna Temperature at 4080 Mc/s.",
+  "authors": [
+   "A. A. Penzias",
+   "R. W. Wilson"
+  ],
+  "year": 1965,
+  "primaryCategory": null,
+  "topics": [
+   "cosmology",
+   "cosmic microwave background",
+   "history of astronomy"
+  ],
+  "annotation": "Měření efektivní zenitové šumové teploty 20stopého rohatkového anténního systému v Holmdelu dalo hodnotu asi o 3,5 K vyšší, než se očekávalo. Přebytek je v mezích pozorování izotropní, nepolarizovaný a bez sezónních změn; autoři jako možné vysvětlení odkazují na Dickeho, Peeblese, Rolla a Wilkinsona v doprovodném dopise.",
+  "url": "https://doi.org/10.1086/148307"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1073/pnas.15.3.168",
+  "title": "A relation between distance and radial velocity among extra-galactic nebulae",
+  "authors": [
+   "Edwin Hubble"
+  ],
+  "year": 1929,
+  "primaryCategory": null,
+  "topics": [
+   "cosmology",
+   "expansion of the universe",
+   "history of astronomy"
+  ],
+  "annotation": "Znovu zkoumá korelaci mezi vzdálenostmi mimogalaktických mlhovin a jejich radiálními rychlostmi pomocí jen těch vzdáleností, které jsou považované za spolehlivé. Vzdálenosti odvozuje z kritérií absolutní svítivosti (Cefeidy, novy, modré hvězdy v emisních mlhovinách) a diskutuje rozptyl vlastních svítivostí mlhovin i statistické použití pro jednotlivé případy.",
+  "url": "https://doi.org/10.1073/pnas.15.3.168"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1086/152650",
+  "title": "Formation of Galaxies and Clusters of Galaxies by Self-Similar Gravitational Condensation",
+  "authors": [
+   "William H. Press",
+   "Paul Schechter"
+  ],
+  "year": 1974,
+  "primaryCategory": null,
+  "topics": [
+   "structure formation",
+   "cosmology",
+   "history of astronomy"
+  ],
+  "annotation": "Navrhuje, že po několika úrovních gravitační kondenzace se hmotové spektrum nakupenin stane soběpodobným a nezávislým na počátečních podmínkách. Ze soběpodobného rozdělení odvozuje vztahy mezi hmotami a poloměry galaxií a kup galaxií a srovnává je s dostupnými daty.",
+  "url": "https://doi.org/10.1086/152650"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1103/PhysRev.56.455",
+  "title": "On Continued Gravitational Contraction",
+  "authors": [
+   "J. R. Oppenheimer",
+   "H. Snyder"
+  ],
+  "year": 1939,
+  "primaryCategory": null,
+  "topics": [
+   "gravitational collapse",
+   "black holes",
+   "history of astronomy"
+  ],
+  "annotation": "Studuje řešení gravitačních polních rovnic pro pokračující smršťování dostatečně těžké hvězdy po vyčerpání termonukleárních zdrojů energie. Ukazuje, že poloměr se asymptoticky blíží gravitačnímu poloměru, světlo z povrchu je stále více červeně posunuté a uniká v užším rozsahu úhlů; pro idealizované hmotnosti odhaduje, že doba kolapsu pro spolupohybujícího pozorovatele je konečná (řádově den), zatímco vnější pozorovatel vidí asymptotické zmenšování poloměru.",
+  "url": "https://doi.org/10.1103/PhysRev.56.455"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1086/143864",
+  "title": "On the Masses of Nebulae and of Clusters of Nebulae",
+  "authors": [
+   "F. Zwicky"
+  ],
+  "year": 1937,
+  "primaryCategory": null,
+  "topics": [
+   "dark matter",
+   "galaxy clusters",
+   "history of astronomy"
+  ],
+  "annotation": "Ukazuje, že běžné odhady hmotností mlhovin z jejich svítivosti a vnitřní rotace jsou nespolehlivé a poskytují jen dolní meze. Aplikací viriálového teorému na kupu v Coma odvozuje minimální průměrnou hmotnost člena kupy a navrhuje další nové metody pro určování hmotností a jejich rozdělení v kupách.",
+  "url": "https://doi.org/10.1086/143864"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1086/150317",
+  "title": "Rotation of the Andromeda Nebula from a Spectroscopic Survey of Emission Regions",
+  "authors": [
+   "Vera C. Rubin",
+   "W. Kent Ford, Jr."
+  ],
+  "year": 1970,
+  "primaryCategory": null,
+  "topics": [
+   "galaxies",
+   "rotation curves",
+   "dark matter",
+   "history of astronomy"
+  ],
+  "annotation": "Ze spekter 67 oblastí H II v M31 odvozuje radiální rychlosti s přesností kolem 10 km/s a rotační křivku galaxie. Rychlost roste k maximu přibližně 225 km/s u poloměru ~400 pc, klesá k minimu poblíž 2 kpc a dále roste; celková hmotnost galaxie roste do 14 kpc přibližně lineárně s poloměrem.",
+  "url": "https://doi.org/10.1086/150317"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1086/145971",
+  "title": "The Luminosity Function and Stellar Evolution.",
+  "authors": [
+   "Edwin E. Salpeter"
+  ],
+  "year": 1955,
+  "primaryCategory": null,
+  "topics": [
+   "stellar astrophysics",
+   "initial mass function",
+   "history of astronomy"
+  ],
+  "annotation": "Diskutuje evoluční význam pozorované svítivostní funkce hvězd hlavní posloupnosti v slunečním okolí za předpokladu, že hvězdy opouštějí hlavní posloupnost po spálení asi 10 % vodíku a že vznikají rovnoměrným tempem za posledních pět miliard let. Z toho odvozuje tempo vzniku hvězd a srovnává celkový počet hvězd, které opustily hlavní posloupnost, s počtem bílých trpaslíků a slabších hvězd.",
+  "url": "https://doi.org/10.1086/145971"
+ },
+ {
+  "arxiv": null,
+  "doi": "10.1086/143324",
+  "title": "The Maximum Mass of Ideal White Dwarfs",
+  "authors": [
+   "S. Chandrasekhar"
+  ],
+  "year": 1931,
+  "primaryCategory": null,
+  "topics": [
+   "stellar astrophysics",
+   "white dwarfs",
+   "history of astronomy"
+  ],
+  "annotation": "Spojením teorie polytropního plynu s rovnicí stavu relativisticky degenerovaného elektronového plynu dospívá k jedinečné hodnotě hmotnosti hvězdy v tomto modelu (0,910). Tu interpretuje jako horní mez hmotnosti ideálního bílého trpaslíka.",
+  "url": "https://doi.org/10.1086/143324"
+ },
+ {
+  "arxiv": "astro-ph/0608407",
+  "doi": "10.1086/508162",
+  "title": "A direct empirical proof of the existence of dark matter",
+  "authors": [
+   "Douglas Clowe",
+   "Marusa Bradac",
+   "Anthony H. Gonzalez",
+   "Maxim Markevitch",
+   "et al."
+  ],
+  "year": 2006,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "dark matter",
+   "galaxy clusters",
+   "gravitational lensing"
+  ],
+  "annotation": "Pozorování slabého gravitačního lensingu sloučení klastrů 1E0657-558 ukazují, že gravitační potenciál nesleduje rozložení plazmatu, ale přibližně rozložení galaxií. Prostorový posun těžiště celkové hmoty od baryonového centra na 8σ nelze vysvětlit úpravou gravitačního zákona, což dokazuje, že většina hmoty v systému je neviditelná.",
+  "url": "https://arxiv.org/abs/astro-ph/0608407"
+ },
+ {
+  "arxiv": "astro-ph/0006053",
+  "doi": "10.1086/312838",
+  "title": "A Fundamental Relation Between Supermassive Black Holes and Their Host Galaxies",
+  "authors": [
+   "Laura Ferrarese",
+   "David Merritt"
+  ],
+  "year": 2000,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "supermassive black holes",
+   "galaxies",
+   "scaling relations"
+  ],
+  "annotation": "Hmotnosti supermasivních černých děr téměř dokonale korelují s rychlostní disperzí jejich hostitelských bulge, M(BH) ~ sigma^α s α = 4,8 ± 0,5. Relace je mnohem těsnější než vztah mezi M(BH) a luminozitou bulge a její těsnost implikuje silné spojení mezi vznikem černých děr a vlastnostmi hvězdného bulge.",
+  "url": "https://arxiv.org/abs/astro-ph/0006053"
+ },
+ {
+  "arxiv": "astro-ph/0505177",
+  "doi": "10.1086/431734",
+  "title": "A General Theory of Turbulence-Regulated Star Formation, From Spirals to ULIRGs",
+  "authors": [
+   "Mark R. Krumholz",
+   "Christopher F. McKee"
+  ],
+  "year": 2005,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "star-formation",
+   "turbulence",
+   "galactic-disks"
+  ],
+  "annotation": "Analytická předpověď rychlosti hvězdotvorby pro prostředí od běžných galaktických disků po oblasti prudké hvězdotvorby a ULIRGy, založená na třech předpokladech: hvězdy vznikají ve virializovaných nadzvukově turbulentních molekulárních oblacích, hustotní rozdělení v nich je lognormální, jak se očekává pro nadzvukovou izotermickou turbulenci, a hvězdy vznikají v každé podoblasti, jejíž gravitační potenciální energie převyšuje energii turbulentních pohybů. Teorie je v souladu se simulacemi i s pozorovanou hvězdotvorbou v Mléčné dráze a autoři z ní odvozují Kennicuttův–Schmidtův zákon a poskytují algoritmus pro numerické simulace.",
+  "url": "https://arxiv.org/abs/astro-ph/0505177"
+ },
+ {
+  "arxiv": "astro-ph/0301093",
+  "doi": "10.1103/RevModPhys.76.125",
+  "title": "Control of star formation by supersonic turbulence",
+  "authors": [
+   "Mordecai-Mark Mac Low",
+   "Ralf S. Klessen"
+  ],
+  "year": 2003,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "turbulence",
+   "star-formation",
+   "molecular-clouds",
+   "review"
+  ],
+  "annotation": "Přehled teorie hvězdotvorby, v níž hvězdnou tvorbu řídí nadzvuková turbulence spíše než magnetická podpora modulovaná ambipolární difuzí: turbulence sice může plyn globálně podporovat, zároveň však vytváří hustotní maxima umožňující lokální kolaps. Neúčinná izolovaná hvězdotvorba je znakem turbulentní podpory, kdežto účinná shluková hvězdotvorba nastává v její nepřítomnosti; autoři shrnují důsledky pro lokální i galaktickou hvězdotvorbu.",
+  "url": "https://arxiv.org/abs/astro-ph/0301093"
+ },
+ {
+  "arxiv": "astro-ph/0701517",
+  "doi": "10.1146/annurev.nucl.57.090506.123011",
+  "title": "Cosmic-ray propagation and interactions in the Galaxy",
+  "authors": [
+   "Andrew W. Strong",
+   "Igor V. Moskalenko",
+   "Vladimir S. Ptuskin"
+  ],
+  "year": 2007,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "cosmic rays",
+   "Galaxy",
+   "propagation"
+  ],
+  "annotation": "Přehled teorie a experimentálních testů šíření kosmického záření v Galaxii do energií 10^15 eV, včetně porovnání analytických a numerických modelů s přímými i nepřímými (zejména gama) pozorováními.",
+  "url": "https://arxiv.org/abs/astro-ph/0701517"
+ },
+ {
+  "arxiv": "0803.0982",
+  "doi": "10.1146/annurev.astro.46.060407.145243",
+  "title": "Dark Energy and the Accelerating Universe",
+  "authors": [
+   "Joshua Frieman",
+   "Michael Turner",
+   "Dragan Huterer"
+  ],
+  "year": 2008,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "dark energy",
+   "expansion",
+   "review"
+  ],
+  "annotation": "Přehled temné energie a zrychleného rozpínání vesmíru: shrnuje současné pozorovací důkazy, teoretické představy o vysvětlení zrychlení (od kvantové energie vakua po modifikace obecné relativity) a klíčové pozorovací testy, které mají záhadu objasnit.",
+  "url": "https://arxiv.org/abs/0803.0982"
+ },
+ {
+  "arxiv": "astro-ph/0501171",
+  "doi": "10.1086/466512",
+  "title": "Detection of the Baryon Acoustic Peak in the Large-Scale Correlation Function of SDSS Luminous Red Galaxies",
+  "authors": [
+   "D. J. Eisenstein",
+   "I. Zehavi",
+   "D. W. Hogg",
+   "R. Scoccimarro",
+   "et al."
+  ],
+  "year": 2005,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "bao",
+   "large-scale structure",
+   "galaxy clustering"
+  ],
+  "annotation": "Detekce baryonového akustického píku v korelační funkci 46 748 jasných červených galaxií SDSS na separaci 100 h⁻¹ Mpc: potvrzuje lineární růst struktury gravitační nestabilitou a poskytuje standardní pravítko, které měří poměr vzdáleností k z=0,35 a z=1089 s 4% přesností.",
+  "url": "https://arxiv.org/abs/astro-ph/0501171"
+ },
+ {
+  "arxiv": "astro-ph/0301540",
+  "doi": "10.1146/annurev.astro.41.011802.094844",
+  "title": "Embedded Clusters in Molecular Clouds",
+  "authors": [
+   "Charles J. Lada",
+   "Elizabeth A. Lada"
+  ],
+  "year": 2003,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "stellar-clusters",
+   "star-formation",
+   "molecular-clouds",
+   "review"
+  ],
+  "annotation": "Přehled empirických znalostí o vnořených hvězdokupách, které se rodí uvnitř obřích molekulárních oblaků a během raného vývoje jsou často viditelné jen v infračerveném záření kvůli silnému prachovému zákrytu. Autoři z literatury sestavili první rozsáhlý katalog vlastností vnořených hvězdokup, odhadli jejich hmotnostní funkci a rychlost vzniku do vzdálenosti asi 2 kpc od Slunce a ukazují, že méně než 4–7 % vnořených hvězdokup přežije vynoření z oblaku jako vázané hvězdokupy.",
+  "url": "https://arxiv.org/abs/astro-ph/0301540"
+ },
+ {
+  "arxiv": "astro-ph/0302207",
+  "doi": "10.1086/377253",
+  "title": "First Year Wilkinson Microwave Anisotropy Probe (WMAP) Observations: Preliminary Maps and Basic Results",
+  "authors": [
+   "C. L. Bennett",
+   "M. Halpern",
+   "G. Hinshaw",
+   "N. Jarosik",
+   "et al."
+  ],
+  "year": 2003,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "CMB",
+   "space missions",
+   "polarization"
+  ],
+  "annotation": "První roční mapy mikrovlnného pozadí z WMAP v pěti pásmech (23–94 GHz) s kalibračními chybami <0,5 %: anizotropní výkonové spektrum 2<l<900 je omezené kosmickým rozptylem pro l<354 a křížové spektrum teploty a polarizace ukazuje akustické rysy i velkoúhlovou korelaci z reionizace. Optická hloubka reionizace vychází 0,17 ± 0,04 a stáří nejlépe odpovídajícího vesmíru 13,7 ± 0,2 miliardy let.",
+  "url": "https://arxiv.org/abs/astro-ph/0302207"
+ },
+ {
+  "arxiv": "0711.4590",
+  "doi": "10.1016/j.physrep.2007.12.002",
+  "title": "Helioseismology and Solar Abundances",
+  "authors": [
+   "Sarbani Basu",
+   "H. M. Antia"
+  ],
+  "year": 2007,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "helioseismology",
+   "solar abundances",
+   "stellar models"
+  ],
+  "annotation": "Přehled vlivu abundancí těžkých prvků na sluneční modely a jejich testování helioseismologií. Autoři ukazují, že modely s novějšími nízkými abundancemi nesplňují helioseismická omezení, zatímco seismická určení sluneční abundance jsou konzistentní se staršími vyššími hodnotami.",
+  "url": "https://arxiv.org/abs/0711.4590"
+ },
+ {
+  "arxiv": "astro-ph/0608003",
+  "doi": "10.1086/511055",
+  "title": "Infrared Emission from Interstellar Dust. IV. The Silicate-Graphite-PAH Model in the Post-Spitzer Era",
+  "authors": [
+   "B. T. Draine",
+   "Aigen Li"
+  ],
+  "year": 2006,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "interstellar-dust",
+   "infrared-emission",
+   "pahs"
+  ],
+  "annotation": "Model infračerveného emisního spektra prachu složeného ze směsí amorfních silikátových a grafitických zrn s proměnným množstvím polycyklických aromatických uhlovodíků (PAH), kalibrovaný na průměrnou extinkční křivku Mléčné dráhy a zahrnující jednofotonové zahřívání. Práce uvádí aktualizované infračervené absorpční vlastnosti PAH, velikostní rozdělení PAH odpovídající pozorovaným poměrům emisních pásů a grafické postupy pro odhad hmotnostního zlomku PAH, dolní meze intenzity hvězdného záření a podílu prachu zahřívaného intenzitami nad touto mezí z fotometrie IRAC a MIPS.",
+  "url": "https://arxiv.org/abs/astro-ph/0608003"
+ },
+ {
+  "arxiv": "astro-ph/0304489",
+  "doi": "10.1146/annurev.astro.41.011802.094840",
+  "title": "Interstellar Dust Grains",
+  "authors": [
+   "B. T. Draine"
+  ],
+  "year": 2003,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "interstellar-dust",
+   "extinction",
+   "review"
+  ],
+  "annotation": "Přehled pozorovaných vlastností mezihvězdných prachových zrn: extinkce hvězdného světla od ultrafialové po infračervenou oblast včetně absorpčních rysů, optická luminiscence, infračervená a mikrovlnná emise, rozptyl světla na prachu a polarizace hvězdného světla i infračervené emise. Práce diskutuje vztah presolárních zrn v meteoritech k mezihvězdné populaci, kandidátní materiály zrn a srovnává model složený z amorfních silikátových zrn, grafitických zrn a PAH s pozorovanou emisí a rozptylem.",
+  "url": "https://arxiv.org/abs/astro-ph/0304489"
+ },
+ {
+  "arxiv": "astro-ph/0404451",
+  "doi": "10.1146/annurev.astro.41.011802.094859",
+  "title": "Interstellar Turbulence I: Observations and Processes",
+  "authors": [
+   "Bruce G. Elmegreen",
+   "John Scalo"
+  ],
+  "year": 2004,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "interstellar-medium",
+   "turbulence",
+   "review"
+  ],
+  "annotation": "První část dvoudílného přehledu mezihvězdné turbulence: diagnostika a zdroje energie, podrobná teorie turbulence včetně základních rovnic tekutin, solenoidálních a kompresivních módů, globálních nevazkých kvadratických invariantů, škálovacích argumentů, energetické kaskády, rozdělení pravděpodobnosti rychlostí a turbulentního tlaku. Diskutuje též teorie magnetohydrodynamické turbulence včetně bezesrážkové, řadu numerických simulací mezihvězdné turbulence a novou interpretaci tepelných nestabilit a fází v turbulentním prostředí a objasňuje roli vlastní gravitace pro nová paradigmata vzniku hvězdokup, hvězdné hmotnostní funkce, rotace a dvojhvězd.",
+  "url": "https://arxiv.org/abs/astro-ph/0404451"
+ },
+ {
+  "arxiv": "astro-ph/9812133",
+  "doi": "10.1086/307221",
+  "title": "Measurements of Omega and Lambda from 42 High-Redshift Supernovae",
+  "authors": [
+   "S. Perlmutter",
+   "G. Aldering",
+   "G. Goldhaber",
+   "R. A. Knop",
+   "et al."
+  ],
+  "year": 1998,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "dark energy",
+   "supernovae",
+   "cosmology"
+  ],
+  "annotation": "Analýza 42 supernov typu Ia ze Supernova Cosmology Project dává pro plochou kosmologii Ωm = 0.28 (+0.09/−0.08). Data jsou silně nekonzistentní s plochým modelem bez kosmologické konstanty a naznačují Λ > 0 s pravděpodobností 99 %.",
+  "url": "https://arxiv.org/abs/astro-ph/9812133"
+ },
+ {
+  "arxiv": "0808.2870",
+  "doi": "10.1086/592738",
+  "title": "Measuring Distance and Properties of the Milky Way's Central Supermassive Black Hole with Stellar Orbits",
+  "authors": [
+   "A. M. Ghez",
+   "S. Salim",
+   "N. N. Weinberg",
+   "J. R. Lu",
+   "et al."
+  ],
+  "year": 2008,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "supermassive black holes",
+   "galactic center",
+   "stellar orbits"
+  ],
+  "annotation": "Nová přesná měření vlastností supermasivní černé díry v centru Galaxie z astrometrie (1995–2007) a radiálních rychlostí (2000–2007) dalekohledy Keck: z neomezené Keplerovy dráhy krátkoperiodické hvězdy S0-2 vychází vzdálenost 8,0 ± 0,6 kpc a hmotnost 4,1 ± 0,6 × 10^6 hmotnosti Slunce. Při předpokladu, že díra je vůči Galaxii v klidu, se meze zužují na 8,4 ± 0,4 kpc a 4,5 ± 0,4 × 10^6 hmotnosti Slunce a rozšířená tmavá hmota uvnitř 0,01 pc musí být menší než 3–4 × 10^5 hmotnosti Slunce.",
+  "url": "https://arxiv.org/abs/0808.2870"
+ },
+ {
+  "arxiv": "astro-ph/0612440",
+  "doi": "10.1016/j.physrep.2007.02.003",
+  "title": "Neutron Star Observations: Prognosis for Equation of State Constraints",
+  "authors": [
+   "James M. Lattimer",
+   "Maddapa Prakash"
+  ],
+  "year": 2006,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "neutron stars",
+   "equation of state",
+   "mass-radius",
+   "review"
+  ],
+  "annotation": "Přehledová analýza toho, jak současná a navrhovaná pozorování neutronových hvězd (od rádiových vln přes X-ray záření po neutrino a gravitační vlny) omezují stavovou rovnici: klíčové neznámé jsou typický poloměr a maximální hmotnost. Zahrnuje teoretický rozbor struktury hvězd včetně obecně relativistických limitů na hmotnost, kompaktnost a spin a ukazuje, jak přesná měření strukturních vlastností omezí málo známou stavovou rovnici v okolí a nad rovnovážnou hustotou jaderné hmoty.",
+  "url": "https://arxiv.org/abs/astro-ph/0612440"
+ },
+ {
+  "arxiv": "astro-ph/9805201",
+  "doi": "10.1086/300499",
+  "title": "Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant",
+  "authors": [
+   "Adam G. Riess",
+   "Alexei V. Filippenko",
+   "Peter Challis",
+   "Alejandro Clocchiattia",
+   "et al."
+  ],
+  "year": 1998,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "dark energy",
+   "supernovae",
+   "cosmology"
+  ],
+  "annotation": "Analýza 16 vzdálených a 34 blízkých supernov typu Ia podporuje věčně expandující modely s kladnou kosmologickou konstantou a současným zrychlením rozpínání (q0 < 0). Pro plochý vesmír vyžadují data ΩΛ > 0 na 7–9σ.",
+  "url": "https://arxiv.org/abs/astro-ph/9805201"
+ },
+ {
+  "arxiv": "astro-ph/0504097",
+  "doi": "10.1038/nature03597",
+  "title": "Simulating the joint evolution of quasars, galaxies and their large-scale distribution",
+  "authors": [
+   "Volker Springel",
+   "Simon D. M. White",
+   "Adrian Jenkins",
+   "Carlos S. Frenk",
+   "et al."
+  ],
+  "year": 2005,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "galaxy formation",
+   "simulations",
+   "Millennium Simulation",
+   "quasars"
+  ],
+  "annotation": "Práce představuje rámec pro kvantitativní fyzikální interpretaci průzkumů galaxií, který kombinuje největší dosud provedenou simulaci růstu temné hmotné struktury s novými technikami sledování vzniku a vývoje viditelných složek. Ukazuje, že baryonové rysy počátečních podmínek vesmíru se odrážejí ve zdeformované podobě v rozloženích galaxií při nízkých rudých posuvech, což lze využít k omezení povahy temné energie budoucími průzkumy.",
+  "url": "https://arxiv.org/abs/astro-ph/0504097"
+ },
+ {
+  "arxiv": "astro-ph/9807187",
+  "doi": "10.1146/annurev.astro.36.1.189",
+  "title": "Star Formation in Galaxies Along the Hubble Sequence",
+  "authors": [
+   "Robert C. Kennicutt Jr."
+  ],
+  "year": 1998,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "galaxies",
+   "star formation",
+   "Hubble sequence",
+   "review"
+  ],
+  "annotation": "Přehled širokých vzorců tvorby hvězd v galaxiích podél Hubbleovy sekvence a jejich důsledků pro chápání vývoje galaxií; tvorba hvězd v discích a v jaderných oblastech je probrána odděleně a poté v společném interpretačním rámci. Přehled shrnuje i diagnostické metody měření rychlosti tvorby hvězd a představuje konzistentní sadu jejich kalibrací.",
+  "url": "https://arxiv.org/abs/astro-ph/9807187"
+ },
+ {
+  "arxiv": "astro-ph/0411247",
+  "doi": "10.1007/s11214-005-3947-6",
+  "title": "Supermassive Black Holes in Galactic Nuclei: Past, Present and Future Research",
+  "authors": [
+   "Laura Ferrarese",
+   "Holland Ford"
+  ],
+  "year": 2004,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "supermassive black holes",
+   "galactic nuclei",
+   "observational astronomy"
+  ],
+  "annotation": "Čistě observační přehled výzkumu supermasivních černých děr: od počátku 90. let přinesly Hubbleův teleskop, VLBA a infračervené skvrnkové zobrazování nezvratný důkaz jejich existence a odhalily zásadní vztahy mezi hmotností centrální singularity a globálními vlastnostmi hostitelské galaxie. Díky tomu lze poprvé studovat původ, vývoj a kosmický význam těchto objektů.",
+  "url": "https://arxiv.org/abs/astro-ph/0411247"
+ },
+ {
+  "arxiv": "astro-ph/0106498",
+  "doi": "10.1046/j.1365-8711.2001.04902.x",
+  "title": "The 2dF Galaxy Redshift Survey: Spectra and redshifts",
+  "authors": [
+   "Matthew Colless",
+   "G. B. Dalton",
+   "S. J. Maddox",
+   "W. J. Sutherland",
+   "et al."
+  ],
+  "year": 2001,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "galaxies",
+   "redshift surveys",
+   "2dFGRS",
+   "large-scale structure"
+  ],
+  "annotation": "Přehled průzkumu 2dF Galaxy Redshift Survey, navrženého k měření rudých posuvů přibližně 250 000 galaxií; popisuje návrh průzkumu, spektroskopická pozorování, měření rudých posuvů i databázi. Průzkum pokrývá 2000 čtverečních stupňů s mediánem hloubky z = 0,11 a pro rudé posuvy s kvalitou Q ≥ 3 dosahuje 91,8% úplnosti, přičemž tyto rudé posuvy jsou z 98,4 % spolehlivé s rms nejistotou 85 km/s.",
+  "url": "https://arxiv.org/abs/astro-ph/0106498"
+ },
+ {
+  "arxiv": "astro-ph/0207347",
+  "doi": "10.1103/RevModPhys.75.559",
+  "title": "The Cosmological Constant and Dark Energy",
+  "authors": [
+   "P. J. E. Peebles",
+   "Bharat Ratra"
+  ],
+  "year": 2002,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "dark energy",
+   "cosmological constant",
+   "review"
+  ],
+  "annotation": "Přehled kosmologické konstanty a temné energie: probírá základní fyziku a astronomii tématu, historii myšlenek, hodnocení pozorovacích důkazů a možnost dynamické temné energie (kvintesence), jejíž hustota se vyvíjí.",
+  "url": "https://arxiv.org/abs/astro-ph/0207347"
+ },
+ {
+  "arxiv": "astro-ph/9708072",
+  "doi": "10.1086/300353",
+  "title": "The Demography of Massive Dark Objects in Galaxy Centres",
+  "authors": [
+   "John Magorrian",
+   "Scott Tremaine",
+   "Douglas Richstone",
+   "Ralf Bender",
+   "et al."
+  ],
+  "year": 1997,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "supermassive black holes",
+   "galaxies",
+   "dynamics",
+   "demographics"
+  ],
+  "annotation": "Dynamické modely 36 blízkých galaxií s fotometrií HST a pozemskou kinematikou, které předpokládají axisymetrický tvar, dvouintegrální rozdělovací funkci a centrální hmotný tmavý objekt (MDO) libovolné hmotnosti M_bh. Modely přijatelně sedí pro 32 galaxií a pro všechny kromě šesti vyžadují na 95% hladině spolehlivosti MDO s hmotností M_bh ~ 0,006 M_bulge.",
+  "url": "https://arxiv.org/abs/astro-ph/9708072"
+ },
+ {
+  "arxiv": "astro-ph/0607632",
+  "doi": "10.1086/507302",
+  "title": "The Hubble Ultra Deep Field",
+  "authors": [
+   "Steven V. W. Beckwith",
+   "Massimo Stiavelli",
+   "Anton M. Koekemoer",
+   "John A. R. Caldwell",
+   "et al."
+  ],
+  "year": 2006,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "galaxies",
+   "deep fields",
+   "high-redshift",
+   "Hubble Space Telescope"
+  ],
+  "annotation": "Představuje Hubble Ultra Deep Field, milionsekundovou expozici oblasti o 11 čtverečních obloukových minutách v jižní obloze pořízenou HST ve čtyřech filtrech s přibližně rovnoměrnými limitujícími magnitudami mAB ~ 29 pro bodové zdroje; snímek obsahuje nejméně 10 000 objektů. Z Lyman-break dropout vzorků (504 B-dropouts, 204 V-dropouts a 54 i-dropouts) autoři nemají důkaz o změně charakteristické luminosity galaxií, ale mají určitý důkaz o poklesu jejich početní hustoty mezi rudými posuvy 4 a 7.",
+  "url": "https://arxiv.org/abs/astro-ph/0607632"
+ },
+ {
+  "arxiv": "astro-ph/0106359",
+  "doi": "10.1103/RevModPhys.73.1031",
+  "title": "The Interstellar Environment of our Galaxy",
+  "authors": [
+   "Katia M. Ferriere"
+  ],
+  "year": 2001,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "interstellar-medium",
+   "magnetic-fields",
+   "cosmic-rays",
+   "review"
+  ],
+  "annotation": "Přehled současných znalostí mezihvězdného prostředí naší Galaxie: nejprve jsou představeny tři základní složky – běžná hmota, kosmické záření a magnetická pole – s důrazem na jejich fyzikální a chemické vlastnosti odvozené ze širokého spektra pozorování. Poté jsou jednotlivé mezihvězdné složky zasazeny jak vůči sobě navzájem, tak vůči hvězdám do obecného galaktického ekosystému.",
+  "url": "https://arxiv.org/abs/astro-ph/0106359"
+ },
+ {
+  "arxiv": "astro-ph/0006396",
+  "doi": "10.1086/301513",
+  "title": "The Sloan Digital Sky Survey: Technical Summary",
+  "authors": [
+   "D. G. York"
+  ],
+  "year": 2000,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "galaxies",
+   "surveys",
+   "SDSS",
+   "spectroscopy"
+  ],
+  "annotation": "Technický přehled Sloanova digitálního průzkumu oblohy (SDSS): fotometrické a astrometrické snímkování v pěti optických pásmech do hloubky g' ≈ 23 mag a spektroskopie přibližně milionu nejjasnějších galaxií a 10^5 nejjasnějších kvasarů. Shrnuje pozorovací parametry a datové produkty průzkumu a slouží jako úvod do rozsáhlé technické dokumentace.",
+  "url": "https://arxiv.org/abs/astro-ph/0006396"
+ },
+ {
+  "arxiv": "astro-ph/0406223",
+  "doi": "10.1086/422992",
+  "title": "The Spitzer Space Telescope Mission",
+  "authors": [
+   "M. W. Werner",
+   "T. L. Roellig",
+   "F. J. Low",
+   "G. H. Rieke",
+   "et al."
+  ],
+  "year": 2004,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "infrared",
+   "space missions",
+   "telescopes"
+  ],
+  "annotation": "Popis vesmírného teleskopu Spitzer, velké observatoře NASA pro infračervenou astronomii vypuštěné 25. srpna 2003 na oběžnou dráhu kolem Slunce, odkud vrací vědecká data. Článek shrnuje vědeckou, technickou a provozní výkonnost systému na oběžné dráze a konstatuje, že předpokládaná kryogenní životnost přesahuje pět let.",
+  "url": "https://arxiv.org/abs/astro-ph/0406223"
+ },
+ {
+  "arxiv": "0707.3514",
+  "doi": "10.1146/annurev.astro.45.051806.110602",
+  "title": "Theory of Star Formation",
+  "authors": [
+   "Christopher F. McKee",
+   "Eve C. Ostriker"
+  ],
+  "year": 2007,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "star-formation",
+   "interstellar-medium",
+   "molecular-clouds",
+   "review"
+  ],
+  "annotation": "Přehled soudobého teoretického rámce hvězdotvorby: turbulence hraje dvojí roli – vytváří hustotní maxima, která spouštějí gravitační smršťování, ale zároveň v těchto oblastech působí proti gravitaci. Klíčové dynamické procesy – turbulence, magnetická pole a vlastní gravitace – jsou vysoce nelineární a vícerozměrné; autoři je rozebírají na velkých škálách od galaxií po obří molekulární oblaka i na malých škálách od hustých jader po protohvězdné systémy, včetně vzniku hvězd nízké i vysoké hmotnosti a akrece.",
+  "url": "https://arxiv.org/abs/0707.3514"
+ },
+ {
+  "arxiv": "astro-ph/0606352",
+  "doi": "10.1146/annurev.astro.44.051905.092532",
+  "title": "X-ray Properties of Black-Hole Binaries",
+  "authors": [
+   "Ronald A. Remillard",
+   "Jeffrey E. McClintock"
+  ],
+  "year": 2006,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "black holes",
+   "X-ray binaries",
+   "accretion",
+   "black hole spin"
+  ],
+  "annotation": "Přehled rentgenových vlastností a chování dvojhvězd s akreující černou dírou: většina těchto systémů jsou rentgenové tranzienty, které RXTE sledoval každodenně během celých vzplanutí. Komplexní vývoj autoři popisují na společných vzorcích šesti vybraných systémů a kvantitativně vymezují tři rentgenové akreční stavy, z nichž každý přináší projevy v silném gravitačním poli; závěrem se věnují měření rotace černých děr.",
+  "url": "https://arxiv.org/abs/astro-ph/0606352"
+ },
+ {
+  "arxiv": "1604.01424",
+  "doi": "10.3847/0004-637X/826/1/56",
+  "title": "A 2.4% Determination of the Local Value of the Hubble Constant",
+  "authors": [
+   "Adam G. Riess",
+   "Lucas M. Macri",
+   "Samantha L. Hoffmann",
+   "Dan Scolnic",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "hubble constant",
+   "distance ladder",
+   "expansion"
+  ],
+  "annotation": "Lokální hodnota Hubbleovy konstanty snížená z 3,3 % na 2,4 % díky novým infračerveným pozorováním cefeid WFC3/HST v 11 nových hostitelích supernov Ia: nejlepší odhad je H0 = 73,24 ± 1,74 km/s/Mpc včetně systematik, o 3,4σ výše než predikce ΛCDM z dat Planck.",
+  "url": "https://arxiv.org/abs/1604.01424"
+ },
+ {
+  "arxiv": "1710.05835",
+  "doi": "10.1038/nature24471",
+  "title": "A gravitational-wave standard siren measurement of the Hubble constant",
+  "authors": [
+   "B. P. Abbott",
+   "R. Abbott",
+   "T. D. Abbott",
+   "F. Acernese",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "gravitational waves",
+   "cosmology",
+   "Hubble constant"
+  ],
+  "annotation": "Měření Hubbleovy konstanty pomocí standardní sirény GW170817: vzdálenost odvozená z gravitačního signálu zkombinovaná s rudým posuvem z elektromagnetických dat dala H_0 = 70,0^{+12,0}_{-8,0} km s^-1 Mpc^-1 (maximum posterioru a 68% kreditní interval) bez jakéhokoli kosmického žebříku vzdáleností. Výsledek je konzistentní s dosavadními měřeními, na nichž je však zcela nezávislý.",
+  "url": "https://arxiv.org/abs/1710.05835"
+ },
+ {
+  "arxiv": "1605.04909",
+  "doi": "10.1103/RevModPhys.90.045002",
+  "title": "A History of Dark Matter",
+  "authors": [
+   "Gianfranco Bertone",
+   "Dan Hooper"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark matter",
+   "history",
+   "cosmology"
+  ],
+  "annotation": "Historický přehled temné hmoty: shrnuje observační objevy a teoretické argumenty, které vedly k jejímu přijetí za nedílnou součást standardního kosmologického modelu.",
+  "url": "https://arxiv.org/abs/1605.04909"
+ },
+ {
+  "arxiv": "1507.00490",
+  "doi": "10.1088/1538-3873/128/968/104502",
+  "title": "ANNz2 - photometric redshift and probability distribution function estimation using machine learning",
+  "authors": [
+   "Iftach Sadeh",
+   "Filipe B. Abdalla",
+   "Ofer Lahav"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "photometric redshifts",
+   "machine learning",
+   "cosmology"
+  ],
+  "annotation": "ANNz2 je nová implementace veřejného softwaru pro odhad fotometrických rudých posuvů, která nyní zahrnuje i generování úplných funkcí rozdělení pravděpodobnosti. Využívá více metod strojového učení (umělé neuronové sítě a boosted rozhodovací/regresní stromy) a nabízí i odhady zmírňující problémy s nereprezentativním nebo neúplným spektroskopickým trénovacím vzorkem.",
+  "url": "https://arxiv.org/abs/1507.00490"
+ },
+ {
+  "arxiv": "2110.00483",
+  "doi": "10.1103/PhysRevLett.127.151301",
+  "title": "BICEP / Keck XIII: Improved Constraints on Primordial Gravitational Waves using Planck, WMAP, and BICEP/Keck Observations through the 2018 Observing Season",
+  "authors": [
+   "BICEP/Keck Collaboration",
+   "P. A. R. Ade",
+   "Z. Ahmed",
+   "M. Amiri",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cmb",
+   "polarization",
+   "inflation",
+   "gravitational waves"
+  ],
+  "annotation": "Nejsilnější dosavadní meze na primordiální gravitační vlny z polarizace CMB (BICEP2, Keck Array a BICEP3 do sezóny 2018 doplněné o Planck a WMAP): společná analýza spekter proti modelu lensovaného ΛCDM s r, prachem, synchrotronem a šumem dává r(0,05) < 0,036 na 95% konfidenční úrovni.",
+  "url": "https://arxiv.org/abs/2110.00483"
+ },
+ {
+  "arxiv": "1105.3753",
+  "doi": "10.1088/0067-0049/197/2/35",
+  "title": "CANDELS: The Cosmic Assembly Near-infrared Deep Extragalactic Legacy Survey",
+  "authors": [
+   "Norman A. Grogin",
+   "Dale D. Kocevski",
+   "S. M. Faber",
+   "Henry C. Ferguson",
+   "et al."
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "galaxies",
+   "high-redshift",
+   "surveys",
+   "Hubble Space Telescope"
+  ],
+  "annotation": "Přehled průzkumu CANDELS na Hubbleově vesmírném dalekohledu, zaměřeného na první třetinu vývoje galaxií v rudém posuvu přibližně 8 až 1,5. Ve třech kamerách od středního ultrafialova po blízké infračervené záření snímkuje přes 250 000 vzdálených galaxií v pěti široce oddělených polích o celkové ploše ~800 arcmin², což potlačuje kosmickou varianci a poskytuje statisticky robustní vzorky až do hmotnosti hvězd 10^9 hmotností Slunce do z ≈ 2.",
+  "url": "https://arxiv.org/abs/1105.3753"
+ },
+ {
+  "arxiv": "1304.7762",
+  "doi": "10.1146/annurev-astro-082708-101811",
+  "title": "Coevolution (Or Not) of Supermassive Black Holes and Host Galaxies",
+  "authors": [
+   "John Kormendy",
+   "Luis C. Ho"
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "supermassive black holes",
+   "galaxy evolution",
+   "black hole demographics"
+  ],
+  "annotation": "Přehled pozorované demografie a odvozeného vývoje supermasivních černých děr z dynamického modelování prostorově rozlišené kinematiky připomíná objev těsné korelace mezi hmotností díry a rozptylem rychlostí výdutě. Novější výsledky tento jednoduchý obraz nahrazují bohatším pohledem: černé díry se vyskytují i v čistě diskových galaxiích, s disky však nekorelují a slabé vztahy k pseudovýdutím či tmavé hmotě halo spíše vylučují těsnou koevoluci; autoři navrhují čtyři režimy zpětné vazby.",
+  "url": "https://arxiv.org/abs/1304.7762"
+ },
+ {
+  "arxiv": "2105.13549",
+  "doi": "10.1103/PhysRevD.105.023520",
+  "title": "Dark Energy Survey Year 3 Results: Cosmological Constraints from Galaxy Clustering and Weak Lensing",
+  "authors": [
+   "DES Collaboration",
+   "T. M. C. Abbott",
+   "M. Aguena",
+   "A. Alarcon",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "weak lensing",
+   "large-scale structure",
+   "dark energy"
+  ],
+  "annotation": "Kosmologické výsledky DES Y3 z kombinace tří dvoubodových korelací (kosmické střihové čočky, klasterování galaxií a jejich vzájemné korelace) na 5000 deg²: v ΛCDM vychází S8 = 0,776 ± 0,017 a Ωm = 0,339 (+0,032/−0,031), konzistentně s predikcí Planck 2018.",
+  "url": "https://arxiv.org/abs/2105.13549"
+ },
+ {
+  "arxiv": "2404.03002",
+  "doi": "10.1088/1475-7516/2025/02/021",
+  "title": "DESI 2024 VI: Cosmological Constraints from the Measurements of Baryon Acoustic Oscillations",
+  "authors": [
+   "DESI Collaboration",
+   "A. G. Adame",
+   "J. Aguilar",
+   "S. Ahlen",
+   "et al."
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark energy",
+   "BAO",
+   "cosmology"
+  ],
+  "annotation": "Baryonové akustické oscilace z prvního roku DESI dávají v plochém ΛCDM Ωm = 0.295 ± 0.015; s BBN priorem a úhlovým měřítkem z CMB vyžadují H0 = 68.52 ± 0.62 km/s/Mpc. Pro konstantní rovnici stavu temné energie vychází w = −0.99 (+0.15/−0.13) a časově proměnná temná energie je pro DESI+CMB preferována na 2.6σ před ΛCDM.",
+  "url": "https://arxiv.org/abs/2404.03002"
+ },
+ {
+  "arxiv": "2007.15632",
+  "doi": "10.1051/0004-6361/202039063",
+  "title": "KiDS-1000 Cosmology: Multi-probe weak gravitational lensing and spectroscopic galaxy clustering constraints",
+  "authors": [
+   "Catherine Heymans",
+   "Tilman Tröster",
+   "Marika Asgari",
+   "Chris Blake",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "weak lensing",
+   "large-scale structure",
+   "dark energy"
+  ],
+  "annotation": "Společná kosmologická analýza slabého gravitačního čočkování KiDS-1000 se spektroskopickým klasterováním BOSS a galaxy-galaxy lensing: parametr růstu S8 = σ8√(Ωm/0,3) = 0,766 (+0,020/−0,014), o 8,3 ± 2,6 % nižší amplituda než z Planck; rozdíl v S8 odpovídá ~3σ.",
+  "url": "https://arxiv.org/abs/2007.15632"
+ },
+ {
+  "arxiv": "1903.07603",
+  "doi": "10.3847/1538-4357/ab1422",
+  "title": "Large Magellanic Cloud Cepheid Standards Provide a 1% Foundation for the Determination of the Hubble Constant and Stronger Evidence for Physics Beyond LambdaCDM",
+  "authors": [
+   "Adam G. Riess",
+   "Stefano Casertano",
+   "Wenlong Yuan",
+   "Lucas M. Macri",
+   "et al."
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "hubble constant",
+   "distance ladder",
+   "expansion"
+  ],
+  "annotation": "Cefeidy v Magellanově oblaku kalibrované geometrickou vzdáleností ze zákrytových dvojhvězd poskytují 1% základ žebříku vzdáleností: nejlepší odhad H0 = 74,03 ± 1,42 km/s/Mpc (1,91 % včetně systematik) a rozdíl oproti hodnotě z Planck CMB+ΛCDM činí 6,6 ± 1,5 km/s/Mpc (4,4σ).",
+  "url": "https://arxiv.org/abs/1903.07603"
+ },
+ {
+  "arxiv": "1212.5226",
+  "doi": "10.1088/0067-0049/208/2/19",
+  "title": "Nine-Year Wilkinson Microwave Anisotropy Probe (WMAP) Observations: Cosmological Parameter Results",
+  "authors": [
+   "G. Hinshaw",
+   "D. Larson",
+   "E. Komatsu",
+   "D. N. Spergel",
+   "et al."
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cmb",
+   "cosmological parameters",
+   "wmap"
+  ],
+  "annotation": "Kosmologické parametry z devítiletých dat WMAP: šestiparametrový ΛCDM model data výborně popisuje a po kombinaci s vysokým l CMB, BAO a Hubbleovou konstantou jsou hustoty určeny s přesností ~1,5 %; limity zahrnují r < 0,13 (95 % CL), prostorovou křivost −0,0027 (+0,0039/−0,0038) a součet hmotností neutrin < 0,44 eV (95 % CL).",
+  "url": "https://arxiv.org/abs/1212.5226"
+ },
+ {
+  "arxiv": "1204.4114",
+  "doi": "10.1146/annurev-astro-081811-125521",
+  "title": "Observational Evidence of AGN Feedback",
+  "authors": [
+   "A. C. Fabian"
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "AGN",
+   "feedback",
+   "galaxy evolution",
+   "X-rays"
+  ],
+  "annotation": "Přehled pozorovacích důkazů zpětné vazby aktivních galaktických jader (AGN): záření, větry a trysky jádra mohou ohřívat nebo vyhazovat mezihvězdný plyn, čímž mohou ukončit tvorbu hvězd a omezit akreci na černou díru. Vedle obtížně pozorovaného radiačního (kvazarového) režimu shrnuje kinetický (rádiový) režim pozorovaný přes rentgenové bubliny v jádrech chladných kup galaxií, kde tok energie snižuje chlazení a tvorbu hvězd o řád.",
+  "url": "https://arxiv.org/abs/1204.4114"
+ },
+ {
+  "arxiv": "1201.2434",
+  "doi": "10.1016/j.physrep.2013.05.001",
+  "title": "Observational Probes of Cosmic Acceleration",
+  "authors": [
+   "David H. Weinberg",
+   "Michael J. Mortonson",
+   "Daniel J. Eisenstein",
+   "Christopher Hirata",
+   "et al."
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark energy",
+   "expansion",
+   "review",
+   "large-scale structure"
+  ],
+  "annotation": "Rozsáhlý přehled čtyř nejlépe zavedených metod měření kosmického zrychlení – supernov Ia, baryonových akustických oscilací, slabého gravitačního čočkování a kup galaxií – se zvláštním důrazem na systematické chyby; uvádí také předpovědi pro Stage III/IV projekty typu LSST, Euclid a WFIRST.",
+  "url": "https://arxiv.org/abs/1201.2434"
+ },
+ {
+  "arxiv": "1502.01589",
+  "doi": "10.1051/0004-6361/201525830",
+  "title": "Planck 2015 results. XIII. Cosmological parameters",
+  "authors": [
+   "Planck Collaboration",
+   "P. A. R. Ade",
+   "N. Aghanim",
+   "M. Arnaud",
+   "et al."
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cmb",
+   "cosmological parameters",
+   "planck"
+  ],
+  "annotation": "Kosmologické parametry z celé mise Planck (2015): data jsou konzistentní se šestiparametrovou inflační ΛCDM kosmologií s H0 = 67,8 ± 0,9 km/s/Mpc, Ωm = 0,308 ± 0,012 a ns = 0,968 ± 0,006; kombinace s dalšími astrofyzikálními daty dává Neff = 3,15 ± 0,23 a limitu na součet hmotností neutrin < 0,23 eV.",
+  "url": "https://arxiv.org/abs/1502.01589"
+ },
+ {
+  "arxiv": "1807.06205",
+  "doi": "10.1051/0004-6361/201833880",
+  "title": "Planck 2018 results. I. Overview and the cosmological legacy of Planck",
+  "authors": [
+   "Planck Collaboration",
+   "Y. Akrami",
+   "F. Arroja",
+   "M. Ashdown",
+   "et al."
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cmb",
+   "planck",
+   "cosmological parameters"
+  ],
+  "annotation": "Přehled kosmologického odkazu mise Planck: satelit skenoval mikrovlnnou a submillimetrovou oblohu v devíti frekvenčních pásmech od 30 do 857 GHz a šestiparametrový ΛCDM model výborně popisuje kosmologickou informaci z více než miliardy pixelů map; pět ze šesti parametrů je změřeno s přesností lepší než 1 %.",
+  "url": "https://arxiv.org/abs/1807.06205"
+ },
+ {
+  "arxiv": "1807.06209",
+  "doi": "10.1051/0004-6361/201833910",
+  "title": "Planck 2018 results. VI. Cosmological parameters",
+  "authors": [
+   "Planck Collaboration",
+   "N. Aghanim",
+   "Y. Akrami",
+   "M. Ashdown",
+   "et al."
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cmb",
+   "cosmological parameters",
+   "planck"
+  ],
+  "annotation": "Závěrečné kosmologické parametry z mise Planck: data CMB anizotropií dobře odpovídají plochému šestiparametrovému ΛCDM modelu s H0 = 67,4 ± 0,5 km/s/Mpc, Ωm = 0,315 ± 0,007 a σ8 = 0,811 ± 0,006; abstrakt uvádí, že neexistuje přesvědčivý důkaz pro rozšíření základního modelu.",
+  "url": "https://arxiv.org/abs/1807.06209"
+ },
+ {
+  "arxiv": "1008.1024",
+  "doi": "10.1086/657607",
+  "title": "Results from the Supernova Photometric Classification Challenge",
+  "authors": [
+   "Richard Kessler",
+   "Bruce Bassett",
+   "Pavel Belov",
+   "Vasudha Bhatnagar",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "supernovae",
+   "classification",
+   "challenge",
+   "machine learning"
+  ],
+  "annotation": "Výsledky Supernova Photometric Classification Challenge: účastníci klasifikovali simulované supernovy typů Ia, Ibc a II v projekčních filtrech griz Dark Energy Survey s realistickými pozorovacími podmínkami a přiřazovali jim typ i photo-z. Pro spektroskopicky nepotvrzený vzorek dosáhl nejlepší příspěvek u klasifikace SNe Ia účinnosti 0,96 a čistoty 0,79.",
+  "url": "https://arxiv.org/abs/1008.1024"
+ },
+ {
+  "arxiv": "1912.02622",
+  "doi": "10.1088/1475-7516/2020/03/050",
+  "title": "Science Case for the Einstein Telescope",
+  "authors": [
+   "Michele Maggiore",
+   "Chris van den Broeck",
+   "Nicola Bartolo",
+   "Enis Belgacem",
+   "et al."
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "gravitational waves",
+   "detectors",
+   "Einstein Telescope",
+   "cosmology"
+  ],
+  "annotation": "Vědecký program Einstein Telescope (ET), navrhovaného evropského pozemního detektoru třetí generace, který by měl pracovat v polovině 30. let a zkoumat vesmír pomocí gravitačních vln do kosmologických vzdáleností. Autoři shrnují hlavní vědecké cíle a objevitelský potenciál v astrofyzice, kosmologii a fundamentální fyzice.",
+  "url": "https://arxiv.org/abs/1912.02622"
+ },
+ {
+  "arxiv": "1607.03155",
+  "doi": "10.1093/mnras/stx721",
+  "title": "The clustering of galaxies in the completed SDSS-III Baryon Oscillation Spectroscopic Survey: cosmological analysis of the DR12 galaxy sample",
+  "authors": [
+   "Shadab Alam",
+   "Metin Ata",
+   "Stephen Bailey",
+   "Florian Beutler",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "bao",
+   "large-scale structure",
+   "redshift-space distortions"
+  ],
+  "annotation": "Kosmologická analýza závěrečného vzorku klasterování galaxií BOSS DR12 (1,2 milionu galaxií ve třech červených posuvech 0,38, 0,51 a 0,61) pomocí BAO a redshift-space distortions: s daty Planck 2015 vychází ΩK = 0,0003 ± 0,0026 a w = −1,01 ± 0,06, tedy silné potvrzení plochého ΛCDM.",
+  "url": "https://arxiv.org/abs/1607.03155"
+ },
+ {
+  "arxiv": "1601.00329",
+  "doi": "10.1093/mnras/stw641",
+  "title": "The Dark Energy Survey: more than dark energy - an overview",
+  "authors": [
+   "Dark Energy Survey Collaboration",
+   "T. Abbott",
+   "F. B. Abdalla",
+   "J. Aleksic",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark energy",
+   "dark matter",
+   "survey"
+  ],
+  "annotation": "Přehled přehlídky Dark Energy Survey: popisuje snímkování 5000 čtverečních stupňů oblohy kamarou DECam na 4m dalekohledu Blanco, hlavní cíle v charakterizaci temné energie a temné hmoty i další astrofyzikální využití dat.",
+  "url": "https://arxiv.org/abs/1601.00329"
+ },
+ {
+  "arxiv": "2202.04077",
+  "doi": "10.3847/1538-4357/ac8e04",
+  "title": "The Pantheon+ Analysis: Cosmological Constraints",
+  "authors": [
+   "Dillon Brout",
+   "Dan Scolnic",
+   "Brodie Popovic",
+   "Adam G. Riess",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark energy",
+   "supernovae",
+   "cosmology"
+  ],
+  "annotation": "Pantheon+ analyzuje 1701 světelných křivek 1550 supernov typu Ia: v plochém w0CDM dává jen ze SNe w0 = −0.90 ± 0.14, v kombinaci s CMB a BAO pak w0 = −0.978 (+0.024/−0.031); obě hodnoty jsou konzistentní s kosmologickou konstantou.",
+  "url": "https://arxiv.org/abs/2202.04077"
+ },
+ {
+  "arxiv": "1506.07541",
+  "doi": "10.1038/nature14501",
+  "title": "A giant comet-like cloud of hydrogen escaping the warm Neptune-mass exoplanet GJ 436b",
+  "authors": [
+   "David Ehrenreich",
+   "Vincent Bourrier",
+   "Peter J. Wheatley",
+   "Alain Lecavelier des Etangs",
+   "et al."
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres",
+   "mass-loss"
+  ],
+  "annotation": "V ultrafialovém spektru má Neptunem hmotnostní exoplaneta GJ 436b tranzitní hloubku 56,3 ± 3,5 %, daleko více než 0,69 % v optickém oboru, a její ultrafialové tranzity začínají zhruba 2 hodiny před a končí více než 3 hodiny po optickém tranzitu. Autoři z toho usuzují, že planetu obklopuje a následuje velký exosférický oblak tvořený převážně atomy vodíku, a odhadují míru ztráty hmoty ~10^8-10^9 g/s, dnes příliš malou na vyčerpání atmosféry, ale v minulosti pravděpodobně mnohem větší.",
+  "url": "https://arxiv.org/abs/1506.07541"
+ },
+ {
+  "arxiv": "1201.5177",
+  "doi": "10.1038/nature10201",
+  "title": "A low mass for Mars from Jupiter's early gas-driven migration",
+  "authors": [
+   "Kevin J. Walsh",
+   "Alessando Morbidelli",
+   "Sean N. Raymond",
+   "David P. O'Brien",
+   "et al."
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "planet formation",
+   "Grand Tack",
+   "terrestrial planets",
+   "Mars"
+  ],
+  "annotation": "Simulace rané Sluneční soustavy ukazují, že vnitřní migrace Jupitera na 1,5 AU a jeho následná vnější migrace oříznou planetesimální disk na 1 AU; terestrické planety z něj pak vznikají během 30–50 milionů let s poměrem hmotností Země/Mars odpovídajícím pozorování.",
+  "url": "https://arxiv.org/abs/1201.5177"
+ },
+ {
+  "arxiv": "2012.01472",
+  "doi": null,
+  "title": "Astrochemistry associated with planet formation",
+  "authors": [
+   "Ewine F. van Dishoeck",
+   "Edwin A. Bergin"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "astrochemistry",
+   "planet formation",
+   "protoplanetary disks"
+  ],
+  "annotation": "Přehled astrochemie provázející vznik hvězd a planet, určený novým výzkumníkům v oboru. Sleduje cestu molekul z oblak přes protohvězdné obálky a disky až do exoplanetárních atmosfér a upozorňuje, že použití poměrů C/O, C/N či O/H v atmosférách exoplanet k určení místa jejich vzniku není přímočaré.",
+  "url": "https://arxiv.org/abs/2012.01472"
+ },
+ {
+  "arxiv": "0911.3170",
+  "doi": null,
+  "title": "Atmospheric Circulation of Exoplanets",
+  "authors": [
+   "Adam P. Showman",
+   "James Y-K. Cho",
+   "Kristen Menou"
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "atmospheres",
+   "atmospheric dynamics",
+   "exoplanets"
+  ],
+  "annotation": "Přehled základních principů atmosférické dynamiky relevantních pro pozorování exoplanet – hierarchie rovnic proudění, rovnováha a škálovací argumenty pro velkorysé východozápadní pásování – s využitím poznatků ze Sluneční soustavy pro obry, horké Jupitery i terestrické planety včetně Hadleyho buněk a tryskových proudů.",
+  "url": "https://arxiv.org/abs/0911.3170"
+ },
+ {
+  "arxiv": "1707.01997",
+  "doi": "10.1002/2017GL073160",
+  "title": "Comparing Jupiter interior structure models to Juno gravity measurements and the role of a dilute core",
+  "authors": [
+   "S. M. Wahl",
+   "W. B. Hubbard",
+   "B. Militzer",
+   "T. Guillot",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Jupiter",
+   "Juno mission",
+   "interior structure"
+  ],
+  "annotation": "Porovnání modelů vnitřní struktury Jupitera s gravitačními momenty J₂–J₈ změřenými sondou Juno: rozšířené „ředěné“ jádro pomáhá sladit výpočty s pozorováním a jádro Jupitera podle odhadu obsahuje 7–25 hmotností Země těžkých prvků.",
+  "url": "https://arxiv.org/abs/1707.01997"
+ },
+ {
+  "arxiv": "1206.4190",
+  "doi": "10.1111/j.1365-2966.2012.21546.x",
+  "title": "Debris from terrestrial planet formation: the Moon-forming collision",
+  "authors": [
+   "Alan P. Jackson",
+   "Mark C. Wyatt"
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Moon formation",
+   "debris disks",
+   "terrestrial planets"
+  ],
+  "annotation": "Deset milionů let dynamické evoluce trosek z kolize, která formovala Měsíc: z prvotního shluku se během 10 tisíc let stane asymetrický a po ~1 Myr osově symetrický prstenec; po 10 Myr je 20 % částic akretováno Zemí a 17 % Venuší a prachová emise by mohla být pozorovatelná u jiných hvězd po dobu ~25 Myr.",
+  "url": "https://arxiv.org/abs/1206.4190"
+ },
+ {
+  "arxiv": "1603.07071",
+  "doi": "10.3847/0004-637X/820/2/97",
+  "title": "Dynamical Evidence for a Late Formation of Saturn's Moons",
+  "authors": [
+   "Matija Ćuk",
+   "Luke Dones",
+   "David Nesvorný"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "moons",
+   "Saturn",
+   "tidal evolution"
+  ],
+  "annotation": "Numerické integrace minulé evoluce Saturnových měsíců naznačují, že měsíce vnitřní vůči Titanu nejsou prvotní: buď jsou výrazně mladší než planeta, nebo je slapová evoluce extrémně pomalá (Q > 80 000), což je neslučitelné s intenzivním slapovým ohřevem Enceladu; autoři navrhují jejich znovuakreci z disku před ~100 Myr.",
+  "url": "https://arxiv.org/abs/1603.07071"
+ },
+ {
+  "arxiv": "1807.06647",
+  "doi": "10.1146/annurev-astro-081817-052028",
+  "title": "Dynamical Evolution of the Early Solar System",
+  "authors": [
+   "David Nesvorny"
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "solar system dynamics",
+   "Nice model",
+   "Kuiper belt"
+  ],
+  "annotation": "Přehled rané dynamické evoluce Sluneční soustavy: radiální migrace obrů výměnou energie a hybnosti s planetesimálami, dynamická nestabilita s blízkými setkáními Jupitera a planety typu Neptuna a její důsledky pro Kuiperův pás, Trojany a nepravidelné satelity.",
+  "url": "https://arxiv.org/abs/1807.06647"
+ },
+ {
+  "arxiv": "2211.10487",
+  "doi": "10.1038/s41586-022-05677-y",
+  "title": "Early Release Science of the exoplanet WASP-39b with JWST NIRSpec PRISM",
+  "authors": [
+   "Z. Rustamkulov",
+   "D. K. Sing",
+   "S. Mukherjee",
+   "E. M. May",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres",
+   "jwst"
+  ],
+  "annotation": "JWST v módu NIRSpec PRISM změřil široké transmisní spektrum WASP-39b (0,5-5,5 μm) a robustně detekoval více chemických látek, včetně Na (19σ), H2O (33σ), CO2 (28σ) a CO (7σ). Nedetekce CH4 spolu se silnou čarou CO2 ukazuje na modely atmosféry s nadsluneční metalicitou a neočekávaný absorpční rys na 4 μm nejlépe vysvětluje SO2 (2,7σ), možný stopař fotochemie.",
+  "url": "https://arxiv.org/abs/2211.10487"
+ },
+ {
+  "arxiv": "1409.4841",
+  "doi": "10.1016/j.icarus.2014.12.034",
+  "title": "Eight-year Climatology of Dust Optical Depth on Mars",
+  "authors": [
+   "L. Montabone",
+   "F. Forget",
+   "E. Millour",
+   "R. J. Wilson",
+   "et al."
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Mars",
+   "atmosphere",
+   "dust"
+  ],
+  "annotation": "Osm let klimatologie prachové optické hloubky na Marsu (marsovské roky 24–31) z pozorování přístrojů TES, THEMIS a MCS, které slouží jako prachové scénáře v Mars Climate Database 5 a jsou veřejně dostupné jako denní synoptické mapy.",
+  "url": "https://arxiv.org/abs/1409.4841"
+ },
+ {
+  "arxiv": "1705.07560",
+  "doi": "10.1089/ast.2017.1727",
+  "title": "Exoplanet Biosignatures: Understanding Oxygen as a Biosignature in the Context of Its Environment",
+  "authors": [
+   "Victoria S. Meadows",
+   "Christopher T. Reinhard",
+   "Giada N. Arney",
+   "Mary N. Parenteau",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "astrobiology",
+   "biosignatures",
+   "atmospheres"
+  ],
+  "annotation": "Přehled se zabývá tím, jak kontext prostředí pomáhá interpretovat, zda je kyslík v pozorováních exoplanet biosignaturou. Popisuje spoluvývoj života s raným zemským prostředím, možné falešně negativní i falešně pozitivní výsledky (mechanismy produkující kyslík bez biosféry) a budoucí fotometrická, spektroskopická a časově závislá pozorování, která by důvěru v biosignaturu O2 mohla zvýšit.",
+  "url": "https://arxiv.org/abs/1705.07560"
+ },
+ {
+  "arxiv": "1904.03190",
+  "doi": "10.1146/annurev-astro-081817-051846",
+  "title": "Exoplanetary Atmospheres: Key Insights, Challenges and Prospects",
+  "authors": [
+   "Nikku Madhusudhan"
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "Přehled o atmosférách exoplanet shrnuje klíčové poznatky různých pozorovacích metod a teoretických studií a podrobně diskutuje tři přední větve oboru - stav, výzvy a perspektivy. Znalost složení atmosfér může omezit mechanismy formování a migrace planet, geofyzikální procesy a nakonec i biosignatury.",
+  "url": "https://arxiv.org/abs/1904.03190"
+ },
+ {
+  "arxiv": "1311.1142",
+  "doi": "10.2458/azu_uapress_9780816531240-ch028",
+  "title": "Giant Planet Formation, Evolution, and Internal Structure",
+  "authors": [
+   "Ravit Helled",
+   "Peter Bodenheimer",
+   "Morris Podolak",
+   "Aaron Boley",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "giant planets",
+   "planet formation",
+   "internal structure"
+  ],
+  "annotation": "Porovnává dva hlavní modely vzniku obrů – akreci jádra a nestabilitu disku – včetně odlišných časových škál, vhodných míst vzniku, raného vývoje a složení planety, a shrnuje poznatky o vnitřní struktuře obrů Sluneční soustavy i exoplanet.",
+  "url": "https://arxiv.org/abs/1311.1142"
+ },
+ {
+  "arxiv": "1301.6674",
+  "doi": "10.1088/0004-637X/765/2/131",
+  "title": "Habitable Zones Around Main-Sequence Stars: New Estimates",
+  "authors": [
+   "Ravi kumar Kopparapu",
+   "Ramses Ramirez",
+   "James F. Kasting",
+   "Vincent Eymet",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "habitability",
+   "astrobiology"
+  ],
+  "annotation": "Aktualizovaný jednorozměrný radiativně-konvektivní model bez oblaků s novými absorpčními koeficienty H2O a CO2 poskytl nové odhady šířky obyvatelné zóny pro hvězdy typu F, G, K a M. Pro Sluneční soustavu vychází limit ztráty vody (vnitřní okraj) na 0,99 AU a limit maximálního skleníku (vnější okraj) na 1,70 AU, takže dnešní Země leží blízko vnitřního okraje; autoři navrhují hodnotit potenciální obyvatelnost podle hvězdného toku dopadajícího na planetu, nikoli podle rovnovážné teploty.",
+  "url": "https://arxiv.org/abs/1301.6674"
+ },
+ {
+  "arxiv": "1712.05044",
+  "doi": "10.3847/1538-3881/aa9e09",
+  "title": "Identifying Exoplanets with Deep Learning: A Five Planet Resonant Chain around Kepler-80 and an Eighth Planet around Kepler-90",
+  "authors": [
+   "Christopher J. Shallue",
+   "Andrew Vanderburg"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "deep learning",
+   "Kepler"
+  ],
+  "annotation": "Trénuje hlubokou konvoluční neuronovou síť, která předpovídá, zda je daný signál tranzitující exoplaneta, nebo falešný pozitiv způsobený astrofyzikálními či přístrojovými jevy; v testovací sadě seřadí pravděpodobné planetární signály výše než falešné pozitivy v 98,8 % případů. Autoři díky modelu statisticky validovali dvě nové planety: jednu v pětiplanetovém rezonančním řetězu u Kepler-80 a osmou planetu u Kepler-90.",
+  "url": "https://arxiv.org/abs/1712.05044"
+ },
+ {
+  "arxiv": "1001.0268",
+  "doi": "10.1088/2041-8205/713/2/L79",
+  "title": "Kepler Mission Design, Realized Photometric Performance, and Early Science",
+  "authors": [
+   "David G. Koch",
+   "William J. Borucki",
+   "Gibor Basri",
+   "Natalie M. Batalha",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "detection"
+  ],
+  "annotation": "Mise Kepler, vypuštěná 6. března 2009, byla navržena s výslovnou schopností detekovat planety velikosti Země v obyvatelné zóně hvězd podobných Slunci pomocí tranzitní fotometrie. Už za čtyřicet tři dny dat společně s pozemními doplňujícími pozorováními identifikovala pět nových tranzitujících planet se změřenými hmotnostmi, poloměry a oběžnými periodami.",
+  "url": "https://arxiv.org/abs/1001.0268"
+ },
+ {
+  "arxiv": "1904.02980",
+  "doi": "10.1016/B978-0-12-816490-7.00002-3",
+  "title": "Kuiper belt: formation and evolution",
+  "authors": [
+   "Alessandro Morbidelli",
+   "David Nesvorny"
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Kuiper belt",
+   "small bodies",
+   "solar system formation"
+  ],
+  "annotation": "Kapitola shrnuje akreční modely pro objekty Kuiperova pásu a jejich slučitelnost s proudovou instabilitou, dynamickou strukturu populace (chladná, horká, rezonanční, rozptýlená a fossilizovaná složka) v rámci nestability obrů a souvislosti s Trojany Jupitera a Neptuna, nepravidelnými satelity, Oortovým oblakem i asteroidy typu D.",
+  "url": "https://arxiv.org/abs/1904.02980"
+ },
+ {
+  "arxiv": "1801.06117",
+  "doi": "10.1146/annurev-astro-081817-051853",
+  "title": "Origins of Hot Jupiters",
+  "authors": [
+   "Rebekah I. Dawson",
+   "John Asher Johnson"
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "dynamics",
+   "hot-jupiters"
+  ],
+  "annotation": "Přehled shrnuje tři třídy hypotéz o vzniku horkých Jupiterů - formování in situ, migraci v disku a migraci vybuzenou vysokou excentricitou a slapovými silami - a konstatuje, že po více než dvaceti letech od objevu prvního horkého Jupiteru nepanuje o převažujícím kanálu shoda. Žádný kanál sám uspokojivě nevysvětluje všechna data, ale dva hlavní kanály společně plausibilně vysvětlují vlastnosti horkých Jupiterů i jejich vazby na další populace exoplanet.",
+  "url": "https://arxiv.org/abs/1801.06117"
+ },
+ {
+  "arxiv": "2009.06593",
+  "doi": "10.1038/s41550-020-1174-4",
+  "title": "Phosphine Gas in the Cloud Decks of Venus",
+  "authors": [
+   "Jane S. Greaves",
+   "Anita M. S. Richards",
+   "William Bains",
+   "Paul B. Rimmer",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Venus",
+   "atmosphere",
+   "astrochemistry"
+  ],
+  "annotation": "Hlášená přítomnost fosfinu (PH₃) ve venušině atmosféře ze spekter JCMT a ALMA s odhadovanou abundancí ~20 ppb; po vyčerpávajícím studiu fotochemie a rovnovážné chemie zůstává původ nevysvětlen – uvažuje se neznámá fotochemie či geochemie, nebo analogie s biologickou produkcí fosfinu na Zemi.",
+  "url": "https://arxiv.org/abs/2009.06593"
+ },
+ {
+  "arxiv": "2002.05756",
+  "doi": "10.1007/978-3-030-88124-5_1",
+  "title": "Planet formation: key mechanisms and global models",
+  "authors": [
+   "Sean N. Raymond",
+   "Alessandro Morbidelli"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "planet formation",
+   "protoplanetary disks",
+   "migration"
+  ],
+  "annotation": "Přehled šesti klíčových mechanismů formování planet – struktury a vývoje protoplanetárních disků, vzniku planetesimál, akrece protoplanet, orbitální migrace, akrece plynu a migrace obrů a rezonančního zachycování – a globálních modelů, které z nich vysvětlují populace známých planetárních systémů včetně Sluneční soustavy.",
+  "url": "https://arxiv.org/abs/2002.05756"
+ },
+ {
+  "arxiv": "1311.6806",
+  "doi": "10.1073/pnas.1319909110",
+  "title": "Prevalence of Earth-size planets orbiting Sun-like stars",
+  "authors": [
+   "Erik A. Petigura",
+   "Andrew W. Howard",
+   "Geoffrey W. Marcy"
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "occurrence",
+   "detection"
+  ],
+  "annotation": "Autoři prohledali jasová měření 42 000 hvězd z mise Kepler a našli 603 planet, včetně 10 planet velikosti Země, které dostávají srovnatelné množství hvězdné energie jako Země (v rozmezí faktoru čtyř). Po zohlednění nedokonalé detekovatelnosti Kepleru odhadují, že 11 ± 4 % hvězd podobných Slunci hostí planetu velikosti Země s intenzitou hvězdného záření mezi jedním a čtyřmi násobky pozemské, a výskyt těchto planet je v logaritmických intervalech periody do ~200 dní konstantní.",
+  "url": "https://arxiv.org/abs/1311.6806"
+ },
+ {
+  "arxiv": "2004.04587",
+  "doi": "10.1126/science.aar7268",
+  "title": "Radar evidence of subglacial liquid water on Mars",
+  "authors": [
+   "R. Orosei",
+   "S. E. Lauro",
+   "E. Pettinelli",
+   "A. Cicchetti",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Mars",
+   "polar caps",
+   "subsurface water"
+  ],
+  "annotation": "Radar MARSIS na Mars Express nalezl v jižních polárních vrstvených depozitech anomálně jasné odrazy v zóně 20 km široké; vysoká dielektrická permitivita (>15) odpovídá materiálu obsahujícímu vodu a nález je interpretován jako stabilní těleso kapalné vody pod ledem.",
+  "url": "https://arxiv.org/abs/2004.04587"
+ },
+ {
+  "arxiv": "1703.01424",
+  "doi": "10.1038/nature21360",
+  "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+  "authors": [
+   "Michael Gillon",
+   "Amaury H. M. J. Triaud",
+   "Brice-Olivier Demory",
+   "Emmanuel Jehin",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "habitability",
+   "transits"
+  ],
+  "annotation": "Intenzivní fotometrické monitorování ultrachladného trpaslíka TRAPPIST-1 ze země i dalekohledem Spitzer ukázalo, že kolem něj obíhá nejméně sedm planet velikostí a hmotností podobných Zemi. Šest vnitřních planet tvoří téměř rezonanční řetězec s periodami 1,51, 2,42, 4,04, 6,06, 9,21 a 12,35 dne, což naznačuje, že planety vznikly dál od hvězdy a migrovaly dovnitř; rovnovážné teploty všech sedmi planet jsou dost nízko, aby na jejich povrchu mohla existovat kapalná voda.",
+  "url": "https://arxiv.org/abs/1703.01424"
+ },
+ {
+  "arxiv": "1605.07211",
+  "doi": "10.1038/nature17448",
+  "title": "Temperate Earth-sized planets transiting a nearby ultracool dwarf star",
+  "authors": [
+   "Michael Gillon",
+   "Emmanuel Jehin",
+   "Susan M. Lederer",
+   "Laetitia Delrez",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "habitability",
+   "transits"
+  ],
+  "annotation": "Pozorování odhalila tři krátkoperiodické planety velikosti Země přecházející přes ultrachladného trpaslíka vzdáleného pouhých 12 parseků. Dvě vnitřní planety dostávají čtyřnásobek, resp. dvojnásobek ozáření Země a nacházejí se blízko vnitřního okraje obyvatelné zóny hvězdy; údaje připouštějí 11 oběžných drah třetí planety, přičemž nejpravděpodobnější z nich vede k ozáření výrazně nižšímu, než dostává Země.",
+  "url": "https://arxiv.org/abs/1605.07211"
+ },
+ {
+  "arxiv": "1410.4199",
+  "doi": "10.1146/annurev-astro-082214-122246",
+  "title": "The Occurrence and Architecture of Exoplanetary Systems",
+  "authors": [
+   "Joshua N. Winn",
+   "Daniel C. Fabrycky"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "dynamics",
+   "occurrence"
+  ],
+  "annotation": "Přehled shrnuje dosavadní poznatky o výskytu planet kolem jiných hvězd, jejich oběžných vzdálenostech a excentricitách, rozestupech a vzájemných inklinacích ve víceplanetárních systémech, orientaci rotační osy hostitelské hvězdy a vlastnostech planet v binárních hvězdných systémech.",
+  "url": "https://arxiv.org/abs/1410.4199"
+ },
+ {
+  "arxiv": "1703.10462",
+  "doi": "10.1098/rsta.2016.0262",
+  "title": "The Rosetta mission orbiter Science overview the comet phase",
+  "authors": [
+   "M. G. G. T. Taylor",
+   "N. Altobelli",
+   "B. J. Buratti",
+   "M. Choukroun"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "comets",
+   "Rosetta mission",
+   "small bodies"
+  ],
+  "annotation": "Přehled vědeckých výsledků orbitru Rosetta během kometární fáze mise u 67P/Čurjumov-Gerasimenko od roku 2014 do září 2016 – charakterizace jádra, složení volatil a refraktárních látek, vývoj kometární aktivity a vztah komet k mezihvězdnému materiálu a ke vzniku Sluneční soustavy.",
+  "url": "https://arxiv.org/abs/1703.10462"
+ },
+ {
+  "arxiv": "1406.0151",
+  "doi": "10.1117/1.JATIS.1.1.014003",
+  "title": "The Transiting Exoplanet Survey Satellite",
+  "authors": [
+   "George R. Ricker",
+   "Joshua N. Winn",
+   "Roland Vanderspek",
+   "David W. Latham",
+   "et al."
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "detection"
+  ],
+  "annotation": "TESS bude hledat planety přecházející přes jasné a blízké hvězdy: čtyřmi širokoúhlými CCD kamerami bude monitorovat nejméně 200 000 trpasličích hvězd hlavní posloupnosti a hledat přechodné poklesy jasu. Očekává se, že najde více než tisíc planet menších než Neptun, včetně desítek srovnatelných velikostí se Zemí, a jeho odkazem bude katalog nejbližších a nejjasnějších hvězd s tranzitujícími planetami vhodných k podrobnému zkoumání.",
+  "url": "https://arxiv.org/abs/1406.0151"
+ },
+ {
+  "arxiv": "2303.14849",
+  "doi": "10.1038/s41586-023-05951-7",
+  "title": "Thermal emission from the Earth-sized exoplanet TRAPPIST-1 b using JWST",
+  "authors": [
+   "Thomas P. Greene",
+   "Taylor J. Bell",
+   "Elsa Ducrot",
+   "Achrène Dyrek",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres",
+   "jwst"
+  ],
+  "annotation": "Fotometrická pozorování sekundárního zatmění planety TRAPPIST-1 b filtrem F1500W přístroje MIRI na teleskopu JWST detekovala zatmění v každém z pěti samostatných pozorování s 8,7σ spolehlivostí po sloučení všech dat. Měření nejlépe odpovídají vyzařování hvězdného toku dopadajícího na planetu pouze z denní polokoule; nejpřímější výklad je, že planeta má jen malou nebo žádnou atmosféru přerozdělující záření a že není detekovatelná absorpce CO2 ani jiných látek.",
+  "url": "https://arxiv.org/abs/2303.14849"
+ },
+ {
+  "arxiv": "1702.08611",
+  "doi": "10.1002/2016JE005240",
+  "title": "Titan's Atmosphere and Climate",
+  "authors": [
+   "Sarah M. Hörst"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Titan",
+   "moons",
+   "atmosphere",
+   "climate"
+  ],
+  "annotation": "Přehled atmosféry a klimatu Titanu z pozemských pozorování, dálkového průzkumu, měření mise Cassini-Huygens, laboratorních experimentů a modelů – unikátní dusíkatá atmosféra, složitá organická chemie, prachové duny a jezera či moře na povrchu a spojení s podpovrchovým oceánem.",
+  "url": "https://arxiv.org/abs/1702.08611"
+ },
+ {
+  "arxiv": "1001.2010",
+  "doi": null,
+  "title": "Transits and Occultations",
+  "authors": [
+   "Joshua N. Winn"
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "atmospheres"
+  ],
+  "annotation": "Kapitola shrnuje geometrii a fyziku zatmění (tranzitů a okultací) a znalosti získané z jejich pozorování: relativní rozměry planety a hvězdy, orientaci dráhy vůči obloze i rotační ose hvězdy a vlnově délkovou závislost signálu, jež napovídá o teplotě a složení atmosféry planety. Anomálie v časování nebo vlastnostech zatmění mohou prozradit další planety či měsíce a hledání zatmění je také produktivní způsob objevování nových planet.",
+  "url": "https://arxiv.org/abs/1001.2010"
+ },
+ {
+  "arxiv": "1608.00706",
+  "doi": "10.1002/2016GL069790",
+  "title": "Was Venus the First Habitable World of our Solar System?",
+  "authors": [
+   "Michael J. Way",
+   "Anthony D. Del Genio",
+   "Nancy Y. Kiang",
+   "Linda E. Sohl",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "Venus",
+   "habitability",
+   "climate modeling"
+  ],
+  "annotation": "Trojrozměrné klimatické simulace s topografií z Magellanu a slunečním spektrem pro 2,9 a 0,715 miliardy let zpět ukazují, že raná Venuše mohla mít mírné teploty, pokud rotovala pomaleji než přibližně za 16 pozemských dní; při dnešní rotaci 243 dní mohla zůstat obyvatelná nejméně do 715 milionů let zpět, pokud měla mělký prvotní oceán.",
+  "url": "https://arxiv.org/abs/1608.00706"
+ },
+ {
+  "arxiv": "1201.5887",
+  "doi": "10.1088/0067-0049/199/1/21",
+  "title": "A KInetic Database for Astrochemistry (KIDA)",
+  "authors": [
+   "V. Wakelam",
+   "E. Herbst",
+   "J. -C. Loison",
+   "I. W. M. Smith",
+   "et al."
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "astrochemistry",
+   "chemical networks",
+   "databases"
+  ],
+  "annotation": "Představení kinetické databáze pro astrochemii KIDA, která shromažďuje rychlostní koeficienty plynných reakcí s nejistotami. Každoročně poskytuje síť reakcí kida.uva pro simulace chemie hustých mezihvězdných oblaků a autoři nabízejí i kód Nahoon pro časově závislé 0D a 1D výpočty.",
+  "url": "https://arxiv.org/abs/1201.5887"
+ },
+ {
+  "arxiv": "2209.11907",
+  "doi": "10.1088/1674-4527/ac8f89",
+  "title": "A meta-analysis of molecular spectroscopy databases, and prospects of molecule detection with some future facilities",
+  "authors": [
+   "Xin Liu",
+   "Fujun Du"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "spectroscopy",
+   "molecular databases",
+   "future facilities"
+  ],
+  "annotation": "Metaanalýza spektroskopických databází CDMS a JPL, které umožňují identifikaci molekul v mezihvězdném prostředí, včetně statistiky přechodových frekvencí a jejich nejistot a problému překryvu čar. Autoři odhadují, že budoucí zařízení CSST/HSTDM a SKA1-mid mají potenciál detekovat složité organické molekuly, případně aminokyseliny.",
+  "url": "https://arxiv.org/abs/2209.11907"
+ },
+ {
+  "arxiv": "1707.07134",
+  "doi": "10.1007/s00159-017-0102-9",
+  "title": "Active Galactic Nuclei: what's in a name?",
+  "authors": [
+   "P. Padovani",
+   "D. M. Alexander",
+   "R. J. Assef",
+   "B. De Marco",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "AGN",
+   "unification",
+   "multi-wavelength",
+   "review"
+  ],
+  "annotation": "Přehled mnohovlnových vlastností AGN od rádií po gama záření včetně variability, s cílem složit jejich „velký obraz“. Autoři rozebírají, co lze z každé pozorovací metody zjistit, vliv selekčních efektů a fyziku emise v jednotlivých vlnových délkách, a na závěr shrnují základní architekturu AGN, dosavadní chápání unifikačních modelů a otevřené otázky.",
+  "url": "https://arxiv.org/abs/1707.07134"
+ },
+ {
+  "arxiv": "1110.0033",
+  "doi": "10.1088/2041-8205/743/2/L29",
+  "title": "Analytical star formation rate from gravoturbulent fragmentation",
+  "authors": [
+   "Patrick Hennebelle",
+   "Gilles Chabrier"
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "turbulence",
+   "initial-mass-function"
+  ],
+  "annotation": "Analytické určení rychlosti hvězdotvorby v molekulárních oblacích založené na časově závislém rozšíření vlastní analytické teorie počáteční hmotnostní funkce hvězd. Na rozdíl od dřívějších teorií se nepředpokládá žádná ad hoc prahová hustota hvězdotvorby: rychlost hvězdotvorby spojitě roste s hustotou plynu, což přirozeně dává dva charakteristické režimy, a tedy dva různé sklony vztahu mezi rychlostí hvězdotvorby a hustotou plynu, v souladu s pozorováními.",
+  "url": "https://arxiv.org/abs/1110.0033"
+ },
+ {
+  "arxiv": "2102.06582",
+  "doi": "10.1016/j.jms.2021.111466",
+  "title": "Anharmonic Infrared Spectra of Thermally Excited Pyrene(C$_{16}$H$_{10}$): the combined view of DFT-based GVPT2 with AnharmonicCaOs and approximate DFT molecular dynamics with DemonNano",
+  "authors": [
+   "Shubhadip Chakraborty",
+   "Giacomo Mulas",
+   "Mathias Rapacioli",
+   "Christine Joblin"
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "spectroscopy",
+   "PAH",
+   "anharmonic spectra"
+  ],
+  "annotation": "Srovnávací studie dvou metod výpočtu anharmonických infračervených spekter horkého pyrenu jako modelu PAH. Plně kvantová metoda AnharmoniCaOs je přesná, ale s rostoucí teplotou výpočetně náročná, zatímco molekulová dynamika na bázi DFTB je rychlejší a méně přesná; autoři navrhují recept na modelování anharmonického vyzařování aromatických infračervených pásů s několika empirickými parametry.",
+  "url": "https://arxiv.org/abs/2102.06582"
+ },
+ {
+  "arxiv": "1411.5280",
+  "doi": "10.1039/C4FD00140K",
+  "title": "Astrochemistry of dust, ice and gas: introduction and overview",
+  "authors": [
+   "Ewine F. van Dishoeck"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "astrochemistry",
+   "interstellar dust",
+   "ice chemistry",
+   "star formation"
+  ],
+  "annotation": "Úvodní přehled astrochemie prachu, ledu a plynu pro nespecialisty. Shrnuje, proč je v oblastech tvorby hvězd a planet hnací silou chemie plyn–zrno, a probírá vývoj ve studiích difuzních oblaků, PDR, hustých chladných oblaků, horkých jader, protoplanetárních disků i exoplanetárních atmosfér.",
+  "url": "https://arxiv.org/abs/1411.5280"
+ },
+ {
+  "arxiv": "1710.05940",
+  "doi": "10.1017/S1743921317011528",
+  "title": "Astrochemistry: overview and challenges",
+  "authors": [
+   "Ewine F. van Dishoeck"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "astrochemistry",
+   "molecular evolution",
+   "review"
+  ],
+  "annotation": "Stručný přehled cesty molekul vesmírem od difuzních mezihvězdných oblaků a PDR přes chladná temná oblaka, horká hvězdotvorná jádra a protoplanetární disky až po exoplanety. Autor formuluje čtrnáct výzev, kterým bude astrochemie v následujících desetiletích čelit.",
+  "url": "https://arxiv.org/abs/1710.05940"
+ },
+ {
+  "arxiv": "1305.6243",
+  "doi": null,
+  "title": "Astrochemistry: the issue of molecular complexity in astrophysical environments",
+  "authors": [
+   "M. De Becker"
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "astrochemistry",
+   "molecular complexity",
+   "review"
+  ],
+  "annotation": "Přehled oboru astrochemie s důrazem na otázku rostoucí molekulární složitosti v mezihvězdném prostředí, kde bylo identifikováno zhruba 170 molekul. Autor sleduje dva konvergující přístupy: skládání složitosti od nejjednodušších mezihvězdných druhů a hledání prekurzorů molekul známých z pozemské biochemie.",
+  "url": "https://arxiv.org/abs/1305.6243"
+ },
+ {
+  "arxiv": "1906.11238",
+  "doi": "10.3847/2041-8213/ab0ec7",
+  "title": "First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole",
+  "authors": [
+   "The Event Horizon Telescope Collaboration"
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "black holes",
+   "event horizon",
+   "very long baseline interferometry",
+   "M87"
+  ],
+  "annotation": "První výsledky sítě Event Horizon Telescope zobrazily centrální kompaktní rádiový zdroj v M87 jako asymetrický jasný emisní prstenec o průměru 42 ± 3 μas, jenž obklopuje centrální pokles jasu v poměru zhruba 10:1. Obraz je v souladu s očekávaným stínem Kerrovy černé díry, asymetrii lze vysvětlit relativistickým beamováním emise z plazmatu obíhajícího kolem černé díry téměř rychlostí světla a porovnání s knihovnou obecně relativistických magnetohydrodynamických simulací dává hmotnost (6,5 ± 0,7) × 10^9 hmotnosti Slunce.",
+  "url": "https://arxiv.org/abs/1906.11238"
+ },
+ {
+  "arxiv": "1005.2618",
+  "doi": "10.1051/0004-6361/201014666",
+  "title": "From filamentary clouds to prestellar cores to the stellar IMF: Initial highlights from the Herschel Gould Belt survey",
+  "authors": [
+   "Ph. André",
+   "A. Men'shchikov",
+   "S. Bontemps",
+   "V. Könyves",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "molecular-clouds",
+   "herschel",
+   "prestellar-cores"
+  ],
+  "annotation": "První výsledky Herschelovy přehlídky Gouldova pásu v oblastech Aquila Rift a Polaris Flare ze snímků o vlnových délkách 70–500 µm odhalují bohatou vláknitou strukturu a množství hustých jader vložených do vláken: v poli Aquila lze identifikovat zhruba 350–500 prehvězdných jader a 45–60 protohvězd třídy 0, zatímco v Polarisu jsou pozorována jen nevázaná hvězdná jádra a žádné protohvězdy. Hmotnostní funkce prehvězdných jader v Aquile silně připomíná hvězdnou hmotnostní funkci (IMF) a autoři navrhují pozorováními podložený scénář, v němž nejprve v molekulárních oblacích vznikají sítě dlouhých tenkých vláken a nejhustší z nich poté gravitační nestabilitou fragmentují na prehvězdná jádra.",
+  "url": "https://arxiv.org/abs/1005.2618"
+ },
+ {
+  "arxiv": "1001.2106",
+  "doi": "10.1086/651314",
+  "title": "Hi-GAL: the Herschel infrared Galactic Plane Survey",
+  "authors": [
+   "S. Molinari",
+   "the Hi-GAL Consortium"
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "interstellar-medium",
+   "star-formation",
+   "herschel",
+   "galactic-plane"
+  ],
+  "annotation": "Hi-GAL je klíčový otevřený projekt Herschelova teleskopu, který provádí nezaujatou fotometrickou přehlídku vnitřní galaktické roviny mapováním pruhu o šířce dvou stupňů v rozsahu galaktických délek |l| < 60° v pěti pásmech mezi 70 a 500 µm. Cílem je zachytit nejranější fáze vzniku molekulárních oblak a hmotných hvězd a získat homogenní soupis hvězdotvorných oblastí a studených struktur v mezihvězdném prostředí, který poskytne evoluční sled vzniku středně a vysoce hmotných hvězd a základ pro předpovědní model role prostředí a zpětné vazby v regulaci hvězdotvorby.",
+  "url": "https://arxiv.org/abs/1001.2106"
+ },
+ {
+  "arxiv": "1412.2712",
+  "doi": "10.1146/annurev-astro-082812-140951",
+  "title": "Physical Models of Galaxy Formation in a Cosmological Framework",
+  "authors": [
+   "Rachel S. Somerville",
+   "Romeel Davé"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "galaxy formation",
+   "simulations",
+   "semi-analytic models",
+   "hydrodynamics"
+  ],
+  "annotation": "Přehled modelů simulujících fyziku vzniku galaxií dvěma hlavními technikami – semi-analytickými modely a numerickými hydrodynamickými simulacemi – se zaměřením na vývoj globálních a strukturních vlastností galaxií přibližně od kosmického poledne (z ~ 2–3) do současnosti. Modely konvergují k základní sadě klíčových procesů: kosmologická akrece, silné větry od hvězd účinnější při nízkých hmotnostech, zpětná vazba černých děr potlačující tvorbu hvězd při vysokých hmotnostech a strukturní vývoj prostřednictvím srážek a procesů v prostředí.",
+  "url": "https://arxiv.org/abs/1412.2712"
+ },
+ {
+  "arxiv": "1505.00811",
+  "doi": "10.1146/annurev-astro-082214-122302",
+  "title": "Revisiting the Unified Model of Active Galactic Nuclei",
+  "authors": [
+   "Hagai Netzer"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "AGN",
+   "unification",
+   "torus",
+   "review"
+  ],
+  "annotation": "Přehled nedávného vývoje unifikačního modelu AGN se zaměřením na původ a vlastnosti centrálního zastiňujícího toru a jeho spojení s okolím (rádiovou unifikací se přehled nezabývá). Tory AGN musí být clumpy, ale nejistoty o jejich vlastnostech zůstávají velké; nejpřesvědčivější nedávné výsledky pocházejí z infračervené interferometrie, která není v souladu s většinou modelů toru, a z přesného mapování centrálních ionizačních kuželů.",
+  "url": "https://arxiv.org/abs/1505.00811"
+ },
+ {
+  "arxiv": "1204.3552",
+  "doi": "10.1146/annurev-astro-081811-125610",
+  "title": "Star Formation in the Milky Way and Nearby Galaxies",
+  "authors": [
+   "Robert C. Kennicutt",
+   "Neal J. Evans"
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "galaxies",
+   "molecular-gas",
+   "review"
+  ],
+  "annotation": "Přehled pokroku za uplynulé desetiletí v pozorováních velkoškálové hvězdotvorby se zaměřením na rozhraní galaktických a extragalaktických studií. Diskutuje metody měření obsahu plynu a rychlosti hvězdotvorby, přináší aktualizované recepty pro výpočet rychlosti hvězdotvorby a zkoumá vztahy mezi hvězdotvorbou a plynem na škálách od celých galaxií po jednotlivá molekulární oblaka.",
+  "url": "https://arxiv.org/abs/1204.3552"
+ },
+ {
+  "arxiv": "1402.0867",
+  "doi": "10.1016/j.physrep.2014.02.001",
+  "title": "The Big Problems in Star Formation: the Star Formation Rate, Stellar Clustering, and the Initial Mass Function",
+  "authors": [
+   "Mark R. Krumholz"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "initial-mass-function",
+   "stellar-clusters",
+   "review"
+  ],
+  "annotation": "Přehled stavu oboru hvězdotvorby postavený kolem tří ústředních otázek: co řídí rychlost přeměny plynu v galaxii na hvězdy, co určuje shlukování hvězd a jaký podíl hvězdné populace skončí v gravitačně vázaných strukturách a konečně co určuje počáteční hmotnostní funkci a zda se mění s prostředím hvězdotvorby. Autor nejprve shrnuje pozorovací fenomenologii a základní fyzikální procesy, poté hodnotí současné teorie každé z otázek, jejich vzájemné vazby a možnosti teoretické a numerické práce napříč škálami a nakonec výhledy dalšího teoretického pokroku.",
+  "url": "https://arxiv.org/abs/1402.0867"
+ },
+ {
+  "arxiv": "1403.4620",
+  "doi": "10.1146/annurev-astro-081913-035722",
+  "title": "The Co-Evolution of Galaxies and Supermassive Black Holes: Insights from Surveys of the Contemporary Universe",
+  "authors": [
+   "Timothy Heckman",
+   "Philip Best"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "AGN",
+   "supermassive black holes",
+   "galaxy evolution",
+   "surveys"
+  ],
+  "annotation": "Přehled fyziky a fenomenologie procesů, které podle průzkumů současného vesmíru spojují vznik a vývoj galaxií s jejich centrálními supermasivními černými děrami. AGN se dělí na radiační režim (akrece nad ~1 % Eddingtonovy meze, méně hmotné černé díry v hustých pseudobulges s chladným plynem a tvorbou hvězd, dominantní sekulární procesy) a tryskový režim (kolimované odtoky u hmotnějších děr v klasických bulge a eliptických galaxiích, dnes napájený chladnoucím horkým plynem omezeným rádiovou zpětnou vazbou).",
+  "url": "https://arxiv.org/abs/1403.4620"
+ },
+ {
+  "arxiv": "1911.03479",
+  "doi": "10.1093/mnras/stz3525",
+  "title": "The lifecycle of molecular clouds in nearby star-forming disc galaxies",
+  "authors": [
+   "Mélanie Chevance",
+   "J. M. Diederik Kruijssen",
+   "Alexander P. S. Hygate",
+   "Andreas Schruba",
+   "et al."
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "molecular-clouds",
+   "galaxies",
+   "feedback"
+  ],
+  "annotation": "Autoři systematicky měří evoluční časovou osu životního cyklu obřích molekulárních oblaků, hvězdotvorby a zpětné vazby v devíti blízkých diskových galaxiích pozorovaných přehlídkou PHANGS-ALMA. Životy obřích molekulárních oblaků jsou krátké, typicky 10–30 Myr, a po dlouhé inertní fázi bez hmotné hvězdotvorby stopované Hα (75–90 % života oblaku) se oblaka rozptýlí během pouhých 1–5 Myr po vzniku hmotných hvězd, nejpravděpodobněji vlivem rané hvězdné zpětné vazby; integrovaná účinnost hvězdotvorby dosahuje 4–10 %.",
+  "url": "https://arxiv.org/abs/1911.03479"
+ },
+ {
+  "arxiv": "1312.5365",
+  "doi": "10.2458/azu_uapress_9780816531240-ch004",
+  "title": "The Star Formation Rate of Molecular Clouds",
+  "authors": [
+   "Paolo Padoan",
+   "Christoph Federrath",
+   "Gilles Chabrier",
+   "Neal J. Evans",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "star-formation",
+   "molecular-clouds",
+   "turbulence",
+   "review"
+  ],
+  "annotation": "Přehled nedávného pokroku v analytickém a numerickém modelování rychlosti hvězdotvorby v molekulárních oblacích spolu s dostupnými pozorovacími omezeními. Nadzvuková turbulence formuje oblaka do složité vláknité struktury a jen malá část hmoty oblaku se za dobu volného pádu dostane do zhroucených protohvězd; statistické modely předpovídají rychlost hvězdotvorby z viriálního parametru, Machova čísla, kompresivní složky buzení turbulence a poměru tlaku plynu k magnetickému tlaku.",
+  "url": "https://arxiv.org/abs/1312.5365"
+ },
+ {
+  "arxiv": "1612.06891",
+  "doi": "10.1146/annurev-astro-081913-040019",
+  "title": "Theoretical Challenges in Galaxy Formation",
+  "authors": [
+   "Thorsten Naab",
+   "Jeremiah P. Ostriker"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "galaxy formation",
+   "simulations",
+   "feedback",
+   "review"
+  ],
+  "annotation": "Přehled teoretických výzev vzniku galaxií v době, kdy numerické simulace umožňují modelovat vznik jednotlivých galaxií i celých populací z dobře definovaných počátečních podmínek s realistickými abundancemi. Zaměřuje se na fyzikální procesy regulující strukturu mezihvězdného prostředí, tvorbu hvězd a pohánění galaktických odtoků, včetně energetické zpětné vazby od hmotných hvězd a akreujících supermasivních černých děr, která je v kosmologických simulacích obvykle nerozlišená.",
+  "url": "https://arxiv.org/abs/1612.06891"
+ },
+ {
+  "arxiv": "2005.10324",
+  "doi": "10.1038/s41586-020-2863-y",
+  "title": "A bright millisecond-duration radio burst from a Galactic magnetar",
+  "authors": [
+   "The CHIME/FRB Collaboration",
+   "B. C. Andersen",
+   "K. M. Bandura",
+   "M. Bhardwaj",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "magnetars",
+   "fast radio bursts",
+   "neutron stars",
+   "radio astronomy"
+  ],
+  "annotation": "CHIME/FRB detekoval extrémně intenzivní radiový záblesk z galaktického magnetaru SGR 1935+2154: dvousložkový burst s energií ~3 × 10^34 erg v pásmu 400-800 MHz je o tři řády jasnější než dosud známé radiové emise magnetarů. Takový záblesk z blízké galaxie by byl nerozeznatelný od typického FRB, což silně podporuje magnetarový původ alespoň části FRB.",
+  "url": "https://arxiv.org/abs/2005.10324"
+ },
+ {
+  "arxiv": "1304.6875",
+  "doi": "10.1126/science.1233232",
+  "title": "A Massive Pulsar in a Compact Relativistic Binary",
+  "authors": [
+   "John Antoniadis",
+   "Paulo C. C. Freire",
+   "Norbert Wex",
+   "Thomas M. Tauris",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "pulsars",
+   "neutron star mass",
+   "binary",
+   "strong-field gravity"
+  ],
+  "annotation": "Pulsar o hmotnosti 2,01 ± 0,04 M_sun v těsné 2,46h dráze s bílým trpaslíkem 0,172 ± 0,003 M_sun je citlivou laboratoří dosud neotestovaného režimu silného pole; pozorované orbitální chřadnutí zatím souhlasí s obecnou relativitou, což podporuje použití GR šablon pro pozemní gravitační detektory.",
+  "url": "https://arxiv.org/abs/1304.6875"
+ },
+ {
+  "arxiv": "1912.05702",
+  "doi": "10.3847/2041-8213/ab481c",
+  "title": "A NICER View of PSR J0030+0451: Millisecond Pulsar Parameter Estimation",
+  "authors": [
+   "Thomas E. Riley",
+   "Anna L. Watts",
+   "Slavko Bogdanov",
+   "Paul S. Ray",
+   "et al."
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "NICER",
+   "mass-radius",
+   "millisecond pulsar"
+  ],
+  "annotation": "Bayesovské modelování pulsového profilu z NICER dat pro PSR J0030+0451 dává M = 1,34 +0,15/−0,16 M_sun a R_eq = 12,71 +1,14/−1,19 km, přičemž kompaktnost 0,156 je omezena těsněji. Nejlepší modely preferují dvě horké oblasti v téže polokouli: malou skvrnu o několika stupních a rozlehlý úzký oblouk.",
+  "url": "https://arxiv.org/abs/1912.05702"
+ },
+ {
+  "arxiv": "2105.06980",
+  "doi": "10.3847/2041-8213/ac0a81",
+  "title": "A NICER View of the Massive Pulsar PSR J0740+6620 Informed by Radio Timing and XMM-Newton Spectroscopy",
+  "authors": [
+   "Thomas E. Riley",
+   "Anna L. Watts",
+   "Paul S. Ray",
+   "Slavko Bogdanov",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "NICER",
+   "mass-radius",
+   "millisecond pulsar"
+  ],
+  "annotation": "Bayesovský odhad z NICER pulse-profile modelování s radiovými priory (NANOGrav/CHIME) a XMM-Newton spektroskopií dává pro PSR J0740+6620 R_eq = 12,39 +1,30/−0,98 km a M = 2,072 +0,067/−0,066 M_sun (16-84 %). Model předpokládá nepřekrývající se kulové čepičky s plně ionizovanou vodíkovou atmosférou o log10(T/K) = 5,99.",
+  "url": "https://arxiv.org/abs/2105.06980"
+ },
+ {
+  "arxiv": "0904.0725",
+  "doi": "10.1016/j.ppnp.2009.05.002",
+  "title": "Cosmic Rays from the Knee to the Highest Energies",
+  "authors": [
+   "J. Bluemer",
+   "R. Engel",
+   "J. R. Hoerandel"
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "cosmic rays",
+   "UHECR"
+  ],
+  "annotation": "Přehled pokroků v chápání vysokoenergetického kosmického záření od kolena spektra (10^15 eV) do nejvyšších pozorovaných energií (>10^20 eV), s důrazem na pozorování, jejich interpretaci a celkový obraz, který se za poslední desetiletí zformoval.",
+  "url": "https://arxiv.org/abs/0904.0725"
+ },
+ {
+  "arxiv": "1501.01982",
+  "doi": "10.1007/s00159-014-0081-z",
+  "title": "Cosmic X-ray Surveys of Distant Active Galaxies: The Demographics, Physics, and Ecology of Growing Supermassive Black Holes",
+  "authors": [
+   "W. N. Brandt",
+   "D. M. Alexander"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "X-ray astronomy",
+   "AGN",
+   "surveys"
+  ],
+  "annotation": "Přehled výsledků kosmických rentgenových přehlídek aktivních galaktických jader za posledních ~15 let, které výrazně prohloubily poznání rostoucích supermasivních černých děr; věnuje se přehlídkám (Chandra, XMM-Newton, NuSTAR), demografii AGN, fyzice procesů a jejich interakcím s okolím.",
+  "url": "https://arxiv.org/abs/1501.01982"
+ },
+ {
+  "arxiv": "1311.5238",
+  "doi": "10.1126/science.1242856",
+  "title": "Evidence for High-Energy Extraterrestrial Neutrinos at the IceCube Detector",
+  "authors": [
+   "IceCube Collaboration",
+   "M. G. Aartsen",
+   "R. Abbasi",
+   "Y. Abdou",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutrinos",
+   "IceCube",
+   "astrophysical neutrinos"
+  ],
+  "annotation": "Celooblohová přehlídka vysokoenergetických neutrin v detektoru IceCube mezi květnem 2010 a květnem 2012: 28 pozorovaných událostí výrazně převyšuje očekávané atmosférické pozadí a kombinace obou přehlídek odmítá čistě atmosférický původ na hladině 4σ.",
+  "url": "https://arxiv.org/abs/1311.5238"
+ },
+ {
+  "arxiv": "1104.5499",
+  "doi": "10.12942/lrr-2013-1",
+  "title": "Foundations of Black Hole Accretion Disk Theory",
+  "authors": [
+   "Marek A. Abramowicz",
+   "P. Chris Fragile"
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "black holes",
+   "accretion disks",
+   "relativistic astrophysics"
+  ],
+  "annotation": "Přehled teorie akrečních disků kolem černých děr ukazuje, jak mohou disky odhalit projevy silné gravitace: obzor událostí, nejvnitřnější stabilní kruhovou dráhu a ergosféru. Probírá čtyři hlavní modely – tlusté disky typu Polish doughnut, tenké Shakura–Sunyaevovy disky, slim disky a advekčně dominované toky (ADAF) –, jejich stabilitu, oscilace a výtrysky, numerické simulace i aplikace na měření hmotnosti a rotace, odlišení disků černých děr a neutronových hvězd, spektrální stavy a kvaziperiodické oscilace.",
+  "url": "https://arxiv.org/abs/1104.5499"
+ },
+ {
+  "arxiv": "1811.12907",
+  "doi": "10.1103/PhysRevX.9.031040",
+  "title": "GWTC-1: A Gravitational-Wave Transient Catalog of Compact Binary Mergers Observed by LIGO and Virgo during the First and Second Observing Runs",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "the Virgo Collaboration",
+   "B. P. Abbott",
+   "R. Abbott",
+   "et al."
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "catalogs",
+   "compact binaries"
+  ],
+  "annotation": "Katalog GWTC-1 shrnuje výsledky tří prohledávacích analýz prvních dvou pozorovacích běhů Advanced LIGO a Virgo: tři srážky dvojic černých děr v O1 a v O2 první detekci inspirály dvojice neutronových hvězd spolu se sedmi srážkami černých děr, z nichž čtyři (GW170729, GW170809, GW170818, GW170823) jsou nové. Na 90% intervalu spolehlivosti autoři odhadují slučovací rychlosti 110–3840 Gpc^-3 y^-1 pro dvojice neutronových hvězd a 9,7–101 Gpc^-3 y^-1 pro dvojice černých děr při pevně zvolených rozděleních populace.",
+  "url": "https://arxiv.org/abs/1811.12907"
+ },
+ {
+  "arxiv": "2207.12205",
+  "doi": null,
+  "title": "High-energy neutrino transients and the future of multi-messenger astronomy",
+  "authors": [
+   "Claire Guépin",
+   "Kumiko Kotera",
+   "Foteini Oikonomou"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutrinos",
+   "multimessenger",
+   "transients"
+  ],
+  "annotation": "Přehled teoretických očekávání neutrinové emise z přechodových astrofyzikálních zdrojů a současného i připravovaného experimentálního zázemí s výhledem na nejslibnější kanály objevu v éře multi-messengerové astronomie.",
+  "url": "https://arxiv.org/abs/2207.12205"
+ },
+ {
+  "arxiv": "1806.06339",
+  "doi": null,
+  "title": "Introduction to neutrino astronomy",
+  "authors": [
+   "Andrea Gallo Rosso",
+   "Carlo Mascaretti",
+   "Andrea Palladino",
+   "Francesco Vissani"
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutrinos",
+   "review"
+  ],
+  "annotation": "Úvod do neutrinové astronomie pro astronomy, napsaný astročásticovými fyziky: detektory a teleskopy neutrin, sluneční neutrina, neutrina ze supernov a nejvyšších energií a význam oscilací neutrin.",
+  "url": "https://arxiv.org/abs/1806.06339"
+ },
+ {
+  "arxiv": "1703.00068",
+  "doi": "10.1146/annurev-astro-081915-023329",
+  "title": "Magnetars",
+  "authors": [
+   "Victoria M. Kaspi",
+   "Andrei Beloborodov"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "magnetars",
+   "neutron stars",
+   "magnetic field",
+   "review"
+  ],
+  "annotation": "Přehled magnetarů, mladých silně magnetizovaných neutronových hvězd s X-ray záblesky, outbursty, obřími flary a kvazi-periodickými oscilacemi, zpomalováním rotace a glitchi: většinu aktivity vysvětluje evoluce a rozpad ultrasilného pole, které namáhá a láme kůru a řídí twisty magnetosféry. Známo je kolem 30 objektů s jasnou fenomenologickou vazbou na velmi magnetizované radiové pulsary a teorie pokročila ve vysvětlení tvrdé X-ray složky spektra i ohřevu povrchu.",
+  "url": "https://arxiv.org/abs/1703.00068"
+ },
+ {
+  "arxiv": "1603.02698",
+  "doi": "10.1146/annurev-astro-081915-023322",
+  "title": "Masses, Radii, and Equation of State of Neutron Stars",
+  "authors": [
+   "Feryal Ozel",
+   "Paulo Freire"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "equation of state",
+   "mass-radius",
+   "review"
+  ],
+  "annotation": "Přehled hmotností a poloměrů neutronových hvězd: hmotnostní distribuce je širší, než se myslelo, a tři pulsary jsou nyní pevně v rozmezí 1,9-2,0 M_sun; poloměry z kvalitních X-ray dat a teoretického modelování vycházejí 9,9-11,2 km. Kombinace objevů hmotných hvězd, těsnějších omezení poloměru a laboratorních omezení husté hmoty už výrazně ovlivňuje pochopení složení a objemových vlastností chladné jaderné hmoty nad hustotou atomového jádra.",
+  "url": "https://arxiv.org/abs/1603.02698"
+ },
+ {
+  "arxiv": "1710.05833",
+  "doi": "10.3847/2041-8213/aa91c9",
+  "title": "Multi-messenger Observations of a Binary Neutron Star Merger",
+  "authors": [
+   "LIGO Scientific Collaboration",
+   "Virgo Collaboration",
+   "Fermi GBM",
+   "INTEGRAL",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "multimessenger astronomy",
+   "neutron star merger",
+   "electromagnetic counterpart"
+  ],
+  "annotation": "Multi-messenger kampaň k GW170817: gravitační vlny z LIGO/Virgo, GRB 170817A od Fermi-GBM se zpožděním ~1,7 s a optický transient AT 2017gfo v NGC 4993 (~40 Mpc) objevený za méně než 11 hodin. UV záření bylo modré a sláblo během 48 h, optická a infračervená pozorování ukázala červenající vývoj, X-ray a radio emise se objevily ~9 a ~16 dní po splynutí.",
+  "url": "https://arxiv.org/abs/1710.05833"
+ },
+ {
+  "arxiv": "1807.08816",
+  "doi": "10.1126/science.aat1378",
+  "title": "Multi-messenger observations of a flaring blazar coincident with high-energy neutrino IceCube-170922A",
+  "authors": [
+   "The IceCube",
+   "Fermi-LAT",
+   "MAGIC",
+   "AGILE",
+   "et al."
+  ],
+  "year": 2018,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutrinos",
+   "blazars",
+   "multimessenger"
+  ],
+  "annotation": "Mnohovlnová kampaň po detekci neutrina IceCube-170922A (~290 TeV) 22. září 2017, jehož směr souhlasil s flarujícím blazarem TXS 0506+056; těleso bylo poprvé detekováno i ve velmi vysokých gama energiích, což naznačuje, že blazary mohou být zdrojem vysokoenergetických neutrin.",
+  "url": "https://arxiv.org/abs/1807.08816"
+ },
+ {
+  "arxiv": "1912.05705",
+  "doi": "10.3847/2041-8213/ab50c5",
+  "title": "PSR J0030+0451 Mass and Radius from NICER Data and Implications for the Properties of Neutron Star Matter",
+  "authors": [
+   "M. C. Miller",
+   "F. K. Lamb",
+   "A. J. Dittmann",
+   "S. Bogdanov",
+   "et al."
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "NICER",
+   "mass-radius",
+   "equation of state"
+  ],
+  "annotation": "Nezávislá Bayesovská analýza NICER dat PSR J0030+0451 s modelem tří oválných skvrn konstantní teploty dává R_eq = 13,02 +1,24/−1,06 km a M = 1,44 +0,15/−0,14 M_sun (68 %). Měření zlepšují astrofyzikální omezení stavové rovnice chladné katalyzované hmoty nad saturační hustotou.",
+  "url": "https://arxiv.org/abs/1912.05705"
+ },
+ {
+  "arxiv": "1606.02744",
+  "doi": "10.3847/0004-637X/829/1/55",
+  "title": "Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16",
+  "authors": [
+   "Joel M. Weisberg",
+   "Yuping Huang"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "pulsars",
+   "binary pulsar",
+   "general relativity",
+   "gravitational waves"
+  ],
+  "annotation": "Analýza 9257 měření časů příchodu prvního binárního pulsaru PSR B1913+16 za 35 let dává hmotnosti 1,438 ± 0,001 a 1,390 ± 0,001 M_sun; poměr pozorovaného (kinematicky korigovaného) úbytku orbitální periody ke GR predikci je 0,9983 ± 0,0016, což potvrzuje existenci a sílu gravitačního záření. Poprvé v tomto systému byly změřeny i oba parametry Shapiro delay a jejich hodnoty jsou konzistentní s GR.",
+  "url": "https://arxiv.org/abs/1606.02744"
+ },
+ {
+  "arxiv": "1010.5788",
+  "doi": "10.1038/nature09466",
+  "title": "Shapiro delay measurement of a two solar mass neutron star",
+  "authors": [
+   "Paul Demorest",
+   "Tim Pennucci",
+   "Scott Ransom",
+   "Mallory Roberts",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "pulsars",
+   "mass measurement",
+   "shapiro delay"
+  ],
+  "annotation": "Radiové časování binárního milisekundového pulsaru PSR J1614-2230 ukazuje silný Shapiro delay; odvozená hmotnost pulsaru 1,97 ± 0,04 M_sun je dosud nejvyšší takto jistě změřená a účinně vylučuje přítomnost hyperonů, bosonů či volných kvarků při hustotách srovnatelných s jadernou saturací.",
+  "url": "https://arxiv.org/abs/1010.5788"
+ },
+ {
+  "arxiv": "1508.05190",
+  "doi": "10.1146/annurev-nucl-102014-022036",
+  "title": "Space- and Ground-Based Gamma-Ray Astrophysics",
+  "authors": [
+   "S. Funk"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gamma rays",
+   "review"
+  ],
+  "annotation": "Přehled nejdůležitějších výsledků observační gama astronomie ve vysokých a velmi vysokých energiích, které díky souhře s teoretickými studiemi nontermálních procesů přinesly vhled do řady fundamentálních problémů vysokoenergetické astrofyziky.",
+  "url": "https://arxiv.org/abs/1508.05190"
+ },
+ {
+  "arxiv": "1101.4256",
+  "doi": "10.1146/annurev-astro-081710-102620",
+  "title": "The Astrophysics of Ultrahigh Energy Cosmic Rays",
+  "authors": [
+   "Kumiko Kotera",
+   "Angela V. Olinto"
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "cosmic rays",
+   "UHECR"
+  ],
+  "annotation": "Přehled astrofyziky ultravysokoenergetického kosmického záření: účinky šíření z kosmologicky vzdálených zdrojů, možné akcelerační mechanismy a kandidátní zdroje, náznaky anizotropie oblohy a vyhlídky budoucích pozorování.",
+  "url": "https://arxiv.org/abs/1101.4256"
+ },
+ {
+  "arxiv": "2306.16213",
+  "doi": "10.3847/2041-8213/acdac6",
+  "title": "The NANOGrav 15-year Data Set: Evidence for a Gravitational-Wave Background",
+  "authors": [
+   "Gabriella Agazie",
+   "Akash Anumarlapudi",
+   "Anne M. Archibald",
+   "Zaven Arzoumanian",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "pulsar timing arrays",
+   "stochastic background"
+  ],
+  "annotation": "Patnáctiletá data NANOGravu ze 67 pulsarů nesou důkazy o stochastickém signálu s korelacemi podle Hellings–Downsova vzoru očekávaného pro gravitační vlnové pozadí, s Bayesovým faktorem přesahujícím 10^14 proti modelu nezávislých pulsarových šumů. Za předpokladu fiduciálního spektra f^-2/3 je amplituda přetvoření 2,4^{+0,7}_{-0,6} × 10^-15 na referenční frekvenci 1/(1 rok); autoři uvádějí, že je konzistentní s populací binárních supermasivních černých děr, ale exotičtější kosmologické či astrofyzikální zdroje nevylučují.",
+  "url": "https://arxiv.org/abs/2306.16213"
+ },
+ {
+  "arxiv": "1311.7346",
+  "doi": "10.1007/s00159-013-0070-7",
+  "title": "The Origin of Galactic Cosmic Rays",
+  "authors": [
+   "Pasquale Blasi"
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "cosmic rays",
+   "supernova remnants",
+   "particle acceleration"
+  ],
+  "annotation": "Přehled stavu poznání původu galaktického kosmického záření; soustředí se na zbytky supernov jako nejpravděpodobnější zdroje a na moderní teorii difuzivní akcelerace na jejich rázových vlnách včetně dynamické reakce urychlených částic a amplifikace magnetického pole.",
+  "url": "https://arxiv.org/abs/1311.7346"
+ },
+ {
+  "arxiv": "1410.0679",
+  "doi": "10.1016/j.physrep.2014.09.008",
+  "title": "The Physics of Gamma-Ray Bursts and Relativistic Jets",
+  "authors": [
+   "Pawan Kumar",
+   "Bing Zhang"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gamma-ray bursts",
+   "jets"
+  ],
+  "annotation": "Komplexní přehled vývoje porozumění gama zábleskům za posledních patnáct let: pozorování fotonů od rádií po multi-GeV pásma, mechanismy záření, kolimované relativistické trysky, jejich progenitory a otázka možné neutrinové emise.",
+  "url": "https://arxiv.org/abs/1410.0679"
+ },
+ {
+  "arxiv": "2111.03634",
+  "doi": "10.1103/PhysRevX.13.011048",
+  "title": "The population of merging compact binaries inferred using gravitational waves through GWTC-3",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "the Virgo Collaboration",
+   "the KAGRA Collaboration",
+   "R. Abbott",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "population",
+   "compact binaries"
+  ],
+  "annotation": "Populační analýza spojení kompaktních objektů z GWTC-3 odhaduje slučovací rychlosti 10–1700 Gpc^-3 y^-1 pro dvojice neutronových hvězd, 7,8–140 Gpc^-3 y^-1 pro neutronovou hvězdu s černou dírou a 17,9–44 Gpc^-3 y^-1 pro dvojice černých děr na referenčním rudém posuvu z = 0,2. Rychlost srážek černých děr roste s rudým posuvem úměrně (1+z)^κ s κ = 2,9^{+1,7}_{-1,8} pro z ≲ 1 a rozdělení hmotností má vrcholy v chirp hmotnostech 8,3^{+0,3}_{-0,5} a 27,9^{+1,9}_{-1,8} M_⊙.",
+  "url": "https://arxiv.org/abs/2111.03634"
+ },
+ {
+  "arxiv": "2105.06979",
+  "doi": "10.3847/2041-8213/ac089b",
+  "title": "The Radius of PSR J0740+6620 from NICER and XMM-Newton Data",
+  "authors": [
+   "M. C. Miller",
+   "F. K. Lamb",
+   "A. J. Dittmann",
+   "S. Bogdanov",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "neutron stars",
+   "NICER",
+   "mass-radius",
+   "equation of state"
+  ],
+  "annotation": "Z fitů vzorců rotujících horkých skvrn na datech NICER a XMM-Newton vychází rovníkový obvodový poloměr PSR J0740+6620 (2,08 ± 0,07 M_sun) 13,7 +2,6/−1,5 km (68 %). V kombinaci s PSR J0030+0451, hmotami dvou dalších ~2 M_sun pulsarů a tidal deformability z GW událostí je v rámci tří modelů stavové rovnice poloměr 1,4 M_sun hvězdy znám na ±4 % a 2,08 M_sun na ±5 %.",
+  "url": "https://arxiv.org/abs/2105.06979"
+ },
+ {
+  "arxiv": "1703.10728",
+  "doi": "10.1146/annurev-astro-091916-055259",
+  "title": "Ultraluminous X-Ray Sources",
+  "authors": [
+   "Philip Kaaret",
+   "Hua Feng",
+   "Timothy P. Roberts"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "ultraluminous X-ray sources",
+   "black holes",
+   "neutron stars",
+   "accretion"
+  ],
+  "annotation": "Přehled pozorování ultrazářivých rentgenových zdrojů (ULX) ukazuje na nový akreční stav odlišný od stavů galaktických rentgenových dvojhvězd obsahujících černé díry hvězdné hmotnosti; koherentní pulzace u tří ULX prozrazují neutronové hvězdy, a tedy zdánlivě super-Eddingtonovy zářivosti. Optické a rentgenové čárové profily i radio a optické mlhoviny svědčí o silných výtryscích; autoři probírají modely super-Eddingtonovy akrece, důkazy pro středně hmotné černé díry v ULX i jejich význam pro aktivní galaktická jádra, ohřev raného vesmíru a původ binární soustavy černých děr nedávno detekované pomocí gravitačních vln.",
+  "url": "https://arxiv.org/abs/1703.10728"
+ },
+ {
+  "arxiv": "2406.17316",
+  "doi": "10.1016/j.ascom.2024.100851",
+  "title": "A review of unsupervised learning in astronomy",
+  "authors": [
+   "Sotiria Fotopoulou"
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "unsupervised learning",
+   "review",
+   "astronomy data science"
+  ],
+  "annotation": "Přehled populárních metod učení bez učitele a jejich minulého, současného i budoucího využití v astronomii: od redukce dimenzionality (PCA, autoenkodéry, samoorganizující se mapy) přes shlukování (k-means, HDBSCAN) po novější frameworky řetězící obojí a self-supervised či semi-supervised metody.",
+  "url": "https://arxiv.org/abs/2406.17316"
+ },
+ {
+  "arxiv": "2012.01419",
+  "doi": "10.1093/mnras/stab316",
+  "title": "Anomaly detection in the Zwicky Transient Facility DR3",
+  "authors": [
+   "K. L. Malanchev",
+   "M. V. Pruzhinskaya",
+   "V. S. Korolev",
+   "P. D. Aleo",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "anomaly detection",
+   "time-domain astronomy",
+   "ZTF"
+  ],
+  "annotation": "Aplikuje pipeline SNAD na třetí veřejné vydání dat ZTF (tři pole, více než 2,25 milionu objektů): čtyři automatické učicí algoritmy označily 277 outlierů, z nichž expert označil 188 (68 %) za falešné světelné křivky, 66 (24 %) za dříve známé zdroje a 23 (8 %) za nekatalogizované objekty potenciálního vědeckého zájmu. Výsledky potvrzují důležitost kombinace automatických algoritmů s doménovou znalostí v doporučovacích systémech pro astronomii.",
+  "url": "https://arxiv.org/abs/2012.01419"
+ },
+ {
+  "arxiv": "2309.06126",
+  "doi": null,
+  "title": "AstroLLaMA: Towards Specialized Foundation Models in Astronomy",
+  "authors": [
+   "Tuan Dung Nguyen",
+   "Yuan-Sen Ting",
+   "Ioana Ciucă",
+   "Charlie O'Neill",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "foundation models",
+   "large language models",
+   "astronomy"
+  ],
+  "annotation": "AstroLLaMA je model se 7 miliardami parametrů doladěný z LLaMA-2 na více než 300 000 astronomických abstraktů z arXivu pro tradiční kauzální jazykové modelování. Dosahuje o 30 % nižší perplexity než Llama-2 a generuje věcně relevantnější dokončení textu i embeddingy navzdory výrazně menšímu počtu parametrů.",
+  "url": "https://arxiv.org/abs/2309.06126"
+ },
+ {
+  "arxiv": "2010.11202",
+  "doi": "10.1016/j.ascom.2021.100481",
+  "title": "Astronomaly: Personalised Active Anomaly Detection in Astronomical Data",
+  "authors": [
+   "Michelle Lochner",
+   "Bruce A. Bassett"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "anomaly detection",
+   "active learning",
+   "survey data"
+  ],
+  "annotation": "Představuje Astronomaly, obecný rámec pro detekci anomálií s novým přístupem aktivního učení pro personalizovaná doporučení zajímavých objektů, který funguje na většině typů astronomických dat včetně snímků, světelných křivek a spekter. Na datech Galaxy Zoo a simulacích zhruba zdvojnásobí počet zajímavých anomálií nalezených v prvních 100 objektech prohlédnutých uživatelem.",
+  "url": "https://arxiv.org/abs/2010.11202"
+ },
+ {
+  "arxiv": "0906.2173",
+  "doi": "10.1142/S0218271810017160",
+  "title": "Data Mining and Machine Learning in Astronomy",
+  "authors": [
+   "Nicholas M. Ball",
+   "Robert J. Brunner"
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "machine learning",
+   "data mining",
+   "review"
+  ],
+  "annotation": "Přehled dolování dat a strojového učení v astronomii: popisuje celý proces od sběru dat po interpretaci výsledků, běžné algoritmy (neuronové sítě, SVM), astronomické aplikace a směry jako pravděpodobnostní hustoty, paralelní algoritmy, petascale výpočty a time-domain astronomii.",
+  "url": "https://arxiv.org/abs/0906.2173"
+ },
+ {
+  "arxiv": "2109.11674",
+  "doi": "10.1140/epjd/s10053-021-00192-7",
+  "title": "Electron Irradiation and Thermal Chemistry Studies of Interstellar and Planetary Ice Analogues at the ICA Astrochemistry Facility",
+  "authors": [
+   "Duncan V. Mifsud",
+   "Zoltán Juhász",
+   "Péter Herczku",
+   "Sándor T. S. Kovács",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "astrochemistry",
+   "ice analogues",
+   "laboratory astrophysics",
+   "infrared spectroscopy"
+  ],
+  "annotation": "Představení laboratorní aparatury ICA pro studium analogů mezihvězdného a planetárního ledu v ultravysokém vakuu, včetně charakterizace elektronových svazků a prvních výsledků ošetřování ledů elektrony a teplem. Vývoj ledů je měřen in situ infračervenou spektroskopií (FTIR) a kvadrupólovou hmotnostní spektrometrií.",
+  "url": "https://arxiv.org/abs/2109.11674"
+ },
+ {
+  "arxiv": "1703.09710",
+  "doi": "10.3847/1538-3881/aa9332",
+  "title": "Fast and scalable Gaussian process modeling with applications to astronomical time series",
+  "authors": [
+   "Daniel Foreman-Mackey",
+   "Eric Agol",
+   "Sivaram Ambikasaran",
+   "Ruth Angus"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "Gaussian processes",
+   "time series",
+   "astronomy software"
+  ],
+  "annotation": "Představuje metodu Gaussovských procesů v jedné dimenzi, jejíž výpočetní nároky rostou lineárně s velikostí datové sady, a demonstruje ji na simulovaných i skutečných astronomických časových řadách včetně odhadu period rotace hvězd, asteroseismických oscilačních spekter a parametrů tranzitujících planet. Poskytuje otestované open-source implementace v C++, Pythonu a Julii.",
+  "url": "https://arxiv.org/abs/1703.09710"
+ },
+ {
+  "arxiv": "1708.08842",
+  "doi": "10.1038/nature23463",
+  "title": "Fast Automated Analysis of Strong Gravitational Lenses with Convolutional Neural Networks",
+  "authors": [
+   "Yashar D. Hezaveh",
+   "Laurence Perreault Levasseur",
+   "Philip J. Marshall"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "deep learning",
+   "strong lensing",
+   "computer vision"
+  ],
+  "annotation": "Využívá hluboké konvoluční neuronové sítě k rychlé a automatizované analýze silných gravitačních čoček: parametry profilu SIE obnovuje s přesností srovnatelnou s nejistotami sofistikovaných modelů, avšak asi desetmilionkrát rychleji (100 systémů přibližně za 1 s na jedné GPU). Odstranění obrazu čočky z vícefiltrálních zobrazovacích dat urychluje pomocí nezávislé komponentové analýzy (ICA).",
+  "url": "https://arxiv.org/abs/1708.08842"
+ },
+ {
+  "arxiv": "1906.11239",
+  "doi": "10.3847/2041-8213/ab0c96",
+  "title": "First M87 Event Horizon Telescope Results. II. Array and Instrumentation",
+  "authors": [
+   "The Event Horizon Telescope Collaboration"
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "radio interferometry",
+   "VLBI",
+   "black holes",
+   "instrumentation"
+  ],
+  "annotation": "Popis systému Event Horizon Telescope, pozemského VLBI pole milimetrových a submilimetrových dalekohledů, které při nominální vlnové délce ~1,3 mm dosahuje úhlového rozlišení ~25 mikroarcsekund. Článek shrnuje klíčové technologické prvky – širokopásmové digitální systémy zpracovávající data rychlostí 64 Gbit/s, fázovací systémy, nové přijímače a vodíkové maserové frekvenční standardy – a první globální pozorování EHT v dubnu 2017, jež vedla k zobrazení kandidáta na supermasivní černou díru v M87.",
+  "url": "https://arxiv.org/abs/1906.11239"
+ },
+ {
+  "arxiv": "2209.08940",
+  "doi": null,
+  "title": "Gaussian Process regression for astronomical time-series",
+  "authors": [
+   "Suzanne Aigrain",
+   "Daniel Foreman-Mackey"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "Gaussian processes",
+   "time series",
+   "review"
+  ],
+  "annotation": "Přehled o regresi Gaussovskými procesy pro astronomické časové řady: krátce mapuje jejich nástup v astronomii, představuje matematickou teorii, praktické rady k volbě modelu a aplikace od exoplanet po aktivní galaktická jádra. Nabízí vypracované příklady na simulovaných datech s odkazy na zdrojový kód a diskutuje výpočetní náročnost i ekosystém open-source softwaru pro GP.",
+  "url": "https://arxiv.org/abs/2209.08940"
+ },
+ {
+  "arxiv": "2201.04719",
+  "doi": "10.1140/epjs/s11734-021-00396-3",
+  "title": "Ground-based gamma-ray astronomy: history and development of techniques",
+  "authors": [
+   "D. Bose",
+   "V. R. Chitnis",
+   "P. Majumdar",
+   "B. S. Acharya"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "gamma rays",
+   "instrumentation",
+   "Cherenkov telescopes"
+  ],
+  "annotation": "Historický přehled vývoje technik pozemní gama astronomie velmi vysokých energií: motivace oboru, výzvy detekce Čerenkovova záření z atmosférických spršek na pozadí kosmického záření, současný stav a další perspektivy.",
+  "url": "https://arxiv.org/abs/2201.04719"
+ },
+ {
+  "arxiv": "1411.5039",
+  "doi": "10.1109/CIDU.2012.6382200",
+  "title": "Introduction to astroML: Machine Learning for Astrophysics",
+  "authors": [
+   "Jacob T. VanderPlas",
+   "Andrew J. Connolly",
+   "Zeljko Ivezic",
+   "Alex Gray"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "machine learning",
+   "software",
+   "data science"
+  ],
+  "annotation": "Představuje astroML, iniciativu založenou na Pythonu a scikit-learn, jejímž cílem je soubor nástrojů strojového učení pro statistické potřeby studentů a astronomických přehlídek; ukazuje několik příkladových aplikací, které tento balíček umožňuje.",
+  "url": "https://arxiv.org/abs/1411.5039"
+ },
+ {
+  "arxiv": "1702.00786",
+  "doi": null,
+  "title": "Laser Interferometer Space Antenna",
+  "authors": [
+   "Pau Amaro-Seoane",
+   "Heather Audley",
+   "Stanislav Babak",
+   "John Baker",
+   "et al."
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "gravitational waves",
+   "detectors",
+   "LISA",
+   "space"
+  ],
+  "annotation": "Návrh mise LISA, kosmického interferometru ze tří kosmických lodí v trojúhelníku o straně 2,5 milionu km se šesti aktivními laserovými spoji a čtyřletou plánovanou misí. Detektor má fungovat jako celooblohový monitor v pásmu od méně než 10^-4 Hz do více než 10^-1 Hz a současně měřit obě polarizace gravitačních vln.",
+  "url": "https://arxiv.org/abs/1702.00786"
+ },
+ {
+  "arxiv": "1305.3550",
+  "doi": "10.1051/0004-6361/201220873",
+  "title": "LOFAR: The LOw-Frequency ARray",
+  "authors": [
+   "M. P. van Haarlem",
+   "M. W. Wise",
+   "A. W. Gunst",
+   "G. Heald",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "radio astronomy",
+   "interferometry",
+   "telescopes"
+  ],
+  "annotation": "Popis nízofrekvenčního radiointerferometru LOFAR, který s fázovanou soustavou antén pokrývá málo prozkoumané pásmo 10–240 MHz: jádro u nizozemského Exloo doplňují stanice v Německu, Francii, Švédsku a Velké Británii. Digitální beam-forming umožňuje rychlé přepásmění i více simultánních pozorování, díky hustému jádru a dlouhým základnám dosahuje LOFAR v nízkofrekvenčním pásmu bez obdoby citlivosti a úhlového rozlišení a je důležitým průkopníkem pro SKA; článek představuje hardware, software, vědecké cíle a výsledky z fáze uvádění do provozu.",
+  "url": "https://arxiv.org/abs/1305.3550"
+ },
+ {
+  "arxiv": "0912.0201",
+  "doi": null,
+  "title": "LSST Science Book, Version 2.0",
+  "authors": [
+   "LSST Science Collaboration",
+   "Paul A. Abell",
+   "Julius Allison",
+   "Scott F. Anderson",
+   "et al."
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "surveys",
+   "telescopes",
+   "optical astronomy"
+  ],
+  "annotation": "Kniha o Large Synoptic Survey Telescope: dalekohled s efektivní aperturou 6,7 m a zobrazovací kamerou s polem 9,6 deg² má deset let zobrazovat 20 000 deg² oblohy jižně od +15 stupňů, přičemž každé pole bude nasnímáno 2000krát patnáctisekundovými expozicemi v šesti širokých pásmech od 0,35 do 1,1 mikrometru do celkové bodové hloubky r ~ 27,5. Popisuje základní parametry hardwaru, softwaru a pozorovacích plánů LSST a širokou škálu vědeckých témat, od sluneční soustavy po kosmologii.",
+  "url": "https://arxiv.org/abs/0912.0201"
+ },
+ {
+  "arxiv": "2305.16127",
+  "doi": null,
+  "title": "Radio Galaxy Zoo: Towards building the first multi-purpose foundation model for radio astronomy with self-supervised learning",
+  "authors": [
+   "Inigo V. Slijepcevic",
+   "Anna M. M. Scaife",
+   "Mike Walmsley",
+   "Micah Bowles",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "self-supervised learning",
+   "foundation models",
+   "radio astronomy"
+  ],
+  "annotation": "Aplikuje self-supervised learning s diferenciací instancí na rozlehlá extragalaktická rádiová kontinuální obrazová data s cílem získat robustní víceúčelovou reprezentaci pro klasifikaci a vyhledávání podobnosti. Model překonává baseline pro klasifikaci Fanaroff-Riley o statisticky významný rozdíl (snižuje chybu na testovací sadě až o polovinu) a udržuje vysokou přesnost s velmi malým počtem štítků (chyba 7,79 % při pouhých 145 štítcích).",
+  "url": "https://arxiv.org/abs/2305.16127"
+ },
+ {
+  "arxiv": "1301.4263",
+  "doi": null,
+  "title": "Report from the Workshop on Molecular Spectroscopy in the Era of Far-Infrared Astronomy",
+  "authors": [
+   "Susanna Widicus Weaver",
+   "Joel Bowman",
+   "Michael Duncan",
+   "Darek Lis",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "spectroscopy",
+   "laboratory astrophysics",
+   "infrared astronomy"
+  ],
+  "annotation": "Zpráva z workshopu 72 členů astrochemické a spektroskopické komunity o laboratorní molekulární spektroskopii pro éru infračervené astronomie. Za nejvyšší prioritu označuje rychlá, širokopásmová a vysoce citlivá laboratorní měření v pásmech nových observatoří a dále potřebu analytických nástrojů a teoretické podpory.",
+  "url": "https://arxiv.org/abs/1301.4263"
+ },
+ {
+  "arxiv": "1503.07077",
+  "doi": "10.1093/mnras/stv632",
+  "title": "Rotation-invariant convolutional neural networks for galaxy morphology prediction",
+  "authors": [
+   "Sander Dieleman",
+   "Kyle W. Willett",
+   "Joni Dambre"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "deep learning",
+   "galaxy morphology",
+   "computer vision"
+  ],
+  "annotation": "Představuje hlubokou neuronovou síť pro klasifikaci morfologie galaxií, která využívá translační a rotační symetrii. Pro obrázky Galaxy Zoo s vysokou shodou anotátorů reprodukuje konsenzus s téměř dokonalou přesností (více než 99 %) u většiny otázek.",
+  "url": "https://arxiv.org/abs/1503.07077"
+ },
+ {
+  "arxiv": "1603.03264",
+  "doi": "10.1016/j.jms.2016.03.005",
+  "title": "The Cologne Database for Molecular Spectroscopy, CDMS, in the Virtual Atomic and Molecular Data Centre, VAMDC",
+  "authors": [
+   "Christian P. Endres",
+   "Stephan Schlemmer",
+   "Peter Schilke",
+   "Jürgen Stutzki",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "spectroscopy",
+   "molecular databases",
+   "radio astronomy"
+  ],
+  "annotation": "Představení katalogu CDMS s linkami molekulárních spekter využitelnými v radioastronomii a jeho začlenění do virtuálního centra atomových a molekulárních dat VAMDC. Článek popisuje, jak se z kriticky zhodnocených laboratorních dat tvoří seznamy přechodů s frekvencemi, intenzitami a kvantovými čísly, a změny datového schématu zaváděné v rámci VAMDC.",
+  "url": "https://arxiv.org/abs/1603.03264"
+ },
+ {
+  "arxiv": "1609.04153",
+  "doi": "10.1051/0004-6361/201629272",
+  "title": "The Gaia mission",
+  "authors": [
+   "Gaia Collaboration"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "space missions",
+   "instrumentation",
+   "survey"
+  ],
+  "annotation": "Přehled mise Gaia: popis postavené kosmické lodi a modulu užitečného zatížení, shrnutí commissioningových aktivit a rutinního operačního režimu a odhady vědecké výkonnosti z provozu na oběžné dráze. Článek také připomíná vědecké cíle mise a plánovaná mezitímní datová vydání dostupná přes archiv Gaia.",
+  "url": "https://arxiv.org/abs/1609.04153"
+ },
+ {
+  "arxiv": "1612.05093",
+  "doi": "10.1088/1748-0221/12/03/P03012",
+  "title": "The IceCube Neutrino Observatory: Instrumentation and Online Systems",
+  "authors": [
+   "IceCube Collaboration",
+   "M. G. Aartsen",
+   "M. Ackermann",
+   "J. Adams",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "neutrinos",
+   "detectors",
+   "instrumentation"
+  ],
+  "annotation": "Popis observatoře IceCube Neutrino Observatory, kubokilometrového vysokoenergetického neutrinového detektoru zabudovaného do ledu na jižním pólu: návrh, výrobu a kalibraci digitálních optických modulů (DOM), kabelové systémy, výpočetní hardware a metodiku vrtání a instalace. Článek popisuje také online trigger a filtrování dat pro výběr kandidátních neutrinových a kosmických částicových událostí a uvádí, že 98,4 % DOMů v hlubokém ledu funguje a sbírá data a že detektor běžně dosahuje 99% dostupnosti.",
+  "url": "https://arxiv.org/abs/1612.05093"
+ },
+ {
+  "arxiv": "0902.1089",
+  "doi": "10.1088/0004-637X/697/2/1071",
+  "title": "The Large Area Telescope on the Fermi Gamma-ray Space Telescope Mission",
+  "authors": [
+   "Fermi/LAT Collaboration",
+   "W. B. Atwood"
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "gamma rays",
+   "instrumentation",
+   "Fermi LAT"
+  ],
+  "annotation": "Přehled přístroje Large Area Telescope (LAT) na observatoři Fermi: zobrazovací gama teleskop s velkým zorným polem pro energie od pod 20 MeV do více než 300 GeV, jeho konstrukce a hlavní vědecké cíle od rychlého hlášení gama záblesků po katalog zdrojů, spektra, mapu difuzního pozadí a hledání temné hmoty.",
+  "url": "https://arxiv.org/abs/0902.1089"
+ },
+ {
+  "arxiv": "1502.01323",
+  "doi": "10.1016/j.nima.2015.06.058",
+  "title": "The Pierre Auger Cosmic Ray Observatory",
+  "authors": [
+   "The Pierre Auger Collaboration"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "cosmic rays",
+   "instrumentation",
+   "Pierre Auger"
+  ],
+  "annotation": "Popis Observatoře Pierra Augera v Argentině, největší observatoře kosmického záření na světě, určené ke studiu původu a vlastností částic nad 10^17 eV: 1660 vodních Čerenkovových stanic na ploše 3000 km², 24 fluorescenčních teleskopů a vložené pole 61 detektorů se sponem 750 m.",
+  "url": "https://arxiv.org/abs/1502.01323"
+ },
+ {
+  "arxiv": "1703.07604",
+  "doi": null,
+  "title": "A review on Asteroseismology",
+  "authors": [
+   "Maria Pia Di Mauro"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "asteroseismology",
+   "stellar pulsations",
+   "stellar structure"
+  ],
+  "annotation": "Přehled moderní éry asteroseismologie se zaměřením na hvězdy se slunečními oscilacemi, které jsou buzeny a vnitřně tlumeny v konvektivních obálkách. Díky vesmírným misím pro detekci hvězdných pulzací přinesla asteroseismologie množství výsledků o strukturálních vlastnostech hvězd v široké části HR diagramu.",
+  "url": "https://arxiv.org/abs/1703.07604"
+ },
+ {
+  "arxiv": "2607.08036",
+  "doi": null,
+  "title": "A Transport Theory of Turbulent Coronal Heating in General Geometry",
+  "authors": [
+   "Jonathan Squire",
+   "Benjamin D. G. Chandran",
+   "Toby Adkins",
+   "William A. Clarke",
+   "et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "coronal heating",
+   "turbulence"
+  ],
+  "annotation": "Geometricky úplná transportní teorie turbulentního ohřevu korony pro RMHD turbulence v obecném magnetickém poli, zahrnující stlačování, příčné gradienty, křivost i gravitaci. Aplikace na koronu předpovídá, že ve strukturovaných oblastech mohou dominovat geometrické kanály přenosu energie a že ohřev je vychýlen do nižších výšek, což dává fyzikální základ korekcím rychlosti větru u hranic koronálních děr.",
+  "url": "https://arxiv.org/abs/2607.08036"
+ },
+ {
+  "arxiv": "2511.20465",
+  "doi": "10.3724/ati2025080",
+  "title": "Advances and Challenges in Solar Flare Prediction: A Review",
+  "authors": [
+   "Mingfu Shao",
+   "Suo Liu",
+   "Haiqing Xu",
+   "Peng Jia",
+   "et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar flares",
+   "space weather",
+   "machine learning"
+  ],
+  "annotation": "Přehled předpovědi slunečních erupcí se zaměřením na vývoj datově řízených metod od statistického učení přes strojové a hluboké učení až po multimodální velké modely. Shrnuje také reálné chování existujících předpovědních platforem a jejich omezení pro operativní kosmické počasí.",
+  "url": "https://arxiv.org/abs/2511.20465"
+ },
+ {
+  "arxiv": "2210.09229",
+  "doi": "10.1007/s11207-022-02075-5",
+  "title": "Amplitudes of Solar Gravity Modes: A Review",
+  "authors": [
+   "Kévin Belkacem",
+   "Charly Pinçon",
+   "Gaël Buldgen"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "helioseismology",
+   "solar interior"
+  ],
+  "annotation": "Přehled teoretických odhadů amplitud slunečních gravitačních módů, které by umožnily zkoumat nejvnitřnější vrstvy Slunce. Autoři ukazují, že nejnadějnější je nízkofrekvenční oblast kolem 60 µHz, kde teoretické odhady leží jen zhruba dvakrát pod prahem pozorování přístroje GOLF.",
+  "url": "https://arxiv.org/abs/2210.09229"
+ },
+ {
+  "arxiv": "2006.07071",
+  "doi": "10.1146/annurev-astro-032620-021927",
+  "title": "Astrochemistry During the Formation of Stars",
+  "authors": [
+   "Jes K. Jorgensen",
+   "Arnaud Belloche",
+   "Robin T. Garrod"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "astrochemistry",
+   "star formation",
+   "complex organic molecules"
+  ],
+  "annotation": "Přehledová práce o chemii hvězdotvorných oblastí se zaměřením na složité organické molekuly a roli ALMA. Autoři zdůrazňují, že fyzikální vývoj zdrojů ovlivňuje naměřené chemické signatury, že abundance v různých prostředích jsou pozoruhodně podobné a že izotopology propojují pozorování s naší Sluneční soustavou.",
+  "url": "https://arxiv.org/abs/2006.07071"
+ },
+ {
+  "arxiv": "1908.11021",
+  "doi": "10.1093/mnras/stz2407",
+  "title": "Characteristics of solar wind rotation",
+  "authors": [
+   "Kejun Li",
+   "W. Feng"
+  ],
+  "year": 2019,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar wind",
+   "solar rotation"
+  ],
+  "annotation": "Autokorelační analýza 54 let hodinových rychlostí slunečního větru (1963–2017) ukazuje, že rychlý vítr rotuje rychleji než pomalý. Roční míra rotace nesleduje Schwabeho cyklus, ale výrazně negativně koreluje s ročním počtem slunečních skvrn, když jej předbíhá o tři roky.",
+  "url": "https://arxiv.org/abs/1908.11021"
+ },
+ {
+  "arxiv": "1110.5049",
+  "doi": "10.1051/0004-6361/201117751",
+  "title": "Grids of stellar models with rotation - I. Models from 0.8 to 120 Msun at solar metallicity (Z = 0.014)",
+  "authors": [
+   "Sylvia Ekström",
+   "Cyril Georgy",
+   "Patrick Eggenberger",
+   "Georges Meynet",
+   "et al."
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar evolution",
+   "stellar rotation",
+   "stellar models"
+  ],
+  "annotation": "Mřížka 48 evolučních stop rotujících i nerotujících hvězd při sluneční metalicitě Z=0.014, od 0.8 do 120 Msun, s elektronickými tabulkami 400 fází a 43 fyzikálních veličin. Rotující modely začínají na ZAMS s Vini/Vcrit=0.4 a výpočet pokračuje do konce spalování uhlíku v jádru, rané AGB fáze, nebo záblesku hélia v jádru podle hmotnosti hvězdy.",
+  "url": "https://arxiv.org/abs/1110.5049"
+ },
+ {
+  "arxiv": "1112.5249",
+  "doi": "10.1007/s11207-012-9993-9",
+  "title": "Heliolatitude and time variations of solar wind structure from in situ measurements and interplanetary scintillation observations",
+  "authors": [
+   "J. M. Sokol",
+   "M. Bzowski",
+   "M. Tokumaru",
+   "K. Fujiki",
+   "et al."
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar wind",
+   "heliosphere"
+  ],
+  "annotation": "Model trojrozměrné struktury slunečního větru v heliolatitudě a čase na roční mřížce za 1,5 slunečního cyklu, postavený na mezplanetární scintilaci, datech Ulysses a databázi OMNI-2. Z korelačních vztahů mezi rychlostí a hustotou odvozuje prostorové rozložení hustoty a počítá variace toku, dynamického tlaku a výměnných srážek se stacionárními atomy vodíku.",
+  "url": "https://arxiv.org/abs/1112.5249"
+ },
+ {
+  "arxiv": "2604.16166",
+  "doi": null,
+  "title": "Magnetic switchback formation: a review of proposed mechanisms",
+  "authors": [
+   "Peter F. Wyper",
+   "Jonathan Squire",
+   "Etienne Pariat",
+   "Oleksiy V. Agapitov",
+   "et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "switchbacks",
+   "solar wind",
+   "Parker Solar Probe"
+  ],
+  "annotation": "Přehled mechanismů navržených pro vznik magnetických switchbacků ve slunečním větru, rozdělených na procesy v nízké sluneční atmosféře a procesy in situ. Shrnuje, že atmosférické mechanismy samy netvoří úplné reverzace pole, ale dodávají semenné perturbace, které in situ mechanismy dále rozvíjejí, a diskutuje silné a slabé stránky jednotlivých vysvětlení.",
+  "url": "https://arxiv.org/abs/2604.16166"
+ },
+ {
+  "arxiv": "1009.1622",
+  "doi": "10.1088/0067-0049/192/1/3",
+  "title": "Modules for Experiments in Stellar Astrophysics (MESA)",
+  "authors": [
+   "Bill Paxton",
+   "Lars Bildsten",
+   "Aaron Dotter",
+   "Falk Herwig",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar evolution",
+   "stellar structure",
+   "numerical astrophysics"
+  ],
+  "annotation": "MESA je open-source sada knihoven pro počítačovou hvězdnou astrofyziku; její 1D evoluční modul MESA star řeší plně spřažené rovnice struktury a složení s adaptivním zjemňováním sítě a řízením časového kroku. Samostatně použitelné moduly poskytují rovnici stavu, opacity, jaderné reakční rychlosti a okrajové podmínky atmosfér a článek ukazuje příklady od hnědých trpaslíků po hmotné hvězdy.",
+  "url": "https://arxiv.org/abs/1009.1622"
+ },
+ {
+  "arxiv": "1301.0319",
+  "doi": "10.1088/0067-0049/208/1/4",
+  "title": "Modules for Experiments in Stellar Astrophysics (MESA): Giant Planets, Oscillations, Rotation, and Massive Stars",
+  "authors": [
+   "Bill Paxton",
+   "Matteo Cantiello",
+   "Phil Arras",
+   "Lars Bildsten",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar evolution",
+   "asteroseismology",
+   "stellar rotation"
+  ],
+  "annotation": "Významné rozšíření MESA Star: modelování obrů planet až do desetiny hmotnosti Jupitera, plné propojení adiabatického pulzačního kódu ADIPLS s MESA Star a numericky přeformulované Ledouxovo kritérium ovlivňující semi-konvektivní a termohalinní míchání. Implementuje difúzi momentu hybnosti a chemických abundancí pro rotující modely hvězd a nové zacházení s obálkami dominovanými zářením, které umožňuje nepřerušenou evoluci hmotných hvězd až ke zhroucení jádra.",
+  "url": "https://arxiv.org/abs/1301.0319"
+ },
+ {
+  "arxiv": "1503.04107",
+  "doi": "10.1051/0004-6361/201425481",
+  "title": "New evolutionary models for pre-main sequence and main sequence low-mass stars down to the hydrogen-burning limit",
+  "authors": [
+   "I. Baraffe",
+   "D. Homeier",
+   "F. Allard",
+   "G. Chabrier"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar evolution",
+   "low-mass stars",
+   "stellar models"
+  ],
+  "annotation": "Nové evoluční modely nízkohmotných hvězd až k hranici spalování vodíku, které konzistentně spřahují atmosféru a vnitřní strukturu a nahrazují široce používané modely BCAH98. Zahrnují aktualizované molekulové linie a sluneční abundance i parametry atmosférické konvekce kalibrované na 2D/3D radiačně-hydrodynamických simulacích; srovnání s pozorováními v barevně-magnitudových diagramech ukazuje výrazné zlepšení oproti předchozím generacím modelů.",
+  "url": "https://arxiv.org/abs/1503.04107"
+ },
+ {
+  "arxiv": "2502.13940",
+  "doi": null,
+  "title": "Polytropic Behavior in Corotating Interaction Regions: Evidence of Alfvénic Heating",
+  "authors": [
+   "M. A. Dayeh",
+   "M. J. Starkey",
+   "G. Livadiotis",
+   "S. Hart",
+   "et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar wind",
+   "corotating interaction regions"
+  ],
+  "annotation": "Analýza 117 událostí korotujících interakčních oblastí (CIR) z dat sondy Wind a měření polytropického indexu v jednotlivých oblastech; v komprimovaných oblastech nachází ohřev způsobený disipací Alfvénových vln z rychlého větru. V nekomprimovaném rychlém větru index nejvíce převyšuje adiabatickou hodnotu a koreluje se silnou Alfvénovou aktivitou.",
+  "url": "https://arxiv.org/abs/2502.13940"
+ },
+ {
+  "arxiv": "2003.10851",
+  "doi": "10.1051/0004-6361/201937378",
+  "title": "Proton-proton collisional age to order solar wind types",
+  "authors": [
+   "Verena Heidrich-Meisner",
+   "Lars Berger",
+   "Robert F. Wimmer-Schweingruber"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar wind",
+   "plasma diagnostics"
+  ],
+  "annotation": "Ukazuje, že proton-protonová srážková age uspořádává sluneční vítr a že na ní lze postavit zjednodušený klasifikátor (PAC) dobře odpovídající schématu Xu & Borovsky (2015) i bez informace o magnetickém poli. Protože se parametry větru mění s cyklem aktivity, musejí se prahové hodnoty klasifikace přizpůsobovat slunečnímu cyklu.",
+  "url": "https://arxiv.org/abs/2003.10851"
+ },
+ {
+  "arxiv": "1005.2457",
+  "doi": "10.1051/eas/1043001",
+  "title": "Radiative transfer in stellar atmospheres",
+  "authors": [
+   "Jiri Kubat"
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "radiative transfer",
+   "non-LTE",
+   "stellar atmospheres"
+  ],
+  "annotation": "Přehled základních rovnic pro řešení problému non-LTE přenosu záření pro stopové prvky a shrnutí metod jeho řešení. Zdůrazňuje význam frekvenčního spřažení v přenosu záření ve hvězdných atmosférách.",
+  "url": "https://arxiv.org/abs/1005.2457"
+ },
+ {
+  "arxiv": "1510.04092",
+  "doi": "10.1007/s11207-015-0800-2",
+  "title": "Reconstruction of Helio-latitudinal Structure of the Solar Wind Proton Speed and Density",
+  "authors": [
+   "Justyna M. Sokół",
+   "Paweł Swaczyna",
+   "Maciej Bzowski",
+   "Munetoshi Tokumaru"
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar wind",
+   "heliosphere",
+   "interplanetary scintillation"
+  ],
+  "annotation": "Rekonstrukce heliolatitudinální struktury rychlosti a hustoty protonů slunečního větru pro roky 1985–2013 z pozorování mezplanetární scintilace, doplněných daty Ulysses a OMNI, pomocí sférických harmonik a analýzy singulárního spektra pro vyplnění mezer. Přesnost rekonstrukce je kvůli výpočetním omezením asi 20 %.",
+  "url": "https://arxiv.org/abs/1510.04092"
+ },
+ {
+  "arxiv": "1010.3341",
+  "doi": "10.1017/S1743921311010489",
+  "title": "Review about populations of Be stars: stellar evolution of extreme stars",
+  "authors": [
+   "Christophe Martayan",
+   "Thomas Rivinius",
+   "Dietrich Baade",
+   "Anne-Marie Hubert",
+   "et al."
+  ],
+  "year": 2010,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "Be stars",
+   "massive stars",
+   "stellar evolution",
+   "circumstellar disks"
+  ],
+  "annotation": "Přehled populace klasických Be hvězd - B hvězd hlavní posloupnosti, které alespoň jednou v životě vykazovaly emisní čáry - a vlivu formování, metalicity, magnetismu, pulzací, rotace i binárnosti na tento jev. Diskutuje pozorování a modelování jejich cirkumstelárních disků a jejich vývoj po hlavní posloupnosti včetně gama záblesků.",
+  "url": "https://arxiv.org/abs/1010.3341"
+ },
+ {
+  "arxiv": "2307.04182",
+  "doi": null,
+  "title": "Review and Outlook of Solar-Energetic-Particle Measurements on Multispacecraft Missions",
+  "authors": [
+   "Donald V. Reames"
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar energetic particles",
+   "heliosphere"
+  ],
+  "annotation": "Přehled měření slunečních energetických částic (SEP) na vícenásobných kosmických sondách od prvních průzkumníků přes Helios a Voyager až po STEREO. Shrnuje poznatky o zásobnících SEP, samobuzených vlnách a záchytu kolem rázových vln a navrhuje návrat k hustšímu rozestavení sond, které by oddělilo rozložení SEP od struktury magnetického pole a urychlující rázové vlny.",
+  "url": "https://arxiv.org/abs/2307.04182"
+ },
+ {
+  "arxiv": "1403.3097",
+  "doi": "10.1007/978-3-319-06956-2_21",
+  "title": "Solar abundance problem",
+  "authors": [
+   "Maria Bergemann",
+   "Aldo Serenelli"
+  ],
+  "year": 2014,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar abundances",
+   "helioseismology",
+   "stellar models"
+  ],
+  "annotation": "Přehled tzv. problému slunečních abundancí: rozporu mezi helioseismologickými daty a předpověďmi modelů slunečního nitra, pokud tyto modely používají nejnovější chemické složení získané 3D a NLTE modely přenosu záření. Autoři zkoumají problém z observačního i teoretického hlediska a uvádějí seznam možných dosud netestovaných řešení.",
+  "url": "https://arxiv.org/abs/1403.3097"
+ },
+ {
+  "arxiv": "2611.22377",
+  "doi": "10.2298/SAJ2612001M",
+  "title": "Spectropolarimetric diagnostics of the lower solar atmosphere: a review of inversion techniques",
+  "authors": [
+   "Ivan Milic"
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "spectropolarimetry",
+   "solar atmosphere"
+  ],
+  "annotation": "Pedagogický přehled technik spektropolarimetrické inverze, které z tvarů a polarizace spektrálních čar odvozují fyzikální parametry dolní sluneční atmosféry, včetně formalismu přenosu záření a vlivu Zeemanova a Hanleho jevu. Kriticky hodnotí další směřování oboru a napětí mezi fyzikální realističností, numerickou efektivitou a modelováním přístrojových efektů.",
+  "url": "https://arxiv.org/abs/2611.22377"
+ },
+ {
+  "arxiv": "2409.03329",
+  "doi": null,
+  "title": "Stellar Atmospheres",
+  "authors": [
+   "Joachim Puls",
+   "Artemio Herrero",
+   "Carlos Allende Prieto"
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar atmospheres",
+   "radiative transfer",
+   "spectroscopy"
+  ],
+  "annotation": "Kapitola shrnuje základy výpočtu modelů hvězdných atmosfér, kde je třeba paralelně řešit hydrodynamiku, termodynamiku a přenos záření, a diskutuje vliv emisivit, opacit a jejich poměru (zdrojové funkce) včetně přiblížení LTE či non-LTE. Dále se zabývá hvězdnými větry, rotací, magnetickými poli, nehomogenitami a mnohonásobností hvězd a základy kvantitativní spektroskopie.",
+  "url": "https://arxiv.org/abs/2409.03329"
+ },
+ {
+  "arxiv": "1303.3028",
+  "doi": "10.1146/annurev-astro-081710-102602",
+  "title": "Stellar Multiplicity",
+  "authors": [
+   "Gaspard Duchêne",
+   "Adam Kraus"
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar multiplicity",
+   "binary stars",
+   "star formation"
+  ],
+  "annotation": "Přehled empirického poznání mnohonásobnosti hvězd u hvězd hlavní posloupnosti a hnědých trpaslíků, stejně jako u populací hvězd před hlavní posloupností a vnořených protostarů. Autoři identifikují jasné trendy v závislosti na hmotnosti primáru a evolučním stádiu, které mají sloužit jako srovnávací základ pro numerické a analytické modely vzniku hvězd.",
+  "url": "https://arxiv.org/abs/1303.3028"
+ },
+ {
+  "arxiv": "2607.19225",
+  "doi": null,
+  "title": "Testing Theories of Solar Coronal Heating with Three-Dimensional Forward Modeling",
+  "authors": [
+   "Steven R. Cranmer",
+   "Chris R. Gilly"
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "coronal heating",
+   "solar corona"
+  ],
+  "annotation": "Trojrozměrné dopředné modelování korony z extrapolace potenciálního magnetického pole a jednorozměrných modelů smyček, porovnávané s intenzitami ze SDO a Hinode. Parametrizace ohřevu zahrnují vlnovou disipaci, rekonekci, nanoerupce i turbulentní kaskádu a nalezený úzký rozsah parametrů je konzistentní s modely nevyvážené MHD turbulence.",
+  "url": "https://arxiv.org/abs/2607.19225"
+ },
+ {
+  "arxiv": "1501.07604",
+  "doi": "10.1088/0004-637X/808/1/16",
+  "title": "The Cannon: A data-driven approach to stellar label determination",
+  "authors": [
+   "Melissa Ness",
+   "David W. Hogg",
+   "Hans-Walter Rix",
+   "Anna Y. Q. Ho",
+   "et al."
+  ],
+  "year": 2015,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar spectra",
+   "machine learning",
+   "spectroscopy"
+  ],
+  "annotation": "The Cannon je datově řízený přístup k určování hvězdných štítků ze spektroskopických dat: učí se ze známých štítků referenčních hvězd závislost kontinuálně normalizovaného spektra na štítcích a poté odvozuje štítky pro ostatní hvězdy přehlídky. Trénován na 542 hvězdách z 19 hvězdokup byl aplikován na 56 000 hvězd APOGEE DR10 s rozdíly vůči ASPCAP srovnatelnými s uváděnými nejistotami.",
+  "url": "https://arxiv.org/abs/1501.07604"
+ },
+ {
+  "arxiv": "0909.0948",
+  "doi": "10.1146/annurev.astro.46.060407.145222",
+  "title": "The chemical composition of the Sun",
+  "authors": [
+   "Martin Asplund",
+   "Nicolas Grevesse",
+   "A. Jacques Sauval",
+   "Pat Scott"
+  ],
+  "year": 2009,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "solar abundances",
+   "spectroscopy",
+   "stellar atmospheres"
+  ],
+  "annotation": "Přehled a přeurčení chemického složení sluneční fotosféry pro téměř všechny prvky pomocí nového 3D časově závislého hydrodynamického modelu sluneční atmosféry, pečlivého výběru atomárních dat a spektrálních linií a korekcí na odchylky od LTE. Výsledná homogenní kompilace má výrazně nižší abundance uhlíku, dusíku, kyslíku a neonu než hodnoty široce používané o desetiletí dříve a je v ostrém rozporu se standardními modely slunečního nitra podle helioseismologie.",
+  "url": "https://arxiv.org/abs/0909.0948"
+ },
+ {
+  "arxiv": "1105.6306",
+  "doi": "10.1051/0004-6361/201116520",
+  "title": "The stellar atmosphere simulation code Bifrost",
+  "authors": [
+   "Boris V. Gudiksen",
+   "Mats Carlsson",
+   "Viggo H. Hansteen",
+   "Wolfgang Hayek",
+   "et al."
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "stellar atmospheres",
+   "magnetohydrodynamics",
+   "numerical simulations"
+  ],
+  "annotation": "Představení masivně paralelního numerického kódu Bifrost pro simulace hvězdných atmosfér od konvektivní zóny po korónu. Kód prochází řadou validačních testů (např. Sodova trubice rázové vlny, srážková rázová vlna Orszag-Tang, přenos záření v izotermické rozptylující atmosféře) a vykazuje téměř lineární škálování efektivity až na tisíce výpočetních jader.",
+  "url": "https://arxiv.org/abs/1105.6306"
+ },
+ {
+  "arxiv": "1212.6362",
+  "doi": "10.1051/0004-6361/201220465",
+  "title": "The UMIST database for astrochemistry 2012",
+  "authors": [
+   "D. McElroy",
+   "C. Walsh",
+   "A. J. Markwick",
+   "M. A. Cordiner",
+   "et al."
+  ],
+  "year": 2012,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "astrochemistry",
+   "chemical networks",
+   "databases"
+  ],
+  "annotation": "Páté vydání databáze UMIST pro astrochemii s 6173 plynnými reakcemi a 467 druhy, z toho 47 novými. Síť byla rozšířena o aniontové reakce a deuterované koeficienty a otestována modelem temného oblaku a uhlíkově bohatého cirkumstelárního obalu.",
+  "url": "https://arxiv.org/abs/1212.6362"
+ },
+ {
+  "arxiv": "1411.4547",
+  "doi": "10.1088/0264-9381/32/7/074001",
+  "title": "Advanced LIGO",
+  "authors": [
+   "The LIGO Scientific Collaboration"
+  ],
+  "year": 2014,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "detectors",
+   "LIGO"
+  ],
+  "annotation": "Přehled detektoru Advanced LIGO, druhé generace přístrojů v observatořích Hanford a Livingston: Michelsonův interferometr se 4 km dlouhými rameny, Fabryho–Perotovými dutinami, power recyclingem a nově i signal recyclingem. V nejcitlivější oblasti kolem 100 Hz má být návrhová citlivost na přetvoření desetkrát lepší než u původního LIGO a dolní hranice pásma se posouvá ze 40 Hz na 10 Hz.",
+  "url": "https://arxiv.org/abs/1411.4547"
+ },
+ {
+  "arxiv": "1408.3978",
+  "doi": "10.1088/0264-9381/32/2/024001",
+  "title": "Advanced Virgo: a 2nd generation interferometric gravitational wave detector",
+  "authors": [
+   "F. Acernese",
+   "M. Agathos",
+   "K. Agatsuma",
+   "D. Aisa",
+   "et al."
+  ],
+  "year": 2014,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "detectors",
+   "Virgo"
+  ],
+  "annotation": "Přehled projektu Advanced Virgo, modernizace interferometru Virgo s cílem zvýšit počet pozorovatelných galaxií (a tím i rychlost detekcí) o tři řády. Autoři popisují hlavní prvky detektoru a stav výstavby; zařízení se má zapojit do sítě se dvěma detektory Advanced LIGO a GEO HF v Německu.",
+  "url": "https://arxiv.org/abs/1408.3978"
+ },
+ {
+  "arxiv": "gr-qc/0505065",
+  "doi": "10.12942/lrr-2005-12",
+  "title": "Analogue Gravity",
+  "authors": [
+   "Carlos Barcelo",
+   "Stefano Liberati",
+   "Matt Visser"
+  ],
+  "year": 2005,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "analogue gravity",
+   "general relativity"
+  ],
+  "annotation": "Přehled o analogové gravitaci – výzkumném programu, který zkoumá analogie obecně relativistických gravitačních polí v jiných fyzikálních systémech, zejména v kondenzované hmotě: představuje jednoduchý příklad modelu, historii, cíle a výsledky různých analogových modelů a hodnotí perspektivy dalšího vývoje.",
+  "url": "https://arxiv.org/abs/gr-qc/0505065"
+ },
+ {
+  "arxiv": "gr-qc/0404018",
+  "doi": "10.1088/0264-9381/21/15/R01",
+  "title": "Background Independent Quantum Gravity: A Status Report",
+  "authors": [
+   "Abhay Ashtekar",
+   "Jerzy Lewandowski"
+  ],
+  "year": 2004,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "loop quantum gravity",
+   "quantum gravity"
+  ],
+  "annotation": "Pedagogický přehled smyčkové kvantové gravitace – pozadově nezávislého, neperturbativního přístupu založeného na kvantové teorii geometrie; klade důraz na ideje a význam výsledků spíše než na systematické odvození a předpokládá jen základy obecné relativity, kalibračních teorií a kvantové teorie pole.",
+  "url": "https://arxiv.org/abs/gr-qc/0404018"
+ },
+ {
+  "arxiv": "0805.1726",
+  "doi": "10.1103/RevModPhys.82.451",
+  "title": "f(R) Theories Of Gravity",
+  "authors": [
+   "Thomas P. Sotiriou",
+   "Valerio Faraoni"
+  ],
+  "year": 2008,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "modified gravity",
+   "f(R) gravity",
+   "cosmology"
+  ],
+  "annotation": "Přehled f(R) teorií gravitace, tj. teorií zahrnujících vyšší křivostní invarianty: autoři shrnují motivace z fyziky vysokých energií, kosmologie a astrofyziky, probírají metrický, Palatiniho a metricko-afinní formalismus, ekvivalenci s jinými teoriemi, kosmologické aspekty a omezení, kritéria viability i astrofyzikální aplikace.",
+  "url": "https://arxiv.org/abs/0805.1726"
+ },
+ {
+  "arxiv": "1710.05832",
+  "doi": "10.1103/PhysRevLett.119.161101",
+  "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "The Virgo Collaboration"
+  ],
+  "year": 2017,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "neutron stars",
+   "multi-messenger"
+  ],
+  "annotation": "První pozorování inspirály dvojice neutronových hvězd (GW170817, 17. srpna 2017) detektory Advanced LIGO a Advanced Virgo: kombinované SNR 32,4 při falešné poplašné míře menší než jedna za 8,0 × 10^4 let, lokalizace do 28 čtverečních stupňů (90% pravděpodobnost) a vzdálenost 40^{+8}_{-14} Mpc. Gama záblesk GRB 170817A detekovaný o 1,7 s po srážce a následné elektromagnetické protějšky poskytly první přímý důkaz spojení těchto srážek s krátkými gama záblesky.",
+  "url": "https://arxiv.org/abs/1710.05832"
+ },
+ {
+  "arxiv": "2111.03606",
+  "doi": "10.1103/PhysRevX.13.041039",
+  "title": "GWTC-3: Compact Binary Coalescences Observed by LIGO and Virgo During the Second Part of the Third Observing Run",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "the Virgo Collaboration",
+   "the KAGRA Collaboration",
+   "R. Abbott",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "catalogs",
+   "compact binaries"
+  ],
+  "annotation": "Třetí katalog GWTC-3 doplňuje druhou polovinu třetího pozorovacího běhu (O3b, 1. 11. 2019 – 27. 3. 2020): 35 kandidátů s pravděpodobností astrofyzikálního původu p_astro > 0,5, z toho 18 dříve zveřejněných jako upozornění a 17 nových, včetně prvních přesvědčivých pozorování dvojic neutronová hvězda–černá díra. Spolu s GWTC-2.1 obsahuje katalog 90 kandidátů s p_astro > 0,5 z prvních tří pozorovacích běhů.",
+  "url": "https://arxiv.org/abs/2111.03606"
+ },
+ {
+  "arxiv": "gr-qc/0110034",
+  "doi": null,
+  "title": "Introduction to Modern Canonical Quantum General Relativity",
+  "authors": [
+   "Thomas Thiemann"
+  ],
+  "year": 2001,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "loop quantum gravity",
+   "quantum gravity",
+   "canonical gravity"
+  ],
+  "annotation": "Úvod do moderní kanonické kvantové obecné relativity (tzv. smyčkové kvantové gravitace), založené na formulaci obecné relativity jako teorie konexí: jde o pokus o matematicky rigorózní, neperturbativní a pozadově nezávislou teorii Lorentzovské kvantové gravitace ve čtyřrozměrném kontinuu; základní diskrétnost prostoročasu se jeví jako predikce teorie poskytující přirozený UV cutoff.",
+  "url": "https://arxiv.org/abs/gr-qc/0110034"
+ },
+ {
+  "arxiv": "gr-qc/9712019",
+  "doi": null,
+  "title": "Lecture Notes on General Relativity",
+  "authors": [
+   "Sean M. Carroll"
+  ],
+  "year": 1997,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "general relativity",
+   "pedagogical"
+  ],
+  "annotation": "Přednáškové poznámky k úvodu do obecné relativity pro začínající studenty: pokrývají variety, Riemannovu geometrii a Einsteinovy rovnice a tři aplikace – gravitační záření, černé díry a kosmologii.",
+  "url": "https://arxiv.org/abs/gr-qc/9712019"
+ },
+ {
+  "arxiv": "1012.4707",
+  "doi": "10.1088/0264-9381/28/15/153002",
+  "title": "Loop quantum gravity: the first twenty five years",
+  "authors": [
+   "Carlo Rovelli"
+  ],
+  "year": 2010,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "loop quantum gravity",
+   "quantum gravity"
+  ],
+  "annotation": "Přehledový článek o smyčkové kvantové gravitaci: shrnuje cíle teorie, porovnává dosažené výsledky s původními očekáváními a nabízí autorovo kritické zhodnocení úspěchů i mezí programu.",
+  "url": "https://arxiv.org/abs/1012.4707"
+ },
+ {
+  "arxiv": "1602.03837",
+  "doi": "10.1103/PhysRevLett.116.061102",
+  "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "the Virgo Collaboration"
+  ],
+  "year": 2016,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "black holes",
+   "LIGO"
+  ],
+  "annotation": "První přímá detekce gravitačních vln: signál ze 14. září 2015, pozorovaný oběma detektory LIGO, stoupá ve frekvenci z 35 na 250 Hz při maximálním přetvoření 1,0 × 10^-21 a odpovídá průběhu inspirály, srážky a ringdownu dvojice černých děr podle obecné relativity (SNR 24, významnost přes 5,1 σ). Zdroj leží ve světelné vzdálenosti 410^{+160}_{-180} Mpc (z = 0,09) a počáteční hmotnosti 36^{+5}_{-4} a 29^{+4}_{-4} M_⊙ daly výslednou černou díru o hmotnosti 62^{+4}_{-4} M_⊙.",
+  "url": "https://arxiv.org/abs/1602.03837"
+ },
+ {
+  "arxiv": "2008.02921",
+  "doi": null,
+  "title": "Overview of KAGRA : KAGRA science",
+  "authors": [
+   "KAGRA Collaboration",
+   "T. Akutsu",
+   "M. Ando",
+   "K. Arai",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "detectors",
+   "KAGRA"
+  ],
+  "annotation": "Přehled vědeckých cílů observatoře KAGRA, 3km laserového interferometru v japonské Kamiokě, s ohledem na současný základní design i blízké až střednědobé upgrade kandidáty (KAGRA+) na zhruba pět let.",
+  "url": "https://arxiv.org/abs/2008.02921"
+ },
+ {
+  "arxiv": "0903.0338",
+  "doi": "10.12942/lrr-2009-2",
+  "title": "Physics, Astrophysics and Cosmology with Gravitational Waves",
+  "authors": [
+   "B. S. Sathyaprakash",
+   "B. F. Schutz"
+  ],
+  "year": 2009,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "review",
+   "detectors"
+  ],
+  "annotation": "Přehledový článek o gravitačních vlnách: fyzika vlnění, interakce s tyčovými a interferometrickými detektory a principy jejich provozu, nejpravděpodobnější zdroje a metody analýzy dat pro vytěžení signálu ze šumu. Autoři diskutují důsledky detekcí pro fyziku, astrofyziku a kosmologii.",
+  "url": "https://arxiv.org/abs/0903.0338"
+ },
+ {
+  "arxiv": "1205.6112",
+  "doi": "10.12942/lrr-2012-7",
+  "title": "Stationary Black Holes: Uniqueness and Beyond",
+  "authors": [
+   "Piotr T. Chruściel",
+   "João Lopes Costa",
+   "Markus Heusler"
+  ],
+  "year": 2012,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "black holes",
+   "uniqueness theorem",
+   "general relativity"
+  ],
+  "annotation": "Přehled ukazuje, že spektrum známých řešení stacionárních Einsteinových rovnic s černými děrami stále roste a že ne všechny rovnovážné konfigurace jsou určeny hmotností, momentem hybnosti a globálními náboji. Vysoká symetrie vakuových a elektrovakuových řešení se u samogravitujících nelineárních teorií pole ztrácí; text tyto výsledky diskutuje ve světle vět o jednoznačnosti pro Einsteinovu–Maxwellovu soustavu.",
+  "url": "https://arxiv.org/abs/1205.6112"
+ },
+ {
+  "arxiv": "1501.06570",
+  "doi": "10.1007/978-3-030-46622-0",
+  "title": "Superradiance -- the 2020 Edition",
+  "authors": [
+   "Richard Brito",
+   "Vitor Cardoso",
+   "Paolo Pani"
+  ],
+  "year": 2015,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "black holes",
+   "superradiance",
+   "general relativity",
+   "dark matter"
+  ],
+  "annotation": "Rozsáhlý přehled superradiance, procesu zesílení záření v disipativních systémech, který v obecné relativitě umožňuje ergosféra černé díry a který souvisí s větou o ploše obzoru, Penroseovým procesem, slapovými silami i Hawkingovým zářením. Autoři shrnují mechanismy, jež zesílené záření uvězní a vedou k silným nestabilitám („černoděrovým bombám“), a jejich aplikace od hledání temné hmoty a fyziky nad Standardním modelem přes nová černoděrová řešení obcházející věty o absenci vlasů až po analogové modely v laboratoři a holografický popis spontánního narušení symetrie a supratekutosti.",
+  "url": "https://arxiv.org/abs/1501.06570"
+ },
+ {
+  "arxiv": "1501.07274",
+  "doi": "10.1088/0264-9381/32/24/243001",
+  "title": "Testing General Relativity with Present and Future Astrophysical Observations",
+  "authors": [
+   "Emanuele Berti",
+   "Enrico Barausse",
+   "Vitor Cardoso",
+   "Leonardo Gualtieri",
+   "et al."
+  ],
+  "year": 2015,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "modified gravity",
+   "general relativity",
+   "black holes",
+   "gravitational waves"
+  ],
+  "annotation": "Přehled motivací pro rozšíření obecné relativity a katalog modifikovaných teorií gravitace, pro které byly vypočteny predikce pro silná pole a porovnány s Einsteinovou teorií; shrnuje strukturu a dynamiku kompaktních objektů, současné meze z binárních pulsarů a kosmologie a potenciál budoucích gravitačních vln.",
+  "url": "https://arxiv.org/abs/1501.07274"
+ },
+ {
+  "arxiv": "1602.03841",
+  "doi": "10.1103/PhysRevLett.116.221101",
+  "title": "Tests of general relativity with GW150914",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "the Virgo Collaboration",
+   "B. P. Abbott",
+   "R. Abbott",
+   "et al."
+  ],
+  "year": 2016,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "tests of general relativity",
+   "black holes"
+  ],
+  "annotation": "Testy obecné relativity na signálu GW150914: hmotnost a spin výsledné černé díry odvozené z inspirální a post-inspirální fáze jsou vzájemně konzistentní s řešením pro srážku dvojice černých děr a data po maximu signálu odpovídají nejméně tlumenému kvazinormálnímu módu odpovídajícímu hmotnosti a spinu remnantu. Parametrizované testy fázové evoluce daly první empirické meze několika vyšších post-newtonovských koeficientů a 90% dolní mez na Comptonovu vlnovou délku gravitonu 10^13 km; v silném poli gravitace nebyly v rámci statistických nejistot nalezeny odchylky od obecné relativity.",
+  "url": "https://arxiv.org/abs/1602.03841"
+ },
+ {
+  "arxiv": "gr-qc/0501041",
+  "doi": "10.1088/1367-2630/7/1/204",
+  "title": "The basics of gravitational wave theory",
+  "authors": [
+   "Eanna E. Flanagan",
+   "Scott A. Hughes"
+  ],
+  "year": 2005,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "theory",
+   "general relativity"
+  ],
+  "annotation": "Tutoriál k základům teorie gravitačního záření: vysvětluje dynamický charakter časoprostoru v obecné relativitě a jeho zářivý aspekt, který otevírá nové techniky pozorování prudkých astrofyzikálních procesů.",
+  "url": "https://arxiv.org/abs/gr-qc/0501041"
+ },
+ {
+  "arxiv": "gr-qc/0510072",
+  "doi": "10.12942/lrr-2006-3",
+  "title": "The Confrontation between General Relativity and Experiment",
+  "authors": [
+   "Clifford M. Will"
+  ],
+  "year": 2005,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "general relativity",
+   "experimental tests"
+  ],
+  "annotation": "Přehled experimentálního testování obecné relativity a teoretických rámců pro jejich analýzu: Einsteinův ekvivalenční princip je podpořen Eötvösovým experimentem, testy speciální relativity a gravitačním rudým posuvem; shrnuty jsou i postnewtonovské testy (ohyb světla, Shapiro zpoždění, posun Merkurova perihelia, Nordtvedtův efekt) a testy na binárních pulsarech.",
+  "url": "https://arxiv.org/abs/gr-qc/0510072"
+ },
+ {
+  "arxiv": "0706.0622",
+  "doi": null,
+  "title": "The Kerr spacetime: A brief introduction",
+  "authors": [
+   "Matt Visser"
+  ],
+  "year": 2007,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "black holes",
+   "Kerr spacetime",
+   "general relativity"
+  ],
+  "annotation": "Stručný úvod do Kerrova časoprostoru a rotujících černých děr: ukazuje nejběžnější souřadnicové reprezentace metriky a klíčové rysy geometrie, zejména obzory a ergosféry. Text si nedělá nárok na úplnost a slouží hlavně k orientaci při čtení dalších kapitol.",
+  "url": "https://arxiv.org/abs/0706.0622"
+ },
+ {
+  "arxiv": "gr-qc/0103044",
+  "doi": "10.1119/1.1852541",
+  "title": "The Meaning of Einstein's Equation",
+  "authors": [
+   "John C. Baez",
+   "Emory F. Bunn"
+  ],
+  "year": 2001,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "general relativity",
+   "pedagogical"
+  ],
+  "annotation": "Stručný úvod do obecné relativity pro studenty a učitele: podává jednoduchou formulaci Einsteinovy rovnice pomocí pohybu volně padajících testovacích částic, načrtává její důsledky a vysvětluje ekvivalenci s obvyklým tenzorovým tvarem; nechybí anotovaná bibliografie.",
+  "url": "https://arxiv.org/abs/gr-qc/0103044"
+ },
+ {
+  "arxiv": "gr-qc/0306052",
+  "doi": "10.12942/lrr-2004-6",
+  "title": "The motion of point particles in curved spacetime",
+  "authors": [
+   "Eric Poisson"
+  ],
+  "year": 2003,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "general relativity",
+   "self-force"
+  ],
+  "annotation": "Přehled pohybu bodového skalárního a elektrického náboje a bodové hmotnosti v zadaném pozadovém prostoročase: pole částice v oblasti vln odnáší energii, zatímco v blízké zóně na částici působí vlastní síla odchylující ji od geodetiky; autor systematicky vykládá bitenzory, souřadné soustavy, Greenovy funkce a odvození všech tří pohybových rovnic.",
+  "url": "https://arxiv.org/abs/gr-qc/0306052"
+ },
+ {
+  "arxiv": "gr-qc/9912119",
+  "doi": "10.12942/lrr-2001-6",
+  "title": "The Thermodynamics of Black Holes",
+  "authors": [
+   "Robert M. Wald"
+  ],
+  "year": 1999,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "black holes",
+   "thermodynamics",
+   "Hawking radiation"
+  ],
+  "annotation": "Přehled stavu termodynamiky černých děr zahrnuje klasickou termodynamiku, Hawkingovo záření, zobecněný druhý zákon a otázku mezí entropie. Stručně mapuje přístupy k výpočtu entropie černé díry a uzavírá diskusí nerozřešených problémů.",
+  "url": "https://arxiv.org/abs/gr-qc/9912119"
+ },
+ {
+  "arxiv": "hep-th/9905111",
+  "doi": "10.1016/S0370-1573(99)00083-6",
+  "title": "Large N Field Theories, String Theory and Gravity",
+  "authors": [
+   "O. Aharony",
+   "S. S. Gubser",
+   "J. Maldacena",
+   "H. Ooguri",
+   "et al."
+  ],
+  "year": 1999,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "holography",
+   "AdS/CFT",
+   "string theory",
+   "black holes"
+  ],
+  "annotation": "Přehled holografické korespondence mezi teoriemi pole a strunnou/M-teorií, zaměřený na vztah kompaktifikací na anti-de Sitterových prostorech a konformních teorií pole; shrnuje motivace a důkazy korespondence, hlavní výsledky v režimu klasické či semiklasické gravitace a diskutuje důsledky pro fyziku černých děr.",
+  "url": "https://arxiv.org/abs/hep-th/9905111"
+ },
+ {
+  "arxiv": "1001.0785",
+  "doi": "10.1007/JHEP04(2011)029",
+  "title": "On the Origin of Gravity and the Laws of Newton",
+  "authors": [
+   "Erik P. Verlinde"
+  ],
+  "year": 2010,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "entropic gravity",
+   "holography",
+   "quantum gravity"
+  ],
+  "annotation": "Autor ukazuje, že Newtonův gravitační zákon vyplývá z prvních principů v teorii, kde je prostor emergentní součástí holografického scénáře, a vysvětluje gravitaci jako entropickou sílu způsobenou změnami informace spojené s polohami hmotných těles; relativistické zobecnění vede přímo k Einsteinovým rovnicím.",
+  "url": "https://arxiv.org/abs/1001.0785"
+ },
+ {
+  "arxiv": "0901.3775",
+  "doi": "10.1103/PhysRevD.79.084008",
+  "title": "Quantum Gravity at a Lifshitz Point",
+  "authors": [
+   "Petr Horava"
+  ],
+  "year": 2009,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "Horava gravity",
+   "quantum gravity",
+   "modified gravity"
+  ],
+  "annotation": "Autor navrhuje kandidátní kvantovou teorii pole gravitace s dynamickým kritickým exponentem z=3 v UV, která je v dimenzi 3+1 power-counting renormalizovatelná a v dlouhých vzdálenostech přirozeně přechází k relativistické hodnotě z=1; mohla by sloužit jako možné UV dokončení Einsteinovy obecné relativity nebo její infračervená modifikace, přičemž efektivní rychlost světla, Newtonova konstanta a kosmologická konstanta vznikají z relevantních deformací.",
+  "url": "https://arxiv.org/abs/0901.3775"
+ },
+ {
+  "arxiv": "0907.5424",
+  "doi": null,
+  "title": "TASI Lectures on Inflation",
+  "authors": [
+   "Daniel Baumann"
+  ],
+  "year": 2009,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "inflation",
+   "cmb",
+   "theory"
+  ],
+  "annotation": "Přednášky TASI o inflační kosmologii: vysvětlují, jak raná fáze zrychlené expanze řeší počáteční problémy FRW kosmologie, jak inflace přeměňuje mikroskopické kvantové fluktuace na zárodky struktury, odvozují spektra skalárních a tenzorových poruch a rozebírají extrakci informace o inflaci z fluktuací CMB.",
+  "url": "https://arxiv.org/abs/0907.5424"
+ },
+ {
+  "arxiv": "0909.1038",
+  "doi": "10.1088/0264-9381/26/22/224001",
+  "title": "The information paradox: A pedagogical introduction",
+  "authors": [
+   "Samir D. Mathur"
+  ],
+  "year": 2009,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "black holes",
+   "information paradox",
+   "quantum gravity"
+  ],
+  "annotation": "Pedagogický úvod do informačního paradoxu černých děr ukazuje, že malé korekce k Hawkingovu výpočtu záření nemohou odstranit provázanost mezi zářením a černou dírou. Hawkingův argument formuluje jako „teorém“: při obvyklých předpokladech lokality u obzoru musí výsledkem být smíšené stavy nebo remnanty; AdS/CFT podle textu paradox neodstraní a nedávné výsledky naznačují „fuzzball“ strukturu vnitřku černých děr.",
+  "url": "https://arxiv.org/abs/0909.1038"
+ },
+ {
+  "arxiv": "hep-th/9711200",
+  "doi": "10.1023/A:1026654312961",
+  "title": "The Large N Limit of Superconformal Field Theories and Supergravity",
+  "authors": [
+   "Juan M. Maldacena"
+  ],
+  "year": 1997,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "holography",
+   "AdS/CFT",
+   "quantum gravity"
+  ],
+  "annotation": "Autor ukazuje, že velká N limita určitých konformních teorií pole obsahuje ve svém Hilbertově prostoru sektor popisující supergravitaci na součinech anti-de Sitterových prostorů a sfér, a to odvozením z brane v M/strunné teorii v limitě nízké energie; navrhuje, že kompaktifikace M/strunné teorie na anti-de Sitterových prostorech jsou duální k různým konformním teoriím pole, což vede k nové definici M-teorie.",
+  "url": "https://arxiv.org/abs/hep-th/9711200"
+ },
+ {
+  "arxiv": "1801.01923",
+  "doi": "10.3847/1538-4357/aac267",
+  "title": "Constraining the speed of sound inside neutron stars with chiral effective field theory interactions and observations",
+  "authors": [
+   "Ingo Tews",
+   "Joseph Carlson",
+   "Stefano Gandolfi",
+   "Sanjay Reddy"
+  ],
+  "year": 2018,
+  "primaryCategory": "nucl-th",
+  "topics": [
+   "neutron stars",
+   "equation of state",
+   "speed of sound",
+   "chiral effective field theory"
+  ],
+  "annotation": "Chiral EFT výpočty neutronové hmoty rozšířené ansatzy pro rychlost zvuku při vysokých hustotách ukazují, že c_S pravděpodobně překročí konformní limit c^2/3 a může se blížit c při několika násobcích saturační hustoty. Pro neutronové hvězdy 1,2-1,4 M_sun vycházejí poloměry 10-14 km a nejmenší přípustný poloměr 1,4 M_sun hvězdy je 8,4 km.",
+  "url": "https://arxiv.org/abs/1801.01923"
+ },
+ {
+  "arxiv": "2110.09249",
+  "doi": "10.1016/j.jms.2021.111545",
+  "title": "IRMPD spectroscopy of a PAH cation using FELICE: The infrared spectrum and photodissociation of dibenzo[a,l]pyrene",
+  "authors": [
+   "Sandra Denise Wiersma",
+   "Alessandra Candian",
+   "Mathias Rapacioli",
+   "Annemieke Petrignani"
+  ],
+  "year": 2021,
+  "primaryCategory": "physics.chem-ph",
+  "topics": [
+   "spectroscopy",
+   "PAH",
+   "laboratory astrophysics"
+  ],
+  "annotation": "Experimentální infračervené multiphotonové disociační spektrum (IRMPD) a hmotnostní spektrum fragmentace kationtu nepravidelného PAH dibenzo[a,l]pyrenu v rozsahu 6–40 µm. Výsledky ukazují, že nepravidelné PAH mohou přispívat k mezihvězdným spektrům třídy D a že stericky bráněná neplanární oblast chrání molekulu před radiačním poškozením.",
+  "url": "https://arxiv.org/abs/2110.09249"
+ },
+ {
+  "arxiv": "2511.06444",
+  "doi": null,
+  "title": "Alexander Dalgarno and the development of astrochemistry",
+  "authors": [
+   "John H. Black"
+  ],
+  "year": 2025,
+  "primaryCategory": "physics.hist-ph",
+  "topics": [
+   "astrochemistry",
+   "history of science",
+   "molecular processes"
+  ],
+  "annotation": "Přehled vývoje astrochemie organizovaný kolem kariéry Alexandera Dalgarna. Autor ukazuje, jak Dalgarnovy teoretické studie atomárních a molekulárních procesů formovaly obor a předjímaly jeho pozdější vývoj.",
+  "url": "https://arxiv.org/abs/2511.06444"
+ },
+ {
+  "arxiv": "2010.00699",
+  "doi": null,
+  "title": "MHD Turbulence: A Biased Review",
+  "authors": [
+   "Alexander A. Schekochihin"
+  ],
+  "year": 2020,
+  "primaryCategory": "physics.plasm-ph",
+  "topics": [
+   "MHD turbulence",
+   "plasma physics"
+  ],
+  "annotation": "Přehled MHD turbulence zasazuje nedávný vývoj do linie Kolmogorov–Iroshnikov–Kraichnan–Goldreich–Sridhar–Boldyrev a argumentuje, že Boldyrevovo uspořádání lze chápat jako efekt intermituence. Diskutuje roli rekonekce v kaskádě až k disipačním škálám, saturované MHD dynamo i otevřené otázky nevyvážené a slábnoucí turbulence.",
+  "url": "https://arxiv.org/abs/2010.00699"
+ },
+ {
+  "arxiv": "2607.02709",
+  "doi": null,
+  "title": "Evolution and Impact of Switchbacks Throughout the Heliosphere",
+  "authors": [
+   "Alfred Mallet",
+   "Chen Shi",
+   "Anna Tenerani",
+   "Oleksiy Agapitov",
+   "et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "physics.space-ph",
+  "topics": [
+   "switchbacks",
+   "heliosphere",
+   "solar wind"
+  ],
+  "annotation": "Přehled evoluce magnetických switchbacků při cestě od Slunce, včetně expanzního růstu a útlumu vlivem turbulence, rekonekce, disperze, parametrické nestability a interakce s meziplanetárními rázovými vlnami. Shrnuje také vliv switchbacků na turbulentní kaskádu, akceleraci a ohřev větru, modifikaci otevřeného slunečního toku a rozptyl energetických částic.",
+  "url": "https://arxiv.org/abs/2607.02709"
+ },
+ {
+  "arxiv": "2209.14545",
+  "doi": "10.1109/TPS.2022.3208906",
+  "title": "Space Plasma Physics: A Review",
+  "authors": [
+   "Bruce T. Tsurutani",
+   "Gary P. Zank",
+   "Veerle J. Sterken",
+   "Kazunari Shibata",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "physics.space-ph",
+  "topics": [
+   "space plasma",
+   "heliosphere",
+   "space weather"
+  ],
+  "annotation": "Panoramatický přehled fyziky kosmického plazmatu od sluneční atmosféry po heliopauzu a terminální rázovou vlnu: koronální díry, erupce a výrony koronální hmoty, sluneční vítr, magnetosférické bouře a substormy, radiační pásy, ionosféra, plazmové vlny, polární záře, indukované geomagnetické proudy i meziplanetární prach a sluneční energetické částice. Zahrnuje také vznik oboru kosmického počasí.",
+  "url": "https://arxiv.org/abs/2209.14545"
+ }
+]

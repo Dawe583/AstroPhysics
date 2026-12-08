@@ -20,6 +20,7 @@ import {
 import NotesTools from "@/components/research/NotesTools";
 import DiaryPanel from "@/components/research/DiaryPanel";
 import LibraryPanel from "@/components/research/LibraryPanel";
+import CatalogPanel from "@/components/research/CatalogPanel";
 import ExternalsPanel from "@/components/research/ExternalsPanel";
 import ResearchRadarPanel from "@/components/research/ResearchRadarPanel";
 import ObsLogPanel from "@/components/research/ObsLogPanel";
@@ -55,12 +56,13 @@ const resourceIcons: Record<Resource["kind"], Icon> = {
   link: Globe,
 };
 
-type Tab = "poznamky" | "denik" | "knihovna" | "zdroje" | "radar" | "pozorovani" | "export";
+type Tab = "poznamky" | "denik" | "knihovna" | "katalog" | "zdroje" | "radar" | "pozorovani" | "export";
 
 const tabs: { value: Tab; label: string; icon: Icon }[] = [
   { value: "poznamky", label: "Poznámky", icon: NotePencilIcon },
   { value: "denik", label: "Deník", icon: Calendar },
   { value: "knihovna", label: "Knihovna", icon: BookIcon },
+  { value: "katalog", label: "Katalog publikací", icon: MagnifyingGlass },
   { value: "zdroje", label: "Externí zdroje", icon: Globe },
   { value: "radar", label: "Research Radar", icon: Sparkle },
   { value: "pozorovani", label: "Pozorování", icon: Crosshair },
@@ -166,6 +168,7 @@ export default function ResearchPage() {
 
       {tab === "denik" && <DiaryPanel />}
       {tab === "knihovna" && <LibraryPanel />}
+      {tab === "katalog" && <CatalogPanel />}
       {tab === "zdroje" && <ExternalsPanel />}
       {tab === "radar" && <ResearchRadarPanel />}
       {tab === "pozorovani" && <ObsLogPanel />}
