@@ -20,6 +20,11 @@ export interface GwEvent {
   far: number | null;
   pastro: number | null;
   note: string;
+  src_catalog?: string;
+  src_ref?: string;
+  mass_frame?: string;
+  ci_level?: number;
+  class_src?: string;
 }
 
 export type GwClass = "BNS" | "BBH" | "NSBH";

@@ -43,5 +43,32 @@
     "status": "Publikováno (ApJL)",
     "source": "arXiv:2611.13343",
     "url": "https://arxiv.org/abs/2611.13343"
+  },
+  {
+    "id": "gw231123-heaviest",
+    "title": "GW231123: dosud nejtěžší splynutí dvou černých děr, zbytek přes 200 M☉",
+    "numbers": "m₁ = 137 (+23/−18) M☉, m₂ = 101 (+22/−50) M☉, mf = 222 M☉; SNR 21,8; D_L = 2200 (+1900/−1500) Mpc; z = 0,4 (GWTC-4.1, source-frame, 90% CI)",
+    "uncertainty": "Široké intervaly komponent i vzdálenosti; interval pro mf podklad nepublikuje. UNVERIFIED-WEB: žádný arXiv papír GW231123 není v paper-catalog ani ve W7 reportech — čísla jen z gw-events.json (GWOSC GWTC-4.1 tabulka).",
+    "status": "Katalog GWTC-4.1",
+    "source": "GWOSC GWTC-4.1 catalog table",
+    "url": "https://gwosc.org/eventapi/json/GWTC/"
+  },
+  {
+    "id": "gw250114-loudest",
+    "title": "GW250114: nejhlasitější signál v GWTC-5.0 a přesnější testy obecné relativity",
+    "numbers": "síťové SNR 76,9 (GWTC-5.0 dle W7-X02) — gw-events.json uvádí 78,6; m₁ = 33,76 (+1,28/−0,90) M☉, m₂ = 32,26 (+0,95/−1,47) M☉, mf = 62,9 M☉; D_L = 405 (+84/−73) Mpc; z = 0,09 (source-frame, 90% CI)",
+    "uncertainty": "Rozpor SNR GWTC-5.0 vs gw-events.json (76,9 vs 78,6) — UNVERIFIED-WEB. arXiv:2605.27225 je v reportech W7-X02/W7-O6, v paper-catalog chybí. Hawkingův teorém plochy zmiňuje jen poznámka gw-events.json; reporty uvádějí jen přesnější GR testy bez nálezu odchylky.",
+    "status": "Preprint (GWTC-5.0)",
+    "source": "arXiv:2605.27225",
+    "url": "https://arxiv.org/abs/2605.27225"
+  },
+  {
+    "id": "pair-instability-gap-edge",
+    "title": "Hrana párově-instabilitní mezery v hmotnostech černých děr (GWTC-4)",
+    "numbers": "Tong et al.: dolní hrana ≈ 44 (+5/−4) M☉ v sekundárních hmotnostech (90% věrohodnost), S-faktor ¹²C(α,γ)¹⁶O při 300 keV = 260 (+190/−108) keV·b; Ray & Kalogera: žádný ostrý pokles 40–50 M☉, přípustný PISN cutoff ≥ 57 (+17/−10) M☉",
+    "uncertainty": "Na stejném vzorku GWTC-4 si protiřečí Tong et al. (arXiv:2509.04151) a Ray & Kalogera (arXiv:2510.18867) — výsledek citlivý na populační předpoklady. Plunkett et al. (arXiv:2601.07908, jen v reportech) nacházejí přechod v m₁ 46,2 (+12,6/−7,2) M☉, ne nezávislou replikaci mezery.",
+    "status": "Sporné — contested",
+    "source": "arXiv:2509.04151",
+    "url": "https://arxiv.org/abs/2509.04151"
   }
 ]

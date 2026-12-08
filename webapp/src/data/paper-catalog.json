@@ -4310,7 +4310,7 @@
    "Ahmed Almheiri",
    "Riddhipratim Mahajan",
    "Juan Maldacena",
-   "Douglas Stanford"
+   "Weihao Zhao"
   ],
   "year": 2019,
   "primaryCategory": "hep-th",
@@ -4338,7 +4338,7 @@
    "information paradox",
    "quantum gravity"
   ],
-  "annotation": "Pokračování ostrovního programu (2025): zpřesnění výpočtu Pageovy křivky a podmínek, kdy ostrovní příspěvek dominuje. Jeden ze zdrojů O6-06 k informačnímu paradoxu; realistický (ne toy-model) odvození schází dál.",
+  "annotation": "Pokračování ostrovního programu (2025): zpřesnění výpočtu Pageovy křivky. Jeden ze zdrojů O6-06 k informačnímu paradoxu; realistický (ne toy-model) odvození schází dál.",
   "url": "https://arxiv.org/abs/2501.08308"
  },
  {
@@ -4426,7 +4426,7 @@
    "supermassive black holes",
    "galaxies"
   ],
-  "annotation": "Simulace BRAHMA: populace semen černých děr včetně těžkýchWorld kanálů v kosmologickém prostředí a jejich srovnání s ranými JWST kandidáty. Čtvrtý zdroj sporu O6-08.",
+  "annotation": "Simulace BRAHMA: populace semen černých děr včetně těžkých kanálů semen v kosmologickém prostředí a jejich srovnání s ranými JWST kandidáty. Čtvrtý zdroj sporu O6-08.",
   "url": "https://arxiv.org/abs/2510.01322"
  },
  {
@@ -4444,7 +4444,8 @@
    "black holes"
   ],
   "annotation": "Discovery paper události GW190521: primár ~85 M☉ sedí do předpovězené párově-instabilitní mezery. Appka (gw-events.json) používá novější GWTC-2.1 hodnoty 98,4/57,2 M☉ — obě verze a Fishbachův straddle scénář (2009.05472) patří ke sporu O6-10 (contested).",
-  "url": "https://arxiv.org/abs/2009.01075"
+  "url": "https://arxiv.org/abs/2009.01075",
+  "contested": true
  },
  {
   "arxiv": "2009.05472",
@@ -4461,7 +4462,8 @@
    "black holes"
   ],
   "annotation": "Interpretace GW190521 jako události 'na hraně': primár může mezeru překlátět statisticky (straddle), místo aby ji porušoval fyzikálně. Klíčová protiinterpretace k discovery tvrzení.",
-  "url": "https://arxiv.org/abs/2009.05472"
+  "url": "https://arxiv.org/abs/2009.05472",
+  "contested": true
  },
  {
   "arxiv": "2509.04151",
@@ -4613,9 +4615,8 @@
    "galaxies",
    "cosmology"
   ],
-  "annotation": "Šest fotometrických kandidátů na массивní galaxie (z = 7,4–9,1, M⋆ > 10¹⁰ M☉) z JWST. Podmíněné tvrzení: bez spektroskopického potvrzení nelze říct, zda jde o skutečnou populaci — proto contested. Jediný zdroj O6-21.",
-  "url": "https://arxiv.org/abs/2207.12446",
-  "contested": true
+  "annotation": "Šest fotometrických kandidátů na массивní galaxie (z = 7,4–9,1, M⋆ > 10¹⁰ M☉) z JWST. Podmíněné tvrzení: bez spektroskopického potvrzení nelze říct, zda jde o skutečnou populaci — podmíněné spektroskopickým potvrzením. Jediný zdroj O6-21.",
+  "url": "https://arxiv.org/abs/2207.12446"
  },
  {
   "arxiv": "1203.3551",

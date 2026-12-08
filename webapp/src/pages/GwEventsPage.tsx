@@ -94,7 +94,7 @@ export default function GwEventsPage() {
                 <td>{cs.format(row.mc)}</td>
                 <td>{cs.format(row.chirpCalculated)}</td>
                 <td>{cs.format(row.chirpDeviationPct)} %</td>
-                <td>{row.gwClass}</td>
+                <td>{row.gwClass}{row.class_src === "ambiguous" && <span className="obs-muted"> (nejistá)</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -126,6 +126,12 @@ export default function GwEventsPage() {
           </div>
         </div>
         <p className="obs-caption">{selected.note}</p>
+        {selected.class_src === "ambiguous" && (
+          <p className="obs-caption">
+            Klasifikace této události je nejistá: odvozená třída {selected.gwClass} vychází z řezu
+            hranicí 3 M☉, nikoli z měření složení.
+          </p>
+        )}
         {selected.remnantExceedsTotal && (
           <p className="obs-caption">
             Katalogové mf ({cs.format(selected.remnantMass ?? 0)} M☉) převyšuje součet m₁ + m₂ ({cs.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
