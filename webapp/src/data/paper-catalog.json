@@ -5217,5 +5217,57 @@
   "annotation": "Primární Chandra detekce UHZ1 (CfA/CXC): černá díra 470 milionů let po Velkém třesku, hmotnost 10–100 milionů Sluncí odvozená z jasnosti a energie X-záření; galaxii zvětšuje gravitační čočkování kupy Abell 2744 (~4×). Interpretace těžkého semene přímého kolapsu (10⁴–10⁵ M☉) viz Natarajan et al. (2308.02654); spor o významnost řeší Zou et al. 2026 — záznam je součástí contested sporu O6-08.",
   "url": "https://arxiv.org/abs/2305.15458",
   "contested": true
+ },
+ {
+  "arxiv": "2209.06833",
+  "doi": "10.1093/mnras/stac3140",
+  "title": "A Sun-like star orbiting a black hole",
+  "authors": [
+   "Kareem El-Badry",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "black holes",
+   "stellar evolution"
+  ],
+  "annotation": "Gaia BH1: slunci podobna hvězda (G = 13,8; 480 pc) na oběžné dráze 185,6 dne s excentricitou 0,45 kolem neviditelného společníka o hmotnosti 9,62 ± 0,18 M☉ — nejbližší známá černá díra své doby (Gaia DR3 astrometrie).",
+  "url": "https://arxiv.org/abs/2209.06833"
+ },
+ {
+  "arxiv": "2302.07880",
+  "doi": "10.1093/mnras/stad799",
+  "title": "A red giant orbiting a black hole",
+  "authors": [
+   "Kareem El-Badry",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.SR",
+  "topics": [
+   "black holes",
+   "stellar evolution"
+  ],
+  "annotation": "Gaia BH2: červený obr (~1 M☉) obíhá temného společníka 8,9 ± 0,3 M☉ s periodou 1277 dní a excentricitou 0,52; vzdálenost 1,16 kpc — druhá nejbližší známá černá díra při objevu.",
+  "url": "https://arxiv.org/abs/2302.07880"
+ },
+ {
+  "arxiv": "2404.10486",
+  "doi": "10.1051/0004-6361/202449763",
+  "title": "Discovery of a dormant 33 solar-mass black hole in pre-release Gaia astrometry",
+  "authors": [
+   "Gaia Collaboration",
+   "P. Panuzzo",
+   "et al."
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "black holes",
+   "galaxies"
+  ],
+  "annotation": "Gaia BH3: spící černá díra 32,70 ± 0,82 M☉ s periodou 11,6 roku kolem starého extrémně metal-poor obra v halo (590 pc) — nejtěžší známá hvězdná černá díra Galaxie při objevu; možný člen proudu ED-2. Rekord překonává až Gaia DR4 (2026).",
+  "url": "https://arxiv.org/abs/2404.10486"
  }
 ]

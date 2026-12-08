@@ -351,6 +351,12 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   { id: "core-cusp-problem", termEN: "Core–cusp problem", termCS: "Problém jádra a špičky",
     definitionEN: "Dark-matter halos are predicted cuspy and dense at the centre, but many dwarf galaxies look cored and less dense; baryon feedback vs dark-matter physics is degenerate, bundled with missing satellites and too-big-to-fail.",
     definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“." },
+  { id: "dormant-black-hole", termEN: "Dormant black hole", termCS: "Spící černá díra",
+    definitionEN: "A black hole found purely by the astrometric wobble of its visible companion star — no accretion light at all; Gaia BH3 weighs 32.70 ± 0.82 solar masses at 590 pc.",
+    definitionCS: "Černá díra nalezená čistě z astrometrického kolísání viditelné doprovodné hvězdy — bez jakéhokoli akrečního svitu; Gaia BH3 váží 32,70 ± 0,82 hmotnosti Slunce ve vzdálenosti 590 pc." },
+  { id: "hierarchical-merging", termEN: "Hierarchical merging", termCS: "Hierarchické splývání",
+    definitionEN: "Black holes born from earlier black-hole mergers joining later mergers again; in GWTC-4.0 about 14% of merging pairs are second-generation, with spins near 70% of maximum.",
+    definitionCS: "Černé díry zrozené z dřívějších splynutí vstupující do dalších splynutí; v GWTC-4.0 je asi 14 % párů druhá generace, se spiny kolem 70 % maxima." },
 ];
 
 export function glossaryTerm(id: string): GlossaryTerm | undefined {

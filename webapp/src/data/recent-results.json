@@ -70,5 +70,41 @@
     "status": "Sporné — contested",
     "source": "arXiv:2509.04151",
     "url": "https://arxiv.org/abs/2509.04151"
+  },
+  {
+    "id": "lz-wimp-limit",
+    "title": "LZ: nejsilnější vyloučení SI průřezu WIMPů (2,2×10⁻⁴⁸ cm² při 40 GeV)",
+    "numbers": "expozice 4,2±0,1 t·rok (280 live days); SI vyloučení 2,2×10⁻⁴⁸ cm² @ 90 % CL pro 40 GeV/c² (medián citlivosti 5,1×10⁻⁴⁸)",
+    "uncertainty": "Nulový signál při hmotnostech ≥9 GeV/c²; limit platí pro standardní halo model. Čísla doslovně z abstraktu arXiv:2410.17036.",
+    "status": "Publikováno (PRL 135, 011802, 2025)",
+    "source": "arXiv:2410.17036",
+    "url": "https://arxiv.org/abs/2410.17036"
+  },
+  {
+    "id": "xenonnt-wimp-limit",
+    "title": "XENONnT: SI minimum 1,7×10⁻⁴⁷ cm² při 30 GeV (3,1 t·rok)",
+    "numbers": "expozice 3,1 t·rok; SI minimum 1,7×10⁻⁴⁷ cm² @ 90 % CL pro 30 GeV/c²; nejlepší medián citlivosti 1,4×10⁻⁴⁷ @ 41 GeV/c²",
+    "uncertainty": "Limity pro hmotnosti nad 10 GeV/c²; čísla doslovně z abstraktu arXiv:2502.18005.",
+    "status": "Publikováno (PRL 135, 221003, 2025)",
+    "source": "arXiv:2502.18005",
+    "url": "https://arxiv.org/abs/2502.18005"
+  },
+  {
+    "id": "pandax-lowmass",
+    "title": "PandaX-4T: nejpřísnější SI limit při nízkých hmotnostech (1,1×10⁻⁴³ cm² při 3 GeV)",
+    "numbers": "1,54 t·rok standard (1,6×10⁻⁴⁷ cm² @ 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
+    "uncertainty": "Dvě analýzy (standard + nízkohmotnostní ionizační); čísla doslovně z abstraktů arXiv:2408.00664 a arXiv:2507.11930.",
+    "status": "Publikováno (PRL 134, 011805, 2025) + preprint 2025",
+    "source": "arXiv:2408.00664",
+    "url": "https://arxiv.org/abs/2408.00664"
+  },
+  {
+    "id": "admx-dfsz-33",
+    "title": "ADMX vylučuje DFSZ axiony 3,27–3,34 μeV při plné lokální hustotě",
+    "numbers": "DFSZ citlivost, hmotnosti 3,27–3,34 μeV vyloučeny @ 90 % CL (standardní halo model, ρ = 0,45 GeV/cm³, 100 % axionů)",
+    "uncertainty": "Limit platí za předpokladu 100% lokální hustoty v axionech a SHM; doslovně z abstraktu arXiv:2408.15227.",
+    "status": "Publikováno (PRL 134, 111002, 2025)",
+    "source": "arXiv:2408.15227",
+    "url": "https://arxiv.org/abs/2408.15227"
   }
 ]
