@@ -4746,5 +4746,452 @@
   ],
   "annotation": "Základní práce o průchozích červích dírách: hrdlo vyžaduje exotickou hmotu s negativní energií (porušení slabých energetických podmínek), časová manipulace přes relativní pohyb ústí vede ke strojům času a Hawkingovu chronology-protection argumentu. Standardní referenční konstrukce traversable wormhole.",
   "url": "https://doi.org/10.1103/PhysRevLett.61.1446"
+ },
+ {
+  "arxiv": "0808.2818",
+  "doi": null,
+  "title": "A Bitter Pill: The Primordial Lithium Problem Worsens",
+  "authors": [
+   "Richard H. Cyburt",
+   "Brian D. Fields",
+   "Keith A. Olive"
+  ],
+  "year": 2008,
+  "primaryCategory": "astro-ph",
+  "topics": [
+   "cosmology",
+   "nucleosynthesis"
+  ],
+  "annotation": "BBN s WMAP baryony předpovídá ⁷Li/H = (5,24 +0,71/−0,67)×10⁻¹⁰; pozorování starých hvězd dává 2,4–4,3× méně (4,2σ–5,3σ). Klíčová kvantifikace lithiového problému (O6-04) — zesílená rezonance ničení ⁷Be, hvězdná deplece i nová fyzika zůstávají kandidáty.",
+  "url": "https://arxiv.org/abs/0808.2818"
+ },
+ {
+  "arxiv": "1204.4186",
+  "doi": null,
+  "title": "Matter and Antimatter in the Universe",
+  "authors": [
+   "Laurent Canetti",
+   "Marco Drewes",
+   "Michael Shaposhnikov"
+  ],
+  "year": 2012,
+  "primaryCategory": "hep-ph",
+  "topics": [
+   "cosmology",
+   "baryogenesis"
+  ],
+  "annotation": "Review asymetrie hmota–antihmota a baryogeneze; minimální testovatelný model současně vysvětluje baryonovou asymetrii, neutrinové oscilace a temnou hmotu. Jediný zdroj O6-05 vedle Planckova čísla.",
+  "url": "https://arxiv.org/abs/1204.4186"
+ },
+ {
+  "arxiv": "1006.2170",
+  "doi": null,
+  "title": "Measure Problem for Eternal and Non-Eternal Inflation",
+  "authors": [
+   "Andrei Linde",
+   "Mohammad Shafiur Rahman"
+  ],
+  "year": 2010,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "cosmology",
+   "inflation"
+  ],
+  "annotation": "Toy model hranice mezi věčnou a nevěčnou inflací: pouze stacionární míra se mění spojitě; proper-time a scale-factor cutoff přeskakují nespojitě. Původní demonstrace problému míry (O6-03).",
+  "url": "https://arxiv.org/abs/1006.2170"
+ },
+ {
+  "arxiv": "2205.11524",
+  "doi": null,
+  "title": "Bayesian Reasoning in Eternal Inflation: A Solution to the Measure Problem",
+  "authors": [
+   "Justin Khoury",
+   "Rajeev Singh"
+  ],
+  "year": 2022,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "cosmology",
+   "inflation"
+  ],
+  "annotation": "Bayesovské priory z master equation reprodukují Bousso/Garriga–Vilenkin/GSVW míry jako speciální případy; posteriorní šance nesmírně favorují uniform-time prioru před volume-weightingem. Navrhované řešení problému míry (O6-03).",
+  "url": "https://arxiv.org/abs/2205.11524"
+ },
+ {
+  "arxiv": "2306.16219",
+  "doi": null,
+  "title": "The NANOGrav 15-year Data Set: Search for Signals from New Physics",
+  "authors": [
+   "Agazie et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "cosmology"
+  ],
+  "annotation": "Všechny testované kosmologické modely kromě stabilních strun pole signál reprodukují; Bayesovy faktory 10–100 proti SMBHB interpretaci, ale závislé na modelování — nejde o důkaz nové fyziky. Interpretace původu nHz pozadí (O6-09).",
+  "url": "https://arxiv.org/abs/2306.16219"
+ },
+ {
+  "arxiv": "2306.05397",
+  "doi": null,
+  "title": "Implications of atmospheric nondetections for Trappist-1 inner planets on atmospheric retention prospects for outer planets",
+  "authors": [
+   "Joshua Krissansen-Totton"
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "Bezvzdušné b/c jen slabě omezují e/f: modely drží atmosféry e a f v ~98 % běhů; b/c prodělaly ~8 Gyr XUV úniku uvnitř runaway-greenhouse limitu. Zdroj O6-14 ke kvantifikované retenci.",
+  "url": "https://arxiv.org/abs/2306.05397"
+ },
+ {
+  "arxiv": "2007.03334",
+  "doi": null,
+  "title": "A review of possible planetary atmospheres in the TRAPPIST-1 system",
+  "authors": [
+   "Martin Turbet",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "Review možných atmosfér soustavy TRAPPIST-1: pevný důkaz proti H₂-dominovaným atmosférám — tedy buď vysokomolekulární atmosféra, nebo žádná. Výchozí rámec O6-14.",
+  "url": "https://arxiv.org/abs/2007.03334"
+ },
+ {
+  "arxiv": "1310.3495",
+  "doi": null,
+  "title": "Type-Ia Supernova Rates to Redshift 2.4 from CLASH: the Cluster Lensing And Supernova survey with Hubble",
+  "authors": [
+   "Or Graur",
+   "et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "supernovae",
+   "cosmology"
+  ],
+  "annotation": "27 SN Ia do z=2,4; DTD index −1,00. Všechny single-degenerate BPS modely vyloučeny >99 %, double-degenerate konzistentní po přeškálování 3–9×. Sporný pól O6-19.",
+  "url": "https://arxiv.org/abs/1310.3495",
+  "contested": true
+ },
+ {
+  "arxiv": "2001.05967",
+  "doi": null,
+  "title": "Delay Time Distributions of Type Ia Supernovae From Galaxy and Cosmic Star Formation Histories",
+  "authors": [
+   "Louis-Gregory Strolger",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "supernovae",
+   "galaxies"
+  ],
+  "annotation": "DTD blízké β≈−1 s více odloženými (>1 Gyr) než promptními událostmi; obecně nekonzistentní se single-degenerate BPS, podporuje double-degenerate. Sporný pól O6-19.",
+  "url": "https://arxiv.org/abs/2001.05967",
+  "contested": true
+ },
+ {
+  "arxiv": "2402.16635",
+  "doi": null,
+  "title": "Cosmic Type Ia SN rate and constraints on SN Ia progenitors",
+  "authors": [
+   "Palicio et al."
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "supernovae",
+   "cosmology"
+  ],
+  "annotation": "Pro 2 ze 3 kosmických SFH nejlépe sedí single-degenerate; pro třetí věrohodná směs 34 % SD + 66 % DD. Čistý close-DD vyloučen, smíšený nikoli. Sporný pól O6-19 (channel fraction závisí na SFH).",
+  "url": "https://arxiv.org/abs/2402.16635",
+  "contested": true
+ },
+ {
+  "arxiv": "2512.16991",
+  "doi": null,
+  "title": "The supernova Ia progenitor problem in the 2040s",
+  "authors": [
+   "Kupfer et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "supernovae"
+  ],
+  "annotation": "White paper pro ESO Expanding Horizons: více evolučních cest (SD, DD, He-donor) přispívá k populaci SN Ia, ale přímá pozorování progenitorů chybí; povaha systému zůstává nevyřešena.",
+  "url": "https://arxiv.org/abs/2512.16991",
+  "contested": true
+ },
+ {
+  "arxiv": "2404.01967",
+  "doi": null,
+  "title": "A fading radius valley towards M-dwarfs, a persistent density valley across stellar types",
+  "authors": [
+   "Venturini et al."
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "mass-radius"
+  ],
+  "annotation": "Modely akrece valounů + fotoevaporace (0,1–1,5 M☉): valley škáluje R ∝ M★^0,14, u nízkých hmotností plněna migrujícími vodními světy; pára nafukuje horké (≥400 K) planety. Modelový pól sporu O6-12.",
+  "url": "https://arxiv.org/abs/2404.01967",
+  "contested": true
+ },
+ {
+  "arxiv": "2205.14020",
+  "doi": null,
+  "title": "Properties of the radius valley around low mass stars: Predictions from the core-powered mass-loss mechanism",
+  "authors": [
+   "Gupta et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "mass-radius"
+  ],
+  "annotation": "Core-powered mass-loss předpovídá sklon valley ≈ −0,11 (na hmotnosti nezávislý), užší a méně prázdné údolí u nízkých hmotností hvězd — odlišitelné od fotoevaporace právě u M trpaslíků.",
+  "url": "https://arxiv.org/abs/2205.14020"
+ },
+ {
+  "arxiv": "2507.07181",
+  "doi": null,
+  "title": "Radius valley scaling among low mass stars with TESS",
+  "authors": [
+   "Parashivamurthy et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "mass-radius"
+  ],
+  "annotation": "Objemově omezený TESS vzorek (<120 pc): valley u M-trpaslíků na 1,64±0,03 R⊕, R_p ∝ M★^(0,15±0,04) — plošší než extrapolace z Kepler FGK, ve prospěch pebble/water-world režimu před čistou fotoevaporací.",
+  "url": "https://arxiv.org/abs/2507.07181"
+ },
+ {
+  "arxiv": "2503.08592",
+  "doi": null,
+  "title": "There's more to life in reflected light: Simulating the detectability of a range of molecules for high-contrast, high-resolution observations of non-transiting terrestrial exoplanets",
+  "authors": [
+   "Currie et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "ELT simulace 5 typů atmosfér do 10 pc: u Proxima Cen b vyloučen sub-Neptun ~1 h, páry O₂/CH₄ a CO₂/CH₄ ~10 h v nejoptimističtějším případě. Druhý zdroj falešných biosignatur (O6-13).",
+  "url": "https://arxiv.org/abs/2503.08592"
+ },
+ {
+  "arxiv": "2507.14771",
+  "doi": null,
+  "title": "Wavelength Requirements for Life Detection via Reflected Light Spectroscopy of Rocky Exoplanets",
+  "authors": [
+   "Krissansen-Totton et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "HWO detekce života potřebuje pokrytí 0,26–1,7 µm při S/N 20–40 (R=7 UV, 140 VIS, 70 NIR), aby kontextualizovala O₂/CH₄ a vyloučila falešné pozitivity i negativity.",
+  "url": "https://arxiv.org/abs/2507.14771"
+ },
+ {
+  "arxiv": "2102.08472",
+  "doi": null,
+  "title": "Titan: Earth-like on the Outside, Ocean World on the Inside",
+  "authors": [
+   "Shannon M. MacKenzie",
+   "et al."
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "solar system",
+   "atmospheres"
+  ],
+  "annotation": "Review Titanovy atmosféry, povrchu a nitra z éry Cassini: argument pro Dragonfly a širší program Ocean Worlds. Druhý zdroj O6-18 (vedle Hörsta v katalogu).",
+  "url": "https://arxiv.org/abs/2102.08472"
+ },
+ {
+  "arxiv": "2611.28186",
+  "doi": null,
+  "title": "Updated View on Titan's Habitability: Interior and Surface Aqueous Environments",
+  "authors": [
+   "Gonçalves et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "solar system",
+   "atmospheres"
+  ],
+  "annotation": "Syntéza prebiotického potenciálu Titanovy niterní hydrosféry, kryovulkanických proudů a impaktních tavenin — enabling faktory vs. úzká místa (krátké časy mrznutí, nedostatek amoniaku) před misí Dragonfly.",
+  "url": "https://arxiv.org/abs/2611.28186"
+ },
+ {
+  "arxiv": "2211.00721",
+  "doi": null,
+  "title": "Moonraker -- Enceladus Multiple Flyby Mission",
+  "authors": [
+   "Olivier Mousis",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "solar system"
+  ],
+  "annotation": "Návrh ESA M-class orbiteru Saturnu s 23 průlety plume Enceladu (13,5 roku): telemetrie složení, izotopů, obyvatelnosti a komunikace oceán–povrch.",
+  "url": "https://arxiv.org/abs/2211.00721"
+ },
+ {
+  "arxiv": "2505.14743",
+  "doi": null,
+  "title": "Exploring the Interior Structure and Mode of Tidal Heating in Enceladus",
+  "authors": [
+   "Bagheri et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "solar system"
+  ],
+  "annotation": "Statistická omezení nitra z librace, tvaru, tepelného toku a gravity: k₂ sám fixuje celkovou disipaci, ale h₂/l₂ (amplituda+fáze) je potřeba k rozdělení ohřevu slupka vs. jádro — sporná otázka O6-17.",
+  "url": "https://arxiv.org/abs/2505.14743"
+ },
+ {
+  "arxiv": "2008.02887",
+  "doi": null,
+  "title": "A Recipe for Geophysical Exploration of Enceladus",
+  "authors": [
+   "Anton B. Ermakov",
+   "et al."
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.IM",
+  "topics": [
+   "solar system",
+   "detectors"
+  ],
+  "annotation": "Bayesovské simulace misí (jeden/dva sondy): gravitační mapování, přesnost librace a slapová Love čísla jako kritická měření vnitřní struktury Enceladu.",
+  "url": "https://arxiv.org/abs/2008.02887"
+ },
+ {
+  "arxiv": "1605.03111",
+  "doi": null,
+  "title": "Cosmic-ray energy spectrum and composition up to the ankle - the case for a second Galactic component",
+  "authors": [
+   "S. Thoudam",
+   "J. Hörandel"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "cosmic rays"
+  ],
+  "annotation": "Jediná galaktická komponenta nevysvětluje spektrum nad ~2×10¹⁶ eV; druhá komponenta (Wolf–Rayet SN) predikuje He/CNO-dominantní, Fe-chudé složení nad second knee. Jeden pól sporu O6-23 (contested).",
+  "url": "https://arxiv.org/abs/1605.03111",
+  "contested": true
+ },
+ {
+  "arxiv": "1706.05872",
+  "doi": null,
+  "title": "Universal cosmic rays energy spectrum and the mass composition at the 'ankle' and above",
+  "authors": [
+   "Henryk Wibig",
+   "Grzegorz Sobieniak"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "cosmic rays"
+  ],
+  "annotation": "Kombinace Auger + Telescope Array do 'world average' UHECR spektra; galakticko-extragalaktické předání u ankle, kompozice z X_max. Druhý pól sporu O6-23 (contested).",
+  "url": "https://arxiv.org/abs/1706.05872",
+  "contested": true
+ },
+ {
+  "arxiv": "2212.03972",
+  "doi": null,
+  "title": "The Physics of Fast Radio Bursts",
+  "authors": [
+   "Bing Zhang"
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "fast radio bursts"
+  ],
+  "annotation": "Review Rev. Mod. Phys.: fenomenologie FRB, mechanismy záření, magnetarové zdroje, propagace a FRB jako kosmologické sondy. Kotvící zdroj O6-24 (magnetary produkují aspoň část FRB; mechanismus otevřený).",
+  "url": "https://arxiv.org/abs/2212.03972"
+ },
+ {
+  "arxiv": "2011.03500",
+  "doi": null,
+  "title": "The Physical Mechanisms of Fast Radio Bursts",
+  "authors": [
+   "Bing Zhang"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "fast radio bursts"
+  ],
+  "annotation": "Nature review kontrastující magnetosférické modely s relativistickými šokovými modely; galaktická magnetarová asociace naznačuje, že magnetary produkují aspoň některé FRB.",
+  "url": "https://arxiv.org/abs/2011.03500"
+ },
+ {
+  "arxiv": "2410.02216",
+  "doi": null,
+  "title": "Multi-wavelength and Multi-messenger Counterparts of Fast Radio Bursts",
+  "authors": [
+   "Bing Zhang"
+  ],
+  "year": 2024,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "fast radio bursts"
+  ],
+  "annotation": "Review navrhovaných rentgenových/γ/optických/neutrinových/GW protějšků FRB; jediný robustní případ FRB 20200428D se SGR J1935+2154 — FRB jsou vesměs špatné multimessenger emitory.",
+  "url": "https://arxiv.org/abs/2410.02216"
+ },
+ {
+  "arxiv": "2507.14707",
+  "doi": null,
+  "title": "The magnetar model's energy crisis for a prolific repeating fast radio burst source",
+  "authors": [
+   "Jun-Shuo Zhang et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "fast radio bursts"
+  ],
+  "annotation": "FAST zachytil 11 553 burstů FRB 20240114A za 214 dní (peak 729 h⁻¹); celková izotropní energie přesahuje ~86 % dipólové energie typického magnetaru při typické účinnosti/beaming — vyžaduje výjimečnou účinnost nebo mocnější motor. Kvantitativní napětí O6-24 (ověřeno verbatim z abstraktu).",
+  "url": "https://arxiv.org/abs/2507.14707"
  }
 ]
