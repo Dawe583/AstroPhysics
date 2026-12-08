@@ -5193,5 +5193,29 @@
   ],
   "annotation": "FAST zachytil 11 553 burstů FRB 20240114A za 214 dní (peak 729 h⁻¹); celková izotropní energie přesahuje ~86 % dipólové energie typického magnetaru při typické účinnosti/beaming — vyžaduje výjimečnou účinnost nebo mocnější motor. Kvantitativní napětí O6-24 (ověřeno verbatim z abstraktu).",
   "url": "https://arxiv.org/abs/2507.14707"
+ },
+ {
+  "arxiv": "2305.15458",
+  "doi": null,
+  "title": "Evidence for a heavily obscured black hole in a high-redshift extreme starburst (Bogdan et al., UHZ1)",
+  "authors": [
+   "Akos Bogdan",
+   "G. A. Tremblay",
+   "Y. Chadayammuri",
+   "R. P. Kraft",
+   "W. R. Forman",
+   "C. Jones",
+   "Priyamvada Natarajan",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "supermassive black holes",
+   "galaxies"
+  ],
+  "annotation": "Primární Chandra detekce UHZ1 (CfA/CXC): černá díra 470 milionů let po Velkém třesku, hmotnost 10–100 milionů Sluncí odvozená z jasnosti a energie X-záření; galaxii zvětšuje gravitační čočkování kupy Abell 2744 (~4×). Interpretace těžkého semene přímého kolapsu (10⁴–10⁵ M☉) viz Natarajan et al. (2308.02654); spor o významnost řeší Zou et al. 2026 — záznam je součástí contested sporu O6-08.",
+  "url": "https://arxiv.org/abs/2305.15458",
+  "contested": true
  }
 ]
