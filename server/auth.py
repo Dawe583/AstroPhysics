@@ -10,6 +10,7 @@ import secrets
 import threading
 import time
 from collections import deque
+from functools import lru_cache
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -46,14 +47,13 @@ def verify_password(password: str, password_hash: str) -> bool:
         _argon2_semaphore.release()
 
 
-_dummy_hash: str | None = None
+@lru_cache(maxsize=1)
+def _make_dummy_hash() -> str:
+    return _hasher.hash("dummy-password-for-login-timing")
 
 
 def dummy_password_hash() -> str:
-    global _dummy_hash
-    if _dummy_hash is None:
-        _dummy_hash = _hasher.hash("dummy-password-for-login-timing")
-    return _dummy_hash
+    return _make_dummy_hash()
 
 
 AUTH_IP_MAX_ATTEMPTS = 30

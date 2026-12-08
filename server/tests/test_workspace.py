@@ -2,8 +2,10 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from server.app import create_app
+from server.models import WorkspaceSnapshot
 from server.settings import Settings
 
 
@@ -239,10 +241,6 @@ def test_lone_surrogate_payload_rejected_without_poisoning_slot(client):
 
 
 def test_save_prunes_to_last_100_versions_per_slot(client):
-    from sqlalchemy import select
-
-    from server.models import WorkspaceSnapshot
-
     register_and_get_client(client, "prune@example.com")
     assert save(client, "other", None, {"v": 1}).status_code == 201
     for version in range(1, 104):

@@ -1,8 +1,8 @@
 """Test suite for the workspace sync feature."""
 
-import json
 import pytest
 from fastapi.testclient import TestClient
+
 from server.app import create_app
 from server.settings import Settings
 

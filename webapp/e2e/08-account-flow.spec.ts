@@ -128,7 +128,7 @@ test("account form posts credentials and saves the local dashboard snapshot", as
   await page.getByRole("button", { name: "Uložit na server" }).click();
   const save = await saveRequest;
   expect(save.method()).toBe("PUT");
-  expect(save.postDataJSON()).toEqual({ base_version: null, payload });
+  expect(save.postDataJSON()).toEqual({ base_version: null, payload: { ...payload, schemaVersion: 3 } });
   const status = page.getByRole("status").filter({ hasText: "Data uložena na server" });
   await expect(status).toHaveText("Data uložena na server (verze 1).");
   await expect(status).toBeVisible();
