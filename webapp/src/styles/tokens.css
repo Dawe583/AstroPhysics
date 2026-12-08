@@ -135,7 +135,6 @@
 
   /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo) ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1); /* alias pro zpetnou kompatibilitu */
   --dur-150: 150ms;
   --dur-200: 200ms;
   --dur-300: 300ms;

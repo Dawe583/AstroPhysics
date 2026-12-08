@@ -16,10 +16,10 @@ export interface NeuCardProps {
 }
 
 const variantMap: Record<string, string> = {
-  raised: "nm-raised rounded-[1.25rem]",
-  "raised-lg": "nm-raised-lg rounded-[var(--r-lg)]",
-  "raised-sm": "nm-raised-sm rounded-[0.75rem]",
-  inset: "nm-inset rounded-[1rem]",
+  raised: "nm-raised rounded-nm-lg",
+  "raised-lg": "nm-raised-lg rounded-nm-lg",
+  "raised-sm": "nm-raised-sm rounded-nm-sm",
+  inset: "nm-inset rounded-nm-md",
   "inset-sm": "nm-inset-sm rounded-[0.5rem]",
   glass: "nm-glass-card",
   glow: "nm-glow-card",

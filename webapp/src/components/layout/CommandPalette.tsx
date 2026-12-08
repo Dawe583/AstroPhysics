@@ -249,7 +249,7 @@ function CommandPalette() {
             exit={{ y: -14, opacity: 0, scale: 0.98 }}
             transition={transitionOpen}
             onClick={(e) => e.stopPropagation()}
-            data-depth={4} className="nm-raised-lg w-[92vw] max-w-xl p-2"
+            data-depth={4} className="nm-raised-lg w-[calc(92vw-var(--sal)-var(--sar))] max-w-xl p-2"
           >
             <div className="nm-inset rounded-2xl flex items-center gap-3 px-4 py-3.5">
               <MagnifyingGlass size={17} className="text-[var(--nm-muted)] shrink-0" />

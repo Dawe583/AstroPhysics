@@ -18,7 +18,7 @@ export function ProgressRing({ value, size = 120, label }: Props) {
           cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round"
           stroke="url(#plannerRing)" strokeDasharray={c} strokeDashoffset={off}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: "stroke-dashoffset 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}
+          style={{ transition: "stroke-dashoffset 0.3s var(--ease-out-expo)" }}
         />
         <defs>
           <linearGradient id="plannerRing" x1="0" y1="0" x2="1" y2="1">

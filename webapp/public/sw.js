@@ -79,3 +79,45 @@ self.addEventListener('fetch', (e) => {
     return r;
   }).catch(() => new Response('', { status: 503, statusText: 'Offline' }))));
 });
+
+self.addEventListener('push', (e) => {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch {
+    try { payload = { body: e.data ? e.data.text() : '' }; } catch { payload = {}; }
+  }
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'AstroLab';
+  const body = typeof payload.body === 'string' ? payload.body : '';
+  const url = typeof payload.url === 'string' && payload.url.startsWith('/') && !payload.url.startsWith('//') ? payload.url : '/';
+  e.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: typeof payload.tag === 'string' ? payload.tag : undefined,
+    data: { url },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = e.notification.data && typeof e.notification.data.url === 'string' && e.notification.data.url.startsWith('/') ? e.notification.data.url : '/';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const client of list) {
+      if ('focus' in client) {
+        return client.focus().then(() => { if ('navigate' in client) return client.navigate(url).catch(() => {}); });
+      }
+    }
+    return clients.openWindow(url);
+  }));
+});
+
+self.addEventListener('pushsubscriptionchange', (e) => {
+  const key = e.oldSubscription ? e.oldSubscription.options.applicationServerKey : null;
+  if (!key) return;
+  e.waitUntil((async () => {
+    try {
+      const sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of list) client.postMessage({ type: 'push-subscription-changed', subscription: sub.toJSON() });
+    } catch { /* rotation resync continues on next visit/toggle */ }
+  })());
+});

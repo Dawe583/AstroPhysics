@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 
 const UPDATE_TOAST_ID = "pwa-update";
+let reloadConsented = false;
 
 function offerUpdate(worker: ServiceWorker): void {
   toast("Nová verze AstroLab je připravena", {
@@ -8,17 +9,46 @@ function offerUpdate(worker: ServiceWorker): void {
     duration: Infinity,
     action: {
       label: "Aktualizovat",
-      onClick: () => worker.postMessage({ type: "SKIP_WAITING" }),
+      onClick: () => {
+        reloadConsented = true;
+        worker.postMessage({ type: "SKIP_WAITING" });
+      },
     },
+    cancel: {
+      label: "Později",
+      onClick: () => {},
+    },
+  });
+}
+
+const watchedWorkers = new WeakSet<ServiceWorker>();
+
+function watchWorker(worker: ServiceWorker): void {
+  if (watchedWorkers.has(worker)) return;
+  watchedWorkers.add(worker);
+  if (worker.state === "installed" && navigator.serviceWorker.controller) {
+    offerUpdate(worker);
+    return;
+  }
+  worker.addEventListener("statechange", () => {
+    if (worker.state === "installed" && navigator.serviceWorker.controller) {
+      offerUpdate(worker);
+    } else if (worker.state === "redundant") {
+      reloadConsented = false;
+      toast.dismiss(UPDATE_TOAST_ID);
+    }
   });
 }
 
 export function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator)) return;
-  const hadController = Boolean(navigator.serviceWorker.controller);
+  let hadController = Boolean(navigator.serviceWorker.controller);
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || reloaded) return;
+    const wasControlled = hadController;
+    hadController = Boolean(navigator.serviceWorker.controller);
+    if (!wasControlled || reloaded) return;
+    if (!reloadConsented) return;
     reloaded = true;
     window.location.reload();
   });
@@ -26,13 +56,10 @@ export function registerServiceWorker(): void {
     navigator.serviceWorker
       .register("/sw.js")
       .then((registration) => {
-        if (registration.waiting && navigator.serviceWorker.controller) offerUpdate(registration.waiting);
+        if (registration.waiting) watchWorker(registration.waiting);
+        if (registration.installing) watchWorker(registration.installing);
         registration.addEventListener("updatefound", () => {
-          const installing = registration.installing;
-          if (!installing) return;
-          installing.addEventListener("statechange", () => {
-            if (installing.state === "installed" && navigator.serviceWorker.controller) offerUpdate(installing);
-          });
+          if (registration.installing) watchWorker(registration.installing);
         });
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") void registration.update().catch(() => {});

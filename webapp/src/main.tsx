@@ -26,7 +26,7 @@ import "@fontsource/jetbrains-mono/latin-ext-700.css";
 import "./index.css";
 import "./styles/observatory.css";
 
-registerServiceWorker();
+if (import.meta.env.PROD) registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

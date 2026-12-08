@@ -10,10 +10,24 @@ interface InstallPromptState {
 
 const InstallPromptContext = createContext<InstallPromptState | null>(null);
 
+let capturedPrompt: BeforeInstallPromptEvent | null = null;
+let capturedInstalled = false;
+
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    capturedPrompt = event as BeforeInstallPromptEvent;
+  });
+  window.addEventListener("appinstalled", () => {
+    capturedPrompt = null;
+    capturedInstalled = true;
+  });
+}
+
 export function InstallPromptProvider({ children }: { children: React.ReactNode }) {
-  const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const promptRef = useRef<BeforeInstallPromptEvent | null>(capturedPrompt);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(capturedPrompt);
+  const [installed, setInstalled] = useState(capturedInstalled);
   const [promptResult, setPromptResult] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,11 +35,14 @@ export function InstallPromptProvider({ children }: { children: React.ReactNode 
       event.preventDefault();
       const prompt = event as BeforeInstallPromptEvent;
       promptRef.current = prompt;
+      capturedPrompt = prompt;
       setDeferredPrompt(prompt);
       setPromptResult(null);
     };
     const onAppInstalled = () => {
       promptRef.current = null;
+      capturedPrompt = null;
+      capturedInstalled = true;
       setDeferredPrompt(null);
       setInstalled(true);
       setPromptResult(null);
@@ -44,6 +61,7 @@ export function InstallPromptProvider({ children }: { children: React.ReactNode 
 
     // Consume before awaiting so rapid activation cannot reuse an expired event.
     promptRef.current = null;
+    capturedPrompt = null;
     setDeferredPrompt(null);
     try {
       await prompt.prompt();

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useDashboard, exportState, importState, resetAll } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
@@ -13,11 +12,9 @@ import {
   Planet,
   Database,
   Bell,
-  X,
   Sparkle,
   type Icon,
 } from "@/lib/icons";
-import { transitionHover } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n";
 import { fetchSession, type SessionUser } from "@/lib/sync/auth";
 import {
@@ -27,6 +24,8 @@ import {
   subscribeToPush,
   unsubscribeFromPush,
   getExistingSubscription,
+  isPushConfigured,
+  onPushSubscriptionChanged,
 } from "@/lib/push";
 
 
@@ -54,36 +53,30 @@ const ActionRow = ({
   </div>
 );
 
-export function getDepthOverlay(): boolean {
-  try {
-    return document.documentElement.dataset.showDepth === "true" || localStorage.getItem("nm-show-depth") === "1";
-  } catch { return document.documentElement.dataset.showDepth === "true"; }
-}
-
-export function setDepthOverlay(on: boolean) {
-  document.documentElement.dataset.showDepth = on ? "true" : "false";
-  try { localStorage.setItem("nm-show-depth", on ? "1" : "0"); } catch { /* ignore */ }
-}
-
 function NotificationsSection() {
   const { t } = useI18n();
   const [supported, setSupported] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [subscribed, setSubscribed] = useState(false);
+  const [configured, setConfigured] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    setConfigured(isPushConfigured());
     if (!isPushSupported()) return;
     setSupported(true);
     setPermission(getNotificationPermission());
     getExistingSubscription().then((sub) => setSubscribed(Boolean(sub))).catch(() => setSubscribed(false));
+    return onPushSubscriptionChanged((sub) => setSubscribed(Boolean(sub)));
   }, []);
 
   const handleToggle = async (on: boolean) => {
     if (!supported) return;
     setBusy(true);
+    setStatus(null);
     try {
       if (on) {
         let perm = permission;
@@ -99,6 +92,12 @@ function NotificationsSection() {
         await unsubscribeFromPush();
         setSubscribed(false);
       }
+      if (on && !(await getExistingSubscription().then(Boolean).catch(() => false))) {
+        setStatus("Notifikace se nepodařilo zapnout. Zkus to prosím znovu.");
+      }
+    } catch {
+      setStatus("Notifikace se nepodařilo změnit. Zkus to prosím znovu.");
+      setSubscribed(await getExistingSubscription().then(Boolean).catch(() => false));
     } finally {
       setBusy(false);
     }
@@ -120,16 +119,23 @@ function NotificationsSection() {
               ? "Push notifikace nejsou v tomto prohlížeči podporovány."
               : denied
                 ? "Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče."
-                : "Dostávejte upozornění na nové úlohy a události."}
+                : !configured
+                  ? "Push notifikace zatím nejsou nastavené na serveru, takže nemohou chodit."
+                  : "Dostávejte upozornění na nové úlohy a události."}
           </div>
         </div>
         <NeuToggle
           checked={supported && permission === "granted" && subscribed}
           onChange={handleToggle}
-          disabled={!supported || denied || busy}
+          disabled={!supported || denied || busy || !configured}
           label={t("Notifikace")}
         />
       </NeuCard>
+      {status && (
+        <p role="status" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
+          {status}
+        </p>
+      )}
     </div>
   );
 }
@@ -289,43 +295,3 @@ export function SettingsBody() {
     </div>
   );
 }
-
-export interface SettingsModalProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-function SettingsModal({ open, onClose }: SettingsModalProps) {
-  const { t } = useI18n();
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          data-depth="scrim" style={{ zIndex: "var(--z-modal)" }} className="fixed inset-0 flex items-center justify-center p-4"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ y: 20, opacity: 0, scale: 0.97 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 20, opacity: 0, scale: 0.97 }}
-            transition={transitionHover}
-            onClick={(e) => e.stopPropagation()}
-            data-depth={4} className="nm-raised-lg max-h-[85vh] w-[92vw] max-w-xl overflow-y-auto p-8"
-          >
-            <div className="mb-6 flex items-center justify-between gap-4">
-              <h2 className="display text-2xl font-bold nm-gradient-text">{t("Nastavení")}</h2>
-              <NeuButton variant="ghost" size="sm" icon={X} onClick={onClose} aria-label={t("Zavřít")} />
-            </div>
-            <SettingsBody />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-export default SettingsModal;

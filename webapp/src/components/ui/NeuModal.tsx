@@ -62,7 +62,7 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
     <AnimatePresence>
       {open && (
         <motion.div
-          className="nm-modal-backdrop fixed inset-0 flex items-end justify-center p-3 sm:items-center sm:p-6"
+          className="nm-modal-backdrop fixed inset-0 flex items-end justify-center pt-3 pb-3 pl-[max(12px,var(--sal))] pr-[max(12px,var(--sar))] sm:items-center sm:pt-6 sm:pb-6 sm:pl-[max(24px,var(--sal))] sm:pr-[max(24px,var(--sar))]"
           style={{ zIndex: "var(--z-modal)" }}
           data-depth="scrim"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

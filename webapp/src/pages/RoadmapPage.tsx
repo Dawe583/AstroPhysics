@@ -11,7 +11,7 @@ import {
 import { easeOutExpo, fadeUp, springTap } from "@/lib/motion";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, SectionHeader } from "@/components/ui";
-import { MonthlyGoals } from "@/components/planner";
+import { MonthlyGoals } from "@/components/planner/MonthlyGoals";
 import { Flag } from "@/lib/icons";
 import RoadmapRadar from "@/components/viz/RoadmapRadar";
 

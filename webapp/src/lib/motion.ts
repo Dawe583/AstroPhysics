@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import type { Transition, Variants, TargetAndTransition } from "framer-motion";
 
 export const easeOutExpo: [number, number, number, number] = [0.16, 1, 0.3, 1];
-export const easeSmooth: [number, number, number, number] = [0.32, 0.72, 0, 1];
+export const easeSmooth: [number, number, number, number] = easeOutExpo; // mirror of --ease-out-expo, tokens.css
 
-export const transitionSmooth: Transition = { duration: 0.45, ease: easeSmooth };
+export const transitionSmooth: Transition = { duration: 0.3, ease: easeSmooth };
 
 /** Hover feedback: subtle, fast. Touch targets skip via useCanHover. */
 export const transitionHover: Transition = { duration: 0.15, ease: easeOutExpo };

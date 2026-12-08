@@ -126,7 +126,6 @@ test.describe("install", () => {
     await expect(page.getByText(/Sdílet/)).toBeVisible();
     await expect(page.getByText(/Přidat na plochu/)).toBeVisible();
     await expect(page.getByText(/nativní Swift|automatick/i)).toHaveCount(0);
-    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
   });
 
   test("standalone display mode shows installed confirmation", async ({ page }) => {
@@ -154,14 +153,14 @@ test.describe("install", () => {
     await expect(page.getByRole("button", { name: /Nainstalovat AstroLab/i })).toHaveCount(0);
   });
 
-  test("Chromium support is reported only from beforeinstallprompt capability", async ({ page }) => {
+  test("no capability row overclaims from the onbeforeinstallprompt property", async ({ page }) => {
     await page.addInitScript(() => {
       window.onbeforeinstallprompt = null;
     });
 
     await waitForApp(page, "/install");
-    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ano");
     await expect(await platformValue(page, "Prompt připraven")).toHaveText("ne");
+    await expect(page.getByText("Prompt podporován")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Nainstalovat AstroLab/i })).toHaveCount(0);
   });
 
@@ -177,7 +176,6 @@ test.describe("install", () => {
 
     await waitForApp(page, "/install");
     await expect(await platformValue(page, "Safari")).toHaveText("ne");
-    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
 
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "userAgent", {
@@ -189,7 +187,6 @@ test.describe("install", () => {
     });
     await waitForApp(page, "/install");
     await expect(await platformValue(page, "Safari")).toHaveText("ano");
-    await expect(await platformValue(page, "Prompt podporován")).toHaveText("ne");
   });
 
   test("beforeinstallprompt accepted feedback remains in live status after prompt clears", async ({ page }) => {
@@ -225,6 +222,7 @@ test.describe("install", () => {
     await expect(dmgLink).toBeVisible();
     await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toHaveCount(0);
     await expect(page.getByText(/DMG zatím není publikovaný/i)).toHaveCount(0);
+    await expect(page.getByText(/Ověřená adresa/)).toHaveCount(0);
     await expect(page.getByText("David2398")).toHaveCount(0);
 
     const legacyHtml = readFileSync(fileURLToPath(new URL("../../download/index.html", import.meta.url)), "utf8");

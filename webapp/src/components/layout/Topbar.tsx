@@ -56,7 +56,7 @@ export default function Topbar({ title }: TopbarProps) {
     <header data-depth={3} style={{ zIndex: "var(--z-topbar)", paddingTop: "var(--sat)" }} className="nm-glass sticky top-0 border-b border-[color-mix(in_srgb,var(--nm-muted)_16%,transparent)]">
       {/* Jeden nowrap radek — nikdy 2 radky. Mobil: logo + hledat + avatar.
           Notifikace + motiv jsou na mobilu v overflow menu, od sm primo v liste. */}
-      <div className="ap-topbar-row px-4 py-2.5 sm:px-6 lg:px-10 lg:py-3">
+      <div className="ap-topbar-row pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] py-2.5 sm:pl-[calc(1.5rem+var(--sal))] sm:pr-[calc(1.5rem+var(--sar))] lg:pl-[calc(2.5rem+var(--sal))] lg:pr-[calc(2.5rem+var(--sar))] lg:py-3">
         <div className="ap-truncate flex min-w-0 items-center gap-2.5">
           <span className="nm-glow-card flex h-9 w-9 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
             <Planet size={20} weight="bold" className="text-[var(--nm-accent)]" />

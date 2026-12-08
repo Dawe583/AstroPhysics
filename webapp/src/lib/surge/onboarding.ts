@@ -67,16 +67,16 @@ export async function pwaReadiness(): Promise<PwaCheck[]> {
   try {
     if ("serviceWorker" in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      sw = regs.length > 0;
+      sw = regs.some((r) => r.active);
     }
   } catch {
     sw = false;
   }
-  out.push({ label: "Service Worker", ok: sw, hint: sw ? "Aktivní." : "Není registrován — offline režim nebude fungovat." });
+  out.push({ label: "Service Worker", ok: sw, hint: sw ? "Aktivní service worker běží." : "Není aktivní service worker — offline režim nebude fungovat." });
   out.push({
     label: "Stav sítě",
     ok: navigator.onLine,
-    hint: navigator.onLine ? "Online." : "Offline — zobrazuji uložené stránky.",
+    hint: navigator.onLine ? "Prohlížeč hlásí připojení k síti. Dosah serveru se nekontroluje." : "Offline — zobrazuji uložené stránky.",
   });
   return out;
 }

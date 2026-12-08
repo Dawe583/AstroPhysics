@@ -69,7 +69,6 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
 function InstallPage() {
   const environment = useInstallEnvironment();
   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
-  const promptCapability = environment.canPrompt || Boolean(deferredPrompt);
   const isInstalled = environment.standalone || installed;
 
   return (
@@ -78,8 +77,8 @@ function InstallPage() {
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2">
-              <StatusPill ok={environment.standalone}>
-                {isInstalled ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + DMG dostupné" : "PWA + DMG čeká na publikaci"}
+              <StatusPill ok={isInstalled}>
+                {isInstalled ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + macOS DMG" : "PWA (DMG čeká na publikaci)"}
               </StatusPill>
               <StatusPill>{VERSION}</StatusPill>
             </div>
@@ -130,7 +129,7 @@ function InstallPage() {
         <Panel title="iPhone a iPad: permanentní Safari PWA" icon={DeviceMobile}>
           <ol className="space-y-3">
             <Step n={1}>Otevři tuto stránku v Safari.</Step>
-            <Step n={2}>Klepni na Sdílet ve spodní liště Safari.</Step>
+            <Step n={2}>Klepni na tlačítko Sdílet v panelu Safari (iPhone: dole, iPad: nahoře v liště adresy).</Step>
             <Step n={3}>Vyber Přidat na plochu a potvrď název AstroLab.</Step>
             <Step n={4}>Spouštěj AstroLab z ikony na ploše. Otevře se jako samostatná PWA.</Step>
           </ol>
@@ -164,8 +163,8 @@ function InstallPage() {
           </p>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             {ASTROLAB_DMG_PUBLISHED
-              ? `DMG ${ASTROLAB_RELEASE_VERSION} je publikovaný na ověřené release adrese.`
-              : "DMG zatím není publikovaný. Tlačítko zůstane neaktivní, dokud schválený release asset neexistuje a nevrátí HTTP 200."}
+              ? `DMG ${ASTROLAB_RELEASE_VERSION} je k dispozici na release adrese projektu na GitHubu.`
+              : "DMG zatím není publikovaný. Tlačítko se aktivuje po publikaci release assetu."}
           </p>
           {ASTROLAB_DMG_PUBLISHED ? (
             <a
@@ -187,7 +186,7 @@ function InstallPage() {
             </button>
           )}
           <p className="break-all text-xs leading-6 text-[var(--nm-muted)]">
-            {ASTROLAB_DMG_PUBLISHED ? "Ověřená adresa" : "Budoucí ověřená adresa"}: {ASTROLAB_DMG_URL}
+            Release adresa: {ASTROLAB_DMG_URL}
           </p>
         </Panel>
 
@@ -199,7 +198,6 @@ function InstallPage() {
               ["Safari", environment.safari],
               ["Standalone", environment.standalone],
               ["Prompt připraven", Boolean(deferredPrompt)],
-              ["Prompt podporován", promptCapability],
             ].map(([label, value]) => (
               <div key={String(label)} className="nm-inset min-w-0 rounded-2xl p-3">
                 <dt className="break-words text-xs text-[var(--nm-muted)]">{label}</dt>

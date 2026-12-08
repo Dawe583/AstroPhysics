@@ -3,13 +3,6 @@
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY ?? "";
 const SUBSCRIPTION_KEY = "astrolab-push-subscription";
 
-export interface PushPayload {
-  title: string;
-  body: string;
-  tag?: string;
-  data?: Record<string, unknown>;
-}
-
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
   const b64 = base64 + padding;
@@ -26,9 +19,34 @@ export function isPushSupported(): boolean {
   );
 }
 
+export function isPushConfigured(): boolean {
+  return VAPID_PUBLIC_KEY.length > 0;
+}
+
+async function swReady(): Promise<ServiceWorkerRegistration> {
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("service-worker-timeout")), 5000);
+  });
+  try {
+    return await Promise.race([navigator.serviceWorker.ready, timeout]);
+  } finally {
+    if (timer !== undefined) window.clearTimeout(timer);
+  }
+}
+
+export function onPushSubscriptionChanged(handler: (subscription: PushSubscription | null) => void): () => void {
+  const listener = (event: MessageEvent) => {
+    const data = event.data as { type?: unknown; subscription?: PushSubscription | null } | null;
+    if (data && data.type === "push-subscription-changed") handler(data.subscription ?? null);
+  };
+  navigator.serviceWorker.addEventListener("message", listener);
+  return () => navigator.serviceWorker.removeEventListener("message", listener);
+}
+
 export async function getExistingSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null;
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await swReady();
   return reg.pushManager.getSubscription();
 }
 
@@ -38,7 +56,7 @@ export async function subscribeToPush(): Promise<PushSubscription | null> {
     console.warn("VITE_VAPID_PUBLIC_KEY not configured — push disabled");
     return null;
   }
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await swReady();
   try {
     const sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
@@ -49,14 +67,14 @@ export async function subscribeToPush(): Promise<PushSubscription | null> {
     } catch { /* ignore */ }
     return sub;
   } catch (err) {
-    if (err instanceof Error && err.name === "PermissionDeniedError") return null;
+    if (err instanceof Error && (err.name === "PermissionDeniedError" || err.name === "NotAllowedError")) return null;
     throw err;
   }
 }
 
 export async function unsubscribeFromPush(): Promise<boolean> {
   if (!isPushSupported()) return false;
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await swReady();
   const sub = await reg.pushManager.getSubscription();
   if (!sub) return false;
   const ok = await sub.unsubscribe();
@@ -76,15 +94,3 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return permission;
 }
 
-/** Send a message to the service worker (e.g. queue a sync). */
-export function postToSW(message: unknown): void {
-  if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.controller.postMessage(message);
-  }
-}
-
-/** Show a local notification (best-effort, when SW is unavailable). */
-export function showLocalNotification(payload: PushPayload): void {
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  new Notification(payload.title, { body: payload.body, tag: payload.tag });
-}

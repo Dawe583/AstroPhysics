@@ -1,4 +1,11 @@
 @import "tailwindcss";
+
+@theme inline {
+  --radius-nm-sm: var(--r-sm);
+  --radius-nm-md: var(--r-md);
+  --radius-nm-lg: var(--r-lg);
+  --radius-nm-full: var(--r-full);
+}
 @import "./styles/tokens.css";
 @import "./styles/neumorphism.css";
 @import "./styles/void.css";
@@ -101,7 +108,10 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   overflow-wrap: anywhere;
 }
 /* Layout kontrakt: main rezerva pro dock */
-main { padding-bottom: calc(var(--dock-h) + var(--sp-6) + var(--sab)); }
+#main-content { padding-bottom: calc(var(--dock-h) + var(--sp-6) + var(--sab)); }
+@media (min-width: 1024px) {
+  #main-content { padding-bottom: calc(2.5rem + var(--sab)); }
+}
 @media (max-width: 640px) {
   .display { letter-spacing: -0.01em; }
 }
@@ -171,9 +181,6 @@ pre { overflow-x: auto; }
 .ap-z-palette { z-index: var(--z-palette); }
 .ap-z-toast { z-index: var(--z-toast); }
 .ap-z-modal { z-index: var(--z-modal); }
-
-/* Mobilni dock: drzi se nad safe-area */
-.ap-dock { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
 /* ===== PERF: 60 FPS (kap.5) ===== */
 /* Glass JEN Topbar/dock/sheet — nikdy karty v seznamu. */

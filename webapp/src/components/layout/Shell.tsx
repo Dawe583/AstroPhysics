@@ -11,11 +11,18 @@ import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { useDashboard } from "@/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
-import CommandPalette from "./CommandPalette";
 import DockBar from "./DockBar";
 import { Starfield } from "@/components/ui";
 
 const MenuSheet = lazy(() => import("./MenuSheet"));
+const CommandPalette = lazy(() => import("./CommandPalette"));
+
+function PaletteMountReplay() {
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("open-command-palette"));
+  }, []);
+  return <CommandPalette />;
+}
 
 interface NavItem { to: string; label: string; icon: IconType; }
 
@@ -57,7 +64,7 @@ function ActiveDot({ visible }: { visible: boolean }) {
 function FloatingNavDesktop() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-6 top-1/2 hidden w-[68px] max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-[calc(1.5rem+var(--sal))] top-1/2 hidden w-[68px] max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.to;
         const Icon = item.icon;
@@ -78,6 +85,7 @@ export default function Shell() {
   const pageTitle = pageTitleFromPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
   const toggleMenu = useCallback(() => {
     setMenuMounted(true);
     setMenuOpen((v) => !v);
@@ -96,6 +104,12 @@ export default function Shell() {
     document.documentElement.classList.toggle("dark", dark);
     try { localStorage.setItem("astrophysics-theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
+
+  useEffect(() => {
+    const onOpen = () => setPaletteMounted(true);
+    window.addEventListener("open-command-palette", onOpen);
+    return () => window.removeEventListener("open-command-palette", onOpen);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -138,12 +152,16 @@ export default function Shell() {
           <MenuSheet open={menuOpen} onClose={closeMenu} />
         </Suspense>
       )}
-      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px+var(--sab))] pt-3 sm:px-8 sm:pt-4 lg:pb-[calc(2.5rem+var(--sab))] lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pt-3 sm:pl-[calc(2rem+var(--sal))] sm:pr-[calc(2rem+var(--sar))] sm:pt-4 lg:pl-[calc(6rem+var(--sal))] lg:pr-[calc(2.5rem+var(--sar))]" style={{ zIndex: "var(--z-content)" }}>
         <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
           <Outlet />
         </motion.div>
       </main>
-      <CommandPalette />
+      {paletteMounted && (
+        <Suspense fallback={null}>
+          <PaletteMountReplay />
+        </Suspense>
+      )}
     </div>
   );
 }

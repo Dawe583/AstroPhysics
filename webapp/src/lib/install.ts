@@ -7,7 +7,6 @@ export interface InstallEnvironment {
   macos: boolean;
   standalone: boolean;
   safari: boolean;
-  canPrompt: boolean;
 }
 
 export interface BeforeInstallPromptEvent extends Event {
@@ -30,6 +29,5 @@ export function getInstallEnvironment(win: Window): InstallEnvironment {
     macos,
     standalone,
     safari,
-    canPrompt: !ios && !standalone && typeof (win as Window & { onbeforeinstallprompt?: unknown }).onbeforeinstallprompt !== "undefined",
   };
 }

@@ -14,4 +14,3 @@ export * from "./NeuTooltip";
 export * from "./NeuAvatar";
 export * from "./Starfield";
 export * from "./ThemeToggle";
-export * from "./MathFormula";
