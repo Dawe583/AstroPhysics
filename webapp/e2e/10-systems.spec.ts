@@ -79,7 +79,7 @@ test("L 98-59 transit depths table compares measured vs catalog", async ({ page 
   const rowB = depths.getByRole("row", { name: /L 98-59 b/ });
   await expect(rowB).toContainText("589");
   await expect(rowB).toContainText(/500,\d/);
-  await expect(depths.getByRole("row", { name: /L 98-59 c/ })).toContainText("1486");
+  await expect(depths.getByRole("row", { name: /L 98-59 c/ })).toContainText(/1[\s\u00A0]486/);
   await expect(page.getByText(/Vyřazeny ze složení fází: L 98-59 e/)).toBeVisible();
 });
 
