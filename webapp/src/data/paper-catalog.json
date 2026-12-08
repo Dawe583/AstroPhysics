@@ -4265,8 +4265,8 @@
   "url": "https://arxiv.org/abs/2209.14545"
  },
  {
-  "arxiv": "1312.7856",
-  "doi": null,
+  "arxiv": "1306.0533",
+  "doi": "10.1002/prop.201300020",
   "title": "Cool horizons for entangled black holes",
   "authors": [
    "Juan Maldacena",
@@ -4280,7 +4280,7 @@
    "quantum gravity"
   ],
   "annotation": "Hypotéza ER=EPR: provázané dvojice černých děr jsou spojené Einsteinovou–Rosenovou červí dírou; certifičnost (complementarita horizontů) formulována jako ekvivalence provázanosti a geometrie. Propojuje informační paradox, firewall debatu a průchozí červí díry v jedné přesné formulaci.",
-  "url": "https://arxiv.org/abs/1312.7856"
+  "url": "https://arxiv.org/abs/1306.0533"
  },
  {
   "arxiv": "1207.3123",
@@ -4730,7 +4730,7 @@
  },
  {
   "arxiv": null,
-  "doi": null,
+  "doi": "10.1103/PhysRevLett.61.1446",
   "title": "Wormholes, time machines, and the weak energy condition",
   "authors": [
    "M. S. Morris",
@@ -4745,6 +4745,6 @@
    "general relativity"
   ],
   "annotation": "Základní práce o průchozích červích dírách: hrdlo vyžaduje exotickou hmotu s negativní energií (porušení slabých energetických podmínek), časová manipulace přes relativní pohyb ústí vede ke strojům času a Hawkingovu chronology-protection argumentu. Standardní referenční konstrukce traversable wormhole.",
-  "url": null
+  "url": "https://doi.org/10.1103/PhysRevLett.61.1446"
  }
 ]
