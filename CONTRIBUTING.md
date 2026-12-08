@@ -8,7 +8,7 @@ Děkuji za příspěvky! Toto je soukromý osobní projekt, ale příspěvky jso
 2. Vytvoř větev: `git checkout -b feature/muj-feature`.
 3. Implementuj změnu.
 4. Napiš testy (viz níže).
-5. Spusť CI: `pytest`, `npm run e2e`.
+5. Spusť lokálně: `pytest tests server/tests`, `npm run lint`, `npm run build`, `npm run e2e` (CI tyto příkazy nespouští celé).
 6. Odesli pull request.
 
 ## Konvence
@@ -22,7 +22,7 @@ Děkuji za příspěvky! Toto je soukromý osobní projekt, ale příspěvky jso
 
 - **Ponytail:** YAGNI, reuse-first, stdlib, native, one-liner.
 - **Caveman:** stručná čeština, plný technický detail v reportech.
-- **TDD:** red-green s `node:test` / `pytest`.
+- **TDD:** red-green s `pytest` / Vitest (`npm test`) / Playwright e2e.
 - **Žádné em/en dashes** — použij `-` nebo `–`.
 
 ## Typy změn
@@ -38,12 +38,7 @@ Děkuji za příspěvky! Toto je soukromý osobní projekt, ale příspěvky jso
 
 ## CI
 
-- `pytest` — Python testy (science + server).
-- `npm run e2e` — Playwright (webapp).
-- `npm run lint` — oxlint.
-- `tsc -b` — TypeScript typecheck.
-
-Merge je blokován při failu.
+CI běží přes GitHub Actions: `backend.yml` (pytest + ruff pro `server/` a `tests/`, path-filterované) a `pages.yml` (build webappu + GitHub Pages deploy). E2E, lint a `tsc -b` běží jen lokálně (`npm run lint`, `npm run build`, `npm run e2e`, `npm test`).
 
 ## Závazky
 

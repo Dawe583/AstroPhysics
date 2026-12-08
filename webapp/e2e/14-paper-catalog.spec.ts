@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("/research catalog filters verified papers and adds one to the library once", async ({ page }) => {
   await page.goto("/research");

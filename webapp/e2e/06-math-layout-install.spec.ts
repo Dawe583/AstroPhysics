@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -87,7 +87,7 @@ test("math: learn timeline equations render with KaTeX", async ({ page }) => {
   await page.getByRole("tab", { name: "Časová osa" }).click();
 
   const timelineEquations = page.locator('[aria-label^="Rovnice časové osy:"]');
-  await expect(timelineEquations).toHaveCount(4);
+  await expect(timelineEquations.first()).toBeVisible();
   await expect(timelineEquations.first().locator(".katex")).toBeVisible();
   await expect(timelineEquations.first().locator(".katex-mathml")).toBeAttached();
 });

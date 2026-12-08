@@ -27,8 +27,8 @@ export function sunRiseSet(date: Date, latDeg: number, lonDeg: number): RiseSet 
   // horni okraj Slunce -0.833 deg
   const alt = (-0.833 * Math.PI) / 180;
   const cosH = (Math.sin(alt) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
-  if (cosH < -1) return { rise: "—", set: "—", note: "Polarni den — Slunce nezapada." };
-  if (cosH > 1) return { rise: "—", set: "—", note: "Polarni noc — Slunce nevychazi." };
+  if (cosH < -1) return { rise: "—", set: "—", note: "Polární den — Slunce nezapadá." };
+  if (cosH > 1) return { rise: "—", set: "—", note: "Polární noc — Slunce nevychází." };
   const hDeg = (Math.acos(cosH) * 180) / Math.PI;
   const hHours = hDeg / 15;
   // Slunecni poledne UTC ~ 12 - lon/15 (bez rovnice casu)

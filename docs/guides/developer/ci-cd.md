@@ -13,18 +13,27 @@ Merge je blokován při FAIL.
 
 ## Playwright Matrix
 
-`webapp/e2e/` — 106 testů:
+`webapp/e2e/` — 159 testů v 17 souborech:
 
 | Spec | Popis |
 |---|---|
-| `01-routes.spec.ts` | Všechny 13 rout načtou bez chyb |
-| `02-mobile-dock.spec.ts` | Mobile dock (5 ikon + otvírač) |
-| `03-desktop-dock.spec.ts` | Desktop side nav (12 ikon) |
+| `01-routes.spec.ts` | 13 rout z ROUTES_13 načte bez chyb |
+| `02-mobile-dock.spec.ts` | Mobile dock (4 ikony + otvírač menu) |
+| `03-desktop-dock.spec.ts` | Desktop side nav (13 ikon) |
 | `04-a11y.spec.ts` | Accessibility (focus, ARIA, contrast) |
 | `05-screenshots.spec.ts` | Screenshot matrix 5 breakpoints × light/dark × 4 stránky |
 | `06-math-layout-install.spec.ts` | KaTeX, layout overflow, install page |
 | `07-final-integration.spec.ts` | Integrační regrese |
 | `08-account-flow.spec.ts` | Auth + workspace sync flow |
+| `09-offline-pwa.spec.ts` | Offline cold start |
+| `10-systems.spec.ts` | /systems katalog |
+| `11-gw.spec.ts` | /gw tabulka |
+| `12-learn.spec.ts` | Learn a11y/taby |
+| `13-keyboard.spec.ts` | AX39 klávesy |
+| `14-paper-catalog.spec.ts` | Katalog publikací |
+| `15-route-a11y.spec.ts` | 404/title/focus |
+| `16-command-palette-a11y.spec.ts` | Command palette a11y |
+| `17-a11y-names.spec.ts` | A11y názvy, tablists, disclosure |
 
 ### Screenshot matrix
 

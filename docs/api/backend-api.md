@@ -3,7 +3,7 @@
 > **Location:** `server/`  
 > **Framework:** FastAPI + SQLAlchemy  
 > **Authentication:** Cookie-based sessions (argon2 password hashing)  
-> **OpenAPI:** Disabled in production (see `server/app.py`)
+> **OpenAPI:** Disabled unconditionally (`server/app.py`)
 
 ## Quick Start
 
@@ -26,8 +26,6 @@ All settings via environment variables:
 |----------|---------|-------------|
 | `APP_HOST` | `127.0.0.1` | Bind address |
 | `APP_PORT` | `8000` | Bind port |
-| `APP_SERVICE_NAME` | `astrophysics-server` | Service name |
-| `APP_VERSION` | `0.1.0` | API version |
 | `CORS_ORIGINS` | *(empty)* | Comma-separated allowed origins |
 | `DATABASE_URL` | `sqlite:///./astrolab.sqlite3` | Database URL |
 | `COOKIE_SECURE` | `true` | Secure cookie flag |
@@ -124,7 +122,8 @@ Content-Type: application/json
 {
   "slot": "main",
   "version": 43,
-  "created_at": "2026-01-01T00:00:00"
+  "created_at": "2026-01-01T00:00:00",
+  "payload": {...}
 }
 ```
 
@@ -153,7 +152,8 @@ GET /api/workspace/{slot}/latest
   "slot": "main",
   "version": 42,
   "payload": {...},
-  "created_at": "2026-01-01T00:00:00"
+  "created_at": "2026-01-01T00:00:00",
+  "payload": {...}
 }
 ```
 

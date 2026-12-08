@@ -18,7 +18,7 @@ docs/
 ├── guides/
 │   ├── user/
 │   │   ├── getting-started.md   — rychlý start, instalace, data
-│   │   ├── dashboard.md         — popis všech 15 stránek
+│   │   ├── dashboard.md         — popis všech 16 stránek
 │   │   ├── lab.md               — kalkulačky, workbench, viz lab, žebříček
 │   │   ├── learn.md             — kvízy, SRS, glosář, částice, časová osa
 │   │   └── sync.md              — workspace sync, účty, konflikty
@@ -55,7 +55,7 @@ docs/
 - **Jazyk:** česká (s výjimkou technických identifikátorů a cizích pojmů).
 - **Odkazy na kód:** relativní cesta k souboru v repozitáři.
 - **Obrázky/diagramy:** ASCII diagramy v markdownu; žádné externí obrázky.
-- **Verze:** dokumentace odpovídá stavu `main` po commitu `0ac2dd4`.
+- **Verze:** dokumentace se aktualizuje současně s kódem; při sporu platí zdrojový kód (odkazy file:line).
 
 ## Stav dokumentace
 
@@ -64,7 +64,7 @@ docs/
 | API reference (server + client) | ✅ hotovo | automaticky odvozeno ze zdrojáků |
 | API reference (Python) | ✅ hotovo | constants, units, orbital, cosmology, photometry |
 | API reference (TypeScript) | ✅ hotovo | orbital, cosmology, photometry, ladder, exo, gw, blackholes, compact, quantum, rockets |
-| Uživatelské průvodce | ✅ hotovo | 15 stránek, instalace, sync |
+| Uživatelské průvodce | ✅ hotovo | 16 stránek, instalace, sync |
 | Architektura | ✅ hotovo | mapa, datový model, science layer |
 | Vývoj / CI-CD | ✅ hotovo | setup, testy, QA gate, release |
 | Swift parity | ✅ hotovo | modely a obrazovky |

@@ -11,9 +11,9 @@
 
 ## CI/CD Pipeline
 
-V repozitáři nejsou definované GitHub Actions workflow (`.github/workflows/` prázdné).
+V repozitáři existují dva workflow: `backend.yml` (pytest `tests server/tests`, ruff check + format --check `server`, Python 3.12, jen při změně server/tests/pyproject/src) a `pages.yml` (build webappu + GitHub Pages deploy, Node 20). E2E/lint/tsc v CI neběží.
 
-### Doporučený pipeline
+### Doporučený pipeline (návrh, nerealizováno)
 
 ```yaml
 # .github/workflows/ci.yml (navrhováno)
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
+        with: { python-version: '3.12' }
       - run: pip install -r requirements.txt
       - run: PYTHONPATH=src pytest
   server:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
+        with: { python-version: '3.12' }
       - run: pip install -e .[server]
       - run: pytest server/tests
   webapp:

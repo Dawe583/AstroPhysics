@@ -26,7 +26,7 @@ Fyzikální formule existují v **dvou** nezávislých implementacích, které s
 │  ┌─────────────────────────────────────────────────────────────┐ │
 │  │                    CROSS-CHECK                              │ │
 │  │  tests/test_lab_crosscheck.py  ──►  WEB_LAB_REFERENCE       │ │
-│  │  webapp/src/lib/astro/__tests__/  (same values)             │ │
+│  │  tests/test_lab_crosscheck.py  (stejné hodnoty)             │ │
 │  └─────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -35,7 +35,7 @@ Fyzikální formule existují v **dvou** nezávislých implementacích, které s
 
 1. **Změna vzorce** → změna v obou implementacích + aktualizace `WEB_LAB_REFERENCE`.
 2. **Nová funkce** → přidat do Pythonu (reference) + TypeScriptu + testy.
-3. **Testy** spouští se v CI (pytest + playwright).
+3. **Testy** v CI běží jen `pytest` (backend.yml); Playwright běží lokálně (`npm run e2e` / `npm run qa`), ne v CI.
 
 ## Reference hodnoty (`WEB_LAB_REFERENCE`)
 
@@ -46,7 +46,7 @@ Fyzikální formule existují v **dvou** nezávislých implementacích, které s
 | `mu_100pc_mag` | 5.0 | `P.distance_modulus(100.0)` |
 | `hubble_v_100mpc_kms` | 7000.0 | `K.hubble_velocity(70, 100).to(u.km/u.s)` |
 | `hubble_time_Gyr` | 13.97 | `K.hubble_time(70).to(u.Gyr)` |
-| `eddington_sun_W` | 1.26e31 | `P.eddington_luminosity(M_SUN)["watts"]` |
+| `eddington_sun_W` | 1.26e31 | `P.eddington_luminosity(M_SUN).to(u.W)` |
 
 ## Rozsah
 

@@ -77,12 +77,12 @@ V Nastavení je i možnost **Vymazat všechna data** (nevratné).
 
 - **Téma** — světlé / tmavé.
 - **Zobrazit 3D hloubka** — zapne vizuální vrstvy (povoleno jen na desktopu).
-- **Účet AstroLab** — volitelné, viz [Workspace Sync](guides/user/sync.md).
+- **Účet AstroLab** — volitelné, viz [Workspace Sync](sync.md).
 - **Export / Import / Reset** — zálohy a obnova.
 
 ## Funkce
 
-Podrobnosti k jednotlivým stránkám viz [Přehled dashboardu](guides/user/dashboard.md).
+Podrobnosti k jednotlivým stránkám viz [Přehled dashboardu](dashboard.md).
 
 - **Laboratoř (Lab)** — kalkulačky, jednotky, konstanty, workbench.
 - **Viz lab** — orbitální simulátor, HR diagram, světelné křivky, spektra, kosmologie.

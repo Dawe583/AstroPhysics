@@ -49,7 +49,7 @@ swift/
 
 | Swift View | Web route | Web komponenty | Poznámky |
 |---|---|---|---|
-| `OverviewView` | `/` | `OverviewPage`, `OverviewCharts`, `OrbitSystem`, `TodayPanel` | Dashboard widgety |
+| `OverviewView` | `/prehled` | `OverviewPage`, `OverviewCharts`, `OrbitSystem`, `TodayPanel` | Dashboard widgety |
 | `StudiesView` | `/studies` | `StudiesPage` | 12 týdnů, Study model |
 | `ProjectsView` | `/projects` | `ProjectsPage` | Project CRUD, progress |
 | `ResearchView` | `/research` | `ResearchPage`, `DiaryPanel`, `LibraryPanel`, `ObsLogPanel` | |

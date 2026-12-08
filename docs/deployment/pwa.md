@@ -10,20 +10,45 @@ AstroPhysics webapp je plně offline-first PWA.
 {
   "name": "AstroPhysics Study Lab",
   "short_name": "AstroLab",
-  "id": "/",
+  "description": "Offline studijní dashboard pro astrofyziku — roadmapa, projekty, výzkum a zdroje.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "lang": "cs",
-  "categories": ["education", "science"],
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
   "icons": [
-    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
-  "theme_color": "#e8ebf2",
-  "background_color": "#e8ebf2"
+  "id": "/",
+  "categories": [
+    "education",
+    "science",
+    "productivity"
+  ],
+  "lang": "cs",
+  "dir": "ltr"
 }
 ```
 

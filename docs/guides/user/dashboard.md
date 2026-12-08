@@ -1,12 +1,15 @@
 # Přehled dashboardu
 
-AstroPhysics dashboard obsahuje 15 stránek + hlavní menu.
+AstroPhysics dashboard obsahuje 16 stránek + hlavní menu.
 
 ## Struktura stránek
 
 | Stránka | Cesta | Obsah |
 |---|---|---|
-| **Přehled** | `/` | Dashboard, widgety, rychlé akce |
+| **Pozorování** | `/` | ObservatoryPage — hlavní přehled (TRAPPIST-1, výpočty) |
+| **Přehled** | `/prehled` | OverviewPage — dashboard, widgety, rychlé akce |
+| **Systémy** | `/systems` | Lokální katalog exoplanetárních systémů |
+| **Gravitační vlny** | `/gw` | GWTC tabulka událostí |
 | **Studium** | `/studies` | 12týdenní plán |
 | **Projekty** | `/projects` | Projekt s pokrokem |
 | **Výzkum** | `/research` | Deník, knihovna, ObsLog |
@@ -24,7 +27,7 @@ AstroPhysics dashboard obsahuje 15 stránek + hlavní menu.
 
 ## Hlavní navigace
 
-- **Shell** — desktop: pilulka vlevo (12 ikonek); mobile: bottom dock (5 ikonek + středový otvírač).
+- **Shell** — desktop: pilulka vlevo (13 ikonek); mobile: bottom dock (4 ikonky + středový otvírač).
 - **Topbar** — sticky, zobrazuje název stránky a globální akce.
 - **DockBar** — bottom dock pro mobil.
 - **MenuSheet** — rozbalovací panel z přílohy.

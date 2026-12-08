@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("404 renders inside the layout with a heading", async ({ page }) => {
   await page.goto("/neexistuje");

@@ -100,8 +100,8 @@ observations: Observation[]  // { id, date, object, telescope, conditions, resul
 - `ix_users_email` — email lookup.
 - `ix_session_tokens_user_id` — user sessions.
 - `ix_session_tokens_expires_at` — cleanup (neexistuje, doporučeno).
-- `ix_workspace_snapshots_user_slot` — user+slot lookup.
-- Unique `(user_id, slot, version)` — optimistický zámček.
+- `ix_workspace_snapshots_user_id` a `ix_workspace_snapshots_slot` — samostatné indexy (ne kombinovaný).
+- Unique `uq_user_slot_version` — (user_id, slot, version), optimistický zámček.
 
 ---
 

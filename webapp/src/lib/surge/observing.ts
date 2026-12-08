@@ -32,8 +32,8 @@ export function scoreObserving(c: ObservingConditions): ObservingScore {
     cloudScore * 0.45 + windScore * 0.2 + humScore * 0.15 + tempScore * 0.1 + seeingScore * 0.1,
   );
   const breakdown = [
-    `Oblacnost: ${Math.round(cloudScore)} / 100`,
-    `Vitr: ${Math.round(windScore)} / 100`,
+    `Oblačnost: ${Math.round(cloudScore)} / 100`,
+    `Vítr: ${Math.round(windScore)} / 100`,
     `Vlhkost: ${Math.round(humScore)} / 100`,
     `Teplota: ${tempScore} / 100`,
     `Seeing: ${Math.round(seeingScore)} / 100`,
@@ -41,17 +41,17 @@ export function scoreObserving(c: ObservingConditions): ObservingScore {
   let grade: string;
   let advice: string;
   if (score >= 80) {
-    grade = "Vyborne";
+    grade = "Výborné";
     advice = "Zadané počasí vypadá příznivě; ověř tmu a místní podmínky.";
   } else if (score >= 60) {
-    grade = "Dobre";
-    advice = "Pozorovatelne. Zamer se na jasnejsi cile.";
+    grade = "Dobře";
+    advice = "Pozorovatelně. Zaměř se na jasnější cíle.";
   } else if (score >= 40) {
-    grade = "Prumerne";
-    advice = "Zkus kratkou session nebo Mesic a dvojhvezdy.";
+    grade = "Průměrné";
+    advice = "Zkus krátkou session nebo Měsíc a dvojhvězdy.";
   } else {
-    grade = "Nevhodne";
-    advice = "Radeji zpracuj data nebo planuj dalsi noc.";
+    grade = "Nevhodné";
+    advice = "Raději zpracuj data nebo plánuj další noc.";
   }
   if (c.cloudPct >= 90) {
     return { score: Math.min(score, 20), grade: "Zataženo", advice: "Oblačnost brání většině pozorování. Skóre je jen heuristika, ne předpověď.", breakdown };
@@ -60,13 +60,13 @@ export function scoreObserving(c: ObservingConditions): ObservingScore {
 }
 
 const QUOTES: { text: string; author: string }[] = [
-  { text: "Vesmir je v nas. Jsme zpusob, jakym vesmir pozna sam sebe.", author: "Carl Sagan" },
-  { text: "Nekde neco neuveritelneho ceka, az to objevi.", author: "Carl Sagan" },
-  { text: "Hvezdy se nedaji koupit, ale daji se pozorovat.", author: "Lidove" },
+  { text: "Vesmír je v nás. Jsme způsob, jakým vesmír pozná sám sebe.", author: "Carl Sagan" },
+  { text: "Někde něco neuvěřitelného čeká, až to objeví.", author: "Carl Sagan" },
+  { text: "Hvězdy se nedají koupit, ale dají se pozorovat.", author: "Lidové" },
   { text: "Mnoho těžších prvků v našem těle vzniklo ve hvězdách; většina vodíku pochází z raného vesmíru.", author: "Redakční poznámka" },
-  { text: "Astronomie nuti dusi hledet vzhuru.", author: "Platon" },
-  { text: "Veda neni jen disciplina rozumu, ale i romantiky a vase.", author: "Stephen Hawking" },
-  { text: "Tma noci odhaluje svetlo hvezd.", author: "Neznamy" },
+  { text: "Astronomie nutí duši hledět vzhůru.", author: "Platon" },
+  { text: "Věda není jen disciplína rozumu, ale i romantiky a vášně.", author: "Stephen Hawking" },
+  { text: "Tma noci odhaluje světlo hvězd.", author: "Neznámý" },
 ];
 
 /** Deterministicky citat dne (stabilni pro dane datum). */

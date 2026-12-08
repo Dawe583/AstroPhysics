@@ -2,8 +2,8 @@
 
 ## Požadavky
 
-- **Python** 3.10+
-- **Node.js** 18+ (pro webapp)
+- **Python** >=3.12,<3.15
+- **Node.js** ^20.19.0 || >=22.12.0 (Vite 8, pro webapp)
 - **npm** (nebo `pnpm`/`yarn`)
 - **Git**
 - **Playwright** (pro e2e testy)
@@ -52,7 +52,7 @@ cd webapp
 npm run e2e
 ```
 
-Playwright matrix: 106 testů (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow).
+Playwright matrix: 159 testů v 17 souborech (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow, offline PWA, systems, gw, learn, keyboard, paper catalog, route a11y, command palette, a11y names).
 
 ## Lint
 

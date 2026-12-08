@@ -108,6 +108,7 @@ type SyncFailure =
   | { ok: false; reason: "conflict"; currentVersion: number | null }
   | { ok: false; reason: "too-large" }
   | { ok: false; reason: "network" }
+  | { ok: false; reason: "unauthorized" }
   | { ok: false; reason: "error"; message: string }
 ```
 

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("AX39: 'n' jde napsat do vstupu na /tasks a zkratka funguje mimo vstup", async ({ page }) => {
   await page.goto("/tasks");

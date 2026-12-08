@@ -3,13 +3,13 @@
 
 export type MoonPhaseName =
   | "Nov"
-  | "Dorustajici srpek"
-  | "Prvni ctvrt"
-  | "Dorustajici Mesic"
-  | "Uplnek"
-  | "Couvajici Mesic"
-  | "Posledni ctvrt"
-  | "Couvajici srpek";
+  | "Dorůstající srpek"
+  | "První čtvrť"
+  | "Dorůstající Měsíc"
+  | "Úplněk"
+  | "Couvající Měsíc"
+  | "Poslední čtvrť"
+  | "Couvající srpek";
 
 export interface MoonInfo {
   /** Vek Mesice ve dnech od nove (0..29.53) */
@@ -35,13 +35,13 @@ export function moonInfo(date: Date): MoonInfo {
   const idx = Math.floor(((age / SYNODIC) * 8 + 0.5) % 8);
   const names: MoonPhaseName[] = [
     "Nov",
-    "Dorustajici srpek",
-    "Prvni ctvrt",
-    "Dorustajici Mesic",
-    "Uplnek",
-    "Couvajici Mesic",
-    "Posledni ctvrt",
-    "Couvajici srpek",
+    "Dorůstající srpek",
+    "První čtvrť",
+    "Dorůstající Měsíc",
+    "Úplněk",
+    "Couvající Měsíc",
+    "Poslední čtvrť",
+    "Couvající srpek",
   ];
   const emojis = ["\u{1F311}", "\u{1F312}", "\u{1F313}", "\u{1F314}", "\u{1F315}", "\u{1F316}", "\u{1F317}", "\u{1F318}"];
   return { ageDays: age, illumination, phaseName: names[idx], emoji: emojis[idx] };
@@ -115,31 +115,31 @@ export function recommendTargets(date: Date, illumination: number): TargetTip[] 
   const seasonal: TargetTip[] =
     m >= 10 || m <= 1
       ? [
-          { name: "M42 Velka mlhovina v Orionu", kind: "emisni mlhovina", reason: "Zimni klasika vysoko na jihu." },
-          { name: "M45 Plejady", kind: "otevrena hvezdokupa", reason: "Krasne i triedrem, idealni v zime." },
-          { name: "M31 Galaxie v Andromede", kind: "galaxie", reason: "Na podzim/zimu vysoko vecer." },
+          { name: "M42 Velká mlhovina v Orionu", kind: "emisní mlhovina", reason: "Zimní klasika vysoko na jihu." },
+          { name: "M45 Plejady", kind: "otevřená hvězdokupa", reason: "Krásné i triedrem, ideální v zimě." },
+          { name: "M31 Galaxie v Andromede", kind: "galaxie", reason: "Na podzim/zimu vysoko večer." },
         ]
       : m >= 2 && m <= 4
         ? [
-            { name: "M51 Virnik", kind: "galaxie", reason: "Jarni galaxie v souhvezdi Honicich psu." },
-            { name: "M13 v Herkulovi", kind: "kulova hvezdokupa", reason: "Na jare stoupa na vychode." },
-            { name: "M104 Sombrero", kind: "galaxie", reason: "Jarni okno galaxii v Panne." },
+            { name: "M51 Vírník", kind: "galaxie", reason: "Jarní galaxie v souhvězdí Honících psů." },
+            { name: "M13 v Herkulovi", kind: "kulová hvězdokupa", reason: "Na jaře stoupá na východě." },
+            { name: "M104 Sombrero", kind: "galaxie", reason: "Jarní okno galaxií v Panně." },
           ]
         : m >= 5 && m <= 7
           ? [
-              { name: "M13 v Herkulovi", kind: "kulova hvezdokupa", reason: "Letni zenitovy klenot." },
-              { name: "M8 Laguna", kind: "emisni mlhovina", reason: "Letni Mlecna draha ve Strelci." },
-              { name: "Albireo (beta Cyg)", kind: "dvojhvezda", reason: "Barevna dvojhvezda na letni vecery." },
+              { name: "M13 v Herkulovi", kind: "kulová hvězdokupa", reason: "Letní zenitový klenot." },
+              { name: "M8 Laguna", kind: "emisní mlhovina", reason: "Letní Mlěčná dráha ve Střelci." },
+              { name: "Albireo (beta Cyg)", kind: "dvojhvězda", reason: "Barevná dvojhvězda na letní večery." },
             ]
           : [
-              { name: "NGC 7000 Severni Amerika", kind: "emisni mlhovina", reason: "Podzimni Labut vysoko." },
-              { name: "M33 Trojuhelnik", kind: "galaxie", reason: "Tmava podzimni obloha preje galaxiim." },
-              { name: "Chi+h Persei", kind: "dvojita hvezdokupa", reason: "Podzimni klasika pro maly dalekohled." },
+              { name: "NGC 7000 Severní Amerika", kind: "emisní mlhovina", reason: "Podzimní Labuť vysoko." },
+              { name: "M33 Trojúhelník", kind: "galaxie", reason: "Tmavá podzimní obloha přeje galaxiím." },
+              { name: "Chi+h Persei", kind: "dvojitá hvězdokupa", reason: "Podzimní klasika pro malý dalekohled." },
             ];
-  if (dark) return [{ name: "Slabe deep-sky dle seznamu vyse", kind: "tip", reason: "Nízké osvětlení Měsíce; tmu ověř podle jeho výšky, soumraku a místních podmínek." }, ...seasonal];
+  if (dark) return [{ name: "Slabé deep-sky dle seznamu výše", kind: "tip", reason: "Nízké osvětlení Měsíce; tmu ověř podle jeho výšky, soumraku a místních podmínek." }, ...seasonal];
   return [
-    { name: "Mesic — kratery u terminatoru", kind: "Mesic", reason: "Pri velkem Mesici pozoruj stiny u rozhrani svetla." },
-    { name: "Dvojhvezdy (Albireo, Epsilon Lyrae)", kind: "dvojhvezdy", reason: "Jasne cile odolne vuci mesicnimu svitu." },
+    { name: "Měsíc — krátery u terminátoru", kind: "Měsíc", reason: "Při velkém Měsíci pozoruj stíny u rozhraní světla." },
+    { name: "Dvojhvězdy (Albireo, Epsilon Lyrae)", kind: "dvojhvězdy", reason: "Jasné cíle odolné vůči měsíčnímu svitu." },
     ...seasonal.slice(0, 1),
   ];
 }

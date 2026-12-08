@@ -1,6 +1,6 @@
 # Deployment — Vercel
 
-Produkce: https://webapp-six-mocha-98.vercel.app (projekt `sitespot/webapp`).
+Produkční URL Vercelu je sporná: repozitář obsahuje dvě různé adresy (`webapp-six-mocha-98.vercel.app` v tomto souboru a `astro-physics.vercel.app` v download/index.html a user-guide.md). Správnou doménu musí potvrdit vlastník projektu v dashboardu Vercelu; do té doby se žádná z nich nedeklaruje jako produkční.
 
 ## webapp/vercel.json
 
@@ -27,6 +27,10 @@ Produkce: https://webapp-six-mocha-98.vercel.app (projekt `sitespot/webapp`).
 2. Build kroky: `tsc -b && vite build && node scripts/generate-sw-precache.mjs`.
 3. Vite output: `webapp/dist/`.
 4. Vercel servíruje statické assety + SPA fallback na `/index.html`.
+
+## Kořenový vercel.json
+
+V kořeni repozitáře existuje druhý config `vercel.json` (build `cd webapp && npm install && npm run build`, output `webapp/dist`, rewrite `/(.*)` → `/index.html`). Na rozdíl od `webapp/vercel.json` výše nemá headers, functions ani výjimku pro `/api/` — rewrite `/(.*)` by spolkl i `/api/research-radar`. Který config se skutečně nasazuje, je rozhodnutí vlastníka projektu (viz sporná URL výše).
 
 ## Environment Variables (Vercel Dashboard)
 

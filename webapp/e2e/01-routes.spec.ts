@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { ROUTES_13, collectConsoleErrors } from "./helpers";
 
 // /settings asks the (possibly absent) backend for the session. With no API

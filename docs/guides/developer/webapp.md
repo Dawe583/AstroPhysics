@@ -8,7 +8,7 @@
 - **Zustand 5** — global store (useDashboard)
 - **React Router 7** — routing
 - **KaTeX 0.18** — LaTeX rendering (MathFormula)
-- **Phosphor Icons** — ikony
+- **Lucide** (`lucide-react`) — ikony
 - **Radix Tooltip** — accessible tooltips
 - **Vaul** — mobile drawer
 - **Sonner** — toast notifications
@@ -59,7 +59,10 @@ export const STORAGE_KEY = "astrophysics-dashboard-v3"
 `webapp/src/App.tsx` — lazy-loaded stránky (Suspense + Skeleton fallback).
 
 ```
-/
+/ (ObservatoryPage)
+  /systems
+  /gw
+  /prehled (OverviewPage)
   /studies
   /projects
   /research
@@ -95,7 +98,7 @@ Layout wrapper: `LayoutPage` (Shell + Topbar + DockBar + children).
 |---|---|
 | `Shell` | Hlavní shell (SideNav + Main) |
 | `Topbar` | Sticky header (title, theme, sync status) |
-| `DockBar` | Mobile bottom dock (5 ikon + otvírač) |
+| `DockBar` | Mobile bottom dock (4 ikony + otvírač menu) |
 | `MenuSheet` | Slide-out panel |
 | `CommandPalette` | Cmd+K search |
 
@@ -122,7 +125,7 @@ TypeScript port Python `astrophysics_lab`:
 | `spectra.ts` | `photometry.py` (Planck) |
 | `ladder.ts` | — (komplexní, z Swift) |
 
-Cross-check: `tests/test_lab_crosscheck.py` vs `webapp/src/lib/astro/__tests__/`.
+Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_LAB_REFERENCE`; v `lib/astro/` žádné unit testy nejsou.
 
 ## Sync Layer
 
@@ -146,6 +149,6 @@ Cross-check: `tests/test_lab_crosscheck.py` vs `webapp/src/lib/astro/__tests__/`
 
 ## Testy
 
-- `webapp/e2e/` — Playwright (106 testů).
+- `webapp/e2e/` — Playwright (159 testů v 17 souborech).
 - Screenshot matrix: 5 breakpointů × light/dark × 4 stránky.
 - QA gate: `npm run qa` (blokuje merge při failu).

@@ -68,5 +68,5 @@ Stav je JSON objekt (max 512 KB):
 
 - Server musí být dostupný (stejné jméno hostitele).
 - Při vypnutí serveru se zobrazí "Server je nedostupný — aplikace funguje bez připojení."
-- Max 100 snapshotů v historii na slot.
+- Na serveru se uchovává nejvýše 100 nejnovějších verzí na slot; starší verze se mažou při uložení nové verze. Slot, který se od nasazení neukládal, může dočasně obsahovat více než 100 verzí. Historie (GET /{slot}/history) vrací nejvýše 100 položek (parametr limit, výchozí 20).
 - Max 512 KB payload.

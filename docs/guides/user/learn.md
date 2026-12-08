@@ -9,7 +9,7 @@ Stránka `/learn` slouží k aktivnímu opakování a procvičování pojmů z a
 | **Kvízy** | Karteikarty s rozloženým opakováním (SRS) |
 | **Glosář** | Termíny EN + CS, vyhledávání, kategorie |
 | **Částice** | Standardní model: fermiony, bosony, Higgs, hypotetické |
-| **Časová osa** | Klíčové objevy a teorie podle dekád (1910–2020) |
+| **Časová osa** | Klíčové objevy a teorie podle dekád (1900–2024, 55 událostí) |
 
 ---
 
@@ -19,31 +19,29 @@ Stránka `/learn` slouží k aktivnímu opakování a procvičování pojmů z a
 
 Používá se upravený **SM-2** algoritmus (Leitner-like s počítáním intervalů v dnech).
 
-- **Stavy:** `new` → `learning` → `review` → `mastered`
-- **Hodnocení:** `again` (0) / `hard` (1) / `good` (2) / `easy` (3)
-- **Intervaly:** nová karta 1d → 3d → 7d → 14d → 30d → 90d → 180d → 365d
-- **Mastered:** po dosažení intervalu ≥ 365 dní
+- **Stavy:** žádné — karta nese jen `ease`/`intervalDays`/`dueAt`/`reps` (viz Datové typy níže)
+- **Hodnocení:** `again` / `hard` / `good` / `easy`
+- **Intervaly:** again = 0 (ihned), reps 1 = 1d, reps 2 = 6d, dál `round(interval × ease)`, hard ×0.8
+- **Mastered:** `reps > 0 && intervalDays >= 21`
 
 ### Datové typy
 
 ```typescript
 // webapp/src/lib/learn/srs.ts
-interface SrsCard {
-  id: string;
-  front: string;
-  back: string;
-  kind: QuizCardKind;     // "concept" | "formula" | "definition" | "number"
-  topic: string;          // "cosmology" | "orbital" | "quantum" | "relativity" | "particles"
-  due: string;            // ISO date
-  interval: number;       // days
-  ease: number;           // 2.5 default
-  reps: number;           // successful reviews
-  state: "new" | "learning" | "review" | "mastered";
+interface SrsState {
+  ease: number;          // faktor lehkosti, start 2.5
+  intervalDays: number;  // aktuální interval
+  dueAt: number;         // timestamp ms, kdy je karta znovu splatná
+  reps: number;          // počet úspěšných opakování v řadě
+  updatedAt: number;     // timestamp poslední úpravy (merge napříč taby)
 }
 
 interface SrsStore {
-  cards: Record<string, SrsCard>;
-  version: 1;
+  cards: Record<string, SrsState>;
+  lastDay: string | null; // "YYYY-MM-DD" posledního hodnocení
+  streakDays: number;
+  reviewCount: number;
+  updatedAt: number;
 }
 ```
 
@@ -75,19 +73,16 @@ interface SrsStore {
 ```typescript
 interface GlossaryTerm {
   id: string;
-  en: string;
-  cs: string;
-  category: "cosmology" | "orbital" | "quantum" | "relativity" | "particles" | "general";
-  latex?: string;        // volitelný LaTeX vzorec
-  related?: string[];    // ID souvisejících termínů
+  termEN: string;
+  termCS: string;
+  definitionEN: string;
+  definitionCS: string;
 }
 ```
 
 ### Funkce
 
-- Fulltextové vyhledávání (EN + CS)
-- Filtrování podle kategorie
-- Klik na termín → zobrazí detail s LaTeX vzorcem (pokud existuje)
+Jediný export pro jednotlivý termín je `glossaryTerm(id)`; vyhledávání a filtrování řeší LearnPage nad `GLOSSARY_TERMS` (82 pojmů).
 
 ---
 
@@ -109,10 +104,16 @@ interface GlossaryTerm {
 
 | Vlastnost | Jednotka | Zdroj |
 |---|---|---|
-| Hmotnost | MeV/c² / GeV/c² | PDG 2024 |
+| Hmotnost (`massMeV`, volitelně `massNote`) | MeV/c² / GeV/c² | PDG 2024 |
 | Naboj | e (elementární) | |
 | Spin | ℏ | |
 | Symbol | — | |
+| Rodina (`family`) | — | |
+| Generace (`generation`) | — | |
+| Barevný náboj (`colorCharge`) | — | |
+| Antičástice (`antiparticle`) | — | |
+| Objeveno (`discovered`) | rok objevu | |
+| Popis (`blurb`) | — | |
 
 ### Interaktivita
 
@@ -126,16 +127,20 @@ interface GlossaryTerm {
 
 ### Zdroj dat
 
-`webapp/src/lib/learn/timeline.ts` — události seskupené do deseti dekád (1910–2020).
+`webapp/src/lib/learn/timeline.ts` — události seskupené do dekád 1900–2020 (13 dekád, 1900–2024).
 
 ### Traty (tracks)
 
 | Trata | Popis |
 |---|---|
-| `theory` | Teoretické průlomy (GR, QM, QFT, Stringy) |
-| `observation` | Pozorovatelské průlomy (CMB, GW, exoplanety, BH imaging) |
-| `technology` | Technologické milníky (satelity, detektory, superpočítače) |
-| `particles` | Objevy částic (W/Z, top, Higgs, neutrino oscillations) |
+| `quantum` | Kvantová fyzika |
+| `relativity` | Relativita |
+| `cosmology` | Kosmologie |
+| `astro` | Astrofyzika a pozorování |
+| `strings` | Teorie strun |
+| `bh` | Černé díry |
+| `gw` | Gravitační vlny |
+| `warp` | Warp pohony |
 
 ### Zobrazení
 
@@ -160,30 +165,32 @@ interface GlossaryTerm {
 ```typescript
 // webapp/src/lib/learn/srs.ts
 export function loadSrsStore(): SrsStore
-export function saveSrsStore(store: SrsStore): void
+export function saveSrsStore(store: SrsStore): boolean
 export function gradeCard(store: SrsStore, cardId: string, grade: SrsGrade): SrsStore
-export function countDue(store: SrsStore): number
-export function masteredCount(store: SrsStore): number
-export function resetSrs(): SrsStore
+export function countDue(store: SrsStore, ids: string[], now?: number): number
+export function masteredCount(store: SrsStore, ids: string[]): number
+export function resetSrs(): { store: SrsStore; ok: boolean }
+export function emptySrsStore(): SrsStore
+export function mergeSrsStores(a: SrsStore, b: SrsStore): SrsStore
+export const MASTERED_INTERVAL_DAYS: number
 ```
 
 ### Glossary
 
 ```typescript
 // webapp/src/lib/learn/glossary.ts
-export const GLOSSARY_TERMS: GlossaryTerm[]
-export function searchGlossary(query: string): GlossaryTerm[]
-export function getGlossaryByCategory(cat: string): GlossaryTerm[]
+export const GLOSSARY_TERMS: GlossaryTerm[] (82 pojmů)
+export function glossaryTerm(id: string): GlossaryTerm | undefined
 ```
 
 ### Particles
 
 ```typescript
 // webapp/src/lib/learn/particles.ts
-export const generationColumns: Particle[][]
-export const gaugeBosons: Particle[]
-export const higgsParticle: Particle
-export const hypotheticalParticles: Particle[]
+export function generationColumns(): GenerationColumn[]
+export function gaugeBosons(): Particle[]
+export function higgsParticle(): Particle | undefined
+export function hypotheticalParticles(): Particle[]
 export function massDisplay(p: Particle): string
 export function chargeDisplay(p: Particle): string
 export function spinDisplay(p: Particle): string
@@ -193,7 +200,8 @@ export function spinDisplay(p: Particle): string
 
 ```typescript
 // webapp/src/lib/learn/timeline.ts
-export const timelineByDecade: Record<number, TimelineEvent[]>
-export const timelineTracks: Record<string, TimelineEvent[]>
+export const TIMELINE: TimelineEvent[] (55 událostí)
+export function timelineTracks(): string[]
+export function timelineByDecade(track?: string): { decade: number; items: TimelineEvent[] }[]
 export const TRACK_LABELS: Record<string, string>
 ```

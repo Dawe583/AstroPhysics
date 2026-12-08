@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { collectConsoleErrors } from "./helpers";
 
 test("learn page has single h1, h2 sections, no orphan h4/h5", async ({ page }) => {

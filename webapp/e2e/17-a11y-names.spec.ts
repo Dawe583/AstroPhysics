@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function gotoMain(page: Page, path = "/") {
   await page.goto(path, { waitUntil: "domcontentloaded" });

@@ -9,7 +9,7 @@
 
 AstroPhysics Study Lab is a personal, offline-first study environment for astrophysics, quantum physics, general relativity, cosmology, string theory, and computational physics. It consists of:
 
-1. **Web Dashboard (PWA)** — React + TypeScript app with 12 study modules
+1. **Web Dashboard (PWA)** — React + TypeScript app with 16 routed pages
 2. **Python Backend** — FastAPI server for cross-device sync (optional)
 3. **Python Lab** — Verified computational backend (`astrophysics_lab`)
 4. **Native Apps** — macOS DMG wrapper, SwiftUI in development
@@ -22,7 +22,7 @@ The web app works completely offline in your browser:
 
 ```bash
 # Option 1: Use deployed version
-# Visit https://astro-physics.vercel.app
+# Visit produkční URL (viz docs/deployment/vercel.md — doména zatím nepotvrzena)
 
 # Option 2: Run locally
 cd webapp
@@ -42,7 +42,10 @@ npm run dev
 
 | Module | Route | Description |
 |--------|-------|-------------|
-| **Přehled** | `/` | Dashboard with stats, heatmap, upcoming tasks |
+| **Pozorování** | `/` | ObservatoryPage — main overview (TRAPPIST-1, calculators) |
+| **Přehled** | `/prehled` | OverviewPage — dashboard with stats, heatmap, upcoming tasks |
+| **Systémy** | `/systems` | Local exoplanet systems catalog |
+| **Gravitační vlny** | `/gw` | GWTC event table |
 | **Studium** | `/studies` | 12-week study plan with progress tracking |
 | **Projekty** | `/projects` | Project management with progress bars |
 | **Výzkum** | `/research` | Diary, library, external sources, observation log |
@@ -52,7 +55,7 @@ npm run dev
 | **Laboratoř** | `/lab` | Physics calculators, constants, Planck graph, Workbench |
 | **Viz Lab** | `/viz` | Orbital simulator, H-R diagram, light curves, spectra, cosmology, Studio |
 | **Žebříček** | `/ladder` | 5-rung cosmic distance ladder with 11 cross-checks |
-| **Učení** | `/learn` | SRS quizzes (91 cards), glossary (46 terms), particle zoo, timeline |
+| **Učení** | `/learn` | SRS quizzes (155 cards), glossary (82 terms), particle zoo, timeline |
 | **Nastavení** | `/settings` | Theme, sync, export/import, install center |
 
 ---
@@ -134,11 +137,11 @@ The **Lab** tab provides verified physics calculators. All formulas match the Py
 
 ## Učení (Learn) — Spaced Repetition
 
-- **91 quiz cards:** Definitions, formulas, concepts
+- **155 quiz cards:** Definitions, formulas, concepts
 - **SRS algorithm:** SM-2 variant with ease factors
-- **46-term glossary:** English + Czech with cross-links
+- **82-term glossary:** English + Czech with cross-links
 - **Particle zoo:** PDG 2024 data
-- **Timeline:** 28 milestones from Big Bang to now
+- **Timeline:** 55 milestones from Big Bang to now
 
 ---
 
@@ -231,8 +234,8 @@ Toggle in Topbar or Settings.
 ## Links
 
 - **Repository:** https://github.com/Dawe583/AstroPhysics
-- **Deployed App:** https://astro-physics.vercel.app
-- **Installation Center:** https://astro-physics.vercel.app/install
+- **Deployed App:** (produkční URL nepotvrzena — viz docs/deployment/vercel.md)
+- **Installation Center:** (produkční URL nepotvrzena — viz docs/deployment/vercel.md)
 - **Roadmap:** `docs/roadmap.md`
 - **Weekly Plan:** `docs/weekly-plan.md`
 - **API Docs:** `docs/api/`

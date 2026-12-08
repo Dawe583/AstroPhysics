@@ -97,7 +97,7 @@ GET /api/auth/me
 ```json
 {"email": "user@example.com"}
 ```
-- **Response 401:** `null` (neautentizováno).
+- **Response 401:** `{"detail": "Not authenticated"}` (vypršená/chybějící session: "Invalid or expired session"). Klient `fetchSession` 401 mapuje na `null`.
 
 ---
 
@@ -120,10 +120,10 @@ Content-Type: application/json
 ```
 
 - `base_version`: `null` pro nový slot, jinak očekávaná aktuální verze.
-- Limit: 512 KB JSON (po serializaci).
+- Limit: 512 KB JSON (po serializaci, měřeno v UTF-8).
 - **Response 201:**
 ```json
-{"slot": "main", "version": 43, "created_at": "2026-01-01T00:00:00.000000+00:00"}
+{"slot": "main", "version": 43, "created_at": "2026-01-01T00:00:00.000000+00:00", "payload": {...}}
 ```
 - **Response 409:** verze konflikt
 ```json

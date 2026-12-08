@@ -1,0 +1,139 @@
+import artifact from "@/data/l98-59-s2.json";
+
+const cs = (v: number, d = 2): string =>
+  new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: d }).format(v);
+
+const W = 720;
+const H = 280;
+const PAD_L = 44;
+const PAD_R = 28;
+const PAD_T = 12;
+const PLOT_H = 232;
+
+export default function TessLightCurvePanel() {
+  const { product, stats, series } = artifact;
+  const points: [number, number][] = series.points.map((p) => [p[0], p[1]]);
+  const xMin = stats.btjd_min;
+  const xMax = stats.btjd_max;
+  const yMin = series.y_min ?? 0;
+  const yMax = series.y_max ?? 1;
+  const yPad = (yMax - yMin) * 0.1 || 0.001;
+  const yLo = yMin - yPad;
+  const yHi = yMax + yPad;
+
+  const x = (t: number) => PAD_L + ((t - xMin) / (xMax - xMin)) * (W - PAD_L - PAD_R);
+  const y = (v: number) => PAD_T + ((yHi - v) / (yHi - yLo)) * PLOT_H;
+
+  const gapThresholdD = (stats.gap_threshold_cadences * product.cadence_s) / 86400;
+  const segments: [number, number][][] = [];
+  for (const p of points) {
+    const last = segments[segments.length - 1];
+    if (last && p[0] - last[last.length - 1][0] <= gapThresholdD) last.push(p);
+    else segments.push([p]);
+  }
+  const path = segments
+    .map((seg) => seg.map((p, i) => `${i === 0 ? "M" : "L"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(""))
+    .join("");
+
+  const ticks: number[] = [];
+  for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
+
+  const badge = (prov: string) => (
+    <span className={`obs-badge obs-badge--${prov}`} style={{ marginLeft: 8 }}>{prov}</span>
+  );
+
+  const productRows: [string, string][] = [
+    ["MAST produkt", product.mast_product],
+    ["Soubor FITS", `${product.fits_file} (${cs(product.fits_bytes, 0)} B)`],
+    ["SHA-256", product.sha256],
+    ["TIC", product.tic],
+    ["Sektor", cs(product.sector, 0)],
+    ["Mise", product.mission],
+    ["Autor zpracování", product.author],
+    ["Původ toku", product.flux_origin],
+    ["Kadence", `${cs(product.cadence_s, 0)} s`],
+    ["Časový formát", product.time_format],
+    ["Hlavička FITS", `${product.header.ORIGIN} · BJDREFI ${cs(product.header.BJDREFI, 0)} · ${product.header.TIMESYS}`],
+  ];
+  const statsRows: [string, string][] = [
+    ["Řádků v archivu", cs(stats.n_rows_archive, 0)],
+    ["Bodů s příznakem kvality", cs(stats.n_quality_flagged, 0)],
+    ["Konečných bodů (použitých)", cs(stats.n_points_finite, 0)],
+    ["Medián toku", `${cs(stats.median_flux_e_s, 2)} e/s`],
+    ["Robustní rozptyl", `${cs(stats.robust_scatter_ppm, 1)} ppm`],
+    ["Rozsah BTJD", `${cs(stats.btjd_min, 2)} – ${cs(stats.btjd_max, 2)}`],
+    ["Rozpětí", `${cs(stats.span_days, 2)} d`],
+    ["Podíl použitelných dat", cs(stats.usable_fraction, 4)],
+    ["Segmenty (mezera > 10 kadencí)", cs(stats.segments, 0)],
+    ["Největší mezera v datech", `${cs(stats.max_gap_days, 2)} d`],
+  ];
+
+  const ariaLabel = `Světelná křivka L 98-59, TESS sektor 2: ${series.n_bins} binů po ${series.bin_minutes} minutách (medián), osa x BTJD ${stats.btjd_min} až ${stats.btjd_max}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech ${stats.max_gap_days} d`;
+
+  return (
+    <div className="obs-panel" style={{ padding: 20 }}>
+      <h2 className="obs-h2">L 98-59 · TESS sektor 2 — skutečná světelná křivka</h2>
+
+      <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "4px 16px", margin: "0 0 8px" }}>
+        {productRows.map(([label, value]) => (
+          <div key={label} style={{ display: "contents" }}>
+            <dt style={{ fontWeight: 600 }}>{label}</dt>
+            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{value}{badge("quoted")}</dd>
+          </div>
+        ))}
+        {statsRows.map(([label, value]) => (
+          <div key={label} style={{ display: "contents" }}>
+            <dt style={{ fontWeight: 600 }}>{label}</dt>
+            <dd style={{ margin: 0 }}>{value}{badge("numeric")}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <figure className="m-0">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="obs-chart-svg" style={{ width: "100%", height: "auto" }}>
+          <line x1={PAD_L} y1={PAD_T + PLOT_H} x2={W - PAD_R} y2={PAD_T + PLOT_H} stroke="var(--nm-glass-border)" />
+          <path d={path} fill="none" stroke="var(--nm-accent)" strokeWidth={1} />
+          <text x={PAD_L - 6} y={y(yMin) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{cs(yMin, 4)}</text>
+          <text x={PAD_L - 6} y={y(yMax) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{cs(yMax, 4)}</text>
+          {ticks.map((t) => (
+            <text key={t} x={x(t)} y={PAD_T + PLOT_H + 18} textAnchor="middle" fontSize={10} fill="var(--nm-muted)">{t}</text>
+          ))}
+          <text x={W / 2} y={H - 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">BTJD [d]</text>
+        </svg>
+      </figure>
+      <p className="obs-caption">
+        Křivka je odvozená: relativní tok PDCSAP dělený mediánem v mediánových binech po {series.bin_minutes} minutách
+        z {cs(series.n_bins, 0)} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.
+        {badge("derived")}
+      </p>
+
+      <details className="obs-details">
+        <summary>Tabulka hodnot (textová alternativa)</summary>
+        <div className="ap-table-scroll">
+          <table className="obs-table">
+            <caption>
+              Každý 10. bin z {series.n_bins} binů po {series.bin_minutes} minutách (medián); graf používá všechny biny,
+              úplná řada je v artefaktu l98-59-s2.json.
+            </caption>
+            <thead>
+              <tr><th scope="col">BTJD [d]</th><th scope="col">Relativní tok</th></tr>
+            </thead>
+            <tbody>
+              {points.filter((_, i) => i % 10 === 0).map((p) => (
+                <tr key={p[0]}>
+                  <td className="mono">{cs(p[0], 4)}</td>
+                  <td className="mono">{cs(p[1], 6)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p className="obs-source">
+        Produkt: {product.mast_product} · SHA-256 {product.sha256} · Jednosektorový produkt (výsledek 1 z vyhledávání
+        47 produktů) — nejde o celé pokrytí cíle v TESS.
+      </p>
+    </div>
+  );
+}
