@@ -14,11 +14,12 @@ interface SystemRecord {
   T0e: number | [number, number] | null;
   Rp: number;
   Mp: number;
+  msini?: boolean;
   dep: number | null;
   dur: number | null;
   d: number;
   Teff: number;
-  radiusStatus: "measured" | "inferred" | "unpublished";
+  radiusStatus: "measured" | "inferred";
   source: string;
 }
 
@@ -32,6 +33,8 @@ const errOf = (e: number | [number, number] | null): string => {
   return `± ${e}`;
 };
 
+const radiusMarker = (s: SystemRecord["radiusStatus"]): string => (s === "measured" ? "" : " (odhad)");
+
 const sourceCode = (s: string): string =>
   s
     .replace("exoplanets_pscomp.ecsv", "PS")
@@ -42,12 +45,13 @@ const sourceCode = (s: string): string =>
 const maxRp = Math.max(...rows.map((r) => r.Rp));
 const minD = Math.min(...rows.map((r) => r.d));
 const nearest = rows.find((r) => r.d === minD);
+const maxRow = rows.find((r) => r.Rp === maxRp);
 
 const kpi = [
-  { label: "Planety v archivu", value: String(rows.length), unit: "", prov: "numeric" as const },
-  { label: "Hvězdy", value: String(new Set(rows.map((r) => r.host)).size), unit: "", prov: "derived" as const },
-  { label: "Nejbližší", value: nearest ? nearest.host : "—", unit: nearest ? `${nearest.d} pc` : "", prov: "quoted" as const },
-  { label: "Největší Rₚ", value: maxRp.toFixed(2), unit: "R⊕", prov: "quoted" as const },
+  { label: "Planety ve výběru", value: String(rows.length), unit: "", prov: "derived" as const },
+  { label: "Hvězdy ve výběru", value: String(new Set(rows.map((r) => r.host)).size), unit: "", prov: "derived" as const },
+  { label: "Nejbližší ve výběru", value: nearest ? nearest.host : "—", unit: nearest ? `${nearest.d} pc` : "", prov: "derived" as const },
+  { label: `Největší Rₚ ve výběru${radiusMarker(maxRow?.radiusStatus ?? "measured")}`, value: maxRp.toFixed(2), unit: "R⊕", prov: "derived" as const },
 ];
 
 export default function SystemsPage() {
@@ -105,9 +109,9 @@ export default function SystemsPage() {
                     {r.T0.toFixed(3)} <span className="obs-muted">{errOf(r.T0e)}</span>
                   </td>
                   <td>
-                    {r.Rp.toFixed(3)} <span className="obs-muted">{r.radiusStatus === "measured" ? "" : r.radiusStatus === "inferred" ? "(odhad)" : ""}</span>
+                    {r.Rp.toFixed(3)} <span className="obs-muted">{radiusMarker(r.radiusStatus)}</span>
                   </td>
-                  <td>{r.Mp.toFixed(3)}</td>
+                  <td>{r.Mp.toFixed(3)}{r.msini ? <span className="obs-muted"> m sin i</span> : null}</td>
                   <td>{fmt(r.dep, 4)}</td>
                   <td>{r.d.toFixed(5)}</td>
                   <td>{r.Teff.toFixed(0)}</td>
@@ -118,8 +122,7 @@ export default function SystemsPage() {
           </table>
         </div>
         <p className="obs-caption">
-          „nevydáno" = hodnota není v lokálním archivu, nikdy nula. PS = exoplanets_pscomp.ecsv,
-          EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md.
+          „nevydáno" = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)" za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)" je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i" za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
         </p>
       </div>
 
@@ -132,7 +135,7 @@ export default function SystemsPage() {
               <span className="obs-bar-track" aria-hidden="true">
                 <span className="obs-bar-fill" style={{ width: `${(r.Rp / maxRp) * 100}%` }} />
               </span>
-              <span className="obs-bar-value mono">{r.Rp.toFixed(2)} R⊕</span>
+              <span className="obs-bar-value mono">{r.Rp.toFixed(2)} R⊕<span className="obs-muted">{radiusMarker(r.radiusStatus)}</span></span>
             </li>
           ))}
         </ul>

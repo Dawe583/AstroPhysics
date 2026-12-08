@@ -22,7 +22,7 @@ export interface StudioParam {
   key: string; label: string; min: number; max: number; step: number;
   value: number; unit?: string; choices?: string[]; isLog?: boolean;
 }
-export interface VerifyRow { name: string; expect: string; actual: string; ok: boolean; detail?: string }
+export interface VerifyRow { name: string; expect: string; actual: string; ok: boolean; info?: boolean; detail?: string }
 export interface StudioPreset {
   id: string; title: string; blurb: string;
   params: StudioParam[];
@@ -347,7 +347,7 @@ const warpBubble: StudioPreset = {
     return [
       { name: "exaktní kvadratura vs asymptota", expect: "|rozdíl| < 5 %", actual: (Math.abs(exact / asym - 1) * 100).toFixed(3) + " %", ok: Math.abs(exact / asym - 1) < 0.05, detail: `E_exakt = ${exact.toExponential(3)} m vs E_asym = ${asym.toExponential(3)} m` },
       { name: "energie ∝ 1/Δ", expect: "E(Δ/2) = 2·E(Δ)", actual: (halfBudget / (2 * asym)).toFixed(12), ok: Math.abs(halfBudget / (2 * asym) - 1) < 1e-12, detail: "tenčí nikdy není levnější" },
-      { name: "Fordův–Romanův limit Δ", expect: "Δ_max = √(3/π)/v · ℓ_P", actual: `Δ_max = ${dmax.toExponential(2)} m vs Δ = ${delta.toExponential(2)} m`, ok: fordOK, detail: fordOK ? "stěna splňuje kvantovou nerovnost" : `stěna ji láme o ${numf(Math.log10(delta / dmax), 1)} řádů — právě v tom je věta` },
+      { name: "Fordův–Romanův limit Δ (informační)", expect: "Δ_max = √(3/π)/v · ℓ_P; porušení je věta, ne selhání", actual: `Δ_max = ${dmax.toExponential(2)} m vs Δ = ${delta.toExponential(2)} m`, info: true, ok: true, detail: fordOK ? "stěna splňuje kvantovou nerovnost" : `stěna ji láme o ${numf(Math.log10(delta / dmax), 1)} řádů — právě v tom je věta` },
     ];
   },
 };

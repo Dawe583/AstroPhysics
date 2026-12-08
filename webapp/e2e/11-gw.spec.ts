@@ -18,3 +18,11 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
   await expect(page.getByRole("heading", { name: /GW170817/ })).toBeVisible();
   await expect(page.getByText(/only event here with an electromagnetic counterpart/)).toBeVisible();
 });
+
+test("GW170817 remnant caveat and FAR unit yr⁻¹", async ({ page }) => {
+  await page.goto("/gw", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /GW170817/ }).click();
+  await expect(page.getByText(/převyšuje součet/)).toBeVisible();
+  await expect(page.getByText(/není hmotnost černé díry po srážce/)).toBeVisible();
+  await expect(page.getByText(/yr⁻¹/)).toBeVisible();
+});

@@ -1206,6 +1206,7 @@ const RESET_KEYS: string[] = [
   `${STORAGE_KEY}.pre-restore`, `${LEGACY_STORAGE_KEY}.pre-restore`,
   "astrophysics-theme",
   "astrophysics.srs.v1",
+  "astrophysics.srs.v1.corrupt",
   "astrophysics-study-activity-v1",
   "astrophysics-focus-timer-v1",
 ];

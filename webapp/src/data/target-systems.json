@@ -40,6 +40,7 @@
     "T0e": [0.3, -0.2],
     "Rp": 1.02,
     "Mp": 1.055,
+    "msini": true,
     "dep": null,
     "dur": null,
     "d": 1.30119,
@@ -56,11 +57,12 @@
     "T0e": null,
     "Rp": 1.8,
     "Mp": 3.9,
+    "msini": true,
     "dep": null,
     "dur": null,
     "d": 3.28679,
     "Teff": 3688.0,
-    "radiusStatus": "unpublished",
+    "radiusStatus": "inferred",
     "source": "exoplanets_pscomp.ecsv:1880"
   },
   {
@@ -72,11 +74,12 @@
     "T0e": null,
     "Rp": 2.43,
     "Mp": 6.5,
+    "msini": true,
     "dep": null,
     "dur": null,
     "d": 3.28679,
     "Teff": 3688.0,
-    "radiusStatus": "unpublished",
+    "radiusStatus": "inferred",
     "source": "exoplanets_pscomp.ecsv:821"
   },
   {

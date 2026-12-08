@@ -115,7 +115,7 @@ function build(id: string, m: ParamMap): Built[] {
       const ds = log(1e-6, 3, 40);
       const R = m["R"] ?? 100, v = m["v"] ?? 1;
       const rows = ds.map((dd) => ({ x: dd, E: Math.abs(-((v * v * R * R) / (36 * dd))) }));
-      return [{ title: "|E|(Δ) — energie ∝ 1/Δ", sub: `R = ${R.toPrecision(3)} m, v = ${v.toPrecision(3)} c. Memoizovaná kvadratura v panelu.` , rows, lines: [{ key: "E", name: "|E| [m]", color: "var(--nm-violet)" }], logX: true, logY: true }];
+      return [{ title: "|E_asym|(Δ) — asymptota ∝ 1/Δ", sub: `R = ${R.toPrecision(3)} m, v = ${v.toPrecision(3)} c. Křivka je asymptota −v²R²/(36Δ); exaktní kvadratura je jen v ověření warp presetu.` , rows, lines: [{ key: "E", name: "|E_asym| [m]", color: "var(--nm-violet)" }], logX: true, logY: true }];
     }
     case "wormhole": {
       const ps = lin(0.25, 4);
@@ -131,7 +131,7 @@ function build(id: string, m: ParamMap): Built[] {
     case "timemachine": {
       const bs = lin(0.05, 0.99, 50);
       const rows = bs.map((b) => { const t = twinParadox(b, 1); return { x: Number(b.toFixed(3)), home: t.earthYears, ship: t.shipProperYears, gamma: timeDilationFactor(b) }; });
-      return [{ title: "Dvojčata: doma / loď (β)", sub: "β = 0,6, x = 4 ly → 40/3, 32/3, 8/3.", rows, lines: [{ key: "home", name: "doma", color: "var(--nm-orange)" }, { key: "ship", name: "loď", color: "var(--nm-accent)" }, { key: "gamma", name: "γ", color: "var(--nm-violet)" }] }];
+      return [{ title: "Dvojčata: doma / loď (β)", sub: "Graf pro vlastní čas lodi 1 yr: při β = 0,6 doma 1,25 yr (γ = 1,25). Kotva x = 4 ly (13,33 / 10,67 yr) je v ověření presetu.", rows, lines: [{ key: "home", name: "doma", color: "var(--nm-orange)" }, { key: "ship", name: "loď", color: "var(--nm-accent)" }, { key: "gamma", name: "γ", color: "var(--nm-violet)" }] }];
     }
     case "curvature": {
       const bs = lin(1.5, 8, 50);

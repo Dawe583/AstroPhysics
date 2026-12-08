@@ -85,7 +85,7 @@ export default function OrbitPanel() {
   const periodText = el.periodS === null ? "—" : el.periodS >= 3600 ? `${cs(el.periodS / 3600, 2)} h` : `${cs(el.periodS / 60)} min`;
 
   const chips = [
-    { label: "a", tex: "a", value: `${cs(el.a / 1000, 0)} km` },
+    { label: "a", tex: el.a < 0 ? "|a|" : "a", value: !Number.isFinite(el.a) ? "∞" : `${cs(Math.abs(el.a) / 1000, 0)} km${el.a < 0 ? " (hyperbola)" : ""}` },
     { label: "e", tex: "e", value: cs(el.e, 3) },
     { label: "T", tex: "T", value: periodText },
     { label: "r_p", tex: "r_p", value: `${cs(el.rp / 1000, 0)} km` },
@@ -121,7 +121,7 @@ export default function OrbitPanel() {
             ))}
           </ul>
         </figcaption>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${KIND_LABEL[el.kind]}: e = ${cs(el.e, 2)}, a = ${Number.isFinite(el.a) ? `${cs(el.a / 1000, 0)} km` : "∞"}, perioda ${periodText}; Země v ohnisku`} className="obs-chart-svg">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${KIND_LABEL[el.kind]}: e = ${cs(el.e, 2)}, ${el.a < 0 ? `|a| = ${cs(-el.a / 1000, 0)} km (hyperbola)` : `a = ${Number.isFinite(el.a) ? `${cs(el.a / 1000, 0)} km` : "∞"}`}, perioda ${periodText}; Země v ohnisku`} className="obs-chart-svg">
           {scene.rings.map((ring) => (
             <g key={ring.rKm}>
               <circle cx={scene.focus.x} cy={scene.focus.y} r={ring.rPx} fill="none" stroke="var(--nm-glass-border)" strokeDasharray="3 5" />

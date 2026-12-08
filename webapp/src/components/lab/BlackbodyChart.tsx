@@ -15,6 +15,7 @@ export default function BlackbodyChart() {
   const peakNm = wienPeak(temp) * 1e9;
   const flux = stefanBoltzmann(temp);
   const near = data.reduce((a, b) => (Math.abs(b.wl - peakNm) < Math.abs(a.wl - peakNm) ? b : a));
+  const peakInRange = peakNm >= 50 && peakNm <= 5000;
 
   return (
     <div className="flex flex-col gap-3">
@@ -38,7 +39,7 @@ export default function BlackbodyChart() {
       <div
         className="h-72 w-full"
         role="img"
-        aria-label={`Graf Planckovy křivky pro teplotu ${temp} K, Wienovo maximum ${Math.round(peakNm)} nm, zářivý tok ${flux.toExponential(2)} W/m²`}
+        aria-label={`Graf Planckovy křivky pro teplotu ${temp} K, Wienovo maximum ${Math.round(peakNm)} nm${peakInRange ? "" : ", Wienovo maximum je mimo zobrazený rozsah 50–5000 nm"}, zářivý tok ${flux.toExponential(2)} W/m²`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
@@ -50,7 +51,7 @@ export default function BlackbodyChart() {
             <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
             <Legend />
             <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} />
-            <ReferenceDot x={near.wl} y={near.radiance} r={5} fill="#e11d48" stroke="white" />
+            {peakInRange && <ReferenceDot x={near.wl} y={near.radiance} r={5} fill="#e11d48" stroke="white" />}
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -61,7 +62,7 @@ export default function BlackbodyChart() {
           λ<sub>max</sub> = {peakNm.toFixed(0)} nm (Wien, b = 2,897771955×10⁻³ m·K) ·
           F = σT⁴ = {flux.toExponential(3)} W·m⁻² (Stefan–Boltzmann, σ = 5,670374419×10⁻⁸ W·m⁻²·K⁻⁴)
         </p>
-        <p>Logaritmické osy; červený bod značí Wienovo maximum (nejbližší vzorek).</p>
+        <p>{peakInRange ? "Logaritmické osy; červený bod značí Wienovo maximum (nejbližší vzorek)." : "Logaritmické osy; Wienovo maximum je mimo zobrazený rozsah, červený bod proto chybí (křivka v okně roste k hraně 5000 nm)."}</p>
       </div>
     </div>
   );

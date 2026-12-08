@@ -32,6 +32,7 @@ export interface DerivedGw extends GwEvent {
   chirpDeviationPct: number;
   gwClass: GwClass;
   remnantMass: number | null;
+  remnantExceedsTotal: boolean;
   radiatedMass: number | null;
 }
 
@@ -61,6 +62,7 @@ export function deriveGw(e: GwEvent): DerivedGw {
     chirpDeviationPct: 100 * (chirpCalculated / e.mc - 1),
     gwClass: classOf(e),
     remnantMass: e.mf,
+    remnantExceedsTotal: e.mf != null && e.mf >= totalMass,
     radiatedMass: e.mf != null && e.mf < totalMass ? totalMass - e.mf : null,
   };
 }

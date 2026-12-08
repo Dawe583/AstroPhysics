@@ -9,7 +9,7 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
 
   const mapped = useMemo(() => mappedParams(preset, raw), [preset, raw]);
   const rows = useMemo(() => preset.verify(mapped), [preset, mapped]);
-  const allOK = rows.every((r) => r.ok);
+  const allOK = rows.filter((r) => !r.info).every((r) => r.ok);
 
   const pick = (id: string) => {
     const p = getPreset(id);
@@ -90,8 +90,8 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
             <div key={r.name} className="border-b border-black/5 pb-2">
               <div className="flex justify-between items-start gap-2">
                 <span className="text-sm font-semibold">{r.name}</span>
-                <span className={cn("font-mono text-xs font-bold px-2 py-0.5 rounded-full nm-inset",
-                  r.ok ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>{r.ok ? "PASS" : "FAIL"}</span>
+                <span lang="en" className={cn("font-mono text-xs font-bold px-2 py-0.5 rounded-full nm-inset",
+                  r.info ? "text-[var(--nm-muted)]" : r.ok ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>{r.info ? "INFO" : r.ok ? "PASS" : "FAIL"}</span>
               </div>
               <div className="font-mono text-[11px] text-[var(--nm-muted)]">očekáváno: {r.expect}</div>
               <div className="font-mono text-xs">{r.actual}</div>

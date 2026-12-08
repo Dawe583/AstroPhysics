@@ -51,7 +51,7 @@ export default function GwEventsPage() {
         level={1}
         eyebrow="KATALOG · GWTC SUBSET"
         title="Gravitační vlny"
-        sub="17 událostí z GWTC · kompaktní objekty · všechna čísla ze zdrojového katalogu"
+        sub="17 událostí z GWTC · kompaktní objekty · M, m_c (výpočet), odchylka a třída odvozené, ostatní sloupce z katalogu"
       />
 
       <div className="ap-table-scroll">
@@ -126,8 +126,14 @@ export default function GwEventsPage() {
           </div>
         </div>
         <p className="obs-caption">{selected.note}</p>
+        {selected.remnantExceedsTotal && (
+          <p className="obs-caption">
+            Katalogové mf ({cs.format(selected.remnantMass ?? 0)} M☉) převyšuje součet m₁ + m₂ ({cs.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
+            {selected.gwClass === "BNS" && " U této BNS události mf není hmotnost černé díry po srážce."}
+          </p>
+        )}
         <p className="obs-caption">
-          FAR: {selected.far == null ? "nevydáno" : selected.far.toExponential(2)} · p_astro: {selected.pastro == null ? "nevydáno" : cs.format(selected.pastro)}
+          FAR: {selected.far == null ? "nevydáno" : selected.far.toExponential(2)} yr⁻¹ · p_astro: {selected.pastro == null ? "nevydáno" : cs.format(selected.pastro)}
           {selected.radiatedMass != null && ` · vyzářeno ${cs.format(selected.radiatedMass)} M☉`}
         </p>
       </section>

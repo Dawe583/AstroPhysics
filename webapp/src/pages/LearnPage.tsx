@@ -10,7 +10,7 @@ import {
 import { GLOSSARY_TERMS } from "@/lib/learn/glossary";
 import { QUIZ_CARDS, quizTopics, type QuizCard, type QuizCardKind } from "@/lib/learn/quizbank";
 import {
-  loadSrsStore, saveSrsStore, gradeCard, countDue, masteredCount, resetSrs,
+  loadSrsStore, saveSrsStore, gradeCard, countDue, masteredCount, resetSrs, mergeSrsStores, SRS_STORAGE_KEY,
   MASTERED_INTERVAL_DAYS, currentStreak, isDue, type SrsGrade, type SrsStore,
 } from "@/lib/learn/srs";
 import {
@@ -59,9 +59,20 @@ function QuizTab() {
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [resetFailed, setResetFailed] = useState(false);
   const [gradeAnnounce, setGradeAnnounce] = useState("");
   const storeRef = useRef<SrsStore>(store);
   useEffect(() => { storeRef.current = store; }, [store]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent): void => {
+      if (e.key !== SRS_STORAGE_KEY || !e.newValue) return;
+      const remote = loadSrsStore();
+      setStore((prev) => mergeSrsStores(prev, remote));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   useEffect(() => {
     setQueue(buildQueue(storeRef.current, topic, Date.now()));
@@ -79,10 +90,12 @@ function QuizTab() {
 
   const grade = useCallback((g: SrsGrade): void => {
     if (!current) return;
-    const next = gradeCard(store, current.id, g);
+    const base = mergeSrsStores(loadSrsStore(), store);
+    const next = gradeCard(base, current.id, g);
     setStore(next);
     setGradeAnnounce(`Hodnocení ${GRADES.find((x) => x.id === g)?.label ?? g}. ${next.reviewCount} ohodnocení, série ${next.streakDays}.`);
     setSaveFailed(!saveSrsStore(next));
+    setResetFailed(false);
     setRevealed(false);
     setQueue((q) => {
       const rest = q.slice(1);
@@ -105,11 +118,16 @@ function QuizTab() {
 
   const doReset = (): void => {
     const { store: fresh, ok } = resetSrs();
+    if (!ok) {
+      setResetFailed(true);
+      return;
+    }
+    setResetFailed(false);
     setStore(fresh);
     setQueue(buildQueue(fresh, topic, Date.now()));
     setRevealed(false);
     setConfirmReset(false);
-    setSaveFailed(!ok);
+    setSaveFailed(false);
   };
 
   return (
@@ -128,6 +146,7 @@ function QuizTab() {
         ))}
       </div>
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">Pokrok se neukládá, ukládání do prohlížeče selhalo.</p>}
+      {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.</p>}
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Téma">
         <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
@@ -144,7 +163,7 @@ function QuizTab() {
         <NeuCard className="p-5 sm:p-6">
           <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
-            <span className="tnum">{total} v sezení</span>
+            <span className="tnum">zbývá {total}</span>
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang}><MathText text={current.front} lang={current.lang} /></h3>
           <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
@@ -190,7 +209,7 @@ function QuizTab() {
         {confirmReset ? (
           <div className="flex gap-2">
             <NeuButton size="sm" variant="danger" onClick={doReset}>Opravdu resetovat</NeuButton>
-            <NeuButton size="sm" onClick={() => setConfirmReset(false)}>Zpět</NeuButton>
+            <NeuButton size="sm" onClick={() => { setConfirmReset(false); setResetFailed(false); }}>Zpět</NeuButton>
           </div>
         ) : (
           <NeuButton size="sm" variant="ghost" icon={ArrowClockwise} onClick={() => setConfirmReset(true)}>

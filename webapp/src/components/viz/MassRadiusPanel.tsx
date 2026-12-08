@@ -23,7 +23,9 @@ const PAD = 48;
 
 const median = (xs: number[]): number => {
   const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.floor(s.length / 2)] : NaN;
+  const n = s.length;
+  if (!n) return NaN;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
 };
 
 const cs = (v: number, d = 2): string =>
@@ -32,7 +34,7 @@ const cs = (v: number, d = 2): string =>
 export default function MassRadiusPanel() {
   const [showAll, setShowAll] = useState(false);
 
-  const { plotted, counts, xMin, xMax, yMin, yMax } = useMemo(() => {
+  const { plotted, counts, xMin, xMax, yMin, yMax, step, inRangeCount, outCount } = useMemo(() => {
     const xs = planets.map((p) => p.radius);
     const xMin = Math.log10(0.3);
     const xMax = Math.log10(30);
@@ -41,13 +43,13 @@ export default function MassRadiusPanel() {
     const px = (r: number) => PAD + ((Math.log10(r) - xMin) / (xMax - xMin)) * (W - 2 * PAD);
     const py = (m: number) => H - PAD - ((Math.log10(m) - yMin) / (yMax - yMin)) * (H - 2 * PAD);
     const step = Math.max(1, Math.ceil(xs.length / 1200));
-    const plot = planets
-      .filter((p) => p.radius >= 0.3 && p.radius <= 30 && p.mass >= 0.01 && p.mass <= 10000)
+    const inRange = planets.filter((p) => p.radius >= 0.3 && p.radius <= 30 && p.mass >= 0.01 && p.mass <= 10000);
+    const plot = inRange
       .filter((_, i) => i % step === 0)
       .map((p) => ({ ...p, x: px(p.radius), y: py(p.mass) }));
     const counts: Record<string, number> = {};
-    for (const p of planets) counts[p.method] = (counts[p.method] ?? 0) + 1;
-    return { plotted: plot, counts, xMin, xMax, yMin, yMax };
+    for (const p of plot) counts[p.method] = (counts[p.method] ?? 0) + 1;
+    return { plotted: plot, counts, xMin, xMax, yMin, yMax, step, inRangeCount: inRange.length, outCount: planets.length - inRange.length };
   }, []);
 
   const px = (r: number) => PAD + ((Math.log10(r) - xMin) / (xMax - xMin)) * (W - 2 * PAD);
@@ -59,21 +61,26 @@ export default function MassRadiusPanel() {
   };
 
   const [rX, rY] = [decadeTicks(xMin, xMax), decadeTicks(yMin, yMax)];
-  const medR = median(planets.map((p) => p.radius));
-  const medM = median(planets.map((p) => p.mass));
+  const transit = planets.filter((p) => p.method === "Transit");
+  const medR = median(transit.map((p) => p.radius));
+  const medM = median(transit.map((p) => p.mass));
+  const pct = Math.round((transit.length / planets.length) * 100);
+  const nonTransit = planets.length - transit.length;
 
   return (
     <div className="ap-table-scroll" style={{ padding: 16 }}>
       <h2 className="obs-h2">Mass–radius diagram</h2>
       <p className="obs-caption" style={{ marginTop: 0 }}>
-        {data.n_plotted} planet s měřenou hmotností i poloměrem ze snapshotu PSCompPars ({data.n_total} celkem).
-        Medián R = {cs(medR)} R⊕, medián M = {cs(medM)} M⊕.
+        {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
+        Poloměr je přímo změřen tranzitem jen u {transit.length} tranzitních planet ({pct} %); ostatní metody ({nonTransit}) řadíme mimo tranzitní skupinu — původ jejich poloměru soubor nerozlišuje, v grafu prázdné značky.
+        Zobrazeno {plotted.length} z {inRangeCount} v rozsahu os (každý {step}. záznam; {outCount} mimo rozsah).
+        Medián (prostřední hodnota; u sudého počtu průměr dvou prostředních) jen pro tranzitní: R = {cs(medR)} R⊕, M = {cs(medM)} M⊕.
       </p>
       <figure className="m-0">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label="Mass–radius diagram: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu"
+          aria-label="Mass–radius diagram: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
           className="obs-chart-svg"
         >
           {rX.map((t) => (
@@ -88,9 +95,13 @@ export default function MassRadiusPanel() {
               <text x={PAD - 6} y={py(t) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{t}</text>
             </g>
           ))}
-          {plotted.map((p) => (
-            <circle key={`${p.name}-${p.radius}-${p.mass}`} cx={p.x} cy={p.y} r={1.6} fill={methodTone(p.method)} opacity={0.55} />
-          ))}
+          {plotted.map((p) =>
+            p.method === "Transit" ? (
+              <circle key={`${p.name}-${p.radius}-${p.mass}`} cx={p.x} cy={p.y} r={1.6} fill={methodTone(p.method)} opacity={0.55} />
+            ) : (
+              <circle key={`${p.name}-${p.radius}-${p.mass}`} cx={p.x} cy={p.y} r={2.1} fill="none" stroke={methodTone(p.method)} strokeWidth={1.3} opacity={0.9} />
+            ),
+          )}
           <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">poloměr R [R⊕] (log)</text>
           <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)" transform={`rotate(-90 14 ${H / 2})`}>hmotnost M [M⊕] (log)</text>
         </svg>
@@ -101,7 +112,7 @@ export default function MassRadiusPanel() {
           .slice(0, 6)
           .map(([m, n]) => (
             <span key={m} className="flex items-center gap-1.5 text-xs text-[var(--nm-muted)]">
-              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: methodTone(m), display: "inline-block" }} />
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: m === "Transit" ? methodTone(m) : "transparent", display: "inline-block", ...(m === "Transit" ? {} : { border: `1.5px solid ${methodTone(m)}`, boxSizing: "border-box" as const }) }} />
               {m}: {n}
             </span>
           ))}

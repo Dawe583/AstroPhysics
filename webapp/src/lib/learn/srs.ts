@@ -10,6 +10,7 @@ export interface SrsState {
   intervalDays: number; // aktualni interval
   dueAt: number; // timestamp ms, kdy je karta znovu splatna
   reps: number; // pocet uspesnych opakovani v rade
+  updatedAt: number; // timestamp posledni upravy karty (merge napric taby)
 }
 
 export interface SrsStore {
@@ -17,10 +18,12 @@ export interface SrsStore {
   lastDay: string | null; // "YYYY-MM-DD" posledniho hodnoceni
   streakDays: number;
   reviewCount: number;
+  updatedAt: number;
 }
 
 export const MASTERED_INTERVAL_DAYS = 21;
-const STORAGE_KEY = "astrophysics.srs.v1";
+export const SRS_STORAGE_KEY = "astrophysics.srs.v1";
+export const SRS_CORRUPT_BACKUP_KEY = "astrophysics.srs.v1.corrupt";
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -43,7 +46,7 @@ export function currentStreak(store: SrsStore, now = Date.now()): number {
 }
 
 export function emptySrsStore(): SrsStore {
-  return { cards: {}, lastDay: null, streakDays: 0, reviewCount: 0 };
+  return { cards: {}, lastDay: null, streakDays: 0, reviewCount: 0, updatedAt: 0 };
 }
 
 function sanitizeCards(input: unknown): Record<string, SrsState> {
@@ -53,46 +56,81 @@ function sanitizeCards(input: unknown): Record<string, SrsState> {
     if (!raw || typeof raw !== "object") continue;
     const r = raw as Record<string, unknown>;
     const num = (v: unknown, d: number, min: number): number => (typeof v === "number" && Number.isFinite(v) && v >= min ? v : d);
-    out[id] = { ease: num(r.ease, 2.5, 1.3), intervalDays: num(r.intervalDays, 0, 0), dueAt: num(r.dueAt, 0, 0), reps: num(r.reps, 0, 0) };
+    out[id] = { ease: num(r.ease, 2.5, 1.3), intervalDays: num(r.intervalDays, 0, 0), dueAt: num(r.dueAt, 0, 0), reps: num(r.reps, 0, 0), updatedAt: num(r.updatedAt, 0, 0) };
   }
   return out;
 }
 
-export function loadSrsStore(): SrsStore {
+function backupCorruptSrs(raw: string | null): void {
+  if (raw === null) return;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    localStorage.setItem(SRS_CORRUPT_BACKUP_KEY, raw);
+  } catch {
+    return;
+  }
+}
+
+export function loadSrsStore(): SrsStore {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(SRS_STORAGE_KEY);
     if (!raw) return emptySrsStore();
     const parsed = JSON.parse(raw) as Partial<SrsStore>;
-    if (!parsed || typeof parsed !== "object" || !parsed.cards) return emptySrsStore();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)
+        || !parsed.cards || typeof parsed.cards !== "object" || Array.isArray(parsed.cards)) {
+      backupCorruptSrs(raw);
+      return emptySrsStore();
+    }
     return {
       cards: sanitizeCards(parsed.cards),
       lastDay: typeof parsed.lastDay === "string" ? parsed.lastDay : null,
       streakDays: typeof parsed.streakDays === "number" && Number.isFinite(parsed.streakDays) && parsed.streakDays > 0 ? parsed.streakDays : 0,
       reviewCount: typeof parsed.reviewCount === "number" && Number.isFinite(parsed.reviewCount) && parsed.reviewCount >= 0 ? parsed.reviewCount : 0,
+      updatedAt: typeof parsed.updatedAt === "number" && Number.isFinite(parsed.updatedAt) && parsed.updatedAt >= 0 ? parsed.updatedAt : 0,
     };
   } catch {
+    backupCorruptSrs(raw);
     return emptySrsStore();
   }
 }
 
 export function saveSrsStore(store: SrsStore): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(store));
     return true;
   } catch {
     return false;
   }
 }
 
+export function mergeSrsStores(a: SrsStore, b: SrsStore): SrsStore {
+  const cards: Record<string, SrsState> = {};
+  for (const id of new Set([...Object.keys(a.cards), ...Object.keys(b.cards)])) {
+    const ca = a.cards[id];
+    const cb = b.cards[id];
+    if (!ca) { cards[id] = cb as SrsState; continue; }
+    if (!cb) { cards[id] = ca; continue; }
+    cards[id] = cb.updatedAt > ca.updatedAt ? cb : ca;
+  }
+  const newer = b.updatedAt > a.updatedAt ? b : a;
+  return {
+    cards,
+    lastDay: newer.lastDay,
+    streakDays: newer.streakDays,
+    reviewCount: Math.max(a.reviewCount, b.reviewCount),
+    updatedAt: Math.max(a.updatedAt, b.updatedAt),
+  };
+}
+
 function defaultState(): SrsState {
-  return { ease: 2.5, intervalDays: 0, dueAt: 0, reps: 0 };
+  return { ease: 2.5, intervalDays: 0, dueAt: 0, reps: 0, updatedAt: 0 };
 }
 
 export function cardState(store: SrsStore, id: string): SrsState {
   const s = store.cards[id];
   if (!s) return defaultState();
   const num = (v: number, d: number, min: number): number => (Number.isFinite(v) && v >= min ? v : d);
-  return { ease: num(s.ease, 2.5, 1.3), intervalDays: num(s.intervalDays, 0, 0), dueAt: num(s.dueAt, 0, 0), reps: num(s.reps, 0, 0) };
+  return { ease: num(s.ease, 2.5, 1.3), intervalDays: num(s.intervalDays, 0, 0), dueAt: num(s.dueAt, 0, 0), reps: num(s.reps, 0, 0), updatedAt: num(s.updatedAt, 0, 0) };
 }
 
 /** Je karta splatna? Nove (nezname) karty jsou splatne vzdy. */
@@ -121,7 +159,7 @@ export function gradeCard(store: SrsStore, id: string, grade: SrsGrade, now = Da
   const prev = cardState(store, id);
   let next: SrsState;
   if (grade === "again") {
-    next = { ease: Math.max(1.3, prev.ease - 0.2), intervalDays: 0, dueAt: now, reps: 0 };
+    next = { ease: Math.max(1.3, prev.ease - 0.2), intervalDays: 0, dueAt: now, reps: 0, updatedAt: now };
   } else {
     let ease = prev.ease;
     if (grade === "hard") ease = Math.max(1.3, ease - 0.15);
@@ -132,7 +170,7 @@ export function gradeCard(store: SrsStore, id: string, grade: SrsGrade, now = Da
     else if (reps === 2) interval = 6;
     else interval = Math.round(prev.intervalDays * ease);
     if (grade === "hard") interval = Math.max(1, Math.round(interval * 0.8));
-    next = { ease, intervalDays: interval, dueAt: now + interval * DAY_MS, reps };
+    next = { ease, intervalDays: interval, dueAt: now + interval * DAY_MS, reps, updatedAt: now };
   }
   const today = todayKey(now);
   let { streakDays, lastDay } = store;
@@ -145,12 +183,13 @@ export function gradeCard(store: SrsStore, id: string, grade: SrsGrade, now = Da
     lastDay,
     streakDays,
     reviewCount: store.reviewCount + 1,
+    updatedAt: now,
   };
 }
 
 export function resetSrs(): { store: SrsStore; ok: boolean } {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SRS_STORAGE_KEY);
     return { store: emptySrsStore(), ok: true };
   } catch {
     return { store: emptySrsStore(), ok: false };
