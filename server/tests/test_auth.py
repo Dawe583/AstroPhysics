@@ -166,3 +166,12 @@ def test_session_token_stored_hashed(client):
     assert len(rows) == 1
     assert rows[0].token_hash == auth.hash_token(raw_token)
     assert raw_token not in rows[0].token_hash
+
+
+def test_validation_error_does_not_echo_password(client):
+    response = client.post(
+        "/api/auth/register", json={"email": "x@example.com", "password": "short"}
+    )
+    assert response.status_code == 422
+    assert "input" not in response.text
+    assert all("ctx" not in error for error in response.json()["detail"])
