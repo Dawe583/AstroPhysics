@@ -189,4 +189,4 @@ UNIQUE (user_id, slot, version)
 - Session token: `secrets.token_urlsafe(32)` → SHA-256 hash uložen v DB.
 - Cookie: HttpOnly, Secure, SameSite=Lax, path=/.
 - CORS: explicitní originy z `CORS_ORIGINS`, credentials povoleny.
-- Rate limiting: není implementováno (pro produkci doporučeno).
+- Rate limiting: IP a e-mail `AttemptLimiter` (auth endpointy vrací 429 při překročení limitů).

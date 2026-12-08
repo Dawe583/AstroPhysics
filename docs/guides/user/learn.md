@@ -19,7 +19,7 @@ Stránka `/learn` slouží k aktivnímu opakování a procvičování pojmů z a
 
 Používá se upravený **SM-2** algoritmus (Leitner-like s počítáním intervalů v dnech).
 
-- **Stavy:** žádné — karta nese jen `ease`/`intervalDays`/`dueAt`/`reps` (viz Datové typy níže)
+- **Stavy:** žádné — karta nese jen `ease`/`intervalDays`/`dueAt`/`reps`/`updatedAt` (viz Datové typy níže)
 - **Hodnocení:** `again` / `hard` / `good` / `easy`
 - **Intervaly:** again = 0 (ihned), reps 1 = 1d, reps 2 = 6d, dál `round(interval × ease)`, hard ×0.8
 - **Mastered:** `reps > 0 && intervalDays >= 21`

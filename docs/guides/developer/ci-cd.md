@@ -13,7 +13,7 @@ Merge je blokován při FAIL.
 
 ## Playwright Matrix
 
-`webapp/e2e/` — 159 testů v 17 souborech:
+`webapp/e2e/` — 164 testů v 17 souborech:
 
 | Spec | Popis |
 |---|---|

@@ -78,7 +78,7 @@ observations: Observation[]  // { id, date, object, telescope, conditions, resul
 
 | Column | Type | Constraints |
 |---|---|---|
-| token_hash | CHAR(64) | PK |
+| token_hash | VARCHAR(64) | PK |
 | user_id | UUID | FK users.id CASCADE, INDEX |
 | created_at | TIMESTAMPTZ | server_default now() |
 | expires_at | TIMESTAMPTZ |  |
@@ -87,7 +87,7 @@ observations: Observation[]  // { id, date, object, telescope, conditions, resul
 
 | Column | Type | Constraints |
 |---|---|---|
-| id | BIGINT | PK, autoincrement |
+| id | INTEGER | PK, autoincrement |
 | user_id | UUID | FK users.id CASCADE, INDEX |
 | slot | VARCHAR(64) | INDEX |
 | version | BIGINT |  |
