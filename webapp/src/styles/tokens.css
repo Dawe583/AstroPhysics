@@ -40,9 +40,9 @@
   --nm-accent-strong: #4338ca;
   --nm-accent-soft: rgba(79, 70, 229, 0.12);
   --nm-blue: #4b6ea9;
-  --nm-green: #2f6f4f;
-  --nm-orange: #b66a3c;
-  --nm-red: #b75367;
+  --nm-green: #2d694b;
+  --nm-orange: #874e2c;
+  --nm-red: #964454;
   --nm-violet: #805ad5;
   --nm-ring: rgba(79, 70, 229, 0.42);
 
@@ -54,11 +54,11 @@
   --nm-tone-blue: var(--nm-blue);
   --nm-tone-blue-soft: rgba(75, 110, 169, 0.16);
   --nm-tone-orange: var(--nm-orange);
-  --nm-tone-orange-soft: rgba(182, 106, 60, 0.16);
+  --nm-tone-orange-soft: rgba(135, 78, 44, 0.16);
   --nm-tone-violet: var(--nm-violet);
   --nm-tone-violet-soft: rgba(128, 90, 213, 0.16);
   --nm-tone-red: var(--nm-red);
-  --nm-tone-red-soft: rgba(183, 83, 103, 0.16);
+  --nm-tone-red-soft: rgba(150, 68, 84, 0.16);
 
   /* ---- Glass / glow ---- */
   --nm-glass: rgba(244, 245, 247, 0.64);

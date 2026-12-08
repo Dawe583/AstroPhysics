@@ -44,41 +44,46 @@ function LibraryPanelInner() {
 
   return (
     <div>
+      <h2 className="sr-only">Knihovna</h2>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="grid gap-3 md:grid-cols-2">
-          <NeuInput placeholder="Název *" value={fTitle} onChange={setFTitle} />
-          <NeuInput placeholder="Autoři (např. Novák, Svoboda)" value={fAuthors} onChange={setFAuthors} />
-          <NeuInput placeholder="Rok (např. 2024)" value={fYear} onChange={setFYear} />
+          <NeuInput placeholder="Název *" ariaLabel="Název záznamu" value={fTitle} onChange={setFTitle} />
+          <NeuInput placeholder="Autoři (např. Novák, Svoboda)" ariaLabel="Autoři" value={fAuthors} onChange={setFAuthors} />
+          <NeuInput placeholder="Rok (např. 2024)" ariaLabel="Rok vydání" value={fYear} onChange={setFYear} />
           <div className="flex gap-2">
+            <div className="flex gap-2" role="group" aria-label="Druh záznamu">
             {(["paper", "book"] as LibraryKind[]).map((k) => (
-              <button key={k} type="button" onClick={() => setFKind(k)}
+              <button key={k} type="button" onClick={() => setFKind(k)} aria-pressed={fKind === k}
                 className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fKind === k ? "pressed text-[var(--nm-accent)]" : ""}`}>
                 {k === "paper" ? "Článek" : "Kniha"}
               </button>
             ))}
+            </div>
             <label className="flex items-center gap-1 text-xs ml-auto">Hodnocení:
               <select value={fRating} onChange={(e) => setFRating(Number(e.target.value))} className="nm-input px-2 py-1 text-sm">
                 {[0, 1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r === 0 ? "—" : "★".repeat(r)}</option>)}
               </select>
             </label>
           </div>
-          <NeuInput placeholder="DOI (např. 10.1051/0004-6361/…)" value={fDoi} onChange={setFDoi} />
-          <NeuInput placeholder="arXiv ID (např. 2401.12345)" value={fArxiv} onChange={setFArxiv} />
+          <NeuInput placeholder="DOI (např. 10.1051/0004-6361/…)" ariaLabel="DOI" value={fDoi} onChange={setFDoi} />
+          <NeuInput placeholder="arXiv ID (např. 2401.12345)" ariaLabel="arXiv ID" value={fArxiv} onChange={setFArxiv} />
         </div>
         <div className="flex flex-wrap items-center gap-2 mt-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Stav nového záznamu">
           {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => (
-            <button key={s} type="button" onClick={() => setFStatus(s)}
+            <button key={s} type="button" onClick={() => setFStatus(s)} aria-pressed={fStatus === s}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${fStatus === s ? "pressed text-[var(--nm-accent)]" : ""}`}>
               {statusLabels[s]}
             </button>
           ))}
+          </div>
           <NeuButton variant="primary" icon={FloppyDisk} onClick={save} className="ml-auto">Přidat do knihovny</NeuButton>
         </div>
       </NeuCard>
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-4" role="group" aria-label="Filtrovat knihovnu podle stavu">
         {(["all", "to-read", "reading", "done"] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)}
+          <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
             className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-[var(--nm-accent)]" : ""}`}>
             {f === "all" ? `Vše (${library.length})` : statusLabels[f]}
           </button>
@@ -96,8 +101,8 @@ function LibraryPanelInner() {
                 <div className="flex items-center gap-2">
                   <NeuBadge tone={statusTones[i.status]}>{statusLabels[i.status]}</NeuBadge>
                   <NeuBadge tone="neutral">{i.kind === "paper" ? "Článek" : "Kniha"}</NeuBadge>
-                  {i.rating > 0 && <span className="text-xs text-amber-500">{"★".repeat(i.rating)}</span>}
-                  <button type="button" title="Smazat" onClick={() => { if (window.confirm("Smazat záznam?")) deleteLibraryItem(i.id); }}
+                  {i.rating > 0 && <span className="text-xs text-[var(--nm-tone-orange)]">{"★".repeat(i.rating)}</span>}
+                  <button type="button" title="Smazat" aria-label={`Smazat záznam ${i.title}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteLibraryItem(i.id); }}
                     className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
                 </div>
                 <h3 className="font-semibold text-sm">{i.title}</h3>
@@ -118,7 +123,7 @@ function LibraryPanelInner() {
                     className="nm-btn rounded-full px-3 py-1 text-[11px] font-semibold">
                     {copied === i.id ? "Zkopírováno ✓" : "Kopírovat BibTeX"}
                   </button>
-                  <select value={i.status} onChange={(e) => updateLibraryItem(i.id, { status: e.target.value as LibraryStatus })}
+                  <select value={i.status} aria-label={`Stav záznamu ${i.title}`} onChange={(e) => updateLibraryItem(i.id, { status: e.target.value as LibraryStatus })}
                     className="nm-input px-2 py-1 text-[11px] ml-auto">
                     {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}
                   </select>

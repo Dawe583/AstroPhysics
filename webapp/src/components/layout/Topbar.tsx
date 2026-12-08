@@ -33,6 +33,7 @@ function openPalette() {
 export default function Topbar({ title }: TopbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Zavri overflow menu klikem mimo / Esc
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function Topbar({ title }: TopbarProps) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") { setMenuOpen(false); triggerRef.current?.focus(); }
     };
     window.addEventListener("pointerdown", onPointer);
     window.addEventListener("keydown", onKey);
@@ -87,31 +88,33 @@ export default function Topbar({ title }: TopbarProps) {
           {/* Mobil: overflow menu pro notifikace + motiv */}
           <div ref={menuRef} className="relative shrink-0 sm:hidden">
             <button
+              ref={triggerRef}
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Další akce"
               aria-expanded={menuOpen}
-              aria-haspopup="menu"
+              aria-controls="topbar-overflow-menu"
               className="nm-btn min-h-[44px] min-w-[44px] p-2.5"
             >
               <DotsThree size={18} weight="bold" aria-hidden="true" />
             </button>
             {menuOpen && (
               <div
-                role="menu"
+                id="topbar-overflow-menu"
+                role="group"
                 aria-label="Další akce"
                 className="nm-raised absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
               >
                 <button
-                  type="button" role="menuitem"
-                  onClick={() => setMenuOpen(false)}
+                  type="button"
+                  onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }}
                   className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
                 >
                   <Bell size={17} aria-hidden="true" />
                   Notifikace
                   <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
                 </button>
-                <div role="menuitem" className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
+                <div className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
                   <ThemeToggle />
                   Motiv
                 </div>

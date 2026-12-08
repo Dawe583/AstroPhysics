@@ -52,7 +52,7 @@ export default function ResearchRadarPanel() {
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1"><Sparkle size={16} className="text-[var(--nm-accent)]" /><h3 className="font-semibold">Astro Research Radar</h3></div>
+            <div className="flex items-center gap-2 mb-1"><Sparkle size={16} className="text-[var(--nm-accent)]" /><h2 className="font-semibold">Astro Research Radar</h2></div>
             <p className="text-xs text-[var(--nm-muted)]">Denní přehled nových vědeckých publikací a zpráv z primárních zdrojů.</p>
             <p className="mt-2 text-[11px] text-[var(--nm-muted)]">Poslední běh: {dateLabel(data?.run?.finishedAt)} · výstup z Apify Datasetu</p>
           </div>

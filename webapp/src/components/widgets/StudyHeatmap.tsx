@@ -48,12 +48,12 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
           {week.status === "done" ? (
             <>
               <CheckCircle size={13} weight="fill" color="var(--nm-accent)" />
-              <span className="mono tnum text-[9px] font-bold text-indigo-700">{week.number}</span>
+              <span className="mono tnum text-[9px] font-bold text-[var(--nm-accent-strong)]">{week.number}</span>
             </>
           ) : week.status === "in-progress" ? (
             <>
-              <span className="mono tnum text-xs font-bold text-amber-600">{week.number}</span>
-              <span className="text-[8px] text-amber-600">běží</span>
+              <span className="mono tnum text-xs font-bold text-[var(--nm-tone-orange)]">{week.number}</span>
+              <span className="text-[8px] text-[var(--nm-tone-orange)]">běží</span>
             </>
           ) : (
             <>

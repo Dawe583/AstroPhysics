@@ -44,6 +44,7 @@ function DiaryPanelInner() {
 
   return (
     <div>
+      <h2 className="sr-only">Deník</h2>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="grid gap-3 md:grid-cols-[160px_1fr_1fr]">
           <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
@@ -91,9 +92,9 @@ function DiaryPanelInner() {
               <div className="flex items-center gap-2">
                 <NeuBadge tone="green">{safeFmt(d.date)}</NeuBadge>
                 <span className="text-xs text-[var(--nm-muted)] flex items-center gap-1">
-                  <Star size={12} weight="fill" className="text-amber-500" /> nálada {d.mood} · focus {d.focus}
+                  <Star size={12} weight="fill" className="text-[var(--nm-tone-orange)]" /> nálada {d.mood} · focus {d.focus}
                 </span>
-                <button type="button" title="Smazat" onClick={() => { if (window.confirm("Smazat záznam?")) deleteDiary(d.id); }}
+                <button type="button" title="Smazat" aria-label={`Smazat deníkový záznam ${safeFmt(d.date)}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteDiary(d.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
               <p className="text-sm whitespace-pre-wrap">{d.text}</p>

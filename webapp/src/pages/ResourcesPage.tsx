@@ -125,7 +125,7 @@ function ResourcesPage() {
         icon={BookIcon}
       />
 
-      <div className="flex gap-2 flex-wrap mb-6">
+      <div className="flex gap-2 flex-wrap mb-6" role="group" aria-label="Filtrovat zdroje podle druhu">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = kindFilter === tab.key;
@@ -133,7 +133,7 @@ function ResourcesPage() {
             <button
               key={tab.key}
               type="button"
-              onClick={() => setKindFilter(tab.key)}
+              onClick={() => setKindFilter(tab.key)} aria-pressed={active}
               className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
                 active ? "text-[var(--nm-accent)]" : ""
               }`}
@@ -150,7 +150,7 @@ function ResourcesPage() {
         value={query}
         onChange={setQuery}
         icon={MagnifyingGlass}
-        placeholder="Hledat zdroj..."
+        placeholder="Hledat zdroj..." ariaLabel="Hledat zdroj"
         className="w-full max-w-md mb-6"
       />
 
@@ -183,9 +183,9 @@ function ResourcesPage() {
                         {badge.label}
                       </NeuBadge>
                     </div>
-                    <h3 className="text-lg font-semibold text-[var(--nm-text)]">
+                    <h2 className="text-lg font-semibold text-[var(--nm-text)]">
                       {r.title}
-                    </h3>
+                    </h2>
                     {r.note && (
                       <p className="text-sm text-[var(--nm-muted)] line-clamp-2">
                         {r.note}
@@ -208,7 +208,7 @@ function ResourcesPage() {
                     )}
                     <button
                       type="button"
-                      title="Odebrat"
+                      title="Odebrat" aria-label={`Odebrat zdroj ${r.title}`}
                       onClick={() => {
                         if (window.confirm("Odebrat zdroj?")) deleteResource(r.id);
                       }}
@@ -228,6 +228,8 @@ function ResourcesPage() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="resources-add-panel"
           className="w-full flex items-center justify-between p-5"
         >
           <span className="font-semibold text-[var(--nm-text)]">
@@ -240,6 +242,7 @@ function ResourcesPage() {
         <AnimatePresence>
           {open && (
             <motion.div
+              id="resources-add-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -250,12 +253,12 @@ function ResourcesPage() {
                 <NeuInput
                   value={title}
                   onChange={setTitle}
-                  placeholder="Název zdroje"
+                  placeholder="Název zdroje" ariaLabel="Název zdroje"
                 />
                 <div className="relative">
                   <select
                     value={kind}
-                    onChange={(e) => setKind(e.target.value as Resource["kind"])}
+                    onChange={(e) => setKind(e.target.value as Resource["kind"])} aria-label="Druh zdroje"
                     className="nm-btn w-full px-4 py-2 text-sm bg-transparent appearance-none outline-none cursor-pointer"
                   >
                     <option value="book">Kniha</option>
@@ -270,12 +273,12 @@ function ResourcesPage() {
                 <NeuInput
                   value={url}
                   onChange={setUrl}
-                  placeholder="URL odkaz (nepovinné)"
+                  placeholder="URL odkaz (nepovinné)" ariaLabel="URL odkazu (nepovinné)"
                 />
                 <NeuInput
                   value={note}
                   onChange={setNote}
-                  placeholder="Poznámka (nepovinná)"
+                  placeholder="Poznámka (nepovinná)" ariaLabel="Poznámka (nepovinné)"
                 />
                 <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave} className="self-start">
                   Uložit zdroj

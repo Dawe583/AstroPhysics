@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   NotePencilIcon,
@@ -95,6 +95,18 @@ export default function ResearchPage() {
   const [editingTitle, setEditingTitle] = useState("");
   const [editingContent, setEditingContent] = useState("");
   const [tab, setTab] = useState<Tab>("poznamky");
+  const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") nextIndex = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") nextIndex = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const next = tabs[nextIndex];
+    setTab(next.value);
+    document.getElementById(`research-tab-${next.value}`)?.focus();
+  };
   const [tagFilter, setTagFilter] = useState("");
 
   const filtered = notes.filter((n) => {
@@ -149,37 +161,56 @@ export default function ResearchPage() {
       />
 
       <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Výzkumné prostředí">
-        {tabs.map((tb) => (
+        {tabs.map((tb, i) => (
           <button
             key={tb.value}
+            id={`research-tab-${tb.value}`}
             type="button"
             role="tab"
             aria-selected={tab === tb.value}
+            aria-controls={`research-panel-${tb.value}`}
+            tabIndex={tab === tb.value ? 0 : -1}
             onClick={() => setTab(tb.value)}
+            onKeyDown={(e) => onTabKey(e, i)}
             className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
               tab === tb.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
-            <tb.icon size={14} weight="light" />
+            <tb.icon size={14} weight="light" aria-hidden="true" />
             {tb.label}
           </button>
         ))}
       </div>
 
-      {tab === "denik" && <DiaryPanel />}
-      {tab === "knihovna" && <LibraryPanel />}
-      {tab === "katalog" && <CatalogPanel />}
-      {tab === "zdroje" && <ExternalsPanel />}
-      {tab === "radar" && <ResearchRadarPanel />}
-      {tab === "pozorovani" && <ObsLogPanel />}
-      {tab === "export" && <JournalExportPanel />}
+      <div role="tabpanel" id="research-panel-denik" aria-labelledby="research-tab-denik" hidden={tab !== "denik"} tabIndex={0}>
+        {tab === "denik" && <DiaryPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-knihovna" aria-labelledby="research-tab-knihovna" hidden={tab !== "knihovna"} tabIndex={0}>
+        {tab === "knihovna" && <LibraryPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-katalog" aria-labelledby="research-tab-katalog" hidden={tab !== "katalog"} tabIndex={0}>
+        {tab === "katalog" && <CatalogPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-zdroje" aria-labelledby="research-tab-zdroje" hidden={tab !== "zdroje"} tabIndex={0}>
+        {tab === "zdroje" && <ExternalsPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-radar" aria-labelledby="research-tab-radar" hidden={tab !== "radar"} tabIndex={0}>
+        {tab === "radar" && <ResearchRadarPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-pozorovani" aria-labelledby="research-tab-pozorovani" hidden={tab !== "pozorovani"} tabIndex={0}>
+        {tab === "pozorovani" && <ObsLogPanel />}
+      </div>
+      <div role="tabpanel" id="research-panel-export" aria-labelledby="research-tab-export" hidden={tab !== "export"} tabIndex={0}>
+        {tab === "export" && <JournalExportPanel />}
+      </div>
 
-      {tab === "poznamky" && (
+      <div role="tabpanel" id="research-panel-poznamky" aria-labelledby="research-tab-poznamky" hidden={tab !== "poznamky"} tabIndex={0}>
+        {tab === "poznamky" && (
       <>
       <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex flex-col gap-3">
-          <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} />
+          <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} ariaLabel="Název poznámky" />
           <textarea
             aria-label="Obsah poznámky"
             className="nm-input p-4 w-full resize-none"
@@ -189,7 +220,7 @@ export default function ResearchPage() {
             onChange={(e) => setContent(e.target.value)}
           />
           <NeuInput
-            placeholder="tagy, oddělené čárkou"
+            placeholder="tagy, oddělené čárkou" ariaLabel="Tagy, oddělené čárkou"
             value={tagsInput}
             onChange={setTagsInput}
           />
@@ -207,17 +238,17 @@ export default function ResearchPage() {
       <div className="flex flex-wrap gap-3 mb-6">
         <NeuInput
           icon={MagnifyingGlass}
-          placeholder="Hledat v poznámkách..."
+          placeholder="Hledat v poznámkách..." ariaLabel="Hledat v poznámkách"
           value={query}
           onChange={setQuery}
           className="w-64"
         />
-        <div className="research-sort flex flex-wrap gap-2">
+        <div className="research-sort flex flex-wrap gap-2" role="group" aria-label="Seřadit poznámky">
           {sortOptions.map((opt) => (
             <button
               key={opt.value}
               type="button"
-              onClick={() => setSortMode(opt.value)}
+              onClick={() => setSortMode(opt.value)} aria-pressed={sortMode === opt.value}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
                 sortMode === opt.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
@@ -252,7 +283,7 @@ export default function ResearchPage() {
                       )}
                       <button
                         type="button"
-                        title="Připnout/Odepnout"
+                        title="Připnout/Odepnout" aria-label={note.pinned ? `Odepnout poznámku ${note.title}` : `Připnout poznámku ${note.title}`} aria-pressed={note.pinned}
                         onClick={() => togglePin(note.id)}
                         className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                       >
@@ -269,7 +300,7 @@ export default function ResearchPage() {
                         <NeuInput
                           value={editingTitle}
                           onChange={setEditingTitle}
-                          placeholder="Název poznámky"
+                          placeholder="Název poznámky" ariaLabel="Název upravované poznámky"
                         />
                         <textarea
                           aria-label="Obsah upravované poznámky"
@@ -300,7 +331,7 @@ export default function ResearchPage() {
                       </div>
                     ) : (
                       <>
-                        <h3 className="text-base font-semibold">{note.title}</h3>
+                        <h2 className="text-base font-semibold">{note.title}</h2>
                         <p className="text-sm text-[var(--nm-muted)] line-clamp-4">
                           {note.content}
                         </p>
@@ -325,13 +356,14 @@ export default function ResearchPage() {
                     <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100">
                       <button
                         type="button"
-                        onClick={() => startEdit(note)}
+                        aria-label={`Upravit poznámku ${note.title}`} onClick={() => startEdit(note)}
                         className="nm-btn p-1.5 rounded-lg"
                       >
                         <Pencil size={13} weight="light" />
                       </button>
                       <button
                         type="button"
+                        aria-label={`Smazat poznámku ${note.title}`}
                         onClick={() => {
                           if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
                         }}
@@ -351,7 +383,7 @@ export default function ResearchPage() {
       <NeuCard variant="raised-lg" className="mt-8 p-6">
         <div className="flex items-center gap-2 mb-1">
           <Sparkle size={16} className="text-[var(--nm-accent)]" weight="fill" />
-          <h3 className="font-semibold">Odkazovaná literatura a zdroje</h3>
+          <h2 className="font-semibold">Odkazovaná literatura a zdroje</h2>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-4">
           Rychlý přístup ke klíčovým publikacím a datasetům
@@ -393,6 +425,7 @@ export default function ResearchPage() {
       </NeuCard>
       </>
       )}
+      </div>
     </div>
   );
 }

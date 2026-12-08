@@ -30,7 +30,7 @@ function MathFormulaInner({ tex, display = false, className, label }: MathFormul
       const distance = Math.max(48, Math.round(element.clientWidth * 0.6));
       element.scrollLeft += event.key === "ArrowRight" ? distance : -distance;
     },
-  } : { "aria-label": label };
+  } : label ? { role: "img", "aria-label": label } : {};
 
   try {
     const html = renderToString(tex, {

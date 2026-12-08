@@ -156,7 +156,11 @@ function OrbitSimulatorInner() {
         </label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={showTrail} onChange={(e) => setShowTrail(e.target.checked)} /> Dráhy</label>
       </div>
-      <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }} />
+      <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }}
+        role="img"
+        aria-label={`Orbitální simulátor: ${preset === "solar" ? "Slunce, Země a Mars" : "Hvězda, Planeta b a Planeta c"}, integrátor ${method}, excentricita ${ecc.toFixed(2)}`}>
+        Interaktivní simulátor drah těles. Aktuální energie a moment hybnosti jsou v textu pod grafem.
+      </canvas>
       <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
         <div className="nm-inset rounded-xl p-3">Celková energie <b className="mono">E = {stats.energy.toFixed(2)}</b></div>
         <div className="nm-inset rounded-xl p-3">Moment hybnosti <MathFormula tex="L=\sum_i m_i(r_i\times v_i)" label="Moment hybnosti L" /> <b className="mono">{stats.angMom.toFixed(2)}</b></div>

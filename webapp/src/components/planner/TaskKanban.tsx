@@ -33,7 +33,7 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
         return (
           <NeuCard key={c.id} variant="inset-sm" className="flex min-h-[220px] flex-col gap-2 p-4">
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-bold">{c.title}</h4>
+              <h2 className="text-sm font-bold">{c.title}</h2>
               <span className="nm-pill px-2 py-0.5 text-[10px] tnum">{items.length}</span>
             </div>
             {items.length === 0 && <p className="text-xs text-[var(--nm-muted)]">Prázdné</p>}
@@ -45,8 +45,8 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
                   {t.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(t.due), "d. M.")}</span>}
                 </div>
                 <div className="mt-2 flex gap-1.5">
-                  <button type="button" className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(t) === "todo"} onClick={() => setTaskStatus(t.id, step(taskKanban(t), -1))}>←</button>
-                  <button type="button" className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(t) === "done"} onClick={() => setTaskStatus(t.id, step(taskKanban(t), 1))}>→</button>
+                  <button type="button" aria-label={`Posunout úkol ${t.title} vzad`} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(t) === "todo"} onClick={() => setTaskStatus(t.id, step(taskKanban(t), -1))}>←</button>
+                  <button type="button" aria-label={`Posunout úkol ${t.title} vpřed`} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(t) === "done"} onClick={() => setTaskStatus(t.id, step(taskKanban(t), 1))}>→</button>
                 </div>
               </div>
             ))}

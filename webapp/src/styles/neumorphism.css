@@ -157,7 +157,8 @@
 [data-theme="dark"] .nm-btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-l1), var(--nm-glow); }
 
 .nm-btn-danger {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--nm-red) 82%, white), var(--nm-red));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nm-red) 88%, white), var(--nm-red));
+  color: #ffffff;
   box-shadow: var(--shadow-l1-sm);
 }
 [data-theme="dark"] .nm-btn-danger { color: var(--nm-bg); }

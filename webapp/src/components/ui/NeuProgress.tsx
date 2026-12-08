@@ -9,6 +9,7 @@ export interface NeuProgressProps {
   tone?: "indigo" | "green" | "blue" | "orange";
   showLabel?: boolean;
   className?: string;
+  ariaLabel?: string;
 }
 
 const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
@@ -24,6 +25,7 @@ function NeuProgressInner({
   tone = "indigo",
   showLabel = false,
   className,
+  ariaLabel,
 }: NeuProgressProps) {
   const clamped = Math.min(100, Math.max(0, value));
   const reduceMotion = useReducedMotion();
@@ -34,7 +36,7 @@ function NeuProgressInner({
         aria-valuenow={Math.round(clamped)}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Průběh"
+        aria-label={ariaLabel ?? "Průběh"}
         className={cn(
           "nm-inset-sm w-full overflow-hidden",
           size === "sm" ? "h-2" : "h-3"

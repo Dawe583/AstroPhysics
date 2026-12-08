@@ -6,13 +6,12 @@ function escapeHtml(s: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 const unescapeHtml = (s: string): string =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-
-const MARK = "\u0000";
 
 function renderTex(source: string, tex: string, display: boolean): string {
   try {
@@ -26,21 +25,33 @@ function renderTex(source: string, tex: string, display: boolean): string {
 }
 
 function inlineMd(s: string): string {
-  // s je už escapované; code span chráníme placeholdery
+  // s je už escapované; code span i math chráníme placeholdery
+  let mark = "\u0000KH\u0000";
+  for (let n = 0; s.includes(mark); n++) mark = `\u0000KH${n}\u0000`;
   const codes: string[] = [];
+  const codeTexts: string[] = [];
   s = s.replace(/`([^`]+)`/g, (_m, c) => {
     codes.push(`<code class="kh-code">${c}</code>`);
-    return `${MARK}KHC${codes.length - 1}${MARK}`;
+    codeTexts.push(c);
+    return `${mark}KHC${codes.length - 1}${mark}`;
   });
   // $ uvnitř URL markdown odkazu nesmí sežrat math regex; maskujeme jen href.
-  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_m, label, href) => `[${label}](${String(href).replace(/\$/g, `${MARK}KHD${MARK}`)})`);
-  s = s.replace(/\$\$([^$]+)\$\$/g, (source, tex) => renderTex(source, tex, true));
-  s = s.replace(/\$([^$\n]+)\$/g, (source, tex) => renderTex(source, tex, false));
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_m, label, href) => `[${label}](${String(href).replace(/\$/g, `${mark}KHD${mark}`)})`);
+  const maths: string[] = [];
+  const maskMath = (source: string, tex: string, display: boolean): string => {
+    maths.push(renderTex(source, tex, display));
+    return `${mark}KHM${maths.length - 1}${mark}`;
+  };
+  s = s.replace(/\$\$([^$]+)\$\$/g, (source, tex) => maskMath(source, tex, true));
+  s = s.replace(/\$([^$\n]+)\$/g, (source, tex) => maskMath(source, tex, false));
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
-  s = s.replace(new RegExp(`${MARK}KHD${MARK}`, "g"), "$");
-  s = s.replace(new RegExp(`${MARK}KHC(\\d+)${MARK}`, "g"), (_m, i) => codes[Number(i)] ?? "");
+  s = s.replace(new RegExp(`${mark}KHD${mark}`, "g"), "$");
+  s = s.replace(/href="([^"]*)"/g, (_m, href) =>
+    `href="${href.replace(new RegExp(`${mark}KHC(\\d+)${mark}`, "g"), (_t: string, i: string) => codeTexts[Number(i)] ?? _t)}"`);
+  s = s.replace(new RegExp(`${mark}KHC(\\d+)${mark}`, "g"), (_m, i) => codes[Number(i)] ?? "");
+  s = s.replace(new RegExp(`${mark}KHM(\\d+)${mark}`, "g"), (_m, i) => maths[Number(i)] ?? "");
   return s;
 }
 
@@ -72,18 +83,31 @@ export function renderMarkdownLite(md: string): string {
 
 /** Export poznámek do jednoho .md souboru. */
 export function notesToMarkdown(notes: { title: string; content: string; date: string; tags: string[] }[]): string {
+  const escContent = (c: string): string =>
+    c.replace(/^\\/gm, "\\\\").replace(/^#/gm, "\\#").replace(/^---$/gm, "\\---");
   return notes
-    .map((n) => `# ${n.title}\n\n> ${n.date}${n.tags.length ? " · tagy: " + n.tags.join(", ") : ""}\n\n${n.content}\n`)
+    .map((n) => `# ${n.title}\n\n> ${n.date}${n.tags.length ? " · tagy: " + n.tags.join(", ") : ""}\n\n${escContent(n.content)}\n`)
     .join("\n---\n\n");
 }
 
 /** Jednoduchý import: rozseká .md dle úrovní `# ` nadpisů. */
-export function markdownToNotes(md: string): { title: string; content: string }[] {
+export function markdownToNotes(md: string): { title: string; content: string; date?: string; tags?: string[] }[] {
   const parts = md.split(/^#\s+/m).map((p) => p.trim()).filter(Boolean);
   if (parts.length === 0) return [{ title: "Import", content: md.trim() }];
   return parts.map((p) => {
     const nl = p.indexOf("\n");
     if (nl === -1) return { title: p.slice(0, 80), content: "" };
-    return { title: p.slice(0, nl).trim().slice(0, 120) || "Bez názvu", content: p.slice(nl + 1).trim() };
+    const title = p.slice(0, nl).trim().slice(0, 120) || "Bez názvu";
+    let body = p.slice(nl + 1).trim().replace(/\n---$/, "");
+    let date: string | undefined;
+    let tags: string[] | undefined;
+    const meta = body.match(/^>\s*(\S+)(?:\s+·\s+tagy:\s*(.+?))?\s*(?:\n|$)/);
+    if (meta) {
+      date = meta[1];
+      tags = meta[2] ? meta[2].split(/,\s*/).filter(Boolean) : [];
+      body = body.slice(meta[0].length).trim();
+    }
+    const content = body.replace(/^\\#/gm, "#").replace(/^\\---$/gm, "---").replace(/^\\\\/gm, "\\");
+    return { title, content, ...(date ? { date, tags } : {}) };
   });
 }

@@ -11,7 +11,7 @@ export function ProgressRing({ value, size = 120, label }: Props) {
   const c = 2 * Math.PI * r;
   const off = c - (v / 100) * c;
   return (
-    <div className="flex flex-col items-center gap-2" role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="flex flex-col items-center gap-2" role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? "Průběh"}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="rgba(163,177,198,0.35)" />
         <circle

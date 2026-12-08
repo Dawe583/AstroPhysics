@@ -12,13 +12,13 @@ function ExternalsPanelInner() {
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex items-center gap-2 mb-1">
           <MagnifyingGlass size={16} className="text-[var(--nm-accent)]" weight="bold" />
-          <h3 className="font-semibold">Vyhledávací builder</h3>
+          <h2 className="font-semibold">Vyhledávací builder</h2>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-3">
           Jeden dotaz → přímé odkazy do arXiv, NASA ADS a Exoplanet Archive (otevře se v novém panelu).
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
-          <NeuInput icon={MagnifyingGlass} placeholder="např. TRAPPIST-1 transmission spectrum" value={q} onChange={setQ} className="flex-1" />
+          <NeuInput icon={MagnifyingGlass} placeholder="např. TRAPPIST-1 transmission spectrum" ariaLabel="Dotaz pro arXiv, ADS a Exoplanet Archive" value={q} onChange={setQ} className="flex-1" />
         </div>
         <div className="grid gap-3 md:grid-cols-3 mt-4">
           <a href={buildArxivUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 flex flex-col gap-1 hover:scale-[1.02] transition-transform">
@@ -42,7 +42,7 @@ function ExternalsPanelInner() {
       <NeuCard variant="raised" className="p-6">
         <div className="flex items-center gap-2 mb-3">
           <Globe size={16} className="text-[var(--nm-accent)]" />
-          <h3 className="font-semibold">Rychlé odkazy</h3>
+          <h2 className="font-semibold">Rychlé odkazy</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {QUICK_LINKS.map((l) => (

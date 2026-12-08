@@ -12,7 +12,7 @@ const ROWS: [string, string][] = [
 function ShortcutsHelpInner() {
   return (
     <NeuCard variant="raised" className="p-6">
-      <h3 className="mb-3 font-semibold">Klávesové zkratky</h3>
+      <h2 className="mb-3 font-semibold">Klávesové zkratky</h2>
       <ul className="space-y-1.5">
         {ROWS.map(([k, v]) => (
           <li key={k} className="flex items-center gap-3 text-sm">

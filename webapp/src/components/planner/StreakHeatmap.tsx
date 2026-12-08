@@ -27,7 +27,7 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
       <NeuCard variant="raised" className="p-6">
         <div className="mb-3 flex items-center gap-2">
           <Flame size={18} className="text-orange-500" weight="fill" />
-          <h3 className="font-semibold">Streak a aktivita</h3>
+          <h2 className="font-semibold">Streak a aktivita</h2>
           <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {streak === 1 ? "den" : streak >= 2 && streak <= 4 ? "dny" : "dní"} v řadě</span>
         </div>
         <div className="grid grid-cols-12 gap-1" title="Posledních 84 dní">
@@ -41,7 +41,7 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
         </NeuButton>
       </NeuCard>
       <NeuCard variant="raised" className="p-6">
-        <h3 className="mb-3 font-semibold">Týdny (rozšířená heatmapa)</h3>
+        <h2 className="mb-3 font-semibold">Týdny (rozšířená heatmapa)</h2>
         <StudyHeatmap weeks={weeks} onToggle={onToggle} />
       </NeuCard>
     </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { getPreset, STUDIO_PRESETS, defaultRaw, mappedParams, displayParam, type ParamMap } from "@/lib/studio/presets";
 import { cn } from "@/lib/cn";
 
@@ -18,6 +18,18 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
     setRaw(r);
     onParams(id, mappedParams(p, r));
   };
+  const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") nextIndex = (idx + 1) % STUDIO_PRESETS.length;
+    else if (e.key === "ArrowLeft") nextIndex = (idx - 1 + STUDIO_PRESETS.length) % STUDIO_PRESETS.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = STUDIO_PRESETS.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const next = STUDIO_PRESETS[nextIndex];
+    pick(next.id);
+    document.getElementById(`studio-tab-${next.id}`)?.focus();
+  };
 
   const json = useMemo(() => {
     const params = Object.fromEntries(Object.entries(mapped).map(([k, v]) => [k, Number(v.toPrecision(8))]));
@@ -33,19 +45,19 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
   return (
     <div className="flex flex-col gap-4">
       <div className="nm-card p-5">
-        <h3 className="font-bold mb-1">Simulation Studio</h3>
+        <h2 className="font-bold mb-1">Simulation Studio</h2>
         <p className="text-sm text-[var(--nm-muted)] mb-3">Dvanáct presetů, živá verifikace. Vyber scénu a hýbej posuvníky.</p>
         <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Presety">
-          {STUDIO_PRESETS.map((p) => (
-            <button key={p.id} role="tab" aria-selected={sel === p.id}
-              onClick={() => pick(p.id)}
+          {STUDIO_PRESETS.map((p, i) => (
+            <button key={p.id} id={`studio-tab-${p.id}`} role="tab" aria-selected={sel === p.id} aria-controls="studio-panel" tabIndex={sel === p.id ? 0 : -1}
+              onClick={() => pick(p.id)} onKeyDown={(e) => onTabKey(e, i)}
               className={cn("nm-btn px-3 py-1.5 text-xs", sel === p.id && "nm-inset font-bold")}>{p.title}</button>
           ))}
         </div>
       </div>
 
-      <div className="nm-card p-5">
-        <h4 className="font-bold">{preset.title}</h4>
+      <div className="nm-card p-5" role="tabpanel" id="studio-panel" aria-labelledby={`studio-tab-${sel}`} tabIndex={0}>
+        <h3 className="font-bold">{preset.title}</h3>
         <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
         <div className="flex flex-col gap-4">
           {preset.params.map((d) => (
@@ -55,14 +67,14 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
                 <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
               </div>
               {d.choices ? (
-                <div className="flex gap-2">
+                <div className="flex gap-2" role="group" aria-label={d.label}>
                   {d.choices.map((c, i) => (
-                    <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }}
+                    <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
                       className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
                   ))}
                 </div>
               ) : (
-                <input type="range" className="w-full" min={d.min} max={d.max} step={d.step}
+                <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
                   value={raw[d.key] ?? d.value}
                   onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
               )}

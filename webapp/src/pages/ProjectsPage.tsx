@@ -97,15 +97,15 @@ function ProjectsPage() {
           className="w-56"
           value={query}
           onChange={setQuery}
-          placeholder="Hledat projekt..."
+          placeholder="Hledat projekt..." ariaLabel="Hledat projekt"
           icon={MagnifyingGlass}
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrovat projekty podle stavu">
           {filterPills.map((f) => (
             <button
               key={f.value}
               type="button"
-              onClick={() => setFilter(f.value)}
+              onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
                 filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
@@ -117,7 +117,7 @@ function ProjectsPage() {
         <div className="relative">
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
+            onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Seřadit projekty"
             className="nm-btn appearance-none bg-transparent px-4 py-1.5 text-xs"
           >
             <option value="number">Podle čísla</option>
@@ -161,7 +161,7 @@ function ProjectsPage() {
                       <span className="mono nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
                         {p.number}
                       </span>
-                      <h3 className="text-lg font-semibold">{p.name}</h3>
+                      <h2 className="text-lg font-semibold">{p.name}</h2>
                       <span
                         title={dot.title}
                         className={`h-2 w-2 shrink-0 rounded-full ${dot.cls}`}
@@ -185,7 +185,7 @@ function ProjectsPage() {
                       <div className="mb-1.5 text-[11px] font-semibold text-[var(--nm-muted)]">
                         Pokrok
                       </div>
-                      <NeuProgress value={p.progress} showLabel />
+                      <NeuProgress value={p.progress} showLabel ariaLabel={`Pokrok projektu ${p.name}`} />
                     </div>
 
                     {p.links.length > 0 ? (
@@ -234,7 +234,7 @@ function ProjectsPage() {
                       <div className="ml-auto flex items-center gap-1">
                         <NeuButton
                           size="sm"
-                          icon={Minus}
+                          icon={Minus} ariaLabel={`Snížit pokrok projektu ${p.name} o 10 %`}
                           onClick={() => setProjectProgress(p.id, clamp(p.progress - 10))}
                         />
                         <span className="nm-inset-sm tnum mono rounded-lg px-3 py-1 text-xs font-bold">
@@ -242,7 +242,7 @@ function ProjectsPage() {
                         </span>
                         <NeuButton
                           size="sm"
-                          icon={Plus}
+                          icon={Plus} ariaLabel={`Zvýšit pokrok projektu ${p.name} o 10 %`}
                           onClick={() => setProjectProgress(p.id, clamp(p.progress + 10))}
                         />
                       </div>

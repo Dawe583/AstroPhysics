@@ -38,12 +38,23 @@ interface PaletteItem {
 
 const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusable(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("hidden") && (el.offsetParent !== null || getComputedStyle(el).position === "fixed"),
+  );
+}
+
 function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const stagger = useStagger();
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
   const navigate = useNavigate();
   const toggleTheme = useDashboard((s) => s.toggleTheme);
 
@@ -138,6 +149,10 @@ function CommandPalette() {
 
   useEffect(() => {
     const onOpen = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== inputRef.current) {
+        restoreRef.current = active;
+      }
       setOpen(true);
       setQuery("");
       setActiveIndex(0);
@@ -152,6 +167,33 @@ function CommandPalette() {
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        return;
+      }
+      const panel = panelRef.current;
+      if (e.key !== "Tab" || !panel) return;
+      const focusables = getFocusable(panel).filter((el) => el.tabIndex >= 0);
+      if (focusables.length === 0) { e.preventDefault(); panel.focus(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      const inList = active instanceof HTMLElement && focusables.includes(active);
+      if (e.shiftKey && (active === first || active === panel || !inList)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (active === last || active === panel || !inList)) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (restoreRef.current?.isConnected) restoreRef.current.focus();
+    };
+  }, [open]);
+
   const close = () => setOpen(false);
 
   const run = (item: PaletteItem) => {
@@ -160,10 +202,6 @@ function CommandPalette() {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      close();
-      return;
-    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
@@ -187,6 +225,8 @@ function CommandPalette() {
     return offsets;
   }, [groups]);
 
+  const activeId = filtered[activeIndex] ? `cmdk-opt-${activeIndex}` : undefined;
+
   return (
     <AnimatePresence>
       {open && (
@@ -199,6 +239,11 @@ function CommandPalette() {
           data-depth="scrim" className="fixed inset-0 z-[var(--z-palette)] backdrop-blur-md flex items-start justify-center pt-[14vh]"
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Hledat"
             initial={{ y: -18, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -14, opacity: 0, scale: 0.98 }}
@@ -210,6 +255,13 @@ function CommandPalette() {
               <MagnifyingGlass size={17} className="text-[var(--nm-muted)] shrink-0" />
               <input
                 ref={inputRef}
+                role="combobox"
+                aria-label="Hledat akce, stránky a zdroje"
+                aria-expanded={filtered.length > 0}
+                aria-controls="cmdk-listbox"
+                aria-activedescendant={activeId}
+                aria-autocomplete="list"
+                autoComplete="off"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -224,6 +276,10 @@ function CommandPalette() {
               </kbd>
             </div>
             <motion.div
+              role="listbox"
+              id="cmdk-listbox"
+              tabIndex={-1}
+              aria-label="Výsledky hledání"
               initial="hidden"
               animate="show"
               variants={stagger}
@@ -232,7 +288,7 @@ function CommandPalette() {
               {groups.map(({ group, items: groupItems }, groupIdx) => {
                 const baseIdx = groupOffsets[groupIdx] ?? 0;
                 return (
-                <div key={group} className="mb-2 last:mb-0">
+                <div key={group} role="group" aria-label={group} className="mb-2 last:mb-0">
                   <div className="px-3 py-1.5 mono text-[10px] uppercase tracking-[0.18em] text-[var(--nm-muted)]">
                     {group}
                   </div>
@@ -242,7 +298,11 @@ function CommandPalette() {
                     const active = idx === activeIndex;
                     return (
                       <motion.button
-                        key={`${item.group}-${item.label}`}
+                        key={`${item.group}-${item.label}-${idx}`}
+                        id={`cmdk-opt-${idx}`}
+                        role="option"
+                        aria-selected={active}
+                        tabIndex={-1}
                         variants={itemVariants}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={() => run(item)}

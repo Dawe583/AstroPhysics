@@ -23,9 +23,9 @@ function TodayPanelInner() {
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">DNES — {dateStr}</p>
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         <div>
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><CrosshairIcon size={16} /> Dnešní úkoly ({openCount} otevřeno)</h3>
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-bold"><CrosshairIcon size={16} /> Dnešní úkoly ({openCount} otevřeno)</h2>
           {overdue.length > 0 && (
-            <p className="mb-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600">
+            <p className="mb-2 rounded-lg bg-[var(--nm-tone-red-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--nm-tone-red)]">
               Po termínu: {overdue.length} — doplň je přednostně
             </p>
           )}
@@ -35,9 +35,9 @@ function TodayPanelInner() {
             <ul className="space-y-1.5">
               {todayTasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-sm">
-                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" />
+                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
                   <span className="min-w-0 flex-1 truncate">{t.title}</span>
-                  {t.due && t.due < today && <span className="text-[10px] font-bold text-red-500">PO TERMÍNU</span>}
+                  {t.due && t.due < today && <span className="text-[10px] font-bold text-[var(--nm-tone-red)]">PO TERMÍNU</span>}
                 </li>
               ))}
             </ul>

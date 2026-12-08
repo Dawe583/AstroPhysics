@@ -31,7 +31,7 @@ function SpectralLinesPanelInner() {
       </div>
       <div className="nm-inset mt-4 rounded-2xl p-4 text-sm">
         <b>Redshift z pozorované délky:</b> H-alfa lab 656.28 nm, pozorováno{" "}
-        <input className="nm-inset mono min-h-[44px] w-24 rounded-lg px-2 py-1 text-[16px]" value={obs} onChange={(e) => setObs(e.currentTarget.value)} /> nm →{" "}
+        <input className="nm-inset mono min-h-[44px] w-24 rounded-lg px-2 py-1 text-[16px]" value={obs} onChange={(e) => setObs(e.currentTarget.value)} aria-label="Pozorovaná vlnová délka H-alfa v nm" /> nm →{" "}
         <b>z = {redshiftFromObserved(656.28, obsNum).toFixed(4)}</b>
       </div>
     </NeuCard>

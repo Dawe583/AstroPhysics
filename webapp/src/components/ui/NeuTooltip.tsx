@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { useId, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 
@@ -13,13 +13,18 @@ export interface NeuTooltipProps {
 function NeuTooltipInner({ content, children, className, side = "top" }: NeuTooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const child = isValidElement<{ "aria-describedby"?: string }>(children)
+    ? cloneElement(children, {
+        "aria-describedby": [children.props["aria-describedby"], id].filter(Boolean).join(" "),
+      })
+    : children;
   return (
     <span
       className={cn("relative inline-flex", className)}
       onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
     >
-      <span aria-describedby={id}>{children}</span>
+      {child}
       <AnimatePresence>
         {open && (
           <motion.span

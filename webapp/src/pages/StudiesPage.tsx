@@ -103,7 +103,7 @@ export default function StudiesPage() {
         </NeuCard>
         <FocusTimer />
         <NeuCard variant="raised" className="p-6">
-          <h3 className="mb-1 font-semibold">Drag-free posun stavu</h3>
+          <h2 className="mb-1 font-semibold">Drag-free posun stavu</h2>
           <p className="mb-3 text-xs text-[var(--nm-muted)]">Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.</p>
           <p className="text-xs text-[var(--nm-muted)]">Dokončení týdne zapíše aktivitu do streaku.</p>
         </NeuCard>
@@ -113,12 +113,12 @@ export default function StudiesPage() {
         <StreakHeatmap weeks={weeks} onToggle={(id) => moveWeek(id, 1)} />
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrovat týdny podle stavu">
         {filters.map((f) => (
           <button
             key={f.value}
             type="button"
-            onClick={() => setFilter(f.value)}
+            onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
             className={`nm-btn px-4 py-2 rounded-full text-xs font-semibold ${
               filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
@@ -150,7 +150,7 @@ export default function StudiesPage() {
                         {week.number}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-semibold">{week.title}</h3>
+                        <h2 className="font-semibold">{week.title}</h2>
                         <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
@@ -166,7 +166,7 @@ export default function StudiesPage() {
                           <div key={t.id} className="flex items-center gap-2 py-1">
                             <button
                               type="button"
-                              onClick={() => toggleTask(t.id)}
+                              aria-label={t.done ? `Znovu otevřít úkol ${t.title}` : `Splnit úkol ${t.title}`} aria-pressed={t.done} onClick={() => toggleTask(t.id)}
                               className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
                             >
                               {t.done && <Check size={12} className="text-[var(--nm-accent)]" weight="bold" />}
@@ -200,12 +200,12 @@ export default function StudiesPage() {
                           >
                             Zahájit týden
                           </NeuButton>
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, 1)} className="px-3" title="Posunout vpřed">→</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, 1)} className="px-3" title="Posunout vpřed" ariaLabel={`Posunout týden ${week.title} vpřed`}>→</NeuButton>
                         </div>
                       )}
                       {week.status === "in-progress" && (
                         <div className="flex gap-2">
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět" ariaLabel={`Posunout týden ${week.title} vzad`}>←</NeuButton>
                           <NeuButton
                             size="sm"
                             icon={CheckCircle}
@@ -218,7 +218,7 @@ export default function StudiesPage() {
                       )}
                       {week.status === "done" && (
                         <div className="flex gap-2">
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět">←</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět" ariaLabel={`Posunout týden ${week.title} vzad`}>←</NeuButton>
                           <NeuButton
                             size="sm"
                             icon={ArrowClockwise}
@@ -239,7 +239,7 @@ export default function StudiesPage() {
       )}
 
       <NeuCard variant="raised-lg" className="mt-8 p-8">
-        <h3 className="mb-4 font-semibold">Jak pracovat</h3>
+        <h2 className="mb-4 font-semibold">Jak pracovat</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">

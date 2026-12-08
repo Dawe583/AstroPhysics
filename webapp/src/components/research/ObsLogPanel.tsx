@@ -39,25 +39,28 @@ function ObsLogPanelInner() {
 
   return (
     <div>
+      <h2 className="sr-only">Pozorování</h2>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="grid gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
             Datum
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="nm-input px-3 py-2 text-sm" />
           </label>
-          <NeuInput placeholder="Objekt * (např. M31, δ Cephei)" value={object} onChange={setObject} />
-          <NeuInput placeholder="Dalekohled (např. Newton 150/750)" value={telescope} onChange={setTelescope} />
-          <NeuInput placeholder="Podmínky (seeing, oblačnost, Měsíc…)" value={conditions} onChange={setConditions} />
+          <NeuInput placeholder="Objekt * (např. M31, δ Cephei)" ariaLabel="Pozorovaný objekt" value={object} onChange={setObject} />
+          <NeuInput placeholder="Dalekohled (např. Newton 150/750)" ariaLabel="Dalekohled" value={telescope} onChange={setTelescope} />
+          <NeuInput placeholder="Podmínky (seeing, oblačnost, Měsíc…)" ariaLabel="Podmínky" value={conditions} onChange={setConditions} />
         </div>
         <textarea aria-label="Výsledek nebo poznámka k pozorování" value={note} onChange={(e) => setNote(e.target.value)} rows={2}
           placeholder="Výsledek / poznámka…" className="nm-input p-4 w-full resize-none mt-3" />
         <div className="flex flex-wrap items-center gap-2 mt-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Výsledek pozorování">
           {results.map((r) => (
-            <button key={r} type="button" onClick={() => setResult(r)}
+            <button key={r} type="button" onClick={() => setResult(r)} aria-pressed={result === r}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${result === r ? "pressed text-[var(--nm-accent)]" : ""}`}>
               {r}
             </button>
           ))}
+          </div>
           <NeuButton variant="primary" icon={FloppyDisk} onClick={save} className="ml-auto">Zapsat pozorování</NeuButton>
         </div>
       </NeuCard>
@@ -71,7 +74,7 @@ function ObsLogPanelInner() {
               <div className="flex items-center gap-2">
                 <NeuBadge tone={tone[o.result]}>{o.result}</NeuBadge>
                 <span className="text-xs text-[var(--nm-muted)]">{safeFmt(o.date)}</span>
-                <button type="button" title="Smazat" onClick={() => { if (window.confirm("Smazat záznam?")) deleteObs(o.id); }}
+                <button type="button" title="Smazat" aria-label={`Smazat záznam pozorování ${o.object}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteObs(o.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
               <h3 className="font-semibold">{o.object}</h3>

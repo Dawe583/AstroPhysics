@@ -206,7 +206,7 @@ export function OverviewPage() {
               ))}
             </div>
             <div className="mt-4">
-              <NeuProgress value={weekProgress} showLabel />
+              <NeuProgress value={weekProgress} showLabel ariaLabel="Průběh prvního bloku" />
               <p className="mt-1 text-xs text-[var(--nm-muted)]">
                 {weekProgress} % prvního bloku dokončeno
               </p>
