@@ -62,8 +62,8 @@ export default function App() {
                 <Route path="ladder" element={<LadderPage />} />
                 <Route path="learn" element={<LearnPage />} />
                 <Route path="install" element={<InstallPage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </BrowserRouter>

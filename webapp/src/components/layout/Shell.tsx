@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
@@ -113,6 +113,18 @@ export default function Shell() {
     setMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    document.title = `${pageTitle} · AstroLab`;
+  }, [pageTitle]);
+
+  const mainRef = useRef<HTMLElement>(null);
+  const prevPath = useRef(pathname);
+  useEffect(() => {
+    if (prevPath.current === pathname) return;
+    prevPath.current = pathname;
+    mainRef.current?.focus();
+  }, [pathname]);
+
   return (
     <div className="min-h-[100dvh] min-w-0">
       <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
@@ -126,7 +138,7 @@ export default function Shell() {
           <MenuSheet open={menuOpen} onClose={closeMenu} />
         </Suspense>
       )}
-      <main id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px+var(--sab))] pt-3 sm:px-8 sm:pt-4 lg:pb-[calc(2.5rem+var(--sab))] lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 px-4 pb-[calc(var(--dock-h)+24px+var(--sab))] pt-3 sm:px-8 sm:pt-4 lg:pb-[calc(2.5rem+var(--sab))] lg:pl-24 lg:pr-10" style={{ zIndex: "var(--z-content)" }}>
         <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
           <Outlet />
         </motion.div>

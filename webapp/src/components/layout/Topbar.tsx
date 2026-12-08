@@ -5,6 +5,9 @@ import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
 export function pageTitleFromPath(path: string): string {
   switch (path) {
     case "/": return "Pozorování";
+    case "/systems": return "Systémy";
+    case "/gw": return "Gravitační vlny";
+    case "/prehled": return "Přehled";
     case "/studies": return "Studium";
     case "/projects": return "Projekty";
     case "/research": return "Výzkum";
@@ -17,7 +20,7 @@ export function pageTitleFromPath(path: string): string {
     case "/ladder": return "Žebříček vzdáleností";
     case "/learn": return "Učení";
     case "/install": return "Instalace";
-    default: return "AstroPhysics";
+    default: return "Stránka nenalezena";
   }
 }
 
