@@ -52,7 +52,7 @@ cd webapp
 npm run e2e
 ```
 
-Playwright matrix: 164 testů v 17 souborech (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow, offline PWA, systems, gw, learn, keyboard, paper catalog, route a11y, command palette, a11y names).
+Playwright matrix: 166 testů v 17 souborech (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow, offline PWA, systems, gw, learn, keyboard, paper catalog, route a11y, command palette, a11y names).
 
 ## Lint
 
