@@ -11,6 +11,7 @@ export interface PaperCatalogEntry {
   topics: string[];
   annotation: string;
   url: string | null;
+  contested?: boolean;
 }
 
 export const PAPER_CATALOG: PaperCatalogEntry[] = raw as PaperCatalogEntry[];

@@ -71,6 +71,7 @@ function CatalogPanelInner() {
                   </p>
                   <p className="text-sm leading-relaxed text-[var(--nm-muted)]">{entry.annotation}</p>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+                    {entry.contested && <NeuBadge tone="orange">sporné</NeuBadge>}
                     {entry.arxiv && <NeuBadge tone="neutral">{entry.arxiv}</NeuBadge>}
                     {entry.topics.slice(0, 2).map((t) => (
                       <NeuBadge key={t} tone="blue">{t}</NeuBadge>

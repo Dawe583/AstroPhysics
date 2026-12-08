@@ -4263,5 +4263,476 @@
   ],
   "annotation": "Panoramatický přehled fyziky kosmického plazmatu od sluneční atmosféry po heliopauzu a terminální rázovou vlnu: koronální díry, erupce a výrony koronální hmoty, sluneční vítr, magnetosférické bouře a substormy, radiační pásy, ionosféra, plazmové vlny, polární záře, indukované geomagnetické proudy i meziplanetární prach a sluneční energetické částice. Zahrnuje také vznik oboru kosmického počasí.",
   "url": "https://arxiv.org/abs/2209.14545"
+ },
+ {
+  "arxiv": "1312.7856",
+  "doi": null,
+  "title": "Cool horizons for entangled black holes",
+  "authors": [
+   "Juan Maldacena",
+   "Leonard Susskind"
+  ],
+  "year": 2013,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "black holes",
+   "wormholes",
+   "quantum gravity"
+  ],
+  "annotation": "Hypotéza ER=EPR: provázané dvojice černých děr jsou spojené Einsteinovou–Rosenovou červí dírou; certifičnost (complementarita horizontů) formulována jako ekvivalence provázanosti a geometrie. Propojuje informační paradox, firewall debatu a průchozí červí díry v jedné přesné formulaci.",
+  "url": "https://arxiv.org/abs/1312.7856"
+ },
+ {
+  "arxiv": "1207.3123",
+  "doi": null,
+  "title": "Black holes: complementarity or firewalls?",
+  "authors": [
+   "Ahmed Almheiri",
+   "Donald Marolf",
+   "Joseph Polchinski",
+   "James Sully"
+  ],
+  "year": 2013,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "black holes",
+   "information paradox",
+   "quantum gravity"
+  ],
+  "annotation": "AMPS argument: unitarita Hawkingova záření, platnost nízkenergetické efektivní teorie u horizontu a hladký pád dovnitř nemohou platit současně. Formuluje firewall paradox jako ostrou alternativu complementarity — jeden z centrálních textů informačního paradoxu.",
+  "url": "https://arxiv.org/abs/1207.3123"
+ },
+ {
+  "arxiv": "1908.10996",
+  "doi": null,
+  "title": "The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole",
+  "authors": [
+   "Ahmed Almheiri",
+   "Riddhipratim Mahajan",
+   "Juan Maldacena",
+   "Douglas Stanford"
+  ],
+  "year": 2019,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "black holes",
+   "information paradox",
+   "quantum gravity"
+  ],
+  "annotation": "Práce s ostrovy (islands): při zahrnutí ostrovů do výpočtu entropie záření vychází Pageova křivka pro vypařující se díru, která nežere informaci navždy. Zakládá moderní kvantitativní řešení informačního paradoxu v holografii.",
+  "url": "https://arxiv.org/abs/1908.10996"
+ },
+ {
+  "arxiv": "2501.08308",
+  "doi": null,
+  "title": "Page curve and islands (Colin-Ellerin, Lin & Penington)",
+  "authors": [
+   "Sean Colin-Ellerin",
+   "Henry Lin",
+   "Geoff Penington"
+  ],
+  "year": 2025,
+  "primaryCategory": "hep-th",
+  "topics": [
+   "black holes",
+   "information paradox",
+   "quantum gravity"
+  ],
+  "annotation": "Pokračování ostrovního programu (2025): zpřesnění výpočtu Pageovy křivky a podmínek, kdy ostrovní příspěvek dominuje. Jeden ze zdrojů O6-06 k informačnímu paradoxu; realistický (ne toy-model) odvození schází dál.",
+  "url": "https://arxiv.org/abs/2501.08308"
+ },
+ {
+  "arxiv": "1806.00648",
+  "doi": null,
+  "title": "Quantum transfiguration of Kruskal black holes",
+  "authors": [
+   "Abhay Ashtekar",
+   "Javier Olmedo",
+   "Parampreet Singh"
+  ],
+  "year": 2018,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "black holes",
+   "quantum gravity"
+  ],
+  "annotation": "Efektivní smyčková kvantová gravitace pro makroskopické Kruskalovy díry: singularita je rozřešena odrazem geometrie uvnitř; vně horizontu se řešení shoduje se Schwarzschildem. Jediný zdroj O6-07 k rozlišení singularity.",
+  "url": "https://arxiv.org/abs/1806.00648"
+ },
+ {
+  "arxiv": "1911.05791",
+  "doi": null,
+  "title": "The Assembly of the First Massive Black Holes",
+  "authors": [
+   "Kohei Inayoshi",
+   "Erlin Visbal",
+   "Zoltan Haiman"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "supermassive black holes",
+   "galaxies",
+   "star-formation"
+  ],
+  "annotation": "Review sestavování prvních masivních černých děr: lehké hvězdné zbytky vs. těžká semena přímého kolapsu, režim růstu a předpovědi pro JWST. Kotvící zdroj O6-08 ke sporům kolem UHZ1.",
+  "url": "https://arxiv.org/abs/1911.05791"
+ },
+ {
+  "arxiv": "2308.02654",
+  "doi": null,
+  "title": "UHZ1: a heavy black-hole seed candidate at z = 10.1 (Natarajan et al.)",
+  "authors": [
+   "Priyamvada Natarajan",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "supermassive black holes",
+   "galaxies"
+  ],
+  "annotation": "UHZ1 ve slabém gravitačním čočkování: kandidát na ~10⁷–10⁸ M☉ díru už v z≈10,1, implikující těžké semeno. Původní detekce ~4σ; pozdější přehodnocení (Zou et al.) významnost snižuje — záznam je označen jako sporný (contested).",
+  "url": "https://arxiv.org/abs/2308.02654",
+  "contested": true
+ },
+ {
+  "arxiv": "2603.24893",
+  "doi": null,
+  "title": "Revisiting UHZ1 with the full Chandra exposure (Zou et al.)",
+  "authors": [
+   "Zou et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "supermassive black holes",
+   "galaxies"
+  ],
+  "annotation": "Přehodnocení UHZ1 na plné expozici Chandry (2,2 Ms): signál slábne na ~2,0–2,9σ bez přesvědčivého AGN důkazu. Druhý pól sporu O6-08; obě práce číst vždy spolu.",
+  "url": "https://arxiv.org/abs/2603.24893",
+  "contested": true
+ },
+ {
+  "arxiv": "2510.01322",
+  "doi": null,
+  "title": "BRAHMA: seed black-hole formation in cosmological simulations (Bhowmick et al.)",
+  "authors": [
+   "Bhowmick et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "supermassive black holes",
+   "galaxies"
+  ],
+  "annotation": "Simulace BRAHMA: populace semen černých děr včetně těžkýchWorld kanálů v kosmologickém prostředí a jejich srovnání s ranými JWST kandidáty. Čtvrtý zdroj sporu O6-08.",
+  "url": "https://arxiv.org/abs/2510.01322"
+ },
+ {
+  "arxiv": "2009.01075",
+  "doi": null,
+  "title": "GW190521: A Binary Black Hole Merger with a Total Mass of 150 Solar Masses",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "The Virgo Collaboration"
+  ],
+  "year": 2020,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "black holes"
+  ],
+  "annotation": "Discovery paper události GW190521: primár ~85 M☉ sedí do předpovězené párově-instabilitní mezery. Appka (gw-events.json) používá novější GWTC-2.1 hodnoty 98,4/57,2 M☉ — obě verze a Fishbachův straddle scénář (2009.05472) patří ke sporu O6-10 (contested).",
+  "url": "https://arxiv.org/abs/2009.01075"
+ },
+ {
+  "arxiv": "2009.05472",
+  "doi": null,
+  "title": "The mass gap and black hole spins (Fishbach & Holz)",
+  "authors": [
+   "Maya Fishbach",
+   "Daniel E. Holz"
+  ],
+  "year": 2020,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "black holes"
+  ],
+  "annotation": "Interpretace GW190521 jako události 'na hraně': primár může mezeru překlátět statisticky (straddle), místo aby ji porušoval fyzikálně. Klíčová protiinterpretace k discovery tvrzení.",
+  "url": "https://arxiv.org/abs/2009.05472"
+ },
+ {
+  "arxiv": "2509.04151",
+  "doi": null,
+  "title": "The lower edge of the pair-instability mass gap (Tong et al.)",
+  "authors": [
+   "Tong et al."
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "black holes"
+  ],
+  "annotation": "Analýza GWTC-4: spodní hrana párově-instabilitní mezery ~44 M☉ (sekundární hmotnosti, 90 %), silně citlivá na S-faktor reakce ¹²C(α,γ)¹⁶O. Sporná dvojice s Ray & Kalogera (2510.18867) — contested.",
+  "url": "https://arxiv.org/abs/2509.04151",
+  "contested": true
+ },
+ {
+  "arxiv": "2510.18867",
+  "doi": null,
+  "title": "No sharp drop at the pair-instability edge (Ray & Kalogera)",
+  "authors": [
+   "Ray & Kalogera"
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "gravitational waves",
+   "black holes"
+  ],
+  "annotation": "Kritika ostré hrany ~44 M☉: žádný ostrý pokles v 40–50 M☉, PISN cutoff ≥57 M☉ při zahrnutí populačních předpokladů. Druhý pól sporu O6-10 — číst spolu s Tong et al.",
+  "url": "https://arxiv.org/abs/2510.18867",
+  "contested": true
+ },
+ {
+  "arxiv": "1903.04467",
+  "doi": null,
+  "title": "Tests of General Relativity with the First Gravitational-Wave Transient Catalog",
+  "authors": [
+   "The LIGO Scientific Collaboration",
+   "The Virgo Collaboration"
+  ],
+  "year": 2019,
+  "primaryCategory": "gr-qc",
+  "topics": [
+   "gravitational waves",
+   "tests of general relativity"
+  ],
+  "annotation": "Kombinované testy OTR na katalogu GWTC-1: parametrické odchylky průběhu, hmotnostní graviton m_g ≤ 4,7×10⁻²³ eV/c² a limity na dodatečné polarizace. Navazuje na single-event test GW150914 (1602.03841 v katalogu).",
+  "url": "https://arxiv.org/abs/1903.04467"
+ },
+ {
+  "arxiv": "1903.03026",
+  "doi": null,
+  "title": "Direct detection of dark matter (Schumann)",
+  "authors": [
+   "Marc Schumann"
+  ],
+  "year": 2019,
+  "primaryCategory": "hep-ex",
+  "topics": [
+   "dark matter",
+   "detectors"
+  ],
+  "annotation": "Review přímé detekce temné hmoty: podzemní detektory rekurzí jader, citlivostní škálování s hmotností částice a systematiky pozadí. Klíčový zdroj X01-6 k identitě částice DM — appka dosud žádnou mez přímé detekce neobsahuje.",
+  "url": "https://arxiv.org/abs/1903.03026"
+ },
+ {
+  "arxiv": "1510.07633",
+  "doi": null,
+  "title": "Axion cosmology (Marsh)",
+  "authors": [
+   "David J. E. Marsh"
+  ],
+  "year": 2016,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark matter",
+   "cosmology"
+  ],
+  "annotation": "Přednášky o axionové kosmologii: misalignment produkce, minihala a rozdíly KSVZ/DFSZ vazeb. Druhý kandidátní směr X01-6 vedle WIMPů; žádná detekce dosud.",
+  "url": "https://arxiv.org/abs/1510.07633"
+ },
+ {
+  "arxiv": "1707.04256",
+  "doi": null,
+  "title": "Small-Scale Challenges to the ΛCDM Paradigm",
+  "authors": [
+   "James S. Bullock",
+   "Michael Boylan-Kolchin"
+  ],
+  "year": 2017,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "dark matter",
+   "galaxies",
+   "large-scale structure"
+  ],
+  "annotation": "Review malých měřítek ΛCDM: core-cusp problém, missing satellites a too-big-to-fail jako balík, degenerace baryonu zpětné vazby vs. fyziky DM. Jediný zdroj O6-22.",
+  "url": "https://arxiv.org/abs/1707.04256"
+ },
+ {
+  "arxiv": "2112.04510",
+  "doi": null,
+  "title": "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km/s/Mpc Uncertainty from the Hubble Space Telescope and the SH0ES Team",
+  "authors": [
+   "Adam G. Riess",
+   "et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cosmology",
+   "expansion",
+   "Hubble constant"
+  ],
+  "annotation": "SH0ES 2022: lokální žebřík H0 = 73,04 ± 1,04 km/s/Mpc včetně systematik, v ~5σ napětí vůči Planck+ΛCDM (67,4 ± 0,5). Chybějící článek Hubbleho napětí v katalogu — kód appky (ladder.ts) už hodnotu používá odvozeně.",
+  "url": "https://arxiv.org/abs/2112.04510"
+ },
+ {
+  "arxiv": "2503.14738",
+  "doi": null,
+  "title": "DESI DR2 Results II",
+  "authors": [
+   "DESI Collaboration"
+  ],
+  "year": 2025,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "dark energy",
+   "BAO",
+   "cosmology"
+  ],
+  "annotation": "DESI DR2: BAO z více než 14 milionů galaxií a kvasarů za tři roky favorizují w0 > −1, wa < 0; dynamický model je preferován před ΛCDM na 3,1σ (DESI+CMB) a 2,8–4,2σ po přidání supernov (rozsah podle SN vzorku), podmíněno uzavřenými systematikami. Centrální hodnoty w0/wa abstrakt neuvádí. Jediný zdroj O6-02.",
+  "url": "https://arxiv.org/abs/2503.14738"
+ },
+ {
+  "arxiv": "2207.12446",
+  "doi": "10.1038/s41586-023-05786-2",
+  "title": "A population of red candidate massive galaxies ~600 Myr after the Big Bang",
+  "authors": [
+   "Ivo Labbé",
+   "et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "galaxies",
+   "cosmology"
+  ],
+  "annotation": "Šest fotometrických kandidátů na массивní galaxie (z = 7,4–9,1, M⋆ > 10¹⁰ M☉) z JWST. Podmíněné tvrzení: bez spektroskopického potvrzení nelze říct, zda jde o skutečnou populaci — proto contested. Jediný zdroj O6-21.",
+  "url": "https://arxiv.org/abs/2207.12446",
+  "contested": true
+ },
+ {
+  "arxiv": "1203.3551",
+  "doi": null,
+  "title": "The Primordial Lithium Problem",
+  "authors": [
+   "Brian D. Fields"
+  ],
+  "year": 2011,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "cosmology",
+   "nucleosynthesis"
+  ],
+  "annotation": "Review lithiového problému: BBN s CMB baryonovou hustotou předpovídá 3–4× více ⁷Li než staré halo hvězdy, zatímco D a ⁴He sedí. Kandidáti: hvězdná deplece, zesílená rezonance ničení ⁷Be, nebo nová fyzika. Zdroj O6-04.",
+  "url": "https://arxiv.org/abs/1203.3551"
+ },
+ {
+  "arxiv": "1302.1233",
+  "doi": null,
+  "title": "Delivery of Earth's water (Izidoro et al.)",
+  "authors": [
+   "Izidoro et al."
+  ],
+  "year": 2013,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "planetary formation",
+   "solar system"
+  ],
+  "annotation": "Model dodávky vody na Zemi: žádný jednotlivý zdroj (místní materiál, asteroidy za sněžnou čarou, komety) sám uspokojivě nevysvětluje pozemský oceán ani D/H otisky. Druhý zdroj O6-15 vedle Raymond & Morbidelli (2002.05756, v katalogu).",
+  "url": "https://arxiv.org/abs/1302.1233"
+ },
+ {
+  "arxiv": "2210.05595",
+  "doi": null,
+  "title": "The radius valley from migration and resonant-chain breaking (Izidoro et al.)",
+  "authors": [
+   "Izidoro et al."
+  ],
+  "year": 2022,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "transits",
+   "mass-radius"
+  ],
+  "annotation": "Model A radius valley: migrace a rozpad rezonančních řetězů jako alternativní vysvětlení propadu kolem ~1,8 R⊕ vůči fotoevaporaci. Sporný pár O6-12 — contested.",
+  "url": "https://arxiv.org/abs/2210.05595",
+  "contested": true
+ },
+ {
+  "arxiv": "2311.13001",
+  "doi": null,
+  "title": "Biosignature false positives (Hall et al.)",
+  "authors": [
+   "Hall et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "Simulace spekter: rozlišení biotického a abiotického O₂ vyžaduje pokrytí pozadí N₂ nad ~1,6 µm při S/N ~20–40. Kotvící zdroj O6-13 k falešně pozitivním biosignaturám.",
+  "url": "https://arxiv.org/abs/2311.13001"
+ },
+ {
+  "arxiv": "2306.10150",
+  "doi": null,
+  "title": "TRAPPIST-1 c thermal emission (Zieba et al., JWST/MIRI)",
+  "authors": [
+   "Zieba et al."
+  ],
+  "year": 2023,
+  "primaryCategory": "astro-ph.EP",
+  "topics": [
+   "exoplanets",
+   "atmospheres"
+  ],
+  "annotation": "JWST/MIRI denní teplota TRAPPIST-1 c 380 ± 31 K vylučuje silnou CO₂ atmosféru; zbývá holá skála nebo řídký vzduch. Klíčové měření O6-14 (atmosféry e/f zůstávají otevřené).",
+  "url": "https://arxiv.org/abs/2306.10150"
+ },
+ {
+  "arxiv": "2009.14157",
+  "doi": null,
+  "title": "The reviving of core-collapse supernovae",
+  "authors": [
+   "Adam Burrows",
+   "David Vartanyan"
+  ],
+  "year": 2021,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "supernovae",
+   "neutrinos"
+  ],
+  "annotation": "Review mechanismu kolapsu jádra: opožděný neutrinový ohřev jako vedoucí kandidát oživení rázové vlny, citlivost na progenitor a dimenzionalitu simulací. Jediný zdroj O6-20.",
+  "url": "https://arxiv.org/abs/2009.14157"
+ },
+ {
+  "arxiv": null,
+  "doi": null,
+  "title": "Wormholes, time machines, and the weak energy condition",
+  "authors": [
+   "M. S. Morris",
+   "K. S. Thorne",
+   "U. Yurtsever"
+  ],
+  "year": 1988,
+  "primaryCategory": null,
+  "topics": [
+   "black holes",
+   "wormholes",
+   "general relativity"
+  ],
+  "annotation": "Základní práce o průchozích červích dírách: hrdlo vyžaduje exotickou hmotu s negativní energií (porušení slabých energetických podmínek), časová manipulace přes relativní pohyb ústí vede ke strojům času a Hawkingovu chronology-protection argumentu. Standardní referenční konstrukce traversable wormhole.",
+  "url": null
  }
 ]
