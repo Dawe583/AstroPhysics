@@ -11,7 +11,7 @@ const CONCEPT_IDS = [
   "isco-spin", "tidal-disruption", "hawking-evaporation",
   "wimp-nulls", "axion-misalignment", "pbh-abundance",
   "pair-gap", "radius-valley", "biosignature-false-positive", "titan-water",
-  "cr-knee", "nanograv-origin", "frb-engine", "hubble-tension",
+  "cr-knee", "nanograv-origin", "frb-engine", "hubble-tension", "direct-detection-curve",
 ] as const;
 
 const plain = (value: string): string => value.replace(/[\u00A0\u202F]/g, " ");

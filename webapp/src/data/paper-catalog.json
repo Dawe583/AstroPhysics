@@ -4279,7 +4279,7 @@
    "wormholes",
    "quantum gravity"
   ],
-  "annotation": "Hypotéza ER=EPR: provázané dvojice černých děr jsou spojené Einsteinovou–Rosenovou červí dírou; certifičnost (complementarita horizontů) formulována jako ekvivalence provázanosti a geometrie. Propojuje informační paradox, firewall debatu a průchozí červí díry v jedné přesné formulaci.",
+  "annotation": "Hypotéza ER=EPR: provázané dvojice černých děr jsou spojené Einsteinovou–Rosenovou červí dírou; certifičnost (complementarita horizontů) formulována jako ekvivalence provázanosti a geometrie. Propojuje informační paradox, firewall debatu a geometrii entanglementu v jedné přesné formulaci (mosty jsou neprůchozí — jde o identitu provázanosti a geometrie, ne o průchozí tunel).",
   "url": "https://arxiv.org/abs/1306.0533"
  },
  {
@@ -5269,5 +5269,58 @@
   ],
   "annotation": "Gaia BH3: spící černá díra 32,70 ± 0,82 M☉ s periodou 11,6 roku kolem starého extrémně metal-poor obra v halo (590 pc) — nejtěžší známá hvězdná černá díra Galaxie při objevu; možný člen proudu ED-2. Rekord překonává až Gaia DR4 (2026).",
   "url": "https://arxiv.org/abs/2404.10486"
+ },
+ {
+  "arxiv": "2602.10180",
+  "doi": "10.3847/2041-8213/ae77f3",
+  "title": "TDE 2025abcr: A Tidal Disruption Event in the Outskirts of a Massive Galaxy",
+  "authors": [
+   "Robert Stein",
+   "Jonathan Carney",
+   "Charlotte Ward",
+   "Raffaella Margutti",
+   "et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.HE",
+  "topics": [
+   "black holes",
+   "transients"
+  ],
+  "annotation": "První optická TDE objevená v outskirts hostitelské galaxie (ZTF): projektovaný offset 9,5″ (9,3 kpc, ~30 000 ly) od jádra masivní galaxie (M⋆ ≈ 10^11,18 M☉); BH 10^6,09±0,53 M☉ odhadem z peak-luminosity škálování (centrálně ~1,2 mil. M☉); původ — vyvržená z jádra, nebo střed trpasličí galaxie v malé fúzi. ApJL 1006, L57 (27. 7. 2026).",
+  "url": "https://arxiv.org/abs/2602.10180"
+ },
+ {
+  "arxiv": "2612.04279",
+  "doi": null,
+  "title": "Gaia Data Release 4: Dormant black holes discovered in binaries",
+  "authors": [
+   "Gaia Collaboration",
+   "et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.GA",
+  "topics": [
+   "black holes",
+   "galaxies"
+  ],
+  "annotation": "26 vysoce spolehlivých dormantních binárních systémů s BH (>5 M☉), z toho 23 dosud neznámých: nejtěžší Gaia BH15 (37,4 M☉, P = 2620,7 d), nejbližší Gaia BH21 (~200 pc, společník bílý trpaslík — první jednoznačné BH+WD spojení), nejkratší perioda Gaia BH4 (1,88 dne). Revize BH1 na 8,69 M☉ a BH3 na 31,11 M☉.",
+  "url": "https://arxiv.org/abs/2612.04279"
+ },
+ {
+  "arxiv": "2611.31385",
+  "doi": "10.1051/0004-6361/202662243",
+  "title": "Euclid: Discovery of a quasar at z = 8.13 hosting a 360-million-solar-mass black hole",
+  "authors": [
+   "Wolf et al."
+  ],
+  "year": 2026,
+  "primaryCategory": "astro-ph.CO",
+  "topics": [
+   "supermassive black holes",
+   "galaxies"
+  ],
+  "annotation": "Euclid Wide Survey + JWST/NIRSpec: systémový redshift z = 8,129 ± 0,005 (630 Myr po Velkém třesku); referenční single-epoch Hβ hmotnost log₁₀(M_BH/M☉) = 8,56 ± 0,43 (rozsah kalibrací Mg II/Hβ 8,33–8,89), Eddingtonův poměr 0,12–0,44. První kvasar za z = 8.",
+  "url": "https://arxiv.org/abs/2611.31385"
  }
 ]
