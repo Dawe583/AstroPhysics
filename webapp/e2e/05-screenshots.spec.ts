@@ -53,7 +53,7 @@ async function waitForStablePage(page: Page, appPage = true) {
 for (const theme of THEMES) {
   for (const viewport of MATRIX) {
     for (const { route, name } of ROUTES) {
-      test(`visual matrix: ${name} ${viewport.width}x${viewport.height} ${theme}`, async ({ browser }) => {
+      test(`visual matrix: ${name} ${viewport.width}x${viewport.height} ${theme}`, async ({ isolatedBrowser: browser }) => {
         const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
         const page = await context.newPage();
         await installStableState(page, theme);

@@ -43,7 +43,7 @@ function MonthlyGoalsInner() {
                 <span className={`flex-1 text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
                 <span className="tnum text-xs text-[var(--nm-muted)]">{g.progress}/{g.target}</span>
                 <button type="button" className="nm-btn rounded-lg px-2 py-1 text-xs" onClick={() => bumpGoal(g.id, 1)}>+1</button>
-                <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm("Smazat cíl?")) deleteGoal(g.id); }} title="Smazat" aria-label={`Smazat cíl ${g.title}`}><Trash size={13} className="text-red-500" /></button>
+                <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm("Smazat cíl?")) deleteGoal(g.id); }} title="Smazat" aria-label={`Smazat cíl ${g.title}`}><Trash size={13} className="text-[var(--nm-tone-red)]" /></button>
               </div>
               <div className="mt-2"><NeuProgress value={g.target === 0 ? 0 : (g.progress / g.target) * 100} size="sm" ariaLabel={`Průběh cíle ${g.title}`} /></div>
             </div>
@@ -70,7 +70,7 @@ function MonthlyGoalsInner() {
                 </button>
                 <span className="flex-1 text-sm font-medium">{h.title}</span>
                 <span className="tnum text-[11px] text-[var(--nm-muted)]">{weekCount}× celkem</span>
-                <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm("Smazat návyk?")) deleteHabit(h.id); }} title="Smazat" aria-label={`Smazat návyk ${h.title}`}><Trash size={13} className="text-red-500" /></button>
+                <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm("Smazat návyk?")) deleteHabit(h.id); }} title="Smazat" aria-label={`Smazat návyk ${h.title}`}><Trash size={13} className="text-[var(--nm-tone-red)]" /></button>
               </div>
             );
           })}

@@ -73,7 +73,7 @@ test("a11y: kontrast + pristupne nazvy + focus-visible + skip-link", async ({ pa
   expect(ratio, `kontrast text/pozadi prilis nizky (${ratio})`).toBeGreaterThan(3);
 });
 
-test("a11y: reduced-motion stranka pouzitelna", async ({ browser }) => {
+test("a11y: reduced-motion stranka pouzitelna", async ({ isolatedBrowser: browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   const errs: string[] = [];

@@ -135,7 +135,7 @@ test("AX20 topbar overflow is a disclosure, not a menu", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
-test("AX45 starfield hidden under reduced motion (guard)", async ({ browser }) => {
+test("AX45 starfield hidden under reduced motion (guard)", async ({ isolatedBrowser: browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await gotoMain(page, "/");
