@@ -69,7 +69,8 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
 | 401 | neautentizováno / expirovaná session | `{detail: "..."}` |
 | 403 | registrace zakázaná | `{detail: "Registration is disabled"}` |
 | 404 | slot neexistuje | `{detail: "No snapshot found"}` |
-| 409 | verze konfilkt / email existuje | `{detail: "...", current_version: N}` |
+| 409 | konflikt verze | `{detail: "...", current_version: N}` |
+| 409 | email existuje | `{detail: "Email already registered"}` |
 | 413 | payload > 512 KB | `{detail: "Payload too large"}` |
 | 422 | neplatný slot / vstup | `{detail: "..."}` |
 | 500 | server error | `{detail: "..."}` |

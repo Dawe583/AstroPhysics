@@ -76,7 +76,8 @@ The workspace state is stored as a JSON object with the following structure:
   "diary": [],
   "library": [],
   "observations": [],
-  "dark": false
+  "dark": false,
+  "schemaVersion": 3
 }
 ```
 
@@ -218,7 +219,7 @@ npm run e2e
 #### Maintenance
 
 - **Backups**: Regular database backups
-- **Cleanup**: Periodic cleanup of old snapshots
+- **Cleanup**: Old snapshots are pruned to 100 per slot on save (server/workspace.py); no periodic job exists.
 - **Security**: Regular security audits and dependency updates
 - **Updates**: Version control for sync feature changes
 

@@ -9,7 +9,7 @@ npm run qa          # všechny testy
 npm run qa:screenshots  # jen screenshot matrix
 ```
 
-Merge je blokován při FAIL.
+Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/backend.yml`, `pages.yml`) ho nespouští, takže merge automaticky neblokuje.
 
 ## Playwright Matrix
 

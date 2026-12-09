@@ -44,7 +44,8 @@ Stav je JSON objekt (max 512 KB):
   "habits": [],
   "diary": [],
   "library": [],
-  "observations": []
+  "observations": [],
+  "schemaVersion": 3
 }
 ```
 

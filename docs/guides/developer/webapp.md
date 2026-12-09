@@ -142,7 +142,7 @@ Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_
 `webapp/src/lib/motion.ts` — **jediný zdroj pravdy** pro animace:
 
 - Easing: `easeOutExpo` `[0.16, 1, 0.3, 1]`.
-- Délky: 150/200/280/300 ms (+ reduced 100 ms).
+- Délky: 150/200/240/300/320/600 ms v `motion.ts`; CSS tokeny 150/200/300 ms (`tokens.css`), mobilní override 280 ms (`index.css`), reduced-motion 100 ms (`neumorphism.css`).
 - Jen `transform` + `opacity` (GPU).
 - Stagger: `useStagger()` (jen ≥ 1024 px, bez reduced-motion).
 - Hover: `@media (hover: hover)` → `useCanHover()`.
@@ -151,4 +151,4 @@ Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_
 
 - `webapp/e2e/` — Playwright (166 testů v 17 souborech).
 - Screenshot matrix: 5 breakpointů × light/dark × 4 stránky.
-- QA gate: `npm run qa` (blokuje merge při failu).
+- QA gate: `npm run qa` (lokální; repo CI ho nespouští).
