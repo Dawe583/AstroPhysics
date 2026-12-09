@@ -1,0 +1,77 @@
+diff --git a/docs/api/index.md b/docs/api/index.md
+--- a/docs/api/index.md
++++ b/docs/api/index.md
+@@ -69,7 +69,8 @@
+ | 401 | neautentizováno / expirovaná session | `{detail: "..."}` |
+ | 403 | registrace zakázaná | `{detail: "Registration is disabled"}` |
+ | 404 | slot neexistuje | `{detail: "No snapshot found"}` |
+-| 409 | verze konfilkt / email existuje | `{detail: "...", current_version: N}` |
++| 409 | konflikt verze | `{detail: "...", current_version: N}` |
++| 409 | email existuje | `{detail: "Email already registered"}` |
+ | 413 | payload > 512 KB | `{detail: "Payload too large"}` |
+ | 422 | neplatný slot / vstup | `{detail: "..."}` |
+ | 500 | server error | `{detail: "..."}` |
+diff --git a/docs/guides/developer/ci-cd.md b/docs/guides/developer/ci-cd.md
+--- a/docs/guides/developer/ci-cd.md
++++ b/docs/guides/developer/ci-cd.md
+@@ -9,7 +9,7 @@
+ npm run qa:screenshots  # jen screenshot matrix
+ ```
+ 
+-Merge je blokován při FAIL.
++Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/backend.yml`, `pages.yml`) ho nespouští, takže merge automaticky neblokuje.
+ 
+ ## Playwright Matrix
+ 
+diff --git a/docs/guides/developer/webapp.md b/docs/guides/developer/webapp.md
+--- a/docs/guides/developer/webapp.md
++++ b/docs/guides/developer/webapp.md
+@@ -142,7 +142,7 @@
+ `webapp/src/lib/motion.ts` — **jediný zdroj pravdy** pro animace:
+ 
+ - Easing: `easeOutExpo` `[0.16, 1, 0.3, 1]`.
+-- Délky: 150/200/280/300 ms (+ reduced 100 ms).
++- Délky: 150/200/240/300/320/600 ms v `motion.ts`; CSS tokeny 150/200/300 ms (`tokens.css`), mobilní override 280 ms (`index.css`), reduced-motion 100 ms (`neumorphism.css`).
+ - Jen `transform` + `opacity` (GPU).
+ - Stagger: `useStagger()` (jen ≥ 1024 px, bez reduced-motion).
+ - Hover: `@media (hover: hover)` → `useCanHover()`.
+@@ -152,3 +152,3 @@
+ - `webapp/e2e/` — Playwright (166 testů v 17 souborech).
+ - Screenshot matrix: 5 breakpointů × light/dark × 4 stránky.
+-- QA gate: `npm run qa` (blokuje merge při failu).
++- QA gate: `npm run qa` (lokální; repo CI ho nespouští).
+diff --git a/docs/guides/user/sync.md b/docs/guides/user/sync.md
+--- a/docs/guides/user/sync.md
++++ b/docs/guides/user/sync.md
+@@ -44,7 +44,8 @@
+   "habits": [],
+   "diary": [],
+   "library": [],
+-  "observations": []
++  "observations": [],
++  "schemaVersion": 3
+ }
+ ```
+ 
+diff --git a/docs/workspace-sync-feature.md b/docs/workspace-sync-feature.md
+--- a/docs/workspace-sync-feature.md
++++ b/docs/workspace-sync-feature.md
+@@ -76,7 +76,8 @@
+   "diary": [],
+   "library": [],
+   "observations": [],
+-  "dark": false
++  "dark": false,
++  "schemaVersion": 3
+ }
+ ```
+ 
+@@ -218,7 +219,7 @@
+ 
+ #### Maintenance
+ 
+ - **Backups**: Regular database backups
+-- **Cleanup**: Periodic cleanup of old snapshots
++- **Cleanup**: Old snapshots are pruned to 100 per slot on save (server/workspace.py); no periodic job exists.
+ - **Security**: Regular security audits and dependency updates
+ - **Updates**: Version control for sync feature changes
