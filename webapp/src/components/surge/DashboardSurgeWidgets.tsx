@@ -9,7 +9,8 @@ function WeatherScoringWidgetInner() {
   const [hum, setHum] = useState("55");
   const [temp, setTemp] = useState("8");
   const [seeing, setSeeing] = useState("3");
-  const r = useMemo(() => scoreObserving({ cloudPct: Number(cloud) || 0, windKmh: Number(wind) || 0, humidityPct: Number(hum) || 0, tempC: Number(temp) || 0, seeing: Number(seeing) || 3 }), [cloud, wind, hum, temp, seeing]);
+  const num = (v: string): number => (v.trim() === "" || Number.isNaN(Number(v)) ? Number.NaN : Number(v));
+  const r = useMemo(() => scoreObserving({ cloudPct: num(cloud), windKmh: num(wind), humidityPct: num(hum), tempC: num(temp), seeing: num(seeing) }), [cloud, wind, hum, temp, seeing]);
   return (
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">POČASÍ PRO POZOROVÁNÍ</p>
