@@ -240,6 +240,55 @@ def test_save_prunes_to_last_100_versions_per_slot(client):
     assert client.get("/api/workspace/main/latest").json()["version"] == 103
 
 
+def test_prune_boundary_99_100_101_keeps_inclusive_window(client):
+    register_and_get_client(client, "bound99100101@example.com")
+
+    def versions() -> list[int]:
+        response = client.get("/api/workspace/main/history?limit=100")
+        assert response.status_code == 200, response.text
+        return [item["version"] for item in response.json()["snapshots"]]
+
+    for version in range(1, 99):
+        response = save(
+            client,
+            "main",
+            None if version == 1 else version - 1,
+            {"v": version},
+        )
+        assert response.status_code == 201, response.text
+        assert response.json()["version"] == version
+
+    response = save(client, "main", 98, {"v": 99})
+    assert response.status_code == 201, response.text
+    assert response.json()["version"] == 99
+    at_99 = versions()
+    assert len(at_99) == 99
+    assert min(at_99) == 1
+    assert max(at_99) == 99
+    assert at_99[0] == 99
+    assert at_99[-1] == 1
+
+    response = save(client, "main", 99, {"v": 100})
+    assert response.status_code == 201, response.text
+    assert response.json()["version"] == 100
+    at_100 = versions()
+    assert len(at_100) == 100
+    assert min(at_100) == 1
+    assert max(at_100) == 100
+    assert at_100[0] == 100
+    assert at_100[-1] == 1
+
+    response = save(client, "main", 100, {"v": 101})
+    assert response.status_code == 201, response.text
+    assert response.json()["version"] == 101
+    at_101 = versions()
+    assert len(at_101) == 100
+    assert min(at_101) == 2
+    assert max(at_101) == 101
+    assert at_101[0] == 101
+    assert at_101[-1] == 2
+
+
 def test_delete_slot_removes_history_and_is_idempotent(client):
     register_and_get_client(client, "del@example.com")
     assert save(client, "main", None, {"v": 1}).status_code == 201
