@@ -9,10 +9,17 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
   await expect(rows).toHaveCount(17);
   await expect(page.getByRole("heading", { name: /GW150914/ })).toBeVisible();
 
+  await expect(page.locator('table.obs-table thead th[aria-sort="ascending"]')).toHaveCount(1);
   const firstMass = await rows.first().locator("td").first().textContent();
-  await page.getByRole("button", { name: /Řadit podle m1/ }).click();
+  const massHeader = page.getByRole("columnheader").filter({ has: page.getByRole("button", { name: /Řadit podle m1/ }) });
+  await massHeader.getByRole("button").click();
+  await expect(massHeader).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.locator("table.obs-table thead th[aria-sort]")).toHaveCount(1);
   const sortedMass = await rows.first().locator("td").first().textContent();
   expect(sortedMass).not.toBe(firstMass);
+  await massHeader.getByRole("button").click();
+  await expect(massHeader).toHaveAttribute("aria-sort", "descending");
+  await expect(rows.first().locator("td").first()).not.toHaveText(sortedMass!);
 
   await page.getByRole("button", { name: /GW170817/ }).click();
   await expect(page.getByRole("heading", { name: /GW170817/ })).toBeVisible();

@@ -63,7 +63,7 @@ export default function GwEventsPage() {
                 <th
                   key={col.key}
                   scope="col"
-                  aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
+                  aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
                 >
                   <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={`Řadit podle ${col.label}`}>
                     {col.tex ? <MathFormula tex={col.tex} /> : col.label}
