@@ -1,0 +1,198 @@
+# N48 refactor sketch — NOT APPLIED. Illustrative unified diff for coordinator review.
+# Dedupes the five server test-client builders into server/tests/conftest.py,
+# gives test_sync the shared context-managed client, and stops test_app.py
+# from opening the cwd file DB (astrolab.sqlite3). See report.md risks R1-R8
+# and open questions Q-APP-DB / Q-CONFTEST-IMPORT / Q-SYNC-SETTINGS.
+diff --git a/server/tests/conftest.py b/server/tests/conftest.py
+new file mode 100644
+--- /dev/null
++++ b/server/tests/conftest.py
+@@ -0,0 +1,24 @@
++from __future__ import annotations
++
++import pytest
++from fastapi.testclient import TestClient
++
++from server.app import create_app
++from server.settings import Settings
++
++
++def make_client(env: dict[str, str] | None = None) -> TestClient:
++    settings = Settings.from_env(
++        {
++            "DATABASE_URL": "sqlite:///:memory:",
++            **(env or {}),
++            "COOKIE_SECURE": "false",
++        }
++    )
++    return TestClient(create_app(settings))
++
++
++@pytest.fixture()
++def client():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as c:
++        yield c
+diff --git a/server/tests/test_auth.py b/server/tests/test_auth.py
+--- a/server/tests/test_auth.py
++++ b/server/tests/test_auth.py
+@@
+ import datetime as dt
+ 
+ import pytest
+-from fastapi.testclient import TestClient
+ 
+ from server import auth
+-from server.app import create_app
+ from server.db import make_session_factory
+ from server.models import SessionToken
+-from server.settings import Settings
+-
+-
+-def make_client(env: dict[str, str] | None = None) -> TestClient:
+-    settings = Settings.from_env(
+-        {
+-            "DATABASE_URL": "sqlite:///:memory:",
+-            **(env or {}),
+-            "COOKIE_SECURE": "false",
+-        }
+-    )
+-    return TestClient(create_app(settings))
+-
+-
+-@pytest.fixture()
+-def client():
+-    with make_client({"REGISTRATION_ENABLED": "true"}) as c:
+-        yield c
++from server.tests.conftest import make_client
+ 
+ 
+ def test_health_still_ok(client):
+diff --git a/server/tests/test_workspace.py b/server/tests/test_workspace.py
+--- a/server/tests/test_workspace.py
++++ b/server/tests/test_workspace.py
+@@
+ import json
+ 
+-import pytest
+ from fastapi.testclient import TestClient
+ from sqlalchemy import select
+ 
+-from server.app import create_app
+ from server.models import WorkspaceSnapshot
+-from server.settings import Settings
+-
+-
+-def make_client(env: dict[str, str] | None = None) -> TestClient:
+-    settings = Settings.from_env(
+-        {
+-            "DATABASE_URL": "sqlite:///:memory:",
+-            **(env or {}),
+-            "COOKIE_SECURE": "false",
+-        }
+-    )
+-    return TestClient(create_app(settings))
+-
+-
+-@pytest.fixture()
+-def client():
+-    with make_client({"REGISTRATION_ENABLED": "true"}) as c:
+-        yield c
++from server.tests.conftest import make_client
+ 
+ 
+ def register_and_get_client(client: TestClient, email: str) -> None:
+diff --git a/server/tests/test_request_guard.py b/server/tests/test_request_guard.py
+--- a/server/tests/test_request_guard.py
++++ b/server/tests/test_request_guard.py
+@@
+-import pytest
+-from fastapi.testclient import TestClient
+-
+ from server import auth
+-from server.app import create_app
+-from server.settings import Settings
+-
+-
+-@pytest.fixture()
+-def client():
+-    settings = Settings.from_env(
+-        {
+-            "DATABASE_URL": "sqlite:///:memory:",
+-            "REGISTRATION_ENABLED": "true",
+-            "COOKIE_SECURE": "false",
+-        }
+-    )
+-    with TestClient(create_app(settings)) as c:
+-        yield c
++from server.tests.conftest import make_client
+ 
+ 
+ def test_oversized_body_rejected_before_parsing(client):
+@@
+ def test_preflight_allows_delete():
+-    settings = Settings.from_env(
+-        {
+-            "DATABASE_URL": "sqlite:///:memory:",
+-            "CORS_ORIGINS": "https://app.example",
+-            "COOKIE_SECURE": "false",
+-        }
+-    )
+-    with TestClient(create_app(settings)) as cors_client:
++    with make_client({"CORS_ORIGINS": "https://app.example"}) as cors_client:
+         response = cors_client.options(
+             "/api/workspace/main",
+             headers={
+diff --git a/server/tests/test_sync.py b/server/tests/test_sync.py
+--- a/server/tests/test_sync.py
++++ b/server/tests/test_sync.py
+@@
+ """Test suite for the workspace sync feature."""
+ 
+-import pytest
+-from fastapi.testclient import TestClient
+-
+-from server.app import create_app
+-from server.settings import Settings
+-
+-
+-def make_test_settings():
+-    """Create test settings with in-memory DB and registration enabled."""
+-    return Settings(
+-        host="127.0.0.1",
+-        port=8001,
+-        service_name="test-server",
+-        version="0.1.0-test",
+-        cors_origins=(),
+-        database_url="sqlite:///:memory:",
+-        cookie_secure=False,
+-        session_hours=24,
+-        registration_enabled=True,
+-    )
+-
+-
+-def make_test_client(settings):
+-    """Create a TestClient with given settings."""
+-    return TestClient(create_app(settings))
+-
+-
+-@pytest.fixture
+-def client():
+-    """Create a test client with test settings."""
+-    settings = make_test_settings()
+-    return make_test_client(settings)
++import pytest
+ 
+ 
+ @pytest.fixture
+ def registered_user(client):
+diff --git a/server/tests/test_app.py b/server/tests/test_app.py
+--- a/server/tests/test_app.py
++++ b/server/tests/test_app.py
+@@
+ def create_app_from_env(env: dict[str, str]):
+-    return create_app(Settings.from_env(env))
++    # Never the cwd file DB: default DATABASE_URL is sqlite:///./astrolab.sqlite3.
++    # COOKIE_SECURE intentionally NOT forced here (preserves from_env default branch).
++    return create_app(
++        Settings.from_env({"DATABASE_URL": "sqlite:///:memory:", **env})
++    )
