@@ -1,0 +1,22 @@
+--- a/papers/astrophysics-roadmap.tex
++++ b/papers/astrophysics-roadmap.tex
+@@ -60,6 +60,19 @@
+ \end{itemize}
+ Still open: Q-PENTAD (scope of systems); Supabase go-live (deferred to the very end); visual changes (deferred until a rendered check exists).
+ 
++Further delegated decisions (2026-12-09):
++\begin{itemize}
++  \item Q-PENTAD, scope kept: the six curated systems stay. Consequence: no expansion without verified data.
++  \item Q-N29-2, pressed buttons kept: single-select filters remain toggle buttons, documented as APG-compatible. Consequence: no radiogroup conversion.
++  \item Q-G1/Q-G2, guard kept: no-Origin requests stay allowed and same-origin stays Host-derived, both documented. Consequence: no policy tightening.
++  \item Q-A1, limiter cap: expired windows are pruned first and live entries are never silently evicted. Consequence: key floods cannot silently reset a live counter.
++  \item Q-CONFTEST-IMPORT, unify: server test client builders move into \texttt{server/tests/conftest.py}. Consequence: duplicated per-file builders are deleted and the forced test-only cookie downgrade lives in one place.
++  \item Q-RET-2, restore UI: implemented. Consequence: backups become restorable from the UI; the verified-backup gate before a destructive reset is unchanged.
++  \item Q-MD-SANITIZER, keep: the home-grown markdown renderer stays, guarded by adversarial tests. Consequence: no third-party sanitizer dependency is added.
++  \item Q-N05-1, optional source: glossary terms accept an optional source field. Consequence: the 117 existing terms stay valid unchanged.
++\end{itemize}
++Visual and rendered items (motion, typography, font subsetting, sheet caps) remain deferred until a rendered check exists; Supabase go-live remains last.
++
+ \section{Execution model}
+ \begin{enumerate}
+   \item Coordinator runs discovery, verifies baseline and creates a task-owned checkout when safe. It records allowed paths, one writer per shared path, revision, verifier and budget.
