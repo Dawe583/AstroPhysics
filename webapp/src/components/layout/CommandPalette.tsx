@@ -25,6 +25,7 @@ import {
   UploadSimple,
 } from "@/lib/icons";
 import { itemVariants, transitionOpen, useStagger } from "@/lib/motion";
+import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
 
 type PaletteAction = () => void;
 
@@ -37,6 +38,7 @@ interface PaletteItem {
 }
 
 const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
+const PALETTE_OVERLAY = Symbol("command-palette");
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -149,6 +151,7 @@ function CommandPalette() {
 
   useEffect(() => {
     const onOpen = () => {
+      if (!isTopOverlay(PALETTE_OVERLAY)) return;
       const active = document.activeElement;
       if (active instanceof HTMLElement && active !== inputRef.current) {
         restoreRef.current = active;
@@ -169,8 +172,10 @@ function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
+    pushOverlay(PALETTE_OVERLAY);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (!isTopOverlay(PALETTE_OVERLAY)) return;
         e.preventDefault();
         e.stopPropagation();
         setOpen(false);
@@ -188,8 +193,11 @@ function CommandPalette() {
       else if (!e.shiftKey && (active === last || active === panel || !inList)) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", onKey);
+    const unlock = lockBodyScroll();
     return () => {
       window.removeEventListener("keydown", onKey);
+      unlock();
+      popOverlay(PALETTE_OVERLAY);
       if (restoreRef.current?.isConnected) restoreRef.current.focus();
     };
   }, [open]);

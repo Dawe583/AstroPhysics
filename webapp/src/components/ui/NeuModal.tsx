@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@/lib/icons";
 import { modalEnter, transitionOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
 
 export interface NeuModalProps {
   open: boolean;
@@ -33,11 +34,14 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
 
   useEffect(() => {
     if (!open) return;
+    const overlayId = Symbol("neu-modal");
+    pushOverlay(overlayId);
     restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
     panel?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (!isTopOverlay(overlayId)) return;
         e.preventDefault();
         e.stopPropagation();
         onCloseRef.current();
@@ -53,9 +57,14 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
       else if (!e.shiftKey && (active === last || active === panel || !panel.contains(active))) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; restoreRef.current?.focus(); };
+    const unlock = lockBodyScroll();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      unlock();
+      popOverlay(overlayId);
+      if (restoreRef.current?.isConnected) restoreRef.current.focus();
+      else document.getElementById("main-content")?.focus();
+    };
   }, [open]);
 
   return (
