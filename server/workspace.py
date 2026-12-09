@@ -105,6 +105,7 @@ def read_latest_snapshot(
     "/{slot}",
     status_code=status.HTTP_201_CREATED,
     response_model=None,
+    responses={201: {"model": SnapshotSaveResponse}},
 )
 def save_snapshot(
     slot: str,
