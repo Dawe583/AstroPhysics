@@ -30,3 +30,79 @@ test("/research catalog filters verified papers and adds one to the library once
 
   expect(chipName.length).toBeGreaterThan(0);
 });
+
+test("/research catalog finds a paper by DOI and by arXiv ID", async ({ page }) => {
+  await page.goto("/research");
+  await page.getByRole("tab", { name: "Katalog publikací" }).click();
+
+  const search = page.getByRole("textbox", { name: "Hledat v katalogu publikací" });
+  const count = page.locator("#main-content").getByRole("status").filter({ hasText: /publikací/ });
+  const firstCard = page.locator("#main-content ul > li").first();
+  const title = "A direct empirical proof of the existence of dark matter";
+
+  await search.fill("10.1086/508162");
+  await expect(count).toHaveText("1 z 281 publikací");
+  await expect(firstCard.getByRole("heading", { level: 3 })).toHaveText(title);
+
+  await search.fill("astro-ph/0608407");
+  await expect(count).toHaveText("1 z 281 publikací");
+  await expect(firstCard.getByRole("heading", { level: 3 })).toHaveText(title);
+  await expect(firstCard.getByText("astro-ph/0608407", { exact: true })).toBeVisible();
+
+  await search.fill("10.9999/neexistuje");
+  await expect(count).toHaveText("0 z 281 publikací");
+  await expect(page.getByText("Nic nenalezeno. Zkus jiný výraz nebo téma.")).toBeVisible();
+});
+
+test("/research contested paper keeps the sporné badge in the library after reload", async ({ page }) => {
+  await page.goto("/research");
+  await page.getByRole("tab", { name: "Katalog publikací" }).click();
+
+  const title = "GW190521: A Binary Black Hole Merger with a Total Mass of 150 Solar Masses";
+  await page.getByRole("textbox", { name: "Hledat v katalogu publikací" }).fill("2009.01075");
+
+  const catalogCard = page.locator("#main-content ul > li").first();
+  await expect(page.locator("#main-content ul > li")).toHaveCount(1);
+  await expect(catalogCard.getByRole("heading", { level: 3 })).toHaveText(title);
+  await expect(catalogCard.getByText("sporné", { exact: true })).toBeVisible();
+
+  await catalogCard.getByRole("button", { name: "Přidat do knihovny" }).click();
+  await expect(catalogCard.getByRole("button", { name: "V knihovně" })).toBeDisabled();
+
+  await page.getByRole("tab", { name: "Knihovna" }).click();
+  const libraryHeading = page.locator("#research-panel-knihovna").getByRole("heading", { level: 3, name: title });
+  await expect(libraryHeading).toBeVisible();
+  await expect(libraryHeading.locator("xpath=..").getByText("sporné", { exact: true })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("tab", { name: "Knihovna" }).click();
+  const restoredHeading = page.locator("#research-panel-knihovna").getByRole("heading", { level: 3, name: title });
+  await expect(restoredHeading).toBeVisible();
+  await expect(restoredHeading.locator("xpath=..").getByText("sporné", { exact: true })).toBeVisible();
+});
+
+test("/research catalog source links expose unique accessible names", async ({ page }) => {
+  await page.goto("/research");
+  await page.getByRole("tab", { name: "Katalog publikací" }).click();
+
+  const count = page.locator("#main-content").getByRole("status").filter({ hasText: /publikací/ });
+  await page.getByRole("textbox", { name: "Hledat v katalogu publikací" }).fill("planck");
+  await expect(count).not.toContainText("281 z 281");
+
+  const cards = page.locator("#main-content ul > li");
+  const cardCount = await cards.count();
+  expect(cardCount).toBeGreaterThan(1);
+
+  const names: string[] = [];
+  for (let i = 0; i < cardCount; i++) {
+    const card = cards.nth(i);
+    const source = card.getByRole("link", { name: /^Zdroj: / });
+    if ((await source.count()) === 0) continue;
+    const title = (await card.getByRole("heading", { level: 3 }).innerText()).trim();
+    await expect(source).toHaveAccessibleName(`Zdroj: ${title}`);
+    names.push(`Zdroj: ${title}`);
+  }
+
+  expect(names.length).toBeGreaterThan(1);
+  expect(new Set(names).size).toBe(names.length);
+});
