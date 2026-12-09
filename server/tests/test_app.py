@@ -38,4 +38,5 @@ def test_preflight_options():
 
 
 def create_app_from_env(env: dict[str, str]):
-    return create_app(Settings.from_env(env))
+    merged = {"DATABASE_URL": "sqlite:///:memory:", "COOKIE_SECURE": "false", **env}
+    return create_app(Settings.from_env(merged))
