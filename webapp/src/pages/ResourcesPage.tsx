@@ -187,7 +187,7 @@ function ResourcesPage() {
                       {r.title}
                     </h2>
                     {r.note && (
-                      <p className="text-sm text-[var(--nm-muted)] line-clamp-2">
+                      <p className="text-sm text-[var(--nm-muted)] break-words">
                         {r.note}
                       </p>
                     )}

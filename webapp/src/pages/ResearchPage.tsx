@@ -366,7 +366,7 @@ export default function ResearchPage() {
                     ) : (
                       <>
                         <h2 className="text-base font-semibold">{note.title}</h2>
-                        <p className="text-sm text-[var(--nm-muted)] line-clamp-4">
+                        <p className="text-sm text-[var(--nm-muted)] break-words">
                           {note.content}
                         </p>
                         <p className="text-[10px] text-[var(--nm-muted)]">
