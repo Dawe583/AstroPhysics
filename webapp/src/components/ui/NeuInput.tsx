@@ -61,7 +61,7 @@ function NeuInputInner({
           className="min-h-[46px] w-full bg-transparent py-3 pr-4 text-[16px] text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)] sm:text-sm"
         />
       </div>
-      {hint && !error && <p id={hintId} className="mt-2 text-xs text-[var(--nm-muted)]">{hint}</p>}
+      {hint && <p id={hintId} className="mt-2 text-xs text-[var(--nm-muted)]">{hint}</p>}
       {error && <p id={errorId} role="alert" className="mt-2 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
     </div>
   );
