@@ -90,8 +90,8 @@ export default function SystemsPage() {
                 <th scope="col">Hostitel</th>
                 <th scope="col"><MathFormula tex="P\\,[\\mathrm{d}]" /></th>
                 <th scope="col"><MathFormula tex="T_0\\,[\\mathrm{BJD}]" /></th>
-                <th scope="col"><MathFormula tex="R_p\\,[R_\\oplus]" /></th>
-                <th scope="col"><MathFormula tex="M_p\\,[M_\\oplus]" /></th>
+                <th scope="col"><MathFormula tex="R_p\\,[R_{\oplus}]" /></th>
+                <th scope="col"><MathFormula tex="M_p\\,[M_{\oplus}]" /></th>
                 <th scope="col"><MathFormula tex="\\delta\\,[\\%]" /></th>
                 <th scope="col"><MathFormula tex="d\\,[\\mathrm{pc}]" /></th>
                 <th scope="col"><MathFormula tex="T_{\\mathrm{eff}}\\,[K]" /></th>
