@@ -75,7 +75,7 @@ Build proces (`npm run build`):
 
 1. Safari → Share → Add to Home Screen.
 2. Otevře se jako standalone aplikace.
-3. Data v localStorage perszistují.
+3. Data v localStorage perzistují.
 
 ## Instalace (Android/Chrome)
 

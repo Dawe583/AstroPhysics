@@ -125,7 +125,7 @@ TypeScript port Python `astrophysics_lab`:
 | `spectra.ts` | `photometry.py` (Planck) |
 | `ladder.ts` | — (komplexní, z Swift) |
 
-Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_LAB_REFERENCE`; v `lib/astro/` žádné unit testy nejsou.
+Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_LAB_REFERENCE`; unit testy pro `lib/astro/` žijí v `lib/astro/__tests__/` (`compact.test.ts`, `gwCatalog.test.ts`).
 
 ## Sync Layer
 
