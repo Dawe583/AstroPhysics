@@ -178,6 +178,7 @@ export function OverviewPage() {
                   key={week.id}
                   type="button"
                   onClick={() => toggleWeek(week.id)}
+                  aria-pressed={week.status === "done"}
                   title={`Týden ${week.number} · ${week.title}`}
                   className="nm-inset-sm flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl transition-transform hover:scale-[1.03] active:scale-[0.97]"
                 >
