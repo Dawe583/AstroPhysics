@@ -1,0 +1,110 @@
+--- a/webapp/src/lib/sync/syncStore.ts
++++ b/webapp/src/lib/sync/syncStore.ts
+@@ -19,6 +19,7 @@
+   | SyncFailure;
+ 
+ let remoteVersion: number | null = null;
+ let generation = 0;
++let uncertainPush: { baseVersion: number | null; payloadJson: string } | null = null;
+ 
+ export function cancelPendingSync(): void {
+@@ -27,6 +28,7 @@
+ export function resetSyncState(): void {
+   cancelPendingSync();
+   remoteVersion = null;
++  uncertainPush = null;
+ }
+ 
+ export function getSyncGeneration(): number {
+@@ -92,16 +94,49 @@
+   const compact = JSON.stringify(parsedPayload);
+   if (new TextEncoder().encode(compact).byteLength > MAX_REMOTE_BYTES) {
+     return { ok: false, reason: "too-large" };
+   }
++  if (uncertainPush !== null) {
++    let remote;
++    try {
++      remote = await api.latestSnapshot(SYNC_SLOT);
++    } catch (err) {
++      if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
++      return failureOf(err, "Uložení na server se nezdařilo.");
++    }
++    if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
++    const lost = uncertainPush;
++    if (
++      remote !== null &&
++      remote.version === (lost.baseVersion ?? 0) + 1 &&
++      JSON.stringify(remote.payload) === lost.payloadJson
++    ) {
++      uncertainPush = null;
++      remoteVersion = remote.version;
++      return { ok: true, version: remote.version };
++    }
++    if (remote !== null && remote.version !== lost.baseVersion) {
++      uncertainPush = null;
++      return { ok: false, reason: "conflict", currentVersion: remote.version };
++    }
++    if (remote === null && lost.baseVersion !== null) {
++      uncertainPush = null;
++      return { ok: false, reason: "conflict", currentVersion: null };
++    }
++    uncertainPush = null;
++  }
+   try {
+     const saved = await api.saveSnapshot(SYNC_SLOT, remoteVersion, parsedPayload);
+     if (!isGenerationCurrent(myGeneration)) {
+       return { ok: false, reason: "error", message: "" };
+     }
+     remoteVersion = saved.version;
++    uncertainPush = null;
+     return { ok: true, version: saved.version };
+   } catch (err) {
+     if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
++    if (err instanceof NetworkError) {
++      uncertainPush = { baseVersion: remoteVersion, payloadJson: compact };
++    }
+     if (err instanceof ApiError && err.status === 409) {
+       return { ok: false, reason: "conflict", currentVersion: api.conflictVersion(err) };
+     }
+--- a/webapp/src/lib/sync/__tests__/syncStore.test.ts
++++ b/webapp/src/lib/sync/__tests__/syncStore.test.ts
+@@ -281,8 +281,39 @@
+       const result = await pushSnapshot()
+ 
+       expect(result).toEqual({ ok: false, reason: 'error', message: '' })
+     })
+   })
+ 
++  describe('uncertain push reconciliation', () => {
++    it('adopts committed version without a second PUT when latest payload matches the lost push', async () => {
++      const payload = { weeks: [{ id: 1 }] }
++      mockExportState.mockReturnValue(JSON.stringify(payload))
++      mockSaveSnapshot.mockRejectedValueOnce(new mockNetworkError())
++      await expect(pushSnapshot()).resolves.toEqual({ ok: false, reason: 'network' })
++      mockLatestSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 1, payload, created_at: '' })
++      await expect(pushSnapshot()).resolves.toEqual({ ok: true, version: 1 })
++      expect(mockSaveSnapshot).toHaveBeenCalledTimes(1)
++    })
++
++    it('resends once when latest shows the lost push never landed', async () => {
++      mockExportState.mockReturnValue(JSON.stringify({ weeks: [] }))
++      mockSaveSnapshot.mockRejectedValueOnce(new mockNetworkError())
++      await pushSnapshot()
++      mockLatestSnapshot.mockResolvedValue(null)
++      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 1, created_at: '' })
++      await expect(pushSnapshot()).resolves.toEqual({ ok: true, version: 1 })
++      expect(mockSaveSnapshot).toHaveBeenCalledTimes(2)
++    })
++
++    it('returns conflict without a PUT when latest payload differs', async () => {
++      mockExportState.mockReturnValue(JSON.stringify({ weeks: [] }))
++      mockSaveSnapshot.mockRejectedValueOnce(new mockNetworkError())
++      await pushSnapshot()
++      mockLatestSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 1, payload: { weeks: [{ id: 9 }] }, created_at: '' })
++      await expect(pushSnapshot()).resolves.toEqual({ ok: false, reason: 'conflict', currentVersion: 1 })
++      expect(mockSaveSnapshot).toHaveBeenCalledTimes(1)
++    })
++  })
++
+   describe('restoreRemoteAfterConflict', () => {
+     it('sets remoteVersion to provided value', () => {
