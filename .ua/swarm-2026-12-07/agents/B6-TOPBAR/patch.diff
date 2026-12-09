@@ -1,0 +1,59 @@
+--- a/webapp/src/components/layout/Topbar.tsx
++++ b/webapp/src/components/layout/Topbar.tsx
+@@ -33,11 +33,13 @@
+ export default function Topbar({ title }: TopbarProps) {
+   const [menuOpen, setMenuOpen] = useState(false);
+   const menuRef = useRef<HTMLDivElement>(null);
++  const panelRef = useRef<HTMLUListElement>(null);
+   const triggerRef = useRef<HTMLButtonElement>(null);
+ 
+   // Zavri overflow menu klikem mimo / Esc
+   useEffect(() => {
+     if (!menuOpen) return;
++    panelRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
+     const onPointer = (e: PointerEvent) => {
+       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+     };
+@@ -99,26 +101,28 @@
+               <DotsThree size={18} weight="bold" aria-hidden="true" />
+             </button>
+             {menuOpen && (
+-              <div
++              <ul
++                ref={panelRef}
+                 id="topbar-overflow-menu"
+-                role="group"
+                 aria-label="Další akce"
+                 className="nm-raised absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
+               >
+-                <button
+-                  type="button"
+-                  onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }}
+-                  className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
+-                >
+-                  <Bell size={17} aria-hidden="true" />
+-                  Notifikace
+-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
+-                </button>
+-                <div className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
++                <li>
++                  <button
++                    type="button"
++                    onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }}
++                    className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
++                  >
++                    <Bell size={17} aria-hidden="true" />
++                    Notifikace
++                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
++                  </button>
++                </li>
++                <li className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
+                   <ThemeToggle />
+                   Motiv
+-                </div>
+-              </div>
++                </li>
++              </ul>
+             )}
+           </div>
+         </div>
