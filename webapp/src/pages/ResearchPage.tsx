@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { lazy, Suspense, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   NotePencilIcon,
@@ -17,14 +17,6 @@ import {
   Calendar,
   Crosshair,
 } from "@/lib/icons";
-import NotesTools from "@/components/research/NotesTools";
-import DiaryPanel from "@/components/research/DiaryPanel";
-import LibraryPanel from "@/components/research/LibraryPanel";
-import CatalogPanel from "@/components/research/CatalogPanel";
-import ExternalsPanel from "@/components/research/ExternalsPanel";
-import ResearchRadarPanel from "@/components/research/ResearchRadarPanel";
-import ObsLogPanel from "@/components/research/ObsLogPanel";
-import { JournalExportPanel } from "@/components/surge/JournalExportPanel";
 import type { Icon } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import {
@@ -34,10 +26,22 @@ import {
   NeuInput,
   SectionHeader,
   EmptyState,
+  Skeleton,
 } from "@/components/ui";
 import type { Note, Resource } from "@/lib/types";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
+
+const NotesTools = lazy(() => import("@/components/research/NotesTools"));
+const DiaryPanel = lazy(() => import("@/components/research/DiaryPanel"));
+const LibraryPanel = lazy(() => import("@/components/research/LibraryPanel"));
+const CatalogPanel = lazy(() => import("@/components/research/CatalogPanel"));
+const ExternalsPanel = lazy(() => import("@/components/research/ExternalsPanel"));
+const ResearchRadarPanel = lazy(() => import("@/components/research/ResearchRadarPanel"));
+const ObsLogPanel = lazy(() => import("@/components/research/ObsLogPanel"));
+const JournalExportPanel = lazy(() =>
+  import("@/components/surge/JournalExportPanel").then((m) => ({ default: m.JournalExportPanel })),
+);
 
 type SortMode = "recent" | "alpha" | "pinned";
 
@@ -183,31 +187,61 @@ export default function ResearchPage() {
       </div>
 
       <div role="tabpanel" id="research-panel-denik" aria-labelledby="research-tab-denik" hidden={tab !== "denik"} tabIndex={0}>
-        {tab === "denik" && <DiaryPanel />}
+        {tab === "denik" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání deníku" />}>
+            <DiaryPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-knihovna" aria-labelledby="research-tab-knihovna" hidden={tab !== "knihovna"} tabIndex={0}>
-        {tab === "knihovna" && <LibraryPanel />}
+        {tab === "knihovna" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání knihovny" />}>
+            <LibraryPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-katalog" aria-labelledby="research-tab-katalog" hidden={tab !== "katalog"} tabIndex={0}>
-        {tab === "katalog" && <CatalogPanel />}
+        {tab === "katalog" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání katalogu publikací" />}>
+            <CatalogPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-zdroje" aria-labelledby="research-tab-zdroje" hidden={tab !== "zdroje"} tabIndex={0}>
-        {tab === "zdroje" && <ExternalsPanel />}
+        {tab === "zdroje" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání externích zdrojů" />}>
+            <ExternalsPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-radar" aria-labelledby="research-tab-radar" hidden={tab !== "radar"} tabIndex={0}>
-        {tab === "radar" && <ResearchRadarPanel />}
+        {tab === "radar" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání research radaru" />}>
+            <ResearchRadarPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-pozorovani" aria-labelledby="research-tab-pozorovani" hidden={tab !== "pozorovani"} tabIndex={0}>
-        {tab === "pozorovani" && <ObsLogPanel />}
+        {tab === "pozorovani" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání pozorování" />}>
+            <ObsLogPanel />
+          </Suspense>
+        )}
       </div>
       <div role="tabpanel" id="research-panel-export" aria-labelledby="research-tab-export" hidden={tab !== "export"} tabIndex={0}>
-        {tab === "export" && <JournalExportPanel />}
+        {tab === "export" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání exportu deníku" />}>
+            <JournalExportPanel />
+          </Suspense>
+        )}
       </div>
 
       <div role="tabpanel" id="research-panel-poznamky" aria-labelledby="research-tab-poznamky" hidden={tab !== "poznamky"} tabIndex={0}>
         {tab === "poznamky" && (
       <>
-      <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
+      <Suspense fallback={<Skeleton className="h-16 w-full" label="Načítání nástrojů poznámek" />}>
+        <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
+      </Suspense>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
         <div className="flex flex-col gap-3">
           <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} ariaLabel="Název poznámky" />
