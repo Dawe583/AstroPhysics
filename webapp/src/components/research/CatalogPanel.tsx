@@ -79,7 +79,7 @@ function CatalogPanelInner() {
                     {entry.url && (
                       <a
                         className="obs-link inline-flex items-center gap-1 text-xs"
-                        href={entry.url}
+                        href={entry.url} aria-label={`Zdroj: ${entry.title}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
