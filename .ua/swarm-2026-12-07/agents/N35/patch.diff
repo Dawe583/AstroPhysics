@@ -1,0 +1,82 @@
+diff --git a/webapp/src/store/useDashboard.ts b/webapp/src/store/useDashboard.ts
+--- a/webapp/src/store/useDashboard.ts
++++ b/webapp/src/store/useDashboard.ts
+@@ -1058,7 +1058,18 @@ const persist = (state: DashboardState) => {
+   persistRetryAttempt = 0;
+   schedulePersist(150);
+ };
+ 
++export function flushPendingPersist(): boolean {
++  if (persistTimer) {
++    clearTimeout(persistTimer);
++    persistTimer = null;
++  }
++  if (!pendingState) return true;
++  const ok = persistNow(pendingState);
++  if (ok) pendingState = null;
++  return ok;
++}
++
+ let storeInitialized = false;
+ let unsubscribe: (() => void) | null = null;
+ 
+diff --git a/webapp/src/lib/pwaUpdate.ts b/webapp/src/lib/pwaUpdate.ts
+--- a/webapp/src/lib/pwaUpdate.ts
++++ b/webapp/src/lib/pwaUpdate.ts
+@@ -1,3 +1,4 @@
+ import { toast } from "sonner";
++import { flushPendingPersist } from "../store/useDashboard";
+ 
+ const UPDATE_TOAST_ID = "pwa-update";
+@@ -6,11 +7,12 @@ let reloadConsented = false;
+ function offerUpdate(worker: ServiceWorker): void {
+   toast("Nová verze AstroLab je připravena", {
+     id: UPDATE_TOAST_ID,
+     duration: Infinity,
+     action: {
+       label: "Aktualizovat",
+       onClick: () => {
++        if (!flushPendingPersist()) return;
+         reloadConsented = true;
+         worker.postMessage({ type: "SKIP_WAITING" });
+       },
+     },
+@@ -28,7 +30,6 @@ function watchWorker(worker: ServiceWorker): void {
+   watchedWorkers.add(worker);
+   if (worker.state === "installed" && navigator.serviceWorker.controller) {
+     offerUpdate(worker);
+-    return;
+   }
+   worker.addEventListener("statechange", () => {
+     if (worker.state === "installed" && navigator.serviceWorker.controller) {
+@@ -47,8 +48,9 @@ export function registerServiceWorker(): void {
+   navigator.serviceWorker.addEventListener("controllerchange", () => {
+     const wasControlled = hadController;
+     hadController = Boolean(navigator.serviceWorker.controller);
+     if (!wasControlled || reloaded) return;
+     if (!reloadConsented) return;
++    if (!flushPendingPersist()) return;
+     reloaded = true;
+     window.location.reload();
+   });
+@@ -55,16 +57,18 @@ export function registerServiceWorker(): void {
+-  window.addEventListener("load", () => {
++  const register = () => {
+     navigator.serviceWorker
+       .register("/sw.js")
+       .then((registration) => {
+         if (registration.waiting) watchWorker(registration.waiting);
+         if (registration.installing) watchWorker(registration.installing);
+         registration.addEventListener("updatefound", () => {
+           if (registration.installing) watchWorker(registration.installing);
+         });
+         document.addEventListener("visibilitychange", () => {
+           if (document.visibilityState === "visible") void registration.update().catch(() => {});
+         });
+       })
+       .catch(() => {});
+-  });
++  };
++  if (document.readyState === "complete") register();
++  else window.addEventListener("load", register);
+ }
