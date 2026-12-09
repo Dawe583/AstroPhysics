@@ -1,0 +1,54 @@
+--- a/webapp/src/components/viz/SpectrumExplorer.tsx
++++ b/webapp/src/components/viz/SpectrumExplorer.tsx
+@@ -14,7 +14,7 @@
+       <h3 className="font-bold mb-1">Průzkumník spektra (Planck + čáry)</h3>
+       <p className="text-sm text-[var(--nm-muted)] mb-4">Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.</p>
+       <div className="flex flex-wrap gap-4 mb-3 text-sm items-center">
+-        <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} /></label>
++        <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`${T} kelvinů`} /></label>
+         <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun spektra" />
+       </div>
+       <div className="flex flex-wrap gap-2 mb-3 text-xs">
+--- a/webapp/src/components/viz/LightCurveAnalyzer.tsx
++++ b/webapp/src/components/viz/LightCurveAnalyzer.tsx
+@@ -17,7 +17,7 @@
+       <h3 className="font-bold mb-1">Analyzér světelných křivek (tranzit exoplanety)</h3>
+       <p className="text-sm text-[var(--nm-muted)] mb-4">Syntetická křivka · detekce poklesů · fit hloubky tranzitu.</p>
+       <div className="flex flex-wrap gap-4 mb-3 text-sm">
+-        <label>Hloubka: {(depth * 100).toFixed(1)} % <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} /></label>
++        <label>Hloubka: {(depth * 100).toFixed(1)} % <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-valuetext={`${(depth * 100).toFixed(1)} %`} /></label>
+         <label>Perioda: {period} <input type="range" min={20} max={80} step={5} value={period} onChange={(e) => setPeriod(Number(e.target.value))} /></label>
+         <label>Šum: {noise.toFixed(3)} <input type="range" min={0} max={0.01} step={0.001} value={noise} onChange={(e) => setNoise(Number(e.target.value))} /></label>
+       </div>
+--- a/webapp/src/components/viz/StudioPanel.tsx
++++ b/webapp/src/components/viz/StudioPanel.tsx
+@@ -75,6 +75,7 @@
+                 </div>
+               ) : (
+                 <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
++                  aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
+                   value={raw[d.key] ?? d.value}
+                   onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
+               )}
+--- a/webapp/src/components/ui/HighContrastToggle.tsx
++++ b/webapp/src/components/ui/HighContrastToggle.tsx
+@@ -54,7 +54,7 @@
+           <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{t("Zvýšit kontrast pro lepší čitelnost")}</div>
+         </div>
+       </div>
+-      <NeuToggle checked={enabled} onChange={handleChange} label={enabled ? t("Zapnuto") : t("Vypnuto")} />
++      <NeuToggle checked={enabled} onChange={handleChange} label={t("Vysoký kontrast")} />
+     </NeuCard>
+   );
+ }
+--- a/webapp/src/components/planner/TodayPanel.tsx
++++ b/webapp/src/components/planner/TodayPanel.tsx
+@@ -35,7 +35,7 @@
+             <ul className="space-y-1.5">
+               {todayTasks.map((t) => (
+                 <li key={t.id} className="flex items-center gap-2 text-sm">
+-                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
++                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={t.done ? `Znovu otevřít úkol ${t.title}` : `Splnit úkol ${t.title}`} aria-pressed={t.done} />
+                   <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                   {t.due && t.due < today && <span className="text-[10px] font-bold text-[var(--nm-tone-red)]">PO TERMÍNU</span>}
+                 </li>
