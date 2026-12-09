@@ -1170,7 +1170,7 @@ export interface ImportResult {
 }
 
 /** Obnova stavu z JSON (validovano pres hydrataci). */
-export function importState(json: string, options?: { replace?: boolean }): ImportResult {
+export function importState(json: string, options?: { replace?: boolean; backup?: boolean }): ImportResult {
   try {
     const parsed: unknown = JSON.parse(json);
     if (!isRecord(parsed)) return { ok: false, error: "Soubor neobsahuje objekt se stavem." };
@@ -1179,7 +1179,7 @@ export function importState(json: string, options?: { replace?: boolean }): Impo
     const data = hydratePersisted(parsed);
     if (Object.keys(data).length === 0)
       return { ok: false, error: "Neplatný formát souboru: žádná rozpoznaná data." };
-    if (!backupBeforeRestore())
+    if (options?.backup !== false && !backupBeforeRestore())
       return { ok: false, error: "Zálohu aktuálních dat před importem se nepodařilo uložit. Import byl zrušen." };
     useDashboard.setState(options?.replace ? { ...emptyPersistedState(), ...data } : data);
     const dropped = droppedFields(parsed, data);
@@ -1212,7 +1212,7 @@ export function restoreBackup(): ImportResult {
   } catch {
     return { ok: false, error: "Záloha je poškozená a nelze ji obnovit." };
   }
-  return importState(raw, { replace: true });
+  return importState(raw, { replace: true, backup: false });
 }
 
 const emptyPersistedState = (): PersistedState => ({

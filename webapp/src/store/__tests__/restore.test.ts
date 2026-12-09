@@ -47,6 +47,16 @@ describe('restoreBackup', () => {
     expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Aktuální'])
   })
 
+  it('keeps the source backup intact so restore can run again', () => {
+    localStorage.setItem(preRestoreKey, JSON.stringify({ schemaVersion: 3, notes: [note('n1', 'Záloha')] }))
+    const sourceBefore = localStorage.getItem(preRestoreKey)
+    expect(restoreBackup().ok).toBe(true)
+    expect(localStorage.getItem(preRestoreKey)).toBe(sourceBefore)
+    useDashboard.setState({ notes: [] })
+    expect(restoreBackup().ok).toBe(true)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toContain('Záloha')
+  })
+
   it('restores what reset preserved: full state round-trip after resetAll', () => {
     useDashboard.setState({ notes: [note('n1', 'Před resetem')] })
     const resetResult = resetAll()
