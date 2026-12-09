@@ -75,6 +75,7 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
                 </div>
               ) : (
                 <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
+                  aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
                   value={raw[d.key] ?? d.value}
                   onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
               )}

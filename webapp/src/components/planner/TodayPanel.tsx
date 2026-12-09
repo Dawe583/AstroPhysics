@@ -35,7 +35,7 @@ function TodayPanelInner() {
             <ul className="space-y-1.5">
               {todayTasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-sm">
-                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
+                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={t.done ? `Znovu otevřít úkol ${t.title}` : `Splnit úkol ${t.title}`} aria-pressed={t.done} />
                   <span className="min-w-0 flex-1 truncate">{t.title}</span>
                   {t.due && t.due < today && <span className="text-[10px] font-bold text-[var(--nm-tone-red)]">PO TERMÍNU</span>}
                 </li>

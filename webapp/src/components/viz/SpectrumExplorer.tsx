@@ -14,7 +14,7 @@ export default function SpectrumExplorer() {
       <h3 className="font-bold mb-1">Průzkumník spektra (Planck + čáry)</h3>
       <p className="text-sm text-[var(--nm-muted)] mb-4">Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.</p>
       <div className="flex flex-wrap gap-4 mb-3 text-sm items-center">
-        <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} /></label>
+        <label>Teplota: <b>{T} K</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`${T} kelvinů`} /></label>
         <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun spektra" />
       </div>
       <div className="flex flex-wrap gap-2 mb-3 text-xs">

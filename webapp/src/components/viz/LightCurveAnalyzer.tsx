@@ -17,7 +17,7 @@ function LightCurveAnalyzerInner() {
       <h3 className="font-bold mb-1">Analyzér světelných křivek (tranzit exoplanety)</h3>
       <p className="text-sm text-[var(--nm-muted)] mb-4">Syntetická křivka · detekce poklesů · fit hloubky tranzitu.</p>
       <div className="flex flex-wrap gap-4 mb-3 text-sm">
-        <label>Hloubka: {(depth * 100).toFixed(1)} % <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} /></label>
+        <label>Hloubka: {(depth * 100).toFixed(1)} % <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-valuetext={`${(depth * 100).toFixed(1)} %`} /></label>
         <label>Perioda: {period} <input type="range" min={20} max={80} step={5} value={period} onChange={(e) => setPeriod(Number(e.target.value))} /></label>
         <label>Šum: {noise.toFixed(3)} <input type="range" min={0} max={0.01} step={0.001} value={noise} onChange={(e) => setNoise(Number(e.target.value))} /></label>
       </div>
