@@ -28,9 +28,9 @@ function MonthlyGoalsInner() {
         <h3 className="font-semibold">Měsíční cíle — {month}</h3>
         <p className="mb-3 text-xs text-[var(--nm-muted)]">Cíl + průběh (např. 12 pomodor, 4 notebooky).</p>
         <div className="mb-3 flex gap-2">
-          <NeuInput className="flex-1" value={gTitle} onChange={setGTitle} placeholder="Nový cíl..." ariaLabel="Nový cíl" onEnter={() => { if (gTitle.trim()) { addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.max(1, Number(gTarget) || 1), progress: 0, done: false }); setGTitle(""); } }} />
+          <NeuInput className="flex-1" value={gTitle} onChange={setGTitle} placeholder="Nový cíl..." ariaLabel="Nový cíl" onEnter={() => { const t = Number(gTarget); if (gTitle.trim() && Number.isFinite(t) && t >= 1) { addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); } }} />
           <input type="number" min={1} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className="nm-input w-20 px-2 py-2 text-xs" title="Cílová hodnota" aria-label="Cílová hodnota" />
-          <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { if (!gTitle.trim()) return; addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.max(1, Number(gTarget) || 1), progress: 0, done: false }); setGTitle(""); }}>Přidat</NeuButton>
+          <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { const t = Number(gTarget); if (!gTitle.trim() || !Number.isFinite(t) || t < 1) return; addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); }}>Přidat</NeuButton>
         </div>
         <div className="space-y-2">
           {monthGoals.length === 0 && <p className="text-xs text-[var(--nm-muted)]">Zatím žádné cíle pro tento měsíc.</p>}

@@ -10,8 +10,10 @@ function SpectralLinesPanelInner() {
   const [el, setEl] = useState("vše");
   const [z, setZ] = useState("0.05");
   const [obs, setObs] = useState("689.1");
-  const zNum = Number(z.replace(",", ".")) || 0;
-  const obsNum = Number(obs.replace(",", ".")) || 0;
+  const zNum = Number(z.replace(",", "."));
+  const obsNum = Number(obs.replace(",", "."));
+  const zValid = z.trim() !== "" && Number.isFinite(zNum);
+  const obsValid = obs.trim() !== "" && Number.isFinite(obsNum);
   const rows = useMemo(() => searchLines(q, el), [q, el]);
   return (
     <NeuCard className="p-6">
@@ -24,15 +26,15 @@ function SpectralLinesPanelInner() {
       </div>
       <div className="ap-table-scroll ap-table-cards mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs text-[var(--nm-muted)]"><th>Čára</th><th>Prvek</th><th>Lab (nm)</th><th>Pozor. při z={zNum} (nm)</th><th>Poznámka</th></tr></thead>
-          <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-black/5"><td data-label="Čára" className="py-1.5 font-bold">{l.label}</td><td data-label="Prvek">{l.element}</td><td data-label="Lab (nm)" className="mono">{l.lambdaNm >= 10000 ? l.lambdaNm.toExponential(2) : l.lambdaNm.toFixed(3)}</td><td data-label="Pozorováno (nm)" className="mono">{l.lambdaNm >= 10000 ? redshifted(l.lambdaNm, zNum).toExponential(3) : redshifted(l.lambdaNm, zNum).toFixed(2)}</td><td data-label="Poznámka" className="text-xs text-[var(--nm-muted)]">{l.note}</td></tr>)}</tbody>
+          <thead><tr className="text-left text-xs text-[var(--nm-muted)]"><th>Čára</th><th>Prvek</th><th>Lab (nm)</th><th>Pozor. při z={zValid ? zNum : "neplatné"} (nm)</th><th>Poznámka</th></tr></thead>
+          <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-black/5"><td data-label="Čára" className="py-1.5 font-bold">{l.label}</td><td data-label="Prvek">{l.element}</td><td data-label="Lab (nm)" className="mono">{l.lambdaNm >= 10000 ? l.lambdaNm.toExponential(2) : l.lambdaNm.toFixed(3)}</td><td data-label="Pozorováno (nm)" className="mono">{!zValid ? "—" : l.lambdaNm >= 10000 ? redshifted(l.lambdaNm, zNum).toExponential(3) : redshifted(l.lambdaNm, zNum).toFixed(2)}</td><td data-label="Poznámka" className="text-xs text-[var(--nm-muted)]">{l.note}</td></tr>)}</tbody>
         </table>
         {rows.length === 0 && <p className="py-4 text-sm text-[var(--nm-muted)]">Nic nenalezeno — zkus jiný dotaz.</p>}
       </div>
       <div className="nm-inset mt-4 rounded-2xl p-4 text-sm">
         <b>Redshift z pozorované délky:</b> H-alfa lab 656.28 nm, pozorováno{" "}
         <input className="nm-inset mono min-h-[44px] w-24 rounded-lg px-2 py-1 text-[16px]" value={obs} onChange={(e) => setObs(e.currentTarget.value)} aria-label="Pozorovaná vlnová délka H-alfa v nm" /> nm →{" "}
-        <b>z = {redshiftFromObserved(656.28, obsNum).toFixed(4)}</b>
+        <b>z = {obsValid ? redshiftFromObserved(656.28, obsNum).toFixed(4) : "neplatné"}</b>
       </div>
     </NeuCard>
   );

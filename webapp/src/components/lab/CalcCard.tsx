@@ -18,6 +18,7 @@ export default function CalcCard({ title, formula, explanation, resultText, note
   const [saved, setSaved] = useState(false);
 
   const save = () => {
+    if (!resultText || resultText.startsWith("Chyba")) return;
     addNote({
       id: `lab-${Date.now()}`,
       title: `Lab: ${title}`,
