@@ -50,7 +50,7 @@ export default function BlackbodyChart() {
               tickFormatter={(v: number) => v.toExponential(0)} width={70} />
             <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
             <Legend />
-            <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} />
+            <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} isAnimationActive={false} />
             {peakInRange && <ReferenceDot x={near.wl} y={near.radiance} r={5} fill="#e11d48" stroke="white" />}
           </LineChart>
         </ResponsiveContainer>

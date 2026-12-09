@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { fade200 } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuTooltipProps {
@@ -30,7 +31,7 @@ function NeuTooltipInner({ content, children, className, side = "top" }: NeuTool
           <motion.span
             id={id} role="tooltip"
             initial={{ opacity: 0, y: side === "top" ? 4 : -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={fade200}
             className={cn("nm-tooltip absolute left-1/2 -translate-x-1/2", side === "top" ? "bottom-full mb-2" : "top-full mt-2")}
           >
             {content}
