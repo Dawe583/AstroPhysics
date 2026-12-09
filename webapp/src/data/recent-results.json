@@ -92,10 +92,10 @@
   {
     "id": "pandax-lowmass",
     "title": "PandaX-4T: nejpřísnější SI limit při nízkých hmotnostech (1,1×10⁻⁴³ cm² při 3 GeV)",
-    "numbers": "1,54 t·rok standard (1,6×10⁻⁴⁷ cm² @ 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
+    "numbers": "1,54 t·rok standard @ 90 % CL (1,6×10⁻⁴⁷ cm² @ 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
     "uncertainty": "Dvě analýzy (standard + nízkohmotnostní ionizační); čísla doslovně z abstraktů arXiv:2408.00664 a arXiv:2507.11930.",
     "status": "Publikováno (PRL 134, 011805, 2025) + preprint 2025",
-    "source": "arXiv:2408.00664",
+    "source": "arXiv:2408.00664 + arXiv:2507.11930",
     "url": "https://arxiv.org/abs/2408.00664"
   },
   {
