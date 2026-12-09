@@ -1,0 +1,21 @@
+--- a/webapp/package.json
++++ b/webapp/package.json
+@@ -21,7 +21,6 @@
+     "@number-flow/react": "^0.6.2",
+     "@radix-ui/react-tooltip": "^1.2.16",
+     "@tailwindcss/vite": "^4.3.3",
+-    "@tanstack/react-query": "^5.102.8",
+     "clsx": "^2.1.1",
+     "date-fns": "^4.4.0",
+     "framer-motion": "^13.2.0",
+--- a/webapp/vite.config.ts
++++ b/webapp/vite.config.ts
+@@ -11,7 +11,7 @@
+   if (id.includes('/react-dom/') || id.includes('/node_modules/react/') || id.includes('/scheduler/') || id.includes('/react-router')) return 'vendor-react';
+   if (id.includes('recharts') || id.includes('d3-')) return 'vendor-recharts';
+   if (id.includes('framer-motion')) return 'vendor-motion';
+-  if (id.includes('@tanstack')  || id.includes('zustand') || id.includes('clsx')) return 'vendor-data';
++  if (id.includes('zustand') || id.includes('clsx')) return 'vendor-data';
+   return undefined;
+ }
+ 
