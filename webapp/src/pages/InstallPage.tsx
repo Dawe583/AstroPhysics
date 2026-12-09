@@ -1,4 +1,4 @@
-import {memo, useCallback, useEffect, useState} from "react";
+import {memo, useCallback, useEffect, useState, useSyncExternalStore} from "react";
 import {
   AppleLogo,
   Browser,
@@ -12,6 +12,7 @@ import {
 import type { InstallEnvironment } from "@/lib/install";
 import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, ASTROLAB_RELEASE_VERSION, getInstallEnvironment } from "@/lib/install";
 import { useInstallPrompt } from "@/lib/installPrompt";
+import { getServiceWorkerStatus, subscribeServiceWorkerStatus } from "@/lib/pwaUpdate";
 import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
@@ -69,7 +70,8 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
 function InstallPage() {
   const environment = useInstallEnvironment();
   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
-  const isInstalled = environment.standalone || installed;
+  const serviceWorkerStatus = useSyncExternalStore(subscribeServiceWorkerStatus, getServiceWorkerStatus);
+  const standalone = environment.standalone;
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-5xl space-y-8">
@@ -77,8 +79,8 @@ function InstallPage() {
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2">
-              <StatusPill ok={isInstalled}>
-                {isInstalled ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + macOS DMG" : "PWA (DMG čeká na publikaci)"}
+              <StatusPill ok={standalone}>
+                {standalone ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + macOS DMG" : "PWA (DMG čeká na publikaci)"}
               </StatusPill>
               <StatusPill>{VERSION}</StatusPill>
             </div>
@@ -110,10 +112,16 @@ function InstallPage() {
         </div>
       </NeuCard>
 
-      {isInstalled ? (
+      {standalone ? (
         <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Běžíš v režimu samostatné aplikace. Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
+          </p>
+        </Panel>
+      ) : installed ? (
+        <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
+          <p className="text-sm leading-7 text-[var(--nm-muted)]">
+            Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
           </p>
         </Panel>
       ) : deferredPrompt ? (
@@ -198,6 +206,7 @@ function InstallPage() {
               ["Safari", environment.safari],
               ["Standalone", environment.standalone],
               ["Prompt připraven", Boolean(deferredPrompt)],
+              ["Service Worker", serviceWorkerStatus === "registered"],
             ].map(([label, value]) => (
               <div key={String(label)} className="nm-inset min-w-0 rounded-2xl p-3">
                 <dt className="break-words text-xs text-[var(--nm-muted)]">{label}</dt>
