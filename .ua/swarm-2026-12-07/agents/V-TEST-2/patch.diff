@@ -1,0 +1,40 @@
+diff --git a/webapp/scripts/check-science.mjs b/webapp/scripts/check-science.mjs
+index c05af34..0c73ece 100644
+--- a/webapp/scripts/check-science.mjs
++++ b/webapp/scripts/check-science.mjs
+@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
+ import { astroNight, moonInfo } from '../src/lib/surge/moon.ts';
+ import { calcSnr, exposureForSnr } from '../src/lib/surge/snr.ts';
+ import { orbitalPeriodMin, orbitalVelocityKmS, predictPasses, ISS_PRESET } from '../src/lib/surge/satellites.ts';
+-import { moonRiseSet, planetVisibility } from '../src/lib/surge/ephemeris.ts';
++import { moonRiseSet, planetVisibility, sunRiseSet } from '../src/lib/surge/ephemeris.ts';
+ import { scoreObserving, apodUrl } from '../src/lib/surge/observing.ts';
+ const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t, `${a} != ${b}`);
+ const winter=new Date('2026-12-21T12:00:00Z'), summer=new Date('2026-06-21T12:00:00Z');
+@@ -10,6 +10,7 @@ near(astroNight(winter,89).astroNightHours,24);
+ assert.equal(astroNight(summer,89).whiteNight,true);
+ near(astroNight(summer,-89).astroNightHours,24);
+ assert.equal(astroNight(winter,60).whiteNight,false);
++assert.deepEqual(astroNight(new Date('invalid'),50,15),{astroDusk:null,astroDawn:null,astroNightHours:Number.NaN,whiteNight:false});
+ near((astroNight(winter,50,0).astroDusk-astroNight(winter,50,15).astroDusk)/3600000,1);
+ near(moonInfo(new Date('2000-01-06T18:14:00Z')).illumination,0);
+ const input={mag:20,m0:20,exposureS:1,frames:1,extinctionMag:0};
+@@ -18,11 +19,15 @@ near(calcSnr({...input,mag:25}).snr,0.5);
+ near(calcSnr({...input,frames:100}).limitingMag,25);
+ near(calcSnr({...input,exposureS:exposureForSnr(20,20,10,0)}).snr,10);
+ assert.ok(Number.isNaN(calcSnr({...input,frames:0}).snr));
+-near(orbitalPeriodMin(420),92.8,0.1);
++near(orbitalPeriodMin(420),92.8240099547169,1e-9);
+ near(orbitalVelocityKmS(420),7.6614,0.001);
+ assert.deepEqual(predictPasses(ISS_PRESET,winter,6),[]);
+ assert.equal(moonRiseSet(winter,50,15).rise,'—');
+-assert.deepEqual(planetVisibility(winter),planetVisibility(summer));
++// planetVisibility is a documented stub (ephemeris.ts:52): static notes, date-independent by design; pin honesty, not ephemeris correctness.
++const planets=planetVisibility(winter);
++assert.deepEqual(planets,planetVisibility(summer));
++assert.ok(planets.every((p)=>p.status==='Viditelnost nevypočtena'));
++assert.deepEqual([sunRiseSet(winter,0,0).rise,sunRiseSet(winter,0,0).set,sunRiseSet(winter,50,15).rise,sunRiseSet(winter,50,15).set],['05:56 UTC','18:03 UTC','06:57 UTC','15:02 UTC']);
+ assert.ok(scoreObserving({cloudPct:100,windKmh:0,humidityPct:30,tempC:10,seeing:1}).score<=20);
+ assert.equal(apodUrl(new Date('2026-02-03T00:00:00Z')),'https://apod.nasa.gov/apod/ap260203.html');
+-console.log('Science regressions passed (18 assertions).');
++console.log('Science regressions passed (21 assertions).');
