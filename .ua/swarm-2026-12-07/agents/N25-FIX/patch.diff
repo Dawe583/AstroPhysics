@@ -1,0 +1,95 @@
+--- a/webapp/src/pages/SystemsPage.tsx
++++ b/webapp/src/pages/SystemsPage.tsx
+@@ -81,7 +81,7 @@
+ 
+       <div className="obs-panel" style={{ padding: 20 }}>
+         <h2 className="obs-h2">Parametry planet</h2>
+-        <div className="ap-table-scroll">
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Parametry planet">
+           <table className="obs-table">
+             <caption className="sr-only">Reálné katalogové parametry vybraných exoplanet</caption>
+             <thead>
+--- a/webapp/src/pages/GwEventsPage.tsx
++++ b/webapp/src/pages/GwEventsPage.tsx
+@@ -54,7 +54,7 @@
+         sub="17 událostí z GWTC · kompaktní objekty · M, m_c (výpočet), odchylka a třída odvozené, ostatní sloupce z katalogu"
+       />
+ 
+-      <div className="ap-table-scroll">
++      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Gravitační vlny">
+         <table className="obs-table">
+           <caption>Detekce gravitačních vln: hmotnosti, poměr hmot, chirp mass a SNR. Kliknutím na hlavičku řadíš.</caption>
+           <thead>
+--- a/webapp/src/pages/ObservatoryPage.tsx
++++ b/webapp/src/pages/ObservatoryPage.tsx
+@@ -98,7 +98,7 @@
+         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
+       </div>
+       <p className="obs-caption">Hloubka v % · záporné hodnoty = pokles toku (tranzit). Pásmo ±1σ je statistická chyba; korelovaný šum 1,43× ji činí optimistickou.</p>
+-      <div className="ap-table-scroll" style={{ marginTop: 12 }}>
++      <div className="ap-table-scroll" style={{ marginTop: 12 }} tabIndex={0} role="region" aria-label="Trojsrovnávací pohled na TRAPPIST-1 b">
+         <table className="obs-table">
+           <caption>Trojsrovnávací pohled na TRAPPIST-1 b (znaménko: záporné = pokles toku)</caption>
+           <thead>
+--- a/webapp/src/components/viz/MassRadiusPanel.tsx
++++ b/webapp/src/components/viz/MassRadiusPanel.tsx
+@@ -68,7 +68,7 @@
+   const nonTransit = planets.length - transit.length;
+ 
+   return (
+-    <div className="ap-table-scroll" style={{ padding: 16 }}>
++    <div className="obs-panel" style={{ padding: 16 }}>
+       <h2 className="obs-h2">Mass–radius diagram</h2>
+       <p className="obs-caption" style={{ marginTop: 0 }}>
+         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
+@@ -119,7 +119,7 @@
+       </div>
+       <details className="obs-details" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
+         <summary>Vybrané řádky (textová alternativa)</summary>
+-        <div className="ap-table-scroll">
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Vybrané řádky (textová alternativa)">
+           <table className="obs-table">
+             <caption>Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci</caption>
+             <thead>
+--- a/webapp/src/components/viz/OrbitPanel.tsx
++++ b/webapp/src/components/viz/OrbitPanel.tsx
+@@ -150,7 +150,7 @@
+ 
+       <details className="obs-details">
+         <summary>Tabulka vzorků dráhy</summary>
+-        <div className="ap-table-scroll">
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka vzorků dráhy">
+           <table className="obs-table">
+             <caption>Analytická dráha: {KIND_LABEL[el.kind]}, μ = {MU_EARTH.toExponential(3)} m³/s²</caption>
+             <thead>
+--- a/webapp/src/components/viz/TessLightCurvePanel.tsx
++++ b/webapp/src/components/viz/TessLightCurvePanel.tsx
+@@ -114,7 +114,7 @@
+       </p>
+ 
+       <h3 style={{ margin: "16px 0 8px" }}>Hloubky tranzitů planet</h3>
+-      <div className="ap-table-scroll">
++      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Hloubky tranzitů planet">
+         <table className="obs-table">
+           <caption>
+             Hloubka tranzitu každé složené planety. Sloupeček katalogu je citovaný z PSComp
+@@ -164,7 +164,7 @@
+ 
+       <details className="obs-details">
+         <summary>Tabulka hodnot (textová alternativa)</summary>
+-        <div className="ap-table-scroll">
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot (textová alternativa)">
+           <table className="obs-table">
+             <caption>
+               Každý 10. bin z {series.n_bins} binů po {series.bin_minutes} minutách (medián); graf používá všechny biny,
+--- a/webapp/src/components/surge/SpectralLinesPanel.tsx
++++ b/webapp/src/components/surge/SpectralLinesPanel.tsx
+@@ -24,7 +24,7 @@
+         <label className="text-sm">Prvek<select className="nm-inset mt-1 min-h-[44px] w-full rounded-xl px-3 py-2 text-[16px]" value={el} onChange={(e) => setEl(e.currentTarget.value)}>{ELEMENTS.map((e) => <option key={e} value={e}>{e}</option>)}</select></label>
+         <NeuInput label="Redshift z (posun celé DB)" value={z} onChange={(v) => setZ(v)} />
+       </div>
+-      <div className="ap-table-scroll ap-table-cards mt-4 overflow-x-auto">
++      <div className="ap-table-scroll ap-table-cards mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Databáze čar + redshift">
+         <table className="w-full text-sm">
+           <thead><tr className="text-left text-xs text-[var(--nm-muted)]"><th>Čára</th><th>Prvek</th><th>Lab (nm)</th><th>Pozor. při z={zValid ? zNum : "neplatné"} (nm)</th><th>Poznámka</th></tr></thead>
+           <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-black/5"><td data-label="Čára" className="py-1.5 font-bold">{l.label}</td><td data-label="Prvek">{l.element}</td><td data-label="Lab (nm)" className="mono">{l.lambdaNm >= 10000 ? l.lambdaNm.toExponential(2) : l.lambdaNm.toFixed(3)}</td><td data-label="Pozorováno (nm)" className="mono">{!zValid ? "—" : l.lambdaNm >= 10000 ? redshifted(l.lambdaNm, zNum).toExponential(3) : redshifted(l.lambdaNm, zNum).toFixed(2)}</td><td data-label="Poznámka" className="text-xs text-[var(--nm-muted)]">{l.note}</td></tr>)}</tbody>
