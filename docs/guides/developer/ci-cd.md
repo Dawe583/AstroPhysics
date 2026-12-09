@@ -13,7 +13,7 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 
 ## Playwright Matrix
 
-`webapp/e2e/` — 166 testů v 17 souborech:
+`webapp/e2e/` — 176 testů v 17 souborech:
 
 | Spec | Popis |
 |---|---|

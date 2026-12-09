@@ -149,6 +149,6 @@ Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_
 
 ## Testy
 
-- `webapp/e2e/` — Playwright (166 testů v 17 souborech).
+- `webapp/e2e/` — Playwright (176 testů v 17 souborech).
 - Screenshot matrix: 5 breakpointů × light/dark × 4 stránky.
 - QA gate: `npm run qa` (lokální; repo CI ho nespouští).

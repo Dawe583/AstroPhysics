@@ -77,12 +77,13 @@ interface GlossaryTerm {
   termCS: string;
   definitionEN: string;
   definitionCS: string;
+  source?: string;
 }
 ```
 
 ### Funkce
 
-Jediný export pro jednotlivý termín je `glossaryTerm(id)`; vyhledávání a filtrování řeší LearnPage nad `GLOSSARY_TERMS` (82 pojmů).
+Jediný export pro jednotlivý termín je `glossaryTerm(id)`; vyhledávání a filtrování řeší LearnPage nad `GLOSSARY_TERMS` (117 pojmů); volitelné pole `source` uvádí provenienci tam, kde je podložena.
 
 ---
 
@@ -179,7 +180,7 @@ export const MASTERED_INTERVAL_DAYS: number
 
 ```typescript
 // webapp/src/lib/learn/glossary.ts
-export const GLOSSARY_TERMS: GlossaryTerm[] (82 pojmů)
+export const GLOSSARY_TERMS: GlossaryTerm[] (117 pojmů)
 export function glossaryTerm(id: string): GlossaryTerm | undefined
 ```
 
