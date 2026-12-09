@@ -1,0 +1,25 @@
+diff --git a/webapp/src/lib/learn/glossary.ts b/webapp/src/lib/learn/glossary.ts
+--- a/webapp/src/lib/learn/glossary.ts
++++ b/webapp/src/lib/learn/glossary.ts
+@@ -4,8 +4,9 @@ export interface GlossaryTerm {
+   id: string;
+   termEN: string;
+   termCS: string;
+   definitionEN: string;
+   definitionCS: string;
++  source?: string;
+ }
+ 
+ export const GLOSSARY_TERMS: GlossaryTerm[] = [
+@@ -90,4 +91,4 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
+   { id: "lambda-cdm", termEN: "Lambda-CDM", termCS: "Lambda-CDM model",
+     definitionEN: "The standard model of cosmology: cold dark matter plus a cosmological constant that drives the speed-up.",
+-    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje." },
++    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje.", source: "X01-6: Ωc h² = 0.120 ± 0.001 (Planck, arXiv:1807.06209)" },
+   { id: "hubble-constant", termEN: "Hubble constant", termCS: "Hubbleova konstanta",
+@@ -351,4 +352,4 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
+   { id: "core-cusp-problem", termEN: "Core–cusp problem", termCS: "Problém jádra a špičky",
+     definitionEN: "Dark-matter halos are predicted cuspy and dense at the centre, but many dwarf galaxies look cored and less dense; baryon feedback vs dark-matter physics is degenerate, bundled with missing satellites and too-big-to-fail.",
+-    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“." },
++    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“.", source: "O6-22: below ~1 Mpc and ~10¹¹ M☉, unresolved as of Bullock & Boylan-Kolchin 2017 (arXiv:1707.04256)" },
+   { id: "dormant-black-hole", termEN: "Dormant black hole", termCS: "Spící černá díra",
