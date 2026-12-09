@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bptEfficiency, iscoRadiusOverM } from "../presets";
+import { AU, bptEfficiency, iscoRadiusOverM, REARTH, RSUN, getPreset } from "../presets";
 import { bptEfficiency as bptEfficiencyAstro, iscoRadiusOverM as iscoRadiusOverMAstro } from "../../astro/compact";
 
 describe("presets ISCO/η se znaménkem spinu", () => {
@@ -29,5 +29,27 @@ describe("presets ISCO/η se znaménkem spinu", () => {
       expect(iscoRadiusOverM(a)).toBeCloseTo(iscoRadiusOverMAstro(a), 12);
       expect(bptEfficiency(a)).toBeCloseTo(bptEfficiencyAstro(a), 12);
     }
+  });
+});
+
+describe("transit grazing boundary", () => {
+  const transit = getPreset("transit");
+  const k = REARTH / RSUN;
+
+  function grazingRowAtImpactB(b: number) {
+    const rpRs = transit.params.find((d) => d.key === "rpRs")?.value;
+    const aAu = transit.params.find((d) => d.key === "aAu")?.value;
+    if (rpRs === undefined || aAu === undefined) throw new Error("Missing transit params");
+    const inclDeg = (Math.acos((b * RSUN) / (aAu * AU)) * 180) / Math.PI;
+    return transit.verify({ rpRs, aAu, inclDeg })[2];
+  }
+
+  it("passes a known grazing configuration at b = 1", () => {
+    expect(k).toBeGreaterThan(0);
+    expect(grazingRowAtImpactB(1).ok).toBe(true);
+  });
+
+  it("fails a known no-transit configuration at b = 1 + k + k", () => {
+    expect(grazingRowAtImpactB(1 + k + k).ok).toBe(false);
   });
 });
