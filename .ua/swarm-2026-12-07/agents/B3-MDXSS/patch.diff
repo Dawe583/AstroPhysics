@@ -1,0 +1,82 @@
+diff --git a/webapp/src/lib/research/__tests__/markdown.test.ts b/webapp/src/lib/research/__tests__/markdown.test.ts
+index fa2df2d..2c09e71 100644
+--- a/webapp/src/lib/research/__tests__/markdown.test.ts
++++ b/webapp/src/lib/research/__tests__/markdown.test.ts
+@@ -31,6 +31,77 @@ describe('renderMarkdownLite', () => {
+   })
+ })
+ 
++function expectNoExecutableSink(html: string) {
++  const lower = html.toLowerCase()
++  expect(lower).not.toContain('<script')
++  expect(lower).not.toMatch(/href\s*=\s*["']?\s*(javascript|data|vbscript):/)
++  const doc = new DOMParser().parseFromString(html, 'text/html')
++  expect(doc.querySelector('script, iframe, object, embed')).toBeNull()
++  for (const el of Array.from(doc.querySelectorAll('*'))) {
++    for (const attr of Array.from(el.attributes)) {
++      const name = attr.name.toLowerCase()
++      expect(name.startsWith('on')).toBe(false)
++      if (name === 'href' || name === 'src') {
++        expect(attr.value.trim().toLowerCase()).not.toMatch(/^(javascript|data|vbscript):/)
++      }
++    }
++  }
++}
++
++describe('renderMarkdownLite XSS negative battery', () => {
++  it('XSS0 sink detector flags a live payload', () => {
++    expect(() => expectNoExecutableSink('<img src=x onerror=alert(1)>')).toThrow()
++    expect(() => expectNoExecutableSink('<a href="javascript:alert(1)">x</a>')).toThrow()
++  })
++
++  it('XSS1 raw script tag stays inert', () => {
++    expectNoExecutableSink(renderMarkdownLite('<script>alert(1)</script>'))
++  })
++
++  it('XSS2 img onerror stays inert', () => {
++    expectNoExecutableSink(renderMarkdownLite('<img src=x onerror=alert(1)>'))
++  })
++
++  it('XSS3 javascript: markdown link is not linkified', () => {
++    expectNoExecutableSink(renderMarkdownLite('[x](javascript:alert(1))'))
++  })
++
++  it('XSS4 data: markdown link is not linkified', () => {
++    expectNoExecutableSink(renderMarkdownLite('[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)'))
++  })
++
++  it('XSS5 mixed-case schemes are not linkified', () => {
++    expectNoExecutableSink(renderMarkdownLite('[x](JaVaScRiPt:alert(1))'))
++    expectNoExecutableSink(renderMarkdownLite('[x](DATA:text/html,<script>alert(1)</script>)'))
++  })
++
++  it('XSS6 svg onload stays inert', () => {
++    expectNoExecutableSink(renderMarkdownLite('<svg onload=alert(1)>'))
++  })
++
++  it('XSS7 quotes cannot break out of href or label attributes', () => {
++    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/"onmouseover="alert(1))'))
++    expectNoExecutableSink(renderMarkdownLite('[x" onerror="alert(1)](https://e.com)'))
++  })
++
++  it('XSS8 html entities stay inert', () => {
++    expectNoExecutableSink(renderMarkdownLite('&#60;script&#62;alert(1)&#60;/script&#62;'))
++    expectNoExecutableSink(renderMarkdownLite('[x](&#106;avascript:alert(1))'))
++    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/&#34;onerror=&#34;alert(1))'))
++  })
++
++  it('XSS9 nested backticks and code spans stay inert', () => {
++    expectNoExecutableSink(renderMarkdownLite('``<script>alert(1)</script>``'))
++    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/`" onerror="`)'))
++  })
++
++  it('XSS10 katex trust:false blocks href and url commands', () => {
++    expectNoExecutableSink(renderMarkdownLite('$\\href{javascript:alert(1)}{x}$'))
++    expectNoExecutableSink(renderMarkdownLite('$\\url{javascript:alert(1)}$'))
++    expectNoExecutableSink(renderMarkdownLite('$$\\href{javascript:alert(1)}{x}$$'))
++  })
++})
++
+ describe('notes round-trip', () => {
+   it('MD4 note round-trip preserves inner headings, tags, date', () => {
+     const notes = [
