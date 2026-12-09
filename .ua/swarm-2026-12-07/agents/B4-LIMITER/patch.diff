@@ -1,0 +1,123 @@
+diff --git a/server/auth.py b/server/auth.py
+--- a/server/auth.py
++++ b/server/auth.py
+@@ -70,8 +70,14 @@ class AttemptLimiter:
+         self._window_seconds = window_seconds
+         self._max_keys = max_keys
+         self._events: dict[str, deque[float]] = {}
++        self._evictions = 0
+         self._lock = threading.Lock()
+ 
++    @property
++    def evictions(self) -> int:
++        with self._lock:
++            return self._evictions
++
+     def _prune(self, key: str, now: float) -> deque[float] | None:
+         events = self._events.get(key)
+         if events is None:
+@@ -84,6 +90,24 @@ class AttemptLimiter:
+             return None
+         return events
+ 
++    def _prune_all(self, now: float) -> None:
++        for key in list(self._events):
++            self._prune(key, now)
++
++    def _bucket(self, key: str, now: float) -> deque[float]:
++        events = self._prune(key, now)
++        if events is not None:
++            del self._events[key]
++        else:
++            if len(self._events) >= self._max_keys:
++                self._prune_all(now)
++            while len(self._events) >= self._max_keys:
++                del self._events[next(iter(self._events))]
++                self._evictions += 1
++            events = deque()
++        self._events[key] = events
++        return events
++
+     def allowed(self, key: str, now: float | None = None) -> bool:
+         with self._lock:
+             moment = time.monotonic() if now is None else now
+@@ -93,26 +117,14 @@ class AttemptLimiter:
+     def record(self, key: str, now: float | None = None) -> None:
+         moment = time.monotonic() if now is None else now
+         with self._lock:
+-            events = self._prune(key, moment)
+-            if events is None:
+-                if len(self._events) >= self._max_keys:
+-                    del self._events[next(iter(self._events))]
+-                events = deque()
+-                self._events[key] = events
+-            events.append(moment)
++            self._bucket(key, moment).append(moment)
+ 
+     def try_record(self, key: str, now: float | None = None) -> bool:
+         moment = time.monotonic() if now is None else now
+         with self._lock:
+-            events = self._prune(key, moment)
+-            if events is not None:
+-                if len(events) >= self._max_attempts:
+-                    return False
+-            else:
+-                if len(self._events) >= self._max_keys:
+-                    del self._events[next(iter(self._events))]
+-                events = deque()
+-                self._events[key] = events
++            events = self._bucket(key, moment)
++            if len(events) >= self._max_attempts:
++                return False
+             events.append(moment)
+             return True
+ 
+diff --git a/server/tests/test_auth.py b/server/tests/test_auth.py
+--- a/server/tests/test_auth.py
++++ b/server/tests/test_auth.py
+@@ -336,6 +336,45 @@ def test_attempt_limiter_try_record_is_atomic():
+     assert outcomes.count(True) == 5
+ 
+ 
++def test_attempt_limiter_prunes_expired_keys_before_eviction():
++    limiter = auth.AttemptLimiter(5, 10.0, max_keys=2)
++    assert limiter.try_record("stale", now=0.0)
++    assert limiter.try_record("live", now=5.0)
++    assert limiter.try_record("new", now=11.0)
++    assert limiter.evictions == 0
++    assert limiter.retry_after("stale", now=11.0) == 0
++    assert limiter.retry_after("live", now=11.0) == 4
++    assert limiter.retry_after("new", now=11.0) == 10
++
++
++def test_attempt_limiter_capacity_evicts_least_recently_used():
++    limiter = auth.AttemptLimiter(5, 60.0, max_keys=2)
++    assert limiter.try_record("a", now=0.0)
++    assert limiter.try_record("b", now=1.0)
++    assert limiter.try_record("a", now=2.0)
++    assert limiter.evictions == 0
++    assert limiter.try_record("c", now=3.0)
++    assert limiter.evictions == 1
++    assert limiter.retry_after("b", now=3.0) == 0
++    assert limiter.retry_after("a", now=3.0) == 57
++    assert limiter.retry_after("c", now=3.0) == 60
++
++
++def test_attempt_limiter_victim_counter_survives_while_attempted():
++    limiter = auth.AttemptLimiter(2, 60.0, max_keys=3)
++    assert limiter.try_record("victim", now=0.0)
++    assert limiter.try_record("victim", now=1.0)
++    assert not limiter.try_record("victim", now=2.0)
++    assert limiter.try_record("flood-1", now=3.0)
++    assert limiter.try_record("flood-2", now=4.0)
++    assert not limiter.try_record("victim", now=5.0)
++    assert limiter.try_record("flood-3", now=6.0)
++    assert limiter.evictions == 1
++    assert limiter.retry_after("flood-1", now=6.0) == 0
++    assert limiter.retry_after("victim", now=6.0) == 54
++    assert not limiter.try_record("victim", now=7.0)
++
++
+ def test_register_rate_limit_response_has_retry_after(client):
+     client.app.state.auth_ip_limiter = auth.AttemptLimiter(1, 60)
+     first = client.post(
