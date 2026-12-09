@@ -64,12 +64,16 @@ export const iscoRadius = (rs: number) => 3 * rs;
 export const photonSphereRadius = (rs: number) => 1.5 * rs;
 export const eddingtonLuminosityW = (m: number) => ((4 * Math.PI * G * m * M_PROTON * C) / SIGMA_T);
 export function iscoRadiusOverM(aStar: number): number {
-  const z1 = 1 + Math.pow(1 - aStar * aStar, 1 / 3) * (Math.pow(1 + aStar, 1 / 3) + Math.pow(1 - aStar, 1 / 3));
-  const z2 = Math.sqrt(3 * aStar * aStar + z1 * z1);
-  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+  if (!Number.isFinite(aStar) || Math.abs(aStar) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+  const a = Math.abs(aStar);
+  const z1 = 1 + Math.pow(1 - a * a, 1 / 3) * (Math.pow(1 + a, 1 / 3) + Math.pow(1 - a, 1 / 3));
+  const z2 = Math.sqrt(3 * a * a + z1 * z1);
+  const orbit = aStar < 0 ? -1 : 1;
+  return 3 + z2 - orbit * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
 }
 export function bptEfficiency(spin: number): number {
-  const a = Math.min(Math.max(spin, 0), 0.9998);
+  if (!Number.isFinite(spin) || Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+  const a = Math.min(spin, 0.9998);
   const rI = iscoRadiusOverM(a);
   const sq = Math.sqrt(rI);
   const eIsco = (Math.pow(rI, 1.5) - 2 * sq + a) / (Math.pow(rI, 0.75) * Math.sqrt(Math.pow(rI, 1.5) - 3 * sq + 2 * a));
@@ -279,7 +283,7 @@ const gravWaves: StudioPreset = {
 
 const timeMachine: StudioPreset = {
   id: "timemachine", title: "Stroj času",
-  blurb: "Dva režimy: Gödelův náklon kuželů za r_c a červí díra s tažením ústí. Exaktní SR účetnictví.",
+  blurb: "Dva hypotetické režimy: Gödelův náklon kuželů za r_c a červí díra s tažením ústí. Exaktní SR účetnictví; červí díra vyžaduje narušení NEC a naráží na Hawkingovu ochranu chronologie.",
   params: [
     { key: "mode", label: "Režim", min: 0, max: 1, step: 1, value: 0, choices: ["goedel", "wormhole"] },
     { key: "offset", label: "Offset / r", min: 0, max: 6, step: 0.1, value: 2.5 },
