@@ -1,0 +1,46 @@
+--- a/webapp/src/lib/learn/timeline.ts
++++ b/webapp/src/lib/learn/timeline.ts
+@@ -346,7 +346,7 @@
+   {"id": "enceladus-plume-2005", "year": 2005, "decade": 2000, "track": "astro", "title": "Enceladus' ocean betrays itself", "text": "Cassini: Cryovolcanic plumes from Enceladus' south pole carry salty water and silica grains formed in hot water–rock contact — a hidden ocean with hydrothermal hints.", "link": null},
+   {"id": "huygens-titan-2005", "year": 2005, "decade": 2000, "track": "astro", "title": "Huygens lands on Titan", "text": "Cassini–Huygens: The probe lands on Titan and confirms a world of organic rain and liquid hydrocarbons — the only place, besides Earth, where abundant organics and liquid water are expected to meet.", "link": null},
+   {"id": "auger-2007", "year": 2007, "decade": 2000, "track": "astro", "title": "The ankle debated", "text": "Pierre Auger Observatory: The highest-energy spectrum and composition keep two readings alive — successive Galactic components cut off, or extragalactic flux takes over at the ankle.", "link": null},
+-  {"id": "er-epr-2013", "year": 2013, "decade": 2010, "track": "bh", "title": "ER = EPR: entanglement is geometry", "text": "Juan Maldacena and Leonard Susskind: Entangled particles are connected by a microscopic Einstein-Rosen bridge — ER = EPR — turning quantum entanglement into a statement about spacetime connectivity.", "equation": "ER = EPR", "link": "holography"},
++  {"id": "er-epr-2013", "year": 2013, "decade": 2010, "track": "bh", "title": "ER = EPR: a conjectured bridge", "text": "Juan Maldacena and Leonard Susskind proposed, as a conjecture, that entangled particles might be connected by a microscopic, non-traversable Einstein-Rosen bridge — ER = EPR. The proposal links quantum entanglement to spacetime connectivity; it is not an observed tunnel.", "equation": "ER = EPR", "link": "holography"},
+   {"id": "fulton-2017", "year": 2017, "decade": 2010, "track": "astro", "title": "The radius valley", "text": "Fulton et al.: Kepler planet radii cluster at ~1.4 and ~2.4 Earth radii with a gap between — a valley no single formation story yet explains.", "link": "exoplanets"},
+   {"id": "gw190521-2020", "year": 2020, "decade": 2020, "track": "gw", "title": "A black hole in the forbidden gap", "text": "LIGO/Virgo: GW190521 merges black holes of about 85 and 66 solar masses — the heavier sits inside the predicted pair-instability gap; how it got there is still argued.", "link": "gw"},
+   {"id": "frb-20200428-2020", "year": 2020, "decade": 2020, "track": "astro", "title": "A Galactic FRB from a magnetar", "text": "Zhang (Nature 2020): FRB 20200428 from SGR J1935+2154 has a confirmed X-ray counterpart — magnetars proven for at least one FRB; whether they power all, and by which emission mechanism, is open.", "link": "ns"},
+--- a/webapp/src/lib/studio/presets.ts
++++ b/webapp/src/lib/studio/presets.ts
+@@ -279,7 +279,7 @@
+ 
+ const timeMachine: StudioPreset = {
+   id: "timemachine", title: "Stroj času",
+-  blurb: "Dva režimy: Gödelův náklon kuželů za r_c a červí díra s tažením ústí. Exaktní SR účetnictví.",
++  blurb: "Dva hypotetické režimy: Gödelův náklon kuželů za r_c a červí díra s tažením ústí. Exaktní SR účetnictví; červí díra vyžaduje narušení NEC a naráží na Hawkingovu ochranu chronologie.",
+   params: [
+     { key: "mode", label: "Režim", min: 0, max: 1, step: 1, value: 0, choices: ["goedel", "wormhole"] },
+     { key: "offset", label: "Offset / r", min: 0, max: 6, step: 0.1, value: 2.5 },
+--- a/webapp/src/lib/learn/glossary.ts
++++ b/webapp/src/lib/learn/glossary.ts
+@@ -67,8 +67,8 @@
+     definitionEN: "Hawking's conjecture that quantum effects always wreck time machines before they can run.",
+     definitionCS: "Hawkingova domněnka, že kvantové efekty vždy rozbijí stroj času dřív, než by mohl nastartovat." },
+   { id: "wormhole", termEN: "Wormhole", termCS: "Červí díra",
+-    definitionEN: "A shortcut tunnel joining distant places or moments of spacetime; keeping one open needs exotic negative-energy matter nobody has.",
+-    definitionCS: "Tunel-zkratka spojující vzdálená místa či okamžiky prostoru a času; otevřený vydrží jen s exotickou hmotou záporné energie, kterou nikdo nemá." },
++    definitionEN: "A hypothetical shortcut tunnel joining distant places or moments of spacetime; no wormhole has been observed, and keeping one open would need exotic negative-energy matter nobody has.",
++    definitionCS: "Hypotetický tunel-zkratka spojující vzdálená místa či okamžiky prostoru a času; žádná červí díra nebyla pozorována a otevřený by vydržel jen s exotickou hmotou záporné energie, kterou nikdo nemá." },
+   { id: "time-dilation", termEN: "Time dilation", termCS: "Dilatace času",
+     definitionEN: "Moving clocks tick slower, and clocks deep in gravity tick slower still, satellites correct for it every day.",
+     definitionCS: "Pohybující se hodiny jdou pomaleji a hodiny hluboko v gravitaci ještě pomaleji, družice to denně korigují." },
+@@ -256,8 +256,8 @@
+     definitionEN: "The straightest possible path through curved spacetime; free-falling bodies and light rays follow geodesics.",
+     definitionCS: "Nejrovnější možná dráha zakřiveným prostoročasem; volně padající tělesa i světelné paprsky se pohybují po geodetikách." },
+   { id: "traversable-wormhole", termEN: "Traversable wormhole", termCS: "Průchozí červí díra",
+-    definitionEN: "A wormhole whose throat has no horizon, so travellers can pass through and return, held open by exotic matter.",
+-    definitionCS: "Červí díra, jejíž hrdlo nemá horizont, takže jí cestovatelé mohou projít a vrátit se; otevřenou ji drží exotická hmota." },
++    definitionEN: "A hypothetical wormhole whose throat has no horizon, so travellers could pass through and return, held open by exotic matter; no traversable wormhole has been observed.",
++    definitionCS: "Hypotetická červí díra, jejíž hrdlo nemá horizont, takže by jí cestovatelé mohli projít a vrátit se; otevřenou by ji udržela exotická hmota. Žádná průchozí červí díra nebyla pozorována." },
+   { id: "einstein-rosen-bridge", termEN: "Einstein-Rosen bridge", termCS: "Einsteinův-Rosenův most",
+     definitionEN: "The original bridge in the maximally extended Schwarzschild geometry, joining the interiors of black holes — but it pinches off before anything can cross.",
+     definitionCS: "Původní most v maximálně rozšířené Schwarzschildově geometrii, spojující vnitřky černých děr — ale sevře se dřív, než jím cokoli projde." },
