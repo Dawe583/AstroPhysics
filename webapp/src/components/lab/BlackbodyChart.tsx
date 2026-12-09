@@ -5,6 +5,12 @@ import {
 import { sampleBlackbody, stefanBoltzmann, wienPeak } from "@/lib/astro/spectra";
 import { MathFormula } from "@/components/ui/MathFormula";
 
+const TABLE_MAX = 60;
+
+function formatExponential(v: number): string {
+  return Number.isFinite(v) ? v.toExponential(3) : "—";
+}
+
 export default function BlackbodyChart() {
   const [temp, setTemp] = useState(5772);
 
@@ -12,6 +18,8 @@ export default function BlackbodyChart() {
     return sampleBlackbody(temp).map((p) => ({ wl: p.wavelengthNm, radiance: p.radiance }));
   }, [temp]);
 
+  const tableStep = Math.max(1, Math.ceil(data.length / TABLE_MAX));
+  const tableRows = data.filter((_, i) => i % tableStep === 0);
   const peakNm = wienPeak(temp) * 1e9;
   const flux = stefanBoltzmann(temp);
   const near = data.reduce((a, b) => (Math.abs(b.wl - peakNm) < Math.abs(a.wl - peakNm) ? b : a));
@@ -47,7 +55,8 @@ export default function BlackbodyChart() {
             <XAxis dataKey="wl" type="number" scale="log" domain={[50, 5000]}
               tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v} nm`} label={{ value: "λ [nm] (log)", position: "insideBottom", offset: -2, fontSize: 11 }} />
             <YAxis scale="log" domain={["auto", "auto"]} tick={{ fontSize: 11 }}
-              tickFormatter={(v: number) => v.toExponential(0)} width={70} />
+              tickFormatter={(v: number) => v.toExponential(0)} width={70}
+              label={{ value: "B_λ [W·sr⁻¹·m⁻³] (log)", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }} />
             <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
             <Legend />
             <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} isAnimationActive={false} />
@@ -55,6 +64,31 @@ export default function BlackbodyChart() {
           </LineChart>
         </ResponsiveContainer>
       </div>
+      <details className="obs-details">
+        <summary>Tabulka hodnot (textová alternativa)</summary>
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Planckovy křivky">
+          <table className="obs-table">
+            <caption>
+              Planckova křivka, řada {temp} K.{" "}
+              {tableStep > 1
+                ? `Vzorkováno: každý ${tableStep}. bod, ${tableRows.length} z ${data.length} bodů; tabulka omezena na ${TABLE_MAX} řádků.`
+                : `Všech ${data.length} bodů.`}{" "}
+              Vzorkování se týká jen tabulky.
+            </caption>
+            <thead>
+              <tr><th scope="col">λ [nm]</th><th scope="col">B_λ [W·sr⁻¹·m⁻³]</th></tr>
+            </thead>
+            <tbody>
+              {tableRows.map((p) => (
+                <tr key={p.wl}>
+                  <td className="mono">{formatExponential(p.wl)}</td>
+                  <td className="mono">{formatExponential(p.radiance)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
       <div className="space-y-1 text-[11px] text-[var(--nm-muted)]">
         <MathFormula tex="B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}" label="Planckova funkce" />
         <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun" />
