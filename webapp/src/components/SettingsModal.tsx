@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useDashboard, exportState, importState, resetAll } from "@/store";
+import { useDashboard, exportState, importState, resetAll, hasRestoreBackup, restoreBackup } from "@/store";
 import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { HighContrastToggle } from "@/components/ui/HighContrastToggle";
@@ -8,6 +8,7 @@ import {
   DownloadSimple,
   UploadSimple,
   ArrowClockwise,
+  Clock,
   Sun,
   Planet,
   Database,
@@ -148,6 +149,8 @@ export function SettingsBody() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [resetStatus, setResetStatus] = useState<string | null>(null);
+  const [restoreStatus, setRestoreStatus] = useState<string | null>(null);
+  const [restoreAvailable, setRestoreAvailable] = useState(() => hasRestoreBackup());
   const [sessionChecked, setSessionChecked] = useState(false);
   const handleConnect = () => {
     fetchSession()
@@ -185,6 +188,20 @@ export function SettingsBody() {
     if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
     const result = resetAll();
     setResetStatus(result.ok ? null : (result.error ?? "Reset se nezdařil."));
+    setRestoreAvailable(hasRestoreBackup());
+  };
+
+  const handleRestore = () => {
+    if (!window.confirm(t("Opravdu obnovit data ze zálohy? Aktuální stav bude nejdřív zálohován."))) return;
+    const result = restoreBackup();
+    if (result.ok && result.dropped?.length) {
+      setRestoreStatus(`Data byla obnovena, ale část dat byla přeskočena: ${result.dropped.join(", ")}.`);
+    } else if (result.ok) {
+      setRestoreStatus("Data byla obnovena ze zálohy.");
+    } else {
+      setRestoreStatus(result.error ?? "Obnovení se nezdařilo.");
+    }
+    setRestoreAvailable(hasRestoreBackup());
   };
 
   return (
@@ -266,6 +283,15 @@ export function SettingsBody() {
             danger
           />
           {resetStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{resetStatus}</p>}
+          {restoreAvailable && (
+            <ActionRow
+              icon={Clock}
+              title={t("Obnovit ze zálohy")}
+              description="Vrátí data ze zálohy vytvořené před posledním importem nebo resetem"
+              onClick={handleRestore}
+            />
+          )}
+          {restoreStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{restoreStatus}</p>}
         </NeuCard>
       </section>
 

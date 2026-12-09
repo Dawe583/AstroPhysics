@@ -7,6 +7,8 @@ export {
   exportState,
   importState,
   backupBeforeRestore,
+  hasRestoreBackup,
+  restoreBackup,
   resetAll,
   hydrateDiary,
   hydrateLibrary,

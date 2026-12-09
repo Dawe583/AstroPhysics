@@ -1,0 +1,68 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { exportState, hasRestoreBackup, resetAll, restoreBackup, STORAGE_KEY, useDashboard } from '../useDashboard'
+
+const preRestoreKey = `${STORAGE_KEY}.pre-restore`
+
+const note = (id: string, title: string) => ({
+  id, title, content: 'obsah', date: '2026-12-09', tags: [] as string[], pinned: false,
+})
+
+beforeEach(() => {
+  localStorage.clear()
+  useDashboard.setState({ notes: [] })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+})
+
+describe('restoreBackup', () => {
+  it('rejects when no backup exists', () => {
+    expect(hasRestoreBackup()).toBe(false)
+    expect(restoreBackup().ok).toBe(false)
+  })
+
+  it('restores state from a valid verified backup', () => {
+    localStorage.setItem(preRestoreKey, JSON.stringify({ schemaVersion: 3, notes: [note('n1', 'Záloha')] }))
+    expect(hasRestoreBackup()).toBe(true)
+    const result = restoreBackup()
+    expect(result.ok).toBe(true)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toContain('Záloha')
+  })
+
+  it('rejects a corrupt backup without changing current state', () => {
+    localStorage.setItem(preRestoreKey, '{not json')
+    useDashboard.setState({ notes: [note('current', 'Aktuální')] })
+    const result = restoreBackup()
+    expect(result.ok).toBe(false)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Aktuální'])
+  })
+
+  it('rejects an invalid backup shape without changing current state', () => {
+    localStorage.setItem(preRestoreKey, JSON.stringify({ garbage: true }))
+    useDashboard.setState({ notes: [note('current', 'Aktuální')] })
+    const result = restoreBackup()
+    expect(result.ok).toBe(false)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Aktuální'])
+  })
+
+  it('restores what reset preserved: full state round-trip after resetAll', () => {
+    useDashboard.setState({ notes: [note('n1', 'Před resetem')] })
+    const resetResult = resetAll()
+    expect(resetResult.ok).toBe(true)
+    expect(useDashboard.getState().notes.map((n) => n.title)).not.toContain('Před resetem')
+    expect(localStorage.getItem(preRestoreKey)).not.toBeNull()
+    const restoreResult = restoreBackup()
+    expect(restoreResult.ok).toBe(true)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toContain('Před resetem')
+  })
+
+  it('export round trip preserves contested library flag in restored backup', () => {
+    const raw = JSON.parse(exportState()) as Record<string, unknown>
+    raw.library = [{ id: 'l1', title: 'Paper', authors: 'A', year: '2024', kind: 'paper', status: 'to-read', rating: 0, contested: true }]
+    localStorage.setItem(preRestoreKey, JSON.stringify(raw))
+    expect(restoreBackup().ok).toBe(true)
+    expect(useDashboard.getState().library[0]?.contested).toBe(true)
+  })
+})

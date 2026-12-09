@@ -1189,6 +1189,32 @@ export function importState(json: string, options?: { replace?: boolean }): Impo
   }
 }
 
+/** True, kdyz je v ulozisti zaloha .pre-restore k dispozici. */
+export function hasRestoreBackup(): boolean {
+  try {
+    return localStorage.getItem(PRE_RESTORE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Obnova dat ze zalohy .pre-restore pres bezny import (validace JSON + hydratace). */
+export function restoreBackup(): ImportResult {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(PRE_RESTORE_KEY);
+  } catch {
+    return { ok: false, error: "Zálohu se nepodařilo načíst." };
+  }
+  if (!raw) return { ok: false, error: "Žádná záloha k obnovení není k dispozici." };
+  try {
+    JSON.parse(raw);
+  } catch {
+    return { ok: false, error: "Záloha je poškozená a nelze ji obnovit." };
+  }
+  return importState(raw, { replace: true });
+}
+
 const emptyPersistedState = (): PersistedState => ({
   weeks: [], projects: [], notes: [], tasks: [], resources: [], roadmap: [],
   monthlyGoals: [], habits: [], diary: [], library: [], observations: [], dark: true,
@@ -1209,12 +1235,14 @@ const defaultPersistedState = (): PersistedState => ({
   dark: true,
 });
 
+const PRE_RESTORE_KEY = `${STORAGE_KEY}.pre-restore`;
+
 /** Zaloha lokalniho stavu pred obnovou ze serveru; true jen pri overenem zapisu. */
 export function backupBeforeRestore(): boolean {
   try {
     const raw = exportState();
-    localStorage.setItem(`${STORAGE_KEY}.pre-restore`, raw);
-    return localStorage.getItem(`${STORAGE_KEY}.pre-restore`) === raw;
+    localStorage.setItem(PRE_RESTORE_KEY, raw);
+    return localStorage.getItem(PRE_RESTORE_KEY) === raw;
   } catch {
     return false;
   }
@@ -1230,7 +1258,7 @@ const hashRaw = (raw: string): number => {
 };
 
 const writeVerifiedPreRestoreBackup = (): boolean => {
-  const key = `${STORAGE_KEY}.pre-restore`;
+  const key = PRE_RESTORE_KEY;
   try {
     const raw = exportState();
     localStorage.setItem(key, raw);
