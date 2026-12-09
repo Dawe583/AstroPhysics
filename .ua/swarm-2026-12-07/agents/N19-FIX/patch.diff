@@ -1,0 +1,187 @@
+--- a/webapp/src/pages/LearnPage.tsx
++++ b/webapp/src/pages/LearnPage.tsx
+@@ -39,6 +39,10 @@
+   { id: "easy", label: "Lehké", hint: "Hned" },
+ ];
+ 
++function czechCount(n: number, one: string, few: string, many: string): string {
++  return `${n} ${n === 1 ? one : n >= 2 && n < 5 ? few : many}`;
++}
++
+ function buildQueue(store: SrsStore, topic: string | null, now: number): string[] {
+   const cards = topic ? QUIZ_CARDS.filter((c) => c.topic === topic) : QUIZ_CARDS;
+   const order = new Map(QUIZ_CARDS.map((c, i) => [c.id, i]));
+@@ -61,7 +65,11 @@
+   const [saveFailed, setSaveFailed] = useState(false);
+   const [resetFailed, setResetFailed] = useState(false);
+   const [gradeAnnounce, setGradeAnnounce] = useState("");
++  const [topicAnnounce, setTopicAnnounce] = useState("");
+   const storeRef = useRef<SrsStore>(store);
++  const quizRef = useRef<HTMLDivElement>(null);
++  const resetRef = useRef<HTMLDivElement>(null);
++  const pendingFocus = useRef<"grades" | "reveal" | "reset" | "confirm" | null>(null);
+   useEffect(() => { storeRef.current = store; }, [store]);
+ 
+   useEffect(() => {
+@@ -74,9 +82,14 @@
+     return () => window.removeEventListener("storage", onStorage);
+   }, []);
+ 
++  const prevTopic = useRef(topic);
+   useEffect(() => {
+     setQueue(buildQueue(storeRef.current, topic, Date.now()));
+     setRevealed(false);
++    if (prevTopic.current === topic) return;
++    prevTopic.current = topic;
++    const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
++    setTopicAnnounce(`Téma ${topic ?? "Vše"}: ${czechCount(countDue(storeRef.current, topicIds), "karta", "karty", "karet")} ke zopakování.`);
+   }, [topic]);
+ 
+   const total = queue.length;
+@@ -90,6 +103,7 @@
+ 
+   const grade = useCallback((g: SrsGrade): void => {
+     if (!current) return;
++    pendingFocus.current = "reveal";
+     const base = mergeSrsStores(loadSrsStore(), store);
+     const next = gradeCard(base, current.id, g);
+     setStore(next);
+@@ -105,6 +119,16 @@
+   }, [store, current, topic]);
+ 
+   useEffect(() => {
++    const target = pendingFocus.current;
++    if (!target) return;
++    pendingFocus.current = null;
++    const scope = target === "reset" || target === "confirm" ? resetRef.current : quizRef.current;
++    const selector = target === "grades" ? "[data-focus='grades'] button" : target === "reveal" ? "[data-focus='reveal'] button" : "button";
++    const el = scope?.querySelector<HTMLElement>(selector);
++    (el ?? quizRef.current?.querySelector<HTMLElement>("h3") ?? quizRef.current?.closest<HTMLElement>("[role='tabpanel']"))?.focus();
++  });
++
++  useEffect(() => {
+     if (!revealed) return;
+     const onKey = (e: KeyboardEvent): void => {
+       const t = e.target as HTMLElement | null;
+@@ -124,6 +148,7 @@
+     }
+     setResetFailed(false);
+     setStore(fresh);
++    pendingFocus.current = "reset";
+     setQueue(buildQueue(fresh, topic, Date.now()));
+     setRevealed(false);
+     setConfirmReset(false);
+@@ -131,7 +156,7 @@
+   };
+ 
+   return (
+-    <div className="space-y-4">
++    <div className="space-y-4" ref={quizRef}>
+       <div className="obs-kpi-grid">
+         {[
+           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
+@@ -158,6 +183,7 @@
+           </NeuButton>
+         ))}
+       </div>
++      <span className="sr-only" role="status" aria-atomic="true">{topicAnnounce}</span>
+ 
+       {current ? (
+         <NeuCard className="p-5 sm:p-6">
+@@ -165,15 +191,17 @@
+             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
+             <span className="tnum">zbývá {total}</span>
+           </div>
+-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang}><MathText text={current.front} lang={current.lang} /></h3>
++          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang} tabIndex={-1}><MathText text={current.front} lang={current.lang} /></h3>
+           <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
+           <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
+           {!revealed ? (
+             <>
+               <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
+-              <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => setRevealed(true)}>
+-                Ukázat odpověď
+-              </NeuButton>
++              <div data-focus="reveal">
++                <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
++                  Ukázat odpověď
++                </NeuButton>
++              </div>
+             </>
+           ) : (
+             <>
+@@ -183,7 +211,7 @@
+               {current.equation && (
+                 <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
+               )}
+-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
++              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
+                 {GRADES.map((g) => (
+                   <div key={g.id}>
+                     <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={g.label} aria-describedby={`grade-${g.id}`}>
+@@ -204,15 +232,15 @@
+         </NeuCard>
+       )}
+ 
+-      <div className="flex items-center justify-between">
++      <div className="flex items-center justify-between" ref={resetRef}>
+         <p className="text-xs text-[var(--nm-muted)]">Opakování podle SM-2 se ukládá do prohlížeče. Karty samotné zůstanou.</p>
+         {confirmReset ? (
+           <div className="flex gap-2">
+             <NeuButton size="sm" variant="danger" onClick={doReset}>Opravdu resetovat</NeuButton>
+-            <NeuButton size="sm" onClick={() => { setConfirmReset(false); setResetFailed(false); }}>Zpět</NeuButton>
++            <NeuButton size="sm" onClick={() => { pendingFocus.current = "reset"; setConfirmReset(false); setResetFailed(false); }}>Zpět</NeuButton>
+           </div>
+         ) : (
+-          <NeuButton size="sm" variant="ghost" icon={ArrowClockwise} onClick={() => setConfirmReset(true)}>
++          <NeuButton size="sm" variant="ghost" icon={ArrowClockwise} onClick={() => { pendingFocus.current = "confirm"; setConfirmReset(true); }}>
+             Reset pokroku
+           </NeuButton>
+         )}
+@@ -245,15 +273,19 @@
+           <NeuButton size="sm" variant={cs ? "primary" : "default"} aria-pressed={cs} onClick={() => setCs(true)}>CS</NeuButton>
+         </div>
+       </div>
+-      <p className="text-xs text-[var(--nm-muted)]">{list.length} z {GLOSSARY_TERMS.length} pojmů</p>
+-      <div className="grid gap-3 sm:grid-cols-2">
+-        {list.map((t) => (
+-          <NeuCard key={t.id} className="p-4">
+-            <h3 className="text-sm font-semibold text-[var(--nm-text)]" lang={cs ? "cs" : "en"}>{cs ? t.termCS : t.termEN}</h3>
+-            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang={cs ? "cs" : "en"}><MathText text={cs ? t.definitionCS : t.definitionEN} /></p>
+-          </NeuCard>
+-        ))}
+-      </div>
++      <p className="text-xs text-[var(--nm-muted)]" role="status" aria-atomic="true">{list.length} z {GLOSSARY_TERMS.length} pojmů</p>
++      {list.length === 0 ? (
++        <p className="text-sm text-[var(--nm-muted)]">Žádný pojem neodpovídá hledání.</p>
++      ) : (
++        <div className="grid gap-3 sm:grid-cols-2">
++          {list.map((t) => (
++            <NeuCard key={t.id} className="p-4">
++              <h3 className="text-sm font-semibold text-[var(--nm-text)]" lang={cs ? "cs" : "en"}>{cs ? t.termCS : t.termEN}</h3>
++              <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang={cs ? "cs" : "en"}><MathText text={cs ? t.definitionCS : t.definitionEN} /></p>
++            </NeuCard>
++          ))}
++        </div>
++      )}
+     </div>
+   );
+ }
+@@ -357,6 +389,7 @@
+   const [track, setTrack] = useState<string | null>(null);
+   const tracks = useMemo(() => timelineTracks(), []);
+   const groups = useMemo(() => timelineByDecade(track), [track]);
++  const count = groups.reduce((n, g) => n + g.items.length, 0);
+   return (
+     <div className="space-y-4">
+       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Oblast">
+@@ -367,6 +400,9 @@
+           </NeuButton>
+         ))}
+       </div>
++      <p className="sr-only" role="status" aria-atomic="true">
++        {`${track ? TRACK_LABELS[track] ?? track : "Vše"}: ${czechCount(count, "událost", "události", "událostí")}`}
++      </p>
+       {groups.map((g) => (
+         <div key={g.decade}>
+           <h3 className="tnum mb-2 text-xs font-bold uppercase tracking-widest text-[var(--nm-muted)]">{g.decade}–{g.decade + 9}</h3>
