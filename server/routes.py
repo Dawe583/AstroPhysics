@@ -89,9 +89,8 @@ def register(
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Registration is disabled")
     ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
     ip_key = request.client.host if request.client else "unknown"
-    if not ip_limiter.allowed(ip_key):
+    if not ip_limiter.try_record(ip_key):
         raise _too_many_attempts(ip_limiter.retry_after(ip_key))
-    ip_limiter.record(ip_key)
     if db.scalar(select(User).where(User.email == body.email)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
     try:
@@ -131,19 +130,18 @@ def login(
     ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
     email_limiter: auth.AttemptLimiter = request.app.state.auth_email_limiter
     ip_key = request.client.host if request.client else "unknown"
-    if not ip_limiter.allowed(ip_key):
+    if not ip_limiter.try_record(ip_key):
         raise _too_many_attempts(ip_limiter.retry_after(ip_key))
-    ip_limiter.record(ip_key)
-    if not email_limiter.allowed(body.email):
+    if not email_limiter.try_record(body.email):
         raise _too_many_attempts(email_limiter.retry_after(body.email))
     user = db.scalar(select(User).where(User.email == body.email))
     stored_hash = user.password_hash if user is not None else auth.dummy_password_hash()
     try:
         password_ok = auth.verify_password(body.password, stored_hash)
     except auth.Argon2Busy:
+        email_limiter.undo_last(body.email)
         raise _too_many_attempts(1) from None
     if user is None or not password_ok:
-        email_limiter.record(body.email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
     email_limiter.clear(body.email)
     now = dt.datetime.now(dt.UTC)

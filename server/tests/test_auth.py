@@ -1,4 +1,5 @@
 import datetime as dt
+import threading
 
 import pytest
 from fastapi.testclient import TestClient
@@ -291,3 +292,61 @@ def test_login_purges_expired_tokens(client):
     assert login.status_code == 200
     with make_session_factory(engine)() as session:
         assert session.query(SessionToken).count() == 1
+
+
+def test_attempt_limiter_window_expiry():
+    limiter = auth.AttemptLimiter(2, 60.0)
+    assert limiter.try_record("key", now=0.0)
+    assert limiter.try_record("key", now=10.0)
+    assert not limiter.try_record("key", now=30.0)
+    assert limiter.try_record("key", now=60.0)
+    assert not limiter.try_record("key", now=61.0)
+    assert limiter.try_record("key", now=70.0)
+    assert not limiter.try_record("key", now=71.0)
+    assert limiter.allowed("key", now=131.0)
+
+
+def test_attempt_limiter_retry_after():
+    limiter = auth.AttemptLimiter(2, 60.0)
+    assert limiter.retry_after("key", now=0.0) == 0
+    limiter.record("key", now=10.0)
+    assert limiter.retry_after("key", now=10.0) == 60
+    assert limiter.retry_after("key", now=40.0) == 30
+    assert limiter.retry_after("key", now=69.0) == 1
+    assert limiter.retry_after("key", now=70.0) == 0
+
+
+def test_attempt_limiter_try_record_is_atomic():
+    limiter = auth.AttemptLimiter(5, 60.0)
+    barrier = threading.Barrier(16)
+    outcomes: list[bool] = []
+    outcomes_lock = threading.Lock()
+
+    def attempt() -> None:
+        barrier.wait()
+        result = limiter.try_record("key", now=100.0)
+        with outcomes_lock:
+            outcomes.append(result)
+
+    threads = [threading.Thread(target=attempt) for _ in range(16)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert outcomes.count(True) == 5
+
+
+def test_register_rate_limit_response_has_retry_after(client):
+    client.app.state.auth_ip_limiter = auth.AttemptLimiter(1, 60)
+    first = client.post(
+        "/api/auth/register",
+        json={"email": "ra1@example.com", "password": "longenough1"},
+    )
+    second = client.post(
+        "/api/auth/register",
+        json={"email": "ra2@example.com", "password": "longenough1"},
+    )
+    assert first.status_code == 201
+    assert second.status_code == 429
+    assert 1 <= int(second.headers["Retry-After"]) <= 60
+    assert "astrolab_session" not in second.cookies

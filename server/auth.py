@@ -101,6 +101,30 @@ class AttemptLimiter:
                 self._events[key] = events
             events.append(moment)
 
+    def try_record(self, key: str, now: float | None = None) -> bool:
+        moment = time.monotonic() if now is None else now
+        with self._lock:
+            events = self._prune(key, moment)
+            if events is not None:
+                if len(events) >= self._max_attempts:
+                    return False
+            else:
+                if len(self._events) >= self._max_keys:
+                    del self._events[next(iter(self._events))]
+                events = deque()
+                self._events[key] = events
+            events.append(moment)
+            return True
+
+    def undo_last(self, key: str) -> None:
+        with self._lock:
+            events = self._events.get(key)
+            if events is None:
+                return
+            events.pop()
+            if not events:
+                del self._events[key]
+
     def clear(self, key: str) -> None:
         with self._lock:
             self._events.pop(key, None)
