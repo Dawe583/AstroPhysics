@@ -1,0 +1,35 @@
+# N36 SKETCH — unverified, do not apply without Q-N36-1/Q-N36-4 decisions (see report.md §9/§10).
+# Hunks: (1) hydrateLibrary passes through contested (report §4). (2) readKey mirrors the
+# existing schemaVersion>3 gates on initial load (report §1) — still seed-fallback, NOT the
+# fail-closed blocked state of Q-N36-1/Q-N36-2.
+diff --git a/webapp/src/store/useDashboard.ts b/webapp/src/store/useDashboard.ts
+--- a/webapp/src/store/useDashboard.ts
++++ b/webapp/src/store/useDashboard.ts
+@@ -707,8 +707,8 @@ export function hydrateDiary(value: unknown): DiaryEntry | null {
+ export function hydrateLibrary(value: unknown): LibraryItem | null {
+   if (!isRecord(value)) return null;
+-  const { id, title, authors, year, kind, doi, arxiv, url, status, rating, note } = value;
++  const { id, title, authors, year, kind, doi, arxiv, url, contested, status, rating, note } = value;
+   if (
+     typeof id !== "string" ||
+     typeof title !== "string" ||
+     typeof authors !== "string" ||
+@@ -729,6 +729,7 @@ export function hydrateLibrary(value: unknown): LibraryItem | null {
+     ...(typeof doi === "string" ? { doi } : {}),
+     ...(typeof arxiv === "string" ? { arxiv } : {}),
+     ...(typeof url === "string" ? { url } : {}),
++    ...(typeof contested === "boolean" ? { contested } : {}),
+     ...(typeof note === "string" ? { note } : {}),
+   };
+ }
+@@ -845,6 +846,12 @@ const readKey = (key: string): Partial<PersistedState> => {
+   if (!raw) return {};
+   try {
+     const parsed: unknown = JSON.parse(raw);
++    if (isRecord(parsed) && typeof parsed.schemaVersion === "number" && parsed.schemaVersion > SCHEMA_VERSION) {
++      rotateRawBackup(key, raw);
++      return {};
++    }
+     const hydrated = hydratePersisted(parsed);
+     if (Object.keys(hydrated).length === 0 || droppedFields(parsed, hydrated).length > 0) {
+       rotateRawBackup(key, raw);
