@@ -126,7 +126,7 @@ export default function MassRadiusPanel() {
               <tr><th scope="col">Planeta</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">Metoda</th></tr>
             </thead>
             <tbody>
-              {planets.filter((_, i) => i % 500 === 0).map((p) => (
+              {[...planets].sort((a, b) => a.mass - b.mass).filter((_, i) => i % 500 === 0).map((p) => (
                 <tr key={p.name}>
                   <th scope="row">{p.name}</th>
                   <td>{cs(p.mass, 3)}</td>
