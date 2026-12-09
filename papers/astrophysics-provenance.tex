@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{Provenance-Preserving Scientific Data Pipeline\\for an Offline AstroPhysics PWA}
+\author{AstroPhysics single-writer team}
+\date{2026-12-09}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Claim.} The app can expand content without losing reliability only if every claim carries its source, extraction status, uncertainty, assumptions and reproducible check; offline JSON or TypeScript artifacts are the source of truth, exporters are verify-before-compute, and UI provenance is rendered rather than removed. This document specifies the data pipeline, minimum fields, validation rules, formulas, worked examples, unknowns and reproduction commands. It does not claim that every existing item has already been migrated.
+\end{abstract}
+
+\section{Problem and scope}
+The current app contains a paper catalog, glossary, timeline, quiz deck, gravitational-wave events, exoplanet data, TESS science data, target systems, recent results, PWA snapshots, Supabase seed output and LaTeX-style formulas rendered in the webapp. The risk is not missing data; it is data that looks complete while silently losing source details, units, uncertainty, model dependence or the distinction between quotation and inference.
+
+The pipeline in scope is
+\begin{equation}
+  S_i \xrightarrow{\;n_i\;} N_i \xrightarrow{\;v_i\;} V_i \xrightarrow{\;p_i\;} A_i \xrightarrow{\;u_i\;} R_i,
+\end{equation}
+where \(S_i\) is a primary source, \(n_i\) normalization, \(v_i\) validation, \(p_i\) provenance attachment, \(A_i\) an offline artifact, \(u_i\) rendering, and \(R_i\) a reader-visible claim. Supabase is intentionally last; it must receive exactly the validated artifact, not become a second source of truth.
+
+\section{Claim classes}
+Every numeric, scientific, attributional, temporal or contested claim must declare one or more classes.
+
+\begin{description}
+  \item[quoted] A verbatim statement or number from a named publication or official source. Required: URL, title, authors, year or update date, page/section when available, retrieval date, exact quotation, verbatim match check and confidence limits printed by the source. ``Quoted'' does not mean ``true in all models''.
+  \item[derived] A value computed here. Required: formula or algorithm, implementation path, inputs with units, input provenance, assumptions, numerical method, output unit, tolerance, independent check, software version and reproduction command.
+  \item[cross-check] A derived result checked by an independently named route. Required: both routes, tolerance, what each can falsify, disagreements and why one route is preferred. Two engines agreeing is not proof of a correct premise.
+  \item[numeric] Numerical evaluation. Required: method, grid or sample size, convergence tolerance, software version, input interval, rounding, seed when randomized and reproducibility. A quoted number is not numeric merely because it is formatted.
+  \item[contested] A claim, result or interpretation with credible dispute or insufficient evidence. Required: safe statement, competing view, source on each side when available, what evidence would settle it and exact UI wording. It must not be rendered as settled fact.
+  \item[unknown] Required when source or measurement does not exist. Required: what is missing, which single measurement would move the answer most, what currently can be said, and which claims must not be made.
+\end{description}
+
+Provenance is not satisfied by a URL alone. A number needs source scope, population or physical conditions, unit, uncertainty, confidence level, extraction status and date. A page being reachable does not verify content. A field being absent locally does not prove absence in the source table. A generated seed being syntactically valid does not prove that its upstream artifact was verified.
+
+\section{Field contract}
+\begin{description}
+  \item[Identity] stable unique \texttt{id}; human-readable title; type; language; safe slug; version; replacement or merge pointer when retired.
+  \item[Attribution] authors or institution; publication or dataset; DOI or stable identifier; URL; original title; publication year; retrieval date; license or reuse status when used.
+  \item[Evidence] claim class; exact quotation; section, table, figure or column; verbatim check; provenance marker per number; confidence statement printed by source.
+  \item[Quantity] numeric value or value interval; unit; uncertainty; uncertainty kind; confidence level; lower and upper limit; model or measurement condition; numeric type; rounding; null representation. Never coerce unknown to zero.
+  \item[Physical validity] assumptions; exclusions; applicable range; contested status; model dependence; systematics; selection effects; safe wording; unsafe wording.
+  \item[Reproduction] source snapshot hash; exporter version; command; interpreter; library versions; generated timestamp excluded from deterministic diff; output hash; validator; test; verification result.
+  \item[Lifecycle] created and updated dates; reviewer; correction history; retention; migration from previous schema; deletion or merge reason. Immutable source snapshots are preferred over silently rewriting a published claim.
+\end{description}
+
+\section{Validation rules}
+\begin{enumerate}
+  \item IDs are unique across merged streams. A stable key must not silently collide. Repair an older duplicate by merging evidence, never by dropping a second source.
+  \item Required scientific numbers have units, uncertainty or an explicit \texttt{unknown}; no invented zeros. Unknown is not missing required provenance.
+  \item Unknown fields remain unknown. Schema validation checks shape; semantic checks check source scope, units, contradictions and safe wording.
+  \item Every quoted number can be found verbatim in its named source section. Every derived number can be recomputed from checked-in inputs.
+  \item Generated artifacts are deterministic. Re-running an exporter from unchanged inputs produces byte-identical output. Atomic writes are required.
+  \item \texttt{contested} items keep competing views and must not be flattened into settled claims.
+  \item Rendering keeps source links, uncertainty, model dependence and contested badges. Czech UI translation must not weaken a scientific qualifier.
+  \item Migrations are versioned. Fail closed on unknown shapes, corrupt data, partial writes and verified-backup failure. Rotation must retain recoverable previous versions.
+  \item Checks must fail when claims are weakened. A check only proves what it can falsify; it must not compare a value to itself.
+\end{enumerate}
+
+\section{Equations and numerical checks}
+\subsection{Relative luminance and contrast}
+The WCAG contrast ratio is
+\begin{equation}
+  C = \frac{L_1+0.05}{L_2+0.05}, \qquad L_1 \ge L_2,
+\end{equation}
+where \(L_1\) and \(L_2\) are relative luminances. The lighter color has luminance \(L_1\); the darker has \(L_2\). Minimum contrast is \(4.5:1\) for normal text and \(3:1\) for large text. Non-text contrast has separate requirements. Source: W3C, \href{https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html}{Understanding SC 1.4.3: Contrast (Minimum)}; the thresholds are \texttt{quoted}. Conditions include exceptions in the normative text; decorative or inactive content must not be mislabeled as a failure.
+
+For sRGB, let \(R_s,G_s,B_s\in[0,1]\) be channel values after division by 255. Define
+\begin{equation}
+  T(c)=\begin{cases}
+    c/12.92, & c \le 0.04045,\\
+    [(c+0.055)/1.055]^{2.4}, & c > 0.04045,
+  \end{cases}
+\end{equation}
+and
+\begin{equation}
+  L = 0.2126\,T(R_s)+0.7152\,T(G_s)+0.0722\,T(B_s).
+\end{equation}
+The coefficients and transform are \texttt{quoted} from the W3C relative-luminance definition. Implementation must reject NaN, infinity and out-of-range channels; rounding is applied after contrast calculation, not before it.
+
+\subsection{Uncertainty propagation}
+For \(y=f(x_1,\ldots,x_n)\), first-order propagation is
+\begin{equation}
+  u_c^2(y)=\sum_{i=1}^{n}\left(\frac{\partial f}{\partial x_i}\right)^2 u^2(x_i)+2\sum_{i<j}\frac{\partial f}{\partial x_i}\frac{\partial f}{\partial x_j}\operatorname{cov}(x_i,x_j).
+\end{equation}
+If covariances are unknown, do not silently set them to zero; label independence as an assumption or report unknown. Asymmetric published uncertainty, upper limits, confidence levels and systematic components are retained, not collapsed into a fabricated symmetric \(\sigma\).
+
+\subsection{Black-hole and wormhole anchors}
+\begin{equation}
+  r_s=\frac{2GM}{c^2}, \qquad r_g=\frac{GM}{c^2}, \qquad
+  L_E=\frac{4\pi GMm_p c}{\sigma_T}.
+\end{equation}
+Here \(r_s\) is the Schwarzschild radius, \(r_g\) the gravitational radius, \(L_E\) the Eddington luminosity, \(M\) mass, \(m_p\) proton mass, \(\sigma_T\) Thomson cross-section, \(G\) gravitational constant and \(c\) speed of light. These equations are derivations; any numeric evaluation must state units, mass definition, accretion efficiency when relevant and whether the black hole is rotating. The Eddington equation is not an accretion-rate measurement. Wormhole content remains separated into hypothetical model predictions, constrained model variants and observational null results; no observation of a wormhole is claimed.
+
+\subsection{Fold-depth provenance example}
+For folded light curves, flux normalization must not erase ephemeris or dilution metadata. A simple empirical depth estimator is
+\begin{equation}
+  \delta=1-\frac{\mathrm{median}(F_{\mathrm{in}})}{\mathrm{median}(F_{\mathrm{out}})},
+\end{equation}
+but the app's reported artifact uses a documented \texttt{median in/out; other planets masked} method. Its \texttt{numeric} fields are not re-derived in this paper. Required checks include period, epoch convention, time scale, duration, in/out window, masks, quality filters, gaps, binning, uncertainty, catalog source, contamination and degeneracy.
+
+\section{Worked examples from this repository}
+\subsection{L 98-59 S2}
+\texttt{webapp/src/data/l98-59-s2.json} has \texttt{schema=2}. Schema v2 includes series, ephemeris, statistics, folds, provenance blocks and explicit exclusion reasons. The checked-in verified run contains three folds; in-source provenance marks folded arrays \texttt{derived} and depth results \texttt{numeric}. Folds L 98-59 b/c/d are included; e/f are excluded as \texttt{no\_transit\_rv}.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Planet & Depth ppm & Error ppm & Catalog ppm & \(n_{\mathrm{in}}\) & \(n_{\mathrm{out}}\)\\
+\midrule
+L 98-59 b & 500.1 & 51.4 & 589.0 & 324 & 982\\
+L 98-59 c & 1612.5 & 56.9 & 1486.0 & 224 & 669\\
+L 98-59 d & 1457.6 & 98.6 & 1445.0 & 101 & 301\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For L 98-59 b, the artifact states \texttt{delta\_ppm=-88.9}; for c, \texttt{126.5}; for d, \texttt{12.6}. The class is \texttt{numeric}; it is not a claim that the published catalog value is wrong. The error columns are artifact-reported, not re-estimated here. Source data: \texttt{webapp/src/data/l98-59-s2.json}; exporter: \texttt{webapp/scripts/export-tess-slice.py}; independent validation target is the exporter's deterministic \texttt{--check}, not a value compared to itself. The raw artifact is 88528 bytes and the generated gzip payload is 20450 bytes in the verified prior run; those byte counts are \texttt{numeric} measurements of generated artifacts and must be re-measured after any content change.
+
+\subsection{Gaia BH3}
+The repo's paper catalog and timeline identify Gaia BH3 as a dormant companion with \(M=32.70\pm0.82\) solar masses, period \(11.6\) years and distance \(590\) pc; it is linked to primary source \url{https://arxiv.org/abs/2404.10486}. Classification is \texttt{quoted}; conditions are the published astrometric solution and model. ``Most massive stellar-origin black hole known in the Galaxy'' is scoped by the source wording and publication date; it is not a permanent universal superlative. The repo has since encountered a later Gaia DR4 item; that item must be checked against primary release notes before weakening this scope. The timeline ID \texttt{gaia-bh3-2024} was merged with an older duplicate ID; generated Supabase seed output was regenerated after the merge. The merge preserves the longer verified entry instead of adding a second ID.
+
+\section{Rendering requirements}
+A reader must see claim class, source, publication status, exact uncertainty, confidence level, units, contested badge, model conditions and a safe summary. Source links use explicit URLs; generated markdown is sanitized. Unknown values render as unknown, not zero. Inactive or loading state must not look verified. Formula rendering must preserve LaTeX source for assistive technology and a readable error state; rendered formula styling must not change meaning. Czech labels may translate explanatory UI text, but scientific scope words such as hypothetical, contested, upper limit, model-dependent, unknown and no observation must survive translation.
+
+\section{Reproduction}
+Run from repository root in the task-owned worktree; keep generated outputs in a fresh temporary directory when checking without changing source. No live Supabase deployment is required for these checks.
+
+\begin{verbatim}
+PY=/Users/dawe/Developer/AstroPhysics/.venv/bin/python
+nice -n19 "$PY" scripts/seed_content.py
+nice -n19 "$PY" scripts/seed_content.py
+nice -n19 "$PY" -m pytest tests server/tests -q
+
+cd webapp
+nice -n19 npm run build
+nice -n19 npm run lint
+nice -n19 npx vitest run --maxWorkers=1
+nice -n19 node scripts/check-docs.mjs
+nice -n19 node scripts/check-contrast.mjs
+\end{verbatim}
+
+Check exporter drift from repository root as required by that exporter's own documented command, for example:
+
+\begin{verbatim}
+nice -n19 "$PY" webapp/scripts/export-tess-slice.py --check
+\end{verbatim}
+
+If the exporter requires a sidecar or source snapshot, verify that snapshot first; do not fabricate missing source data. LaTeX sources for this document and the roadmaps are in \texttt{papers/}. On a machine with LaTeX installed:
+
+\begin{verbatim}
+nice -n19 latexmk -xelatex -interaction=nonstopmode -halt-on-error \
+  papers/astrophysics-provenance.tex
+\end{verbatim}
+
+The local verification for this document is structural only because \texttt{pdflatex}, \texttt{xelatex}, \texttt{lualatex}, \texttt{tectonic}, \texttt{latexmk} and \texttt{pandoc} are not installed. No PDF compilation is claimed.
+
+\section{Assumptions}
+\begin{enumerate}
+  \item Primary sources outrank aggregators; aggregators can locate sources but cannot create provenance.
+  \item Offline artifacts remain readable without network access; cached UI must not confuse stale data with verified data.
+  \item PWA snapshots, generated Supabase seeds, web caches and rendered PDFs are outputs; checked-in source artifacts remain authoritative.
+  \item The app targets accurate communication, not simulation of scientific consensus. Safe wording can reduce certainty; it cannot invent evidence.
+  \item Unknown user decisions are not inferred. Q-DEL, Q-COPY, Q-COPY1--Q-COPY6, Q-VERCEL, Q-PUSH and Q-PENTAD remain for the user; Q-DEL concerns account deletion, Q-COPY concerns copy policy, Q-VERCEL production URL/configuration, Q-PUSH the server-push endpoint and Q-PENTAD the scope of systems.
+\end{enumerate}
+
+\section{Unknowns and what would move them}
+\begin{description}
+  \item[Complete field migration] Unknown count and location of legacy claims lacking provenance. A full machine-readable inventory with per-item validation would move this most.
+  \item[Primary-source verification] Unknown whether every quoted number has verbatim source matching. A resumable source snapshot plus quotation diff would move this.
+  \item[Contested science] Unknown which contested items have new primary evidence. New peer-reviewed results or official corrections would move individual items.
+  \item[Rendering completeness] Unknown whether all screens preserve uncertainty. A route-by-route rendering test with provenance fixtures would move this.
+  \item[Supabase readiness] Blocked by no project/credentials, but deliberately deferred. A user-provided isolated project and generated seed verification would move it; not required for offline checks.
+  \item[LaTeX PDF output] Blocked by no LaTeX compiler on this machine. Installing one is a separate decision; source structure can be checked without it.
+  \item[Wormhole observations] No observation found in verified scans through 2026. A peer-reviewed observation with independent confirmation would move safe copy; a preprint alone would not.
+  \item[Dark-matter model selection] Unknown which candidate nature chooses. Model-specific new data would move individual exclusions; null results do not rule out all candidates.
+\end{description}
+
+\end{document}

@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{AstroPhysics Design System\\Evidence-First, Accessible, Offline-Capable}
+\author{AstroPhysics}
+\date{2026-12-09}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Claim.} The existing \texttt{neu-} components and \texttt{nm-*} tokens should be extended, not replaced: token accuracy, scientific provenance, keyboard accessibility, reduced motion and offline reliability outrank decorative novelty. This document turns verified \texttt{tokens.css}, \texttt{void.css}, \texttt{index.css}, component conventions and checks into a concrete design-system contract. It does not claim a complete rendered audit of every route or that a new library is needed.
+\end{abstract}
+
+\section{Design principles}
+\begin{enumerate}
+  \item \textbf{Evidence before aesthetics.} A scientific number, claim, contested status, uncertainty, unit, source and retrieval scope remain visible. Visual hierarchy can reduce noise but cannot silently remove qualification.
+  \item \textbf{Calm density.} This is a learning and research instrument. Use scannable tables, concise labels, restrained glow and one dominant action per region; data-dense panels retain numeric tabular alignment.
+  \item \textbf{Dark instrument baseline.} The \texttt{[data-theme="dark"]} \texttt{Void} skin uses deep-space surfaces and sky-cyan accents. Light mode retains the base \texttt{tokens.css} material system; every new component must work in light, dark and high contrast.
+  \item \textbf{Accessible by construction.} Native HTML or verified Radix primitives first. Correct name, role, value/state, keyboard, focus, error, status, reduced motion and reflow are requirements, not later polish.
+  \item \textbf{Motion with purpose.} Motion communicates state or spatial relation. It never carries essential information alone. Reduced-motion mode removes nonessential animation. Durations and easing come from tokens.
+  \item \textbf{Offline honesty.} Cached content must show freshness and source state; stale, loading, unknown, empty, blocked, error and verified are distinct. Never render unknown as zero or cached as live verified.
+  \item \textbf{One source of truth.} \texttt{webapp/src/styles/tokens.css} owns tokens; \texttt{void.css} contains only dark overrides; components consume tokens rather than hard-coded colors. Scientific data provenance follows \texttt{papers/astrophysics-provenance.tex}.
+\end{enumerate}
+
+\section{Existing dependencies and component inventory}
+The project already has React 19, Tailwind CSS 4, Lucide icons, Framer Motion, KaTeX, Recharts, Sonner, Vaul, React Day Picker, Number Flow, \texttt{@radix-ui/react-tooltip}, TanStack Query, Zustand and Router. It has \texttt{neu-} primitives, layout shell, panels, forms, planner, learn, research, studio and PWA components. No new dependency is justified by this document.
+
+Candidate external patterns reviewed include KaTeX, Motion, Radix Primitives, shadcn/ui and W3C APG. They inform patterns only. Adopt no package merely because it is popular; require license, bundle cost, accessibility evidence, reduced-motion, keyboard, TypeScript, SSR/offline behavior and integration test. Framer Motion is already present; use it rather than adding Motion. KaTeX is already present. Radix primitives are considered per component after proving native cannot satisfy requirements.
+
+\section{Token contract}
+\subsection{Active dark tokens in \texttt{void.css}}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Token & Verified value & Role\\
+\midrule
+\texttt{--nm-bg} & \texttt{\#05080f} & page background\\
+\texttt{--nm-surface} & \texttt{\#0b1018} & card/panel surface\\
+\texttt{--nm-surface-2} & \texttt{\#111823} & recessed/secondary surface\\
+\texttt{--nm-text} & \texttt{\#e8eef7} & primary text\\
+\texttt{--nm-muted} & \texttt{\#94a3b8} & secondary text; contrast must be checked\\
+\texttt{--nm-accent} & \texttt{\#7dd3fc} & scientific accent\\
+\texttt{--nm-accent-2} & \texttt{\#7dd3fc} & secondary accent\\
+\texttt{--nm-accent-strong} & \texttt{\#bae6fd} & strong accent\\
+\texttt{--nm-green} & \texttt{\#6ee7b7} & verified/success semantic only when truly verified\\
+\texttt{--nm-blue} & \texttt{\#7dd3fc} & informational accent\\
+\texttt{--nm-orange} & \texttt{\#fbbf24} & warning/contested accent; not sole carrier\\
+\texttt{--nm-red} & \texttt{\#fda4af} & error/danger; not sole carrier\\
+\texttt{--nm-ring} & \texttt{rgba(125,211,252,0.38)} & focus ring overlay; verify rendered contrast\\
+\texttt{--nm-glass} & \texttt{rgba(11,16,24,0.78)} & glass surface\\
+\texttt{--nm-scrim} & \texttt{rgba(2,5,10,0.78)} & modal scrim\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Base light tokens in \texttt{tokens.css}}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Token & Verified value\\
+\midrule
+\texttt{--nm-bg} & \texttt{\#e5e7eb}\\
+\texttt{--nm-surface} & \texttt{\#f2f3f5}\\
+\texttt{--nm-surface-2} & \texttt{\#dde1e6}\\
+\texttt{--nm-text} & \texttt{\#252b33}\\
+\texttt{--nm-muted} & \texttt{\#4b5563}\\
+\texttt{--nm-accent} & \texttt{\#4f46e5}\\
+\texttt{--nm-accent-strong} & \texttt{\#4338ca}\\
+\texttt{--nm-green} & \texttt{\#2d694b}\\
+\texttt{--nm-orange} & \texttt{\#874e2c}\\
+\texttt{--nm-red} & \texttt{\#964454}\\
+\texttt{--nm-violet} & \texttt{\#805ad5}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Spacing, radius, type, layers}
+\begin{itemize}
+  \item Base spacing scale: \texttt{--sp-1=4px}; \texttt{--sp-2=8px}; \texttt{--sp-3=12px}; \texttt{--sp-4=16px}; \texttt{--sp-6=24px}; \texttt{--sp-8=32px}; \texttt{--sp-10=40px}; \texttt{--sp-12=48px}. Component rhythm is \texttt{--space-component=24px}; section rhythm is \texttt{--space-section=40px}. No claim is made that all legacy components already obey this scale.
+  \item Base radius: \texttt{--r-sm=12px}; \texttt{--r-md=16px}; \texttt{--r-lg=20px}; \texttt{--r-full=999px}. Active dark overrides in \texttt{void.css}: \texttt{--r-sm=6px}; \texttt{--r-md=10px}; \texttt{--r-lg=14px}; \texttt{--r-full=999px}.
+  \item Display: Chakra Petch then Sora; UI: Sora; mono: JetBrains Mono. Fonts are self-hosted through Fontsource. Czech diacritics, numeric tabular variant, readable measure, line height and reflow are required. Formula fonts remain KaTeX's own.
+  \item Fixed z-index contract: starfield 0; content 10; topbar 30; dock 40; sheet 50; palette 60; tooltip 65; toast 70; modal 90; skip 100. New layers reuse tokens; no arbitrary large z-index.
+  \item Safe area uses \texttt{--sat}, \texttt{--sab}, \texttt{--sal}, \texttt{--sar}; dock height is \texttt{--dock-h=88px}; page maximum is \texttt{--page-max=1400px}. Safe-area padding augments, not removes, content clearance.
+  \item Motion: \texttt{--ease-out-expo=cubic-bezier(0.16,1,0.3,1)}; durations \texttt{--dur-150=150ms}; \texttt{--dur-200=200ms}; \texttt{--dur-300=300ms}. Comments in legacy token source list only \texttt{easeOutExpo}; code truth is the CSS value. Reduced motion overrides must disable nonessential transitions/animations.
+  \item Shadows are semantic tokens \texttt{--shadow-l1} through \texttt{--shadow-l4}, \texttt{--shadow-inset}, \texttt{--shadow-input}. Active dark removes several shadows; never depend on shadow alone for hierarchy or focus.
+\end{itemize}
+
+\section{Color and contrast}
+Semantic colors are not decorative palettes. \texttt{--nm-green} means verified/success only when verification exists; \texttt{--nm-orange} means warning/contested; \texttt{--nm-red} means error; \texttt{--nm-accent} means interactive/scientific signal; \texttt{--nm-muted} means secondary. Every color pair needs a measured rendered check. Text contrast is
+\begin{equation}
+  C=\frac{L_1+0.05}{L_2+0.05},\qquad L_1\ge L_2.
+\end{equation}
+Normal text requires \(C\ge4.5\); large text requires \(C\ge3\). Non-text contrast and focus indicators have their own WCAG checks. Contrast thresholds must not be rounded; values such as 4.499 do not pass 4.5. Disabled/inactive exemptions are accurate, not used to hide poor contrast. No contrast conclusion rests on hue. Source: W3C WCAG Understanding 1.4.3. Run \texttt{node scripts/check-contrast.mjs} from \texttt{webapp/}. Rendered states still require verification because a token check cannot prove rendered pairings.
+
+\section{Component contracts}
+\subsection{Shared states}
+Every interactive component defines default, hover (only on hover-capable devices), active/pressed, focus-visible, disabled, loading, empty, error, success/verified, contested, stale/offline and read-only states where relevant. State is conveyed by text and semantics, not only color or motion. No invented loading spinner hides scientific uncertainty. Status messages have correct politeness; errors are associated with fields; toasts never replace persistent error recovery.
+
+\subsection{Dialog, palette and sheets}
+Use native dialog or verified primitive. Modal dialogs trap focus, return focus to trigger, expose accessible name/description, support Escape where appropriate, prevent outside close when it would lose work, preserve scroll restoration, and avoid animation-dependent focus. Command palette uses dialog + combobox + listbox pattern; active option is exposed; arrow/Home/End/Enter/Escape and typeahead are tested; shortcuts do not conflict. Mobile sheets preserve safe area and keyboard viewport.
+
+\subsection{Tabs, disclosure, menus, tooltip}
+Tabs have tablist/tab/tabpanel, correct orientation, arrow keys, Home/End, roving tabindex and selected state. Disclosure uses button + \texttt{aria-expanded} + controlled region. Menus implement correct keyboard and typeahead; tooltips are not the only source of required information. Native details/summary can replace custom disclosure when adequate. No ARIA on native elements that overrides correct semantics.
+
+\subsection{Forms}
+Labels are explicit; required, invalid, hints and errors are associated. Numeric fields preserve unit, range, precision and unknown; invalid input does not silently become zero. Submit exposes pending; server error does not clear user work; blur/change validation does not prevent correction. iPad keyboard, autocapitalization/autocorrection and input mode are appropriate. No destructive action without verified recovery or confirmation appropriate to hard-to-undo effects.
+
+\subsection{Tables and scientific display}
+Tables have caption, header scope, units in headers or cells, numeric tabular figures, clear null/unknown, uncertainty, contested/source columns where relevant. Sorting exposes current column/direction. Responsive scroll preserves headers and scientific qualifiers; transforming to cards must not lose relationships. Equations use KaTeX with readable source and error fallback; no unverified rendering means formula correct. Formula provenance remains reachable.
+
+\subsection{Charts}
+Chart has title, description, axis labels, units, legend, source/provenance, uncertainty/contested note, empty/error/loading and a faithful data-table alternative. No meaning conveyed only by color or animation. Recharts receives validated data; NaN/infinity are not silently plotted as zero. Reduced-motion disables chart animation; axes and labels remain. Real-time is not implied.
+
+\subsection{Research and learn}
+Paper entries show title, authors, year, source link, catalog source, contested, topic, annotation scope, DOI/arXiv when present and verified status. Glossary preserves Czech/English, formula and related links. Timeline preserves event scope and contested note. Quiz reveals correctness only after answer and shows why; contested questions are not framed as universal fact. Source excerpts are safe text; external links use safe URLs and appropriate rel. Czech UI strings remain Czech; repo prose and this document remain English.
+
+\section{Responsive and iPad}
+Target keyboard, touch and iPad Safari/PWA. Touch targets are comfortable; no hover-only action. Content reflows; no horizontal page overflow. Tables and code scroll inside containers. Modal/sheet content remains reachable with on-screen keyboard. Safe-area insets and dynamic viewport units are used. Orientation and text zoom preserve meaning. Long Czech labels and scientific names wrap rather than truncate qualifiers. Offline state is visible. No shared-browser claim substitutes for per-file testing in this session.
+
+\section{PWA and performance}
+SW precache output is generated; no manual stale list. \texttt{/api/} is bypassed. Cache names/version invalidate safely. No cached response with secrets. Install/update states do not claim completion early; updates preserve persistence. New assets are bundled only if offline value justifies size; no remote font or runtime dependency. Animation uses transform/opacity where possible; no animation storms; heavy charts and routes are lazy only when measured. Verify byte counts after regeneration. No speedup is claimed without before/after measurement under same conditions.
+
+\section{High contrast and reduced motion}
+High contrast preserves semantics and readable focus. Reduced motion keeps state changes legible without animation. No parallax, gratuitous 3D, scroll hijacking or infinite motion. No user setting removes essential scientific text. Provenance is not considered decorative and therefore cannot be animated away. Color-blind safe redundancy is required.
+
+\section{Copy policy}
+Repo text is English; user-facing UI strings are Czech. Scientific copy is careful and honest: \emph{hypothetical}, \emph{model-dependent}, \emph{contested}, \emph{upper limit}, \emph{lower limit}, \emph{no observation}, \emph{unknown}, \emph{not verified} and \emph{source quoted} must survive translation. No hype, invented confidence, medical-style claims, flattery or unsupported superlatives. Q-COPY and Q-COPY1--Q-COPY6 remain user decisions. Kindness cannot turn a false scientific claim true; when facts cannot fit a format, facts win and omissions are stated.
+
+\section{Verification}
+Run after last edit from repository root unless noted:
+\begin{verbatim}
+cd webapp
+nice -n19 npm run build
+nice -n19 npm run lint
+nice -n19 npx vitest run --maxWorkers=1
+nice -n19 node scripts/check-docs.mjs
+nice -n19 node scripts/check-contrast.mjs
+\end{verbatim}
+Server and repo checks:
+\begin{verbatim}
+nice -n19 /Users/dawe/Developer/AstroPhysics/.venv/bin/python -m pytest tests server/tests -q
+nice -n19 /Users/dawe/Developer/AstroPhysics/.venv/bin/python scripts/seed_content.py
+\end{verbatim}
+Accessibility evidence: keyboard-only, focus order/return, accessible name/role/state, live region, invalid/error, zoom/reflow, reduced motion, contrast, table/chart alternative, responsive, screen reader when available. E2E uses isolated per-test browser; per-file single-process Playwright is used when stock shared-browser launch fails. A green check proves only what it measures. No check is weakened, skipped, deleted or silenced to obtain green. Warnings and unverified rendered checks are reported.
+
+\section{Adoption order}
+\begin{enumerate}
+  \item Freeze token inventory and rendered contrast; correct actual violations before adding decoration.
+  \item Build component API patterns on existing \texttt{neu-} primitives; add tests before behavior changes.
+  \item Apply focus/ARIA/form/table/chart contracts to one route; verify; then reuse.
+  \item Add purposeful reduced-motion tokenized animation; measure performance.
+  \item Preserve provenance and science rendering in every redesign; re-run science and generated checks.
+  \item Pilot iPad/offline/PWA; then extend route by route. Live production Q-VERCEL and external publishing remain user-gated.
+\end{enumerate}
+
+\end{document}
