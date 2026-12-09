@@ -1220,11 +1220,33 @@ export function backupBeforeRestore(): boolean {
   }
 }
 
+const hashRaw = (raw: string): number => {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < raw.length; i += 1) {
+    hash ^= raw.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+};
+
+const writeVerifiedPreRestoreBackup = (): boolean => {
+  const key = `${STORAGE_KEY}.pre-restore`;
+  try {
+    const raw = exportState();
+    localStorage.setItem(key, raw);
+    const readBack = localStorage.getItem(key);
+    if (readBack === null || readBack !== raw || hashRaw(readBack) !== hashRaw(raw)) return false;
+    return isRecord(JSON.parse(readBack));
+  } catch {
+    return false;
+  }
+};
+
 const RESET_KEYS: string[] = [
   STORAGE_KEY, LEGACY_STORAGE_KEY,
   backupKey(STORAGE_KEY), backupKey(LEGACY_STORAGE_KEY),
   `${backupKey(STORAGE_KEY)}.prev`, `${backupKey(LEGACY_STORAGE_KEY)}.prev`,
-  `${STORAGE_KEY}.pre-restore`, `${LEGACY_STORAGE_KEY}.pre-restore`,
+  `${LEGACY_STORAGE_KEY}.pre-restore`,
   "astrophysics-theme",
   "astrophysics.srs.v1",
   "astrophysics.srs.v1.corrupt",
@@ -1232,15 +1254,46 @@ const RESET_KEYS: string[] = [
   "astrophysics-focus-timer-v1",
 ];
 
-/** Smaze perzistenci (v2+v3) a vrati store do vychoziho stavu. */
-export function resetAll(): void {
+export interface ResetResult {
+  ok: boolean;
+  removed: string[];
+  failed: string[];
+  error?: string;
+}
+
+/** Overene zalohuje stav do .pre-restore, smaze perzistenci (v2+v3) a vrati store do vychoziho stavu. */
+export function resetAll(): ResetResult {
+  if (!writeVerifiedPreRestoreBackup()) {
+    return {
+      ok: false,
+      removed: [],
+      failed: [],
+      error: "Zálohu dat před resetem se nepodařilo ověřit. Reset byl zrušen.",
+    };
+  }
   persistRetryAttempt = 0;
   if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; }
   pendingState = null;
+  const removed: string[] = [];
+  const failed: string[] = [];
   for (const key of RESET_KEYS) {
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(key);
+      removed.push(key);
+    } catch {
+      failed.push(key);
+    }
+  }
+  if (failed.length > 0) {
+    return {
+      ok: false,
+      removed,
+      failed,
+      error: "Některá data se nepodařilo smazat. Reset není dokončený.",
+    };
   }
   applyingExternal = true;
   useDashboard.setState(defaultPersistedState());
   queueMicrotask(() => { applyingExternal = false; });
+  return { ok: true, removed, failed };
 }

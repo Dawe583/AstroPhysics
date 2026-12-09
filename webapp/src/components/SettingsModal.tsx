@@ -147,6 +147,7 @@ export function SettingsBody() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [resetStatus, setResetStatus] = useState<string | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const handleConnect = () => {
     fetchSession()
@@ -182,7 +183,8 @@ export function SettingsBody() {
 
   const handleReset = () => {
     if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
-    resetAll();
+    const result = resetAll();
+    setResetStatus(result.ok ? null : (result.error ?? "Reset se nezdařil."));
   };
 
   return (
@@ -263,6 +265,7 @@ export function SettingsBody() {
             onClick={handleReset}
             danger
           />
+          {resetStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{resetStatus}</p>}
         </NeuCard>
       </section>
 
