@@ -15,4 +15,5 @@ export {
   SCHEMA_VERSION,
   type DashboardState,
   type ImportResult,
+  type ResetResult,
 } from "./useDashboard";
