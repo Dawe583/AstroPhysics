@@ -257,9 +257,9 @@ function CommandPalette() {
             exit={{ y: -14, opacity: 0, scale: 0.98 }}
             transition={transitionOpen}
             onClick={(e) => e.stopPropagation()}
-            data-depth={4} className="nm-raised-lg w-[calc(92vw-var(--sal)-var(--sar))] max-w-xl p-2"
+            data-depth={4} className="nm-raised-lg flex max-h-[calc(100dvh-14vh-var(--sab)-var(--sp-2))] w-[calc(92vw-var(--sal)-var(--sar))] max-w-xl flex-col p-2"
           >
-            <div className="nm-inset rounded-2xl flex items-center gap-3 px-4 py-3.5">
+            <div className="nm-inset rounded-2xl flex shrink-0 items-center gap-3 px-4 py-3.5">
               <MagnifyingGlass size={17} className="text-[var(--nm-muted)] shrink-0" />
               <input
                 ref={inputRef}
@@ -291,7 +291,7 @@ function CommandPalette() {
               initial="hidden"
               animate="show"
               variants={stagger}
-              className="mt-2 max-h-72 overflow-y-auto p-1"
+              className="mt-2 max-h-72 min-h-0 overflow-y-auto p-1"
             >
               {groups.map(({ group, items: groupItems }, groupIdx) => {
                 const baseIdx = groupOffsets[groupIdx] ?? 0;

@@ -71,7 +71,7 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
     <AnimatePresence>
       {open && (
         <motion.div
-          className="nm-modal-backdrop fixed inset-0 flex items-end justify-center pt-3 pb-3 pl-[max(var(--sp-3),var(--sal))] pr-[max(var(--sp-3),var(--sar))] sm:items-center sm:pt-6 sm:pb-6 sm:pl-[max(var(--sp-6),var(--sal))] sm:pr-[max(var(--sp-6),var(--sar))]"
+          className="nm-modal-backdrop fixed inset-0 flex items-end justify-center pt-[max(var(--sp-3),var(--sat))] pb-[max(var(--sp-3),var(--sab))] pl-[max(var(--sp-3),var(--sal))] pr-[max(var(--sp-3),var(--sar))] sm:items-center sm:pt-[max(var(--sp-6),var(--sat))] sm:pb-[max(var(--sp-6),var(--sab))] sm:pl-[max(var(--sp-6),var(--sal))] sm:pr-[max(var(--sp-6),var(--sar))]"
           style={{ zIndex: "var(--z-modal)" }}
           data-depth="scrim"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -86,7 +86,7 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
             data-depth={4}
             initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={modalEnter}
-            className={cn("nm-modal-panel max-h-[88vh] w-full overflow-y-auto p-5 sm:p-7", wide ? "max-w-2xl" : "max-w-lg", className)}
+            className={cn("nm-modal-panel max-h-[min(88dvh,calc(100dvh-var(--sat)-var(--sab)))] w-full overflow-y-auto p-5 sm:p-7", wide ? "max-w-2xl" : "max-w-lg", className)}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <h3 id={titleId} className="display text-xl font-bold text-[var(--nm-text)]">{title}</h3>

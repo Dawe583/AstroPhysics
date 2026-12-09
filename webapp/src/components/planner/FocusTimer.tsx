@@ -87,7 +87,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">dnes {doneToday}×</span>
       </div>
       <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
           if ("Notification" in window && Notification.permission === "default") {
             try { void Notification.requestPermission(); } catch { /* noop */ }
