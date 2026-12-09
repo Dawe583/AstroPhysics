@@ -1,0 +1,102 @@
+# N22 SKETCH — unverified, do not apply without Q-N22-1..9 decisions (see report.md §8/§9).
+# Hunks: H1 weather strict parse, H2 week aria-labels, H5 task target, M1 trend sr-text,
+# M2 systems fallback role, M4 week denominator.
+diff --git a/webapp/src/components/surge/DashboardSurgeWidgets.tsx b/webapp/src/components/surge/DashboardSurgeWidgets.tsx
+--- a/webapp/src/components/surge/DashboardSurgeWidgets.tsx
++++ b/webapp/src/components/surge/DashboardSurgeWidgets.tsx
+@@ -9,20 +9,26 @@ function WeatherScoringWidgetInner() {
+   const [hum, setHum] = useState("55");
+   const [temp, setTemp] = useState("8");
+   const [seeing, setSeeing] = useState("3");
+-  const r = useMemo(() => scoreObserving({ cloudPct: Number(cloud) || 0, windKmh: Number(wind) || 0, humidityPct: Number(hum) || 0, tempC: Number(temp) || 0, seeing: Number(seeing) || 3 }), [cloud, wind, hum, temp, seeing]);
++  const parse = (v: string): number => (v.trim() === "" ? Number.NaN : Number(v));
++  const values = [parse(cloud), parse(wind), parse(hum), parse(temp), parse(seeing)];
++  const complete = values.every(Number.isFinite);
++  const r = useMemo(() => (complete ? scoreObserving({ cloudPct: values[0], windKmh: values[1], humidityPct: values[2], tempC: values[3], seeing: values[4] }) : null), [cloud, wind, hum, temp, seeing]); // eslint-disable-line react-hooks/exhaustive-deps
+   return (
+     <NeuCard className="p-6">
+       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">POČASÍ PRO POZOROVÁNÍ</p>
+-      <h2 className="mt-1 text-lg font-extrabold">Skóre noci: {r.score} / 100 — {r.grade}</h2>
++      <h2 className="mt-1 text-lg font-extrabold">Počasí pro pozorování</h2>
++      <p role="status" className="mt-2 text-sm">
++        {r ? <>Skóre noci: <b>{r.score} / 100 — {r.grade}</b></> : "Zadej všech 5 hodnot — bez vstupů skóre nepočítám."}
++      </p>
+       <div className="mt-3 grid gap-3 sm:grid-cols-5">
+         <NeuInput label="Oblačnost %" value={cloud} onChange={(v) => setCloud(v)} />
+         <NeuInput label="Vítr km/h" value={wind} onChange={(v) => setWind(v)} />
+         <NeuInput label="Vlhkost %" value={hum} onChange={(v) => setHum(v)} />
+         <NeuInput label="Teplota °C" value={temp} onChange={(v) => setTemp(v)} />
+         <NeuInput label="Seeing 1–5" value={seeing} onChange={(v) => setSeeing(v)} />
+       </div>
+-      <p className="mt-2 text-sm"><b>{r.advice}</b></p>
+-      <ul className="mt-1 text-xs text-[var(--nm-muted)]">{r.breakdown.map((b) => <li key={b}>{b}</li>)}</ul>
++      {r && <p className="mt-2 text-sm"><b>{r.advice}</b></p>}
++      {r && <ul className="mt-1 text-xs text-[var(--nm-muted)]">{r.breakdown.map((b) => <li key={b}>{b}</li>)}</ul>}
+     </NeuCard>
+   );
+ }
+diff --git a/webapp/src/pages/OverviewPage.tsx b/webapp/src/pages/OverviewPage.tsx
+--- a/webapp/src/pages/OverviewPage.tsx
++++ b/webapp/src/pages/OverviewPage.tsx
+@@ -105,7 +105,7 @@ export function OverviewPage() {
+         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+           <StatCard
+             label="Dokončené týdny"
+-            value={`${doneWeeks}/12`}
++            value={weeks.length > 0 ? `${doneWeeks}/${weeks.length}` : "—"}
+             sub="první blok"
+             icon={Spiral}
+             tone="indigo"
+@@ -176,8 +176,9 @@ export function OverviewPage() {
+               {weeks.map((week) => (
+                 <button
+                   key={week.id}
+                   type="button"
+                   onClick={() => toggleWeek(week.id)}
++                  aria-label={`Týden ${week.number}, ${week.title}: ${week.status === "done" ? "dokončený" : week.status === "in-progress" ? "v běhu" : "nedokončený"}`}
+                   title={`Týden ${week.number} · ${week.title}`}
+                   className="nm-inset-sm flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl transition-transform hover:scale-[1.03] active:scale-[0.97]"
+                 >
+diff --git a/webapp/src/components/planner/TodayPanel.tsx b/webapp/src/components/planner/TodayPanel.tsx
+--- a/webapp/src/components/planner/TodayPanel.tsx
++++ b/webapp/src/components/planner/TodayPanel.tsx
+@@ -35,7 +35,7 @@ function TodayPanelInner() {
+             <ul className="space-y-1.5">
+               {todayTasks.map((t) => (
+                 <li key={t.id} className="flex items-center gap-2 text-sm">
+-                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
++                  <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm flex h-11 w-11 shrink-0 items-center justify-center rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
+                   <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                   {t.due && t.due < today && <span className="text-[10px] font-bold text-[var(--nm-tone-red)]">PO TERMÍNU</span>}
+                 </li>
+diff --git a/webapp/src/components/ui/StatCard.tsx b/webapp/src/components/ui/StatCard.tsx
+--- a/webapp/src/components/ui/StatCard.tsx
++++ b/webapp/src/components/ui/StatCard.tsx
+@@ -47,7 +47,7 @@ export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", de
+         </div>
+         {trend && (
+-          <span className={cn("tnum mono rounded-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
+-            {trend.up ? "▲ " : "▼ "}{trend.value}
++          <span className={cn("tnum mono rounded-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")}>
++            <span className="sr-only">Trend </span><span aria-hidden="true">{trend.up ? "▲ " : "▼ "}</span>{trend.value}
+           </span>
+         )}
+       </div>
+diff --git a/webapp/src/pages/SystemsPage.tsx b/webapp/src/pages/SystemsPage.tsx
+--- a/webapp/src/pages/SystemsPage.tsx
++++ b/webapp/src/pages/SystemsPage.tsx
+@@ -127,7 +127,7 @@ export default function SystemsPage() {
+         </p>
+       </div>
+ 
+-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} aria-label="Načítání světelné křivky" />}>
++      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání světelné křivky" />}>
+         <TessLightCurvePanel />
+       </Suspense>
+ 
+@@ -148,4 +148,4 @@ export default function SystemsPage() {
+ 
+-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} aria-label="Načítání diagramu" />}>
++      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání diagramu" />}>
+         <MassRadiusPanel />
+       </Suspense>
