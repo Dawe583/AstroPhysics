@@ -1,0 +1,185 @@
+--- a/webapp/e2e/12-learn.spec.ts
++++ b/webapp/e2e/12-learn.spec.ts
+@@ -77,3 +77,107 @@
+   expect(body).not.toContain("0 (predpověď)");
+   expect(body.toLowerCase()).not.toContain("predpověď");
+ });
++
++test("tab param: invalid or empty ?tab= falls back to quiz, valid deep link selects its tab", async ({ page }) => {
++  await page.goto("/learn?tab=garbage");
++  const quizTab = page.getByRole("tab", { name: "Kvízy" });
++  await expect(quizTab).toHaveAttribute("aria-selected", "true");
++  await expect(quizTab).toHaveAttribute("tabindex", "0");
++  await expect(page.locator("#neu-tabpanel-quiz")).toBeVisible();
++  await expect(page.locator("#neu-tabpanel-glossary")).toBeHidden();
++  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1);
++
++  await page.goto("/learn?tab=");
++  await expect(quizTab).toHaveAttribute("aria-selected", "true");
++  await expect(page.locator("#neu-tabpanel-quiz")).toBeVisible();
++
++  await page.goto("/learn?tab=timeline");
++  const timelineTab = page.getByRole("tab", { name: "Časová osa" });
++  await expect(timelineTab).toHaveAttribute("aria-selected", "true");
++  await expect(timelineTab).toHaveAttribute("tabindex", "0");
++  await expect(page.locator("#neu-tabpanel-timeline")).toBeVisible();
++  await expect(page.locator("#neu-tabpanel-quiz")).toBeHidden();
++  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1);
++
++  await timelineTab.focus();
++  await page.keyboard.press("ArrowRight");
++  await expect(page.getByRole("tab", { name: "Koncepty" })).toHaveAttribute("aria-selected", "true");
++});
++
++test("focus [RED PIN]: focus stays in the quiz card after reveal and after grade", async ({ page }) => {
++  test.fail();
++  await page.goto("/learn");
++  const panel = page.locator("#neu-tabpanel-quiz");
++  const focusState = () => page.evaluate(() => {
++    const el = document.activeElement as HTMLElement | null;
++    return {
++      isBody: !el || el === document.body,
++      inQuiz: !!el?.closest("#neu-tabpanel-quiz"),
++      tag: el?.tagName ?? null,
++    };
++  });
++
++  const reveal = panel.getByRole("button", { name: "Ukázat odpověď" });
++  await reveal.focus();
++  await page.keyboard.press("Enter");
++  await expect(panel.getByRole("button", { name: "Dobře", exact: true })).toBeVisible();
++  const afterReveal = await focusState();
++  expect(afterReveal.isBody, "po odhalení odpovědi fokus spadl na body").toBe(false);
++  expect(afterReveal.inQuiz, `fokus po odhalení není v kvízové kartě (${afterReveal.tag})`).toBe(true);
++
++  const grade = panel.getByRole("button", { name: "Dobře", exact: true });
++  await grade.focus();
++  await page.keyboard.press("Enter");
++  await expect(panel.getByRole("button", { name: "Ukázat odpověď" })).toBeVisible();
++  const afterGrade = await focusState();
++  expect(afterGrade.isBody, "po hodnocení fokus spadl na body").toBe(false);
++  expect(afterGrade.inQuiz, `fokus po hodnocení není v kvízové kartě (${afterGrade.tag})`).toBe(true);
++});
++
++test("live regions: quiz answer and grade are announced through persistent status spans", async ({ page }) => {
++  await page.goto("/learn");
++  const statuses = page.locator('#neu-tabpanel-quiz [role="status"]');
++  await expect(statuses).toHaveCount(2);
++  await expect(statuses.nth(0)).toHaveText("");
++  await expect(statuses.nth(1)).toHaveText("");
++  await expect(statuses.nth(0)).toHaveAttribute("aria-atomic", "true");
++
++  const reveal = page.getByRole("button", { name: "Ukázat odpověď" });
++  await reveal.focus();
++  await page.keyboard.press("Enter");
++  await expect(statuses.nth(0)).toContainText("Odpověď:");
++
++  const grade = page.getByRole("button", { name: "Znovu", exact: true });
++  await grade.focus();
++  await page.keyboard.press("Enter");
++  await expect(statuses.nth(1)).toContainText("Hodnocení Znovu.");
++  await expect(statuses.nth(0)).toHaveText("");
++});
++
++test("live regions [RED PIN]: glossary count is announced and empty search offers a clear action", async ({ page }) => {
++  test.fail();
++  await page.goto("/learn?tab=glossary");
++  const panel = page.locator("#neu-tabpanel-glossary");
++  const input = page.getByRole("textbox", { name: "Hledat v glosáři" });
++  await expect(input).toBeVisible();
++  await expect(panel.getByRole("status")).toHaveCount(1);
++  await input.fill("qqzzxx");
++  await expect(panel.getByText(/^0 z \d+ pojmů$/)).toBeVisible();
++  await expect(panel.getByRole("status")).toContainText("0 z");
++  await expect(panel.getByRole("button", { name: /vymazat|zrušit|vyčistit/i })).toBeVisible();
++});
++
++test("live regions [RED PIN]: timeline track change is announced with the filtered count", async ({ page }) => {
++  test.fail();
++  await page.goto("/learn?tab=timeline");
++  const panel = page.locator("#neu-tabpanel-timeline");
++  await expect(panel.getByRole("button", { name: "Vše" })).toHaveAttribute("aria-pressed", "true");
++  const before = await panel.locator("ol > li").count();
++  expect(before).toBeGreaterThan(0);
++  await expect(panel.getByRole("status")).toHaveCount(1);
++  await panel.getByRole("button", { name: "Kosmologie" }).click();
++  const after = await panel.locator("ol > li").count();
++  expect(after).toBeGreaterThan(0);
++  expect(after).toBeLessThan(before);
++  await expect(panel.getByRole("status")).toContainText(String(after));
++});
+--- a/webapp/e2e/16-command-palette-a11y.spec.ts
++++ b/webapp/e2e/16-command-palette-a11y.spec.ts
+@@ -110,3 +110,31 @@
+   await expect(input).toBeHidden({ timeout: 5000 });
+   await expect(opener).toBeFocused();
+ });
++
++test("P12 [RED PIN]: Home/End skips to first/last option and keeps it in view", async ({ page }) => {
++  test.fail();
++  const { input } = await openPalette(page);
++  const dialog = page.getByRole("dialog", { name: "Hledat", exact: true });
++  const options = dialog.getByRole("option");
++  await input.fill("a");
++  expect(await options.count()).toBeGreaterThanOrEqual(3);
++  await page.keyboard.press("ArrowDown");
++  await page.keyboard.press("ArrowDown");
++  await expect(options.nth(2)).toHaveAttribute("aria-selected", "true");
++
++  await page.keyboard.press("Home");
++  await expect(options.first()).toHaveAttribute("aria-selected", "true");
++  await expect(input).toHaveAttribute("aria-activedescendant", (await options.first().getAttribute("id")) ?? "");
++
++  await page.keyboard.press("End");
++  await expect(options.last()).toHaveAttribute("aria-selected", "true");
++  await expect(input).toHaveAttribute("aria-activedescendant", (await options.last().getAttribute("id")) ?? "");
++  const lastInView = await options.last().evaluate((el) => {
++    const box = el.closest('[role="listbox"]') as HTMLElement;
++    const itemRect = el.getBoundingClientRect();
++    const boxRect = box.getBoundingClientRect();
++    return itemRect.top >= boxRect.top - 1 && itemRect.bottom <= boxRect.bottom + 1;
++  });
++  expect(lastInView, "aktivní volba musí být odscrollovaná v seznamu").toBe(true);
++  await expect(input).toBeFocused();
++});
+--- a/webapp/e2e/10-systems.spec.ts
++++ b/webapp/e2e/10-systems.spec.ts
+@@ -96,3 +96,38 @@
+   }
+   await expect(page.getByRole("heading", { name: /L 98-59 · TESS sektor 2/, level: 2 })).toHaveCount(1);
+ });
++
++test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 390px", async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.goto("/systems", { waitUntil: "domcontentloaded" });
++  const wrapper = page.locator(".ap-table-scroll").filter({
++    has: page.locator("table caption", { hasText: "Reálné katalogové parametry" }),
++  }).first();
++  await expect(wrapper).toBeVisible();
++  await expect(wrapper.getByRole("table")).toBeVisible();
++  const overflow = await wrapper.evaluate((el) => el.scrollWidth - el.clientWidth);
++  expect(overflow, "tabulka musí na 390px přetékat, jinak test nic nepinuje").toBeGreaterThan(20);
++  const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
++  expect(pageOverflow, "stránka nesmí horizontálně přetékat").toBeLessThanOrEqual(0);
++
++  await wrapper.evaluate((el) => { const b = document.createElement("button"); b.id = "tab-start"; el.before(b); b.focus(); });
++  await page.keyboard.press("Tab");
++  const reachable = await wrapper.evaluate((el) => document.activeElement === el);
++  test.fail(!reachable, "Q-TBL-SCROLL: .ap-table-scroll není v tab pořadí (chybí tabindex/role)");
++  expect(reachable, "scroll wrapper musí být dosažitelný Tabem").toBe(true);
++
++  await page.keyboard.press("ArrowRight");
++  await expect.poll(() => wrapper.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
++  for (let i = 0; i < 40; i++) {
++    const atEnd = await wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1);
++    if (atEnd) break;
++    await page.keyboard.press("ArrowRight");
++  }
++  const atEnd = await wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1);
++  expect(atEnd, "ArrowRight musí odscrollovat až na konec tabulky").toBe(true);
++  const wrapperBox = await wrapper.boundingBox();
++  const lastHeaderBox = await wrapper.locator("thead th").last().boundingBox();
++  if (!wrapperBox || !lastHeaderBox) throw new Error("tabulka nemá měřitelnou geometrii");
++  expect(lastHeaderBox.x + lastHeaderBox.width, "poslední sloupec musí být po odscrollování vidět").toBeLessThanOrEqual(wrapperBox.x + wrapperBox.width + 2);
++  await page.locator("#tab-start").evaluate((el) => el.remove());
++});
