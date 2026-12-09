@@ -24,7 +24,7 @@ function SpectralLinesPanelInner() {
         <label className="text-sm">Prvek<select className="nm-inset mt-1 min-h-[44px] w-full rounded-xl px-3 py-2 text-[16px]" value={el} onChange={(e) => setEl(e.currentTarget.value)}>{ELEMENTS.map((e) => <option key={e} value={e}>{e}</option>)}</select></label>
         <NeuInput label="Redshift z (posun celé DB)" value={z} onChange={(v) => setZ(v)} />
       </div>
-      <div className="ap-table-scroll ap-table-cards mt-4 overflow-x-auto">
+      <div className="ap-table-scroll ap-table-cards mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Databáze čar + redshift">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-xs text-[var(--nm-muted)]"><th>Čára</th><th>Prvek</th><th>Lab (nm)</th><th>Pozor. při z={zValid ? zNum : "neplatné"} (nm)</th><th>Poznámka</th></tr></thead>
           <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-black/5"><td data-label="Čára" className="py-1.5 font-bold">{l.label}</td><td data-label="Prvek">{l.element}</td><td data-label="Lab (nm)" className="mono">{l.lambdaNm >= 10000 ? l.lambdaNm.toExponential(2) : l.lambdaNm.toFixed(3)}</td><td data-label="Pozorováno (nm)" className="mono">{!zValid ? "—" : l.lambdaNm >= 10000 ? redshifted(l.lambdaNm, zNum).toExponential(3) : redshifted(l.lambdaNm, zNum).toFixed(2)}</td><td data-label="Poznámka" className="text-xs text-[var(--nm-muted)]">{l.note}</td></tr>)}</tbody>

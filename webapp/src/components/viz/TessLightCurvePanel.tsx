@@ -114,7 +114,7 @@ export default function TessLightCurvePanel() {
       </p>
 
       <h3 style={{ margin: "16px 0 8px" }}>Hloubky tranzitů planet</h3>
-      <div className="ap-table-scroll">
+      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Hloubky tranzitů planet">
         <table className="obs-table">
           <caption>
             Hloubka tranzitu každé složené planety. Sloupeček katalogu je citovaný z PSComp
@@ -164,7 +164,7 @@ export default function TessLightCurvePanel() {
 
       <details className="obs-details">
         <summary>Tabulka hodnot (textová alternativa)</summary>
-        <div className="ap-table-scroll">
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot (textová alternativa)">
           <table className="obs-table">
             <caption>
               Každý 10. bin z {series.n_bins} binů po {series.bin_minutes} minutách (medián); graf používá všechny biny,

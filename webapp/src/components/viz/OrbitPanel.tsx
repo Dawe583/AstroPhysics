@@ -150,7 +150,7 @@ export default function OrbitPanel() {
 
       <details className="obs-details">
         <summary>Tabulka vzorků dráhy</summary>
-        <div className="ap-table-scroll">
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka vzorků dráhy">
           <table className="obs-table">
             <caption>Analytická dráha: {KIND_LABEL[el.kind]}, μ = {MU_EARTH.toExponential(3)} m³/s²</caption>
             <thead>

@@ -54,7 +54,7 @@ export default function GwEventsPage() {
         sub="17 událostí z GWTC · kompaktní objekty · M, m_c (výpočet), odchylka a třída odvozené, ostatní sloupce z katalogu"
       />
 
-      <div className="ap-table-scroll">
+      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Gravitační vlny">
         <table className="obs-table">
           <caption>Detekce gravitačních vln: hmotnosti, poměr hmot, chirp mass a SNR. Kliknutím na hlavičku řadíš.</caption>
           <thead>

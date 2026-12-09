@@ -98,7 +98,7 @@ function EpochScanChart() {
         <span>+{Math.round(fold.epoch_scan.span_min / 2)} min</span>
       </div>
       <p className="obs-caption">Hloubka v % · záporné hodnoty = pokles toku (tranzit). Pásmo ±1σ je statistická chyba; korelovaný šum 1,43× ji činí optimistickou.</p>
-      <div className="ap-table-scroll" style={{ marginTop: 12 }}>
+      <div className="ap-table-scroll" style={{ marginTop: 12 }} tabIndex={0} role="region" aria-label="Trojsrovnávací pohled na TRAPPIST-1 b">
         <table className="obs-table">
           <caption>Trojsrovnávací pohled na TRAPPIST-1 b (znaménko: záporné = pokles toku)</caption>
           <thead>

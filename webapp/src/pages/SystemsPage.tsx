@@ -81,7 +81,7 @@ export default function SystemsPage() {
 
       <div className="obs-panel" style={{ padding: 20 }}>
         <h2 className="obs-h2">Parametry planet</h2>
-        <div className="ap-table-scroll">
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Parametry planet">
           <table className="obs-table">
             <caption className="sr-only">Reálné katalogové parametry vybraných exoplanet</caption>
             <thead>

@@ -68,7 +68,7 @@ export default function MassRadiusPanel() {
   const nonTransit = planets.length - transit.length;
 
   return (
-    <div className="ap-table-scroll" style={{ padding: 16 }}>
+    <div className="obs-panel" style={{ padding: 16 }}>
       <h2 className="obs-h2">Mass–radius diagram</h2>
       <p className="obs-caption" style={{ marginTop: 0 }}>
         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
@@ -119,7 +119,7 @@ export default function MassRadiusPanel() {
       </div>
       <details className="obs-details" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
         <summary>Vybrané řádky (textová alternativa)</summary>
-        <div className="ap-table-scroll">
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Vybrané řádky (textová alternativa)">
           <table className="obs-table">
             <caption>Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci</caption>
             <thead>
