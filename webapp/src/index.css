@@ -140,8 +140,8 @@ pre { overflow-x: auto; }
 
 /* Grafy: na mobilu horizontalni scroll-snap pas, na desktopu grid */
 @media (max-width: 767px) {
-  .ap-charts { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin-inline: -16px; padding-inline: 16px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .ap-charts { display: flex !important; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: -16px; padding-inline: var(--sp-4); padding-bottom: var(--sp-1); -webkit-overflow-scrolling: touch; }
   .ap-charts > * { flex: 0 0 min(84vw, 340px); scroll-snap-align: start; min-width: 0; }
 }
 
@@ -152,10 +152,10 @@ pre { overflow-x: auto; }
   .ap-table-cards th, .ap-table-cards tr, .ap-table-cards td { display: block; width: 100%; }
   .ap-table-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; }
-  .ap-table-cards tbody { display: flex; flex-direction: column; gap: 12px; }
+  .ap-table-cards tbody { display: flex; flex-direction: column; gap: var(--sp-3); }
   .ap-table-cards tr { background: var(--nm-surface); border-radius: var(--r-md);
     box-shadow: var(--shadow-l1-sm); border: 1px solid rgba(255,255,255,0.3);
-    padding: 12px 16px; border-top: 0 !important; }
+    padding: var(--sp-3) var(--sp-4); border-top: 0 !important; }
   .ap-table-cards td { padding: 2px 0 !important; border: 0 !important; }
   .ap-table-cards td[data-label]::before { content: attr(data-label) ": ";
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
@@ -169,7 +169,7 @@ pre { overflow-x: auto; }
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 
 /* Topbar nikdy 2 radky: jeden nowrap radek, zuzeni pres truncate */
-.ap-topbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+.ap-topbar-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap;
   white-space: nowrap; min-height: 56px; min-width: 0; }
 .ap-topbar-row > * { flex-shrink: 0; }
 .ap-topbar-row .ap-truncate { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
