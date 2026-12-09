@@ -1,0 +1,67 @@
+--- a/webapp/src/pages/LearnPage.tsx
++++ b/webapp/src/pages/LearnPage.tsx
+@@ -254,6 +254,7 @@
+ function GlossaryTab() {
+   const [q, setQ] = useState("");
+   const [cs, setCs] = useState(false);
++  const searchRef = useRef<HTMLDivElement>(null);
+   const list = useMemo(() => {
+     const fold = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+     const needle = fold(q.trim());
+@@ -265,9 +266,14 @@
+   return (
+     <div className="space-y-4">
+       <div className="flex flex-wrap items-center gap-3">
+-        <div className="min-w-[200px] flex-1">
++        <div className="min-w-[200px] flex-1" ref={searchRef}>
+           <NeuInput value={q} onChange={setQ} placeholder="Hledat pojem…" icon={MagnifyingGlass} ariaLabel="Hledat v glosáři" />
+         </div>
++        {q && (
++          <NeuButton size="sm" variant="ghost" onClick={() => { setQ(""); searchRef.current?.querySelector<HTMLInputElement>("input")?.focus(); }}>
++            Vymazat
++          </NeuButton>
++        )}
+         <div className="flex gap-2" role="group" aria-label="Jazyk definic">
+           <NeuButton size="sm" variant={!cs ? "primary" : "default"} aria-pressed={!cs} onClick={() => setCs(false)}>EN</NeuButton>
+           <NeuButton size="sm" variant={cs ? "primary" : "default"} aria-pressed={cs} onClick={() => setCs(true)}>CS</NeuButton>
+--- a/webapp/src/components/viz/MassRadiusPanel.tsx
++++ b/webapp/src/components/viz/MassRadiusPanel.tsx
+@@ -69,7 +69,7 @@
+ 
+   return (
+     <div className="obs-panel" style={{ padding: 16 }}>
+-      <h2 className="obs-h2">Mass–radius diagram</h2>
++      <h2 className="obs-h2">Diagram hmotnost–poloměr</h2>
+       <p className="obs-caption" style={{ marginTop: 0 }}>
+         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
+         Poloměr je přímo změřen tranzitem jen u {transit.length} tranzitních planet ({pct} %); ostatní metody ({nonTransit}) řadíme mimo tranzitní skupinu — původ jejich poloměru soubor nerozlišuje, v grafu prázdné značky.
+@@ -80,7 +80,7 @@
+         <svg
+           viewBox={`0 0 ${W} ${H}`}
+           role="img"
+-          aria-label="Mass–radius diagram: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
++          aria-label="Diagram hmotnost–poloměr: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
+           className="obs-chart-svg"
+         >
+           {rX.map((t) => (
+--- a/webapp/e2e/10-systems.spec.ts
++++ b/webapp/e2e/10-systems.spec.ts
+@@ -28,7 +28,7 @@
+ 
+ test("mass-radius caption reports transit-only medians and drawn count", async ({ page }) => {
+   await page.goto("/systems", { waitUntil: "domcontentloaded" });
+-  await expect(page.getByRole("heading", { name: "Mass–radius diagram" })).toBeVisible();
++  await expect(page.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "Zobrazeno 1050" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "2,45" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "6,99" })).toBeVisible();
+--- a/webapp/e2e/12-learn.spec.ts
++++ b/webapp/e2e/12-learn.spec.ts
+@@ -154,7 +154,6 @@
+ });
+ 
+ test("live regions [RED PIN]: glossary count is announced and empty search offers a clear action", async ({ page }) => {
+-  test.fail();
+   await page.goto("/learn?tab=glossary");
+   const panel = page.locator("#neu-tabpanel-glossary");
+   const input = page.getByRole("textbox", { name: "Hledat v glosáři" });
