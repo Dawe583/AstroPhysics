@@ -1,0 +1,137 @@
+# N31 patch SKETCH — UNAPPLIED. Do not apply before Q-N31-2 rendered glyph check.
+# All font files referenced already exist in node_modules/@fontsource/* (no external assets).
+diff --git a/webapp/src/main.tsx b/webapp/src/main.tsx
+--- a/webapp/src/main.tsx
++++ b/webapp/src/main.tsx
+@@ -3,26 +3,17 @@ import { createRoot } from "react-dom/client";
+ import { MotionConfig } from "framer-motion";
+ import App from "./App";
+ import { registerServiceWorker } from "./lib/pwaUpdate";
+-import "@fontsource/chakra-petch/latin-500.css";
+-import "@fontsource/chakra-petch/latin-ext-500.css";
+-import "@fontsource/chakra-petch/latin-600.css";
+-import "@fontsource/chakra-petch/latin-ext-600.css";
+-import "@fontsource/chakra-petch/latin-700.css";
+-import "@fontsource/chakra-petch/latin-ext-700.css";
+-import "@fontsource/sora/latin-400.css";
+-import "@fontsource/sora/latin-ext-400.css";
+-import "@fontsource/sora/latin-500.css";
+-import "@fontsource/sora/latin-ext-500.css";
+-import "@fontsource/sora/latin-600.css";
+-import "@fontsource/sora/latin-ext-600.css";
+-import "@fontsource/sora/latin-700.css";
+-import "@fontsource/sora/latin-ext-700.css";
+-import "@fontsource/jetbrains-mono/latin-400.css";
+-import "@fontsource/jetbrains-mono/latin-ext-400.css";
+-import "@fontsource/jetbrains-mono/latin-600.css";
+-import "@fontsource/jetbrains-mono/latin-ext-600.css";
+-import "@fontsource/jetbrains-mono/latin-700.css";
+-import "@fontsource/jetbrains-mono/latin-ext-700.css";
++import "@fontsource/chakra-petch/500.css";
++import "@fontsource/chakra-petch/600.css";
++import "@fontsource/chakra-petch/700.css";
++import "@fontsource/sora/400.css";
++import "@fontsource/sora/500.css";
++import "@fontsource/sora/600.css";
++import "@fontsource/sora/700.css";
++import "@fontsource/jetbrains-mono/400.css";
++import "@fontsource/jetbrains-mono/600.css";
++import "@fontsource/jetbrains-mono/700.css";
+ import "./index.css";
+ import "./styles/observatory.css";
+ 
+diff --git a/webapp/src/styles/tokens.css b/webapp/src/styles/tokens.css
+--- a/webapp/src/styles/tokens.css
++++ b/webapp/src/styles/tokens.css
+@@ -131,6 +131,9 @@
+   /* ---- Typografie: technical display + highly readable UI ---- */
+   --font-display: "Chakra Petch", "Sora", system-ui, sans-serif;
+   --font-ui: "Sora", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
++  --tracking-eyebrow: 0.2em;
++  --tracking-label: 0.08em;
++  --measure-prose: 65ch;
+ 
+   /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo) ---- */
+   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+diff --git a/webapp/src/index.css b/webapp/src/index.css
+--- a/webapp/src/index.css
++++ b/webapp/src/index.css
+@@ -3,6 +3,7 @@
+ @theme inline {
+   --radius-nm-sm: var(--r-sm);
+   --radius-nm-md: var(--r-md);
+   --radius-nm-lg: var(--r-lg);
+   --radius-nm-full: var(--r-full);
++  --font-display: var(--font-display);
+ }
+ @import "./styles/tokens.css";
+ @import "./styles/neumorphism.css";
+@@ -220,6 +221,7 @@
+ .ap-table-scroll td {
+   padding: 0.9rem 1rem;
+   border-bottom: 1px solid color-mix(in srgb, var(--nm-text) 7%, transparent);
+   vertical-align: middle;
++  font-variant-numeric: tabular-nums;
+ }
+ .ap-table-scroll tbody tr:last-child td { border-bottom: 0; }
+diff --git a/webapp/src/pages/ResearchPage.tsx b/webapp/src/pages/ResearchPage.tsx
+--- a/webapp/src/pages/ResearchPage.tsx
++++ b/webapp/src/pages/ResearchPage.tsx
+@@ -332,7 +332,7 @@
+                       <>
+                         <h2 className="text-base font-semibold">{note.title}</h2>
+-                        <p className="text-sm text-[var(--nm-muted)] line-clamp-4">
++                        <p className="text-sm text-[var(--nm-muted)] line-clamp-4" title={note.content}>
+                           {note.content}
+                         </p>
+diff --git a/webapp/src/pages/ResourcesPage.tsx b/webapp/src/pages/ResourcesPage.tsx
+--- a/webapp/src/pages/ResourcesPage.tsx
++++ b/webapp/src/pages/ResourcesPage.tsx
+@@ -187,7 +187,7 @@
+                     </h2>
+                     {r.note && (
+-                      <p className="text-sm text-[var(--nm-muted)] line-clamp-2">
++                      <p className="text-sm text-[var(--nm-muted)] line-clamp-2" title={r.note}>
+                         {r.note}
+                       </p>
+                     )}
+diff --git a/webapp/src/components/planner/TodayPanel.tsx b/webapp/src/components/planner/TodayPanel.tsx
+--- a/webapp/src/components/planner/TodayPanel.tsx
++++ b/webapp/src/components/planner/TodayPanel.tsx
+@@ -36,7 +36,7 @@
+               {todayTasks.map((t) => (
+                 <li key={t.id} className="flex items-center gap-2 text-sm">
+                   <button type="button" onClick={() => toggleTask(t.id)} className="nm-inset-sm h-5 w-5 shrink-0 rounded" title="Splnit" aria-label={`Splnit úkol ${t.title}`} aria-pressed={t.done} />
+-                  <span className="min-w-0 flex-1 truncate">{t.title}</span>
++                  <span className="min-w-0 flex-1 truncate" title={t.title}>{t.title}</span>
+                   {t.due && t.due < today && <span className="text-[10px] font-bold text-[var(--nm-tone-red)]">PO TERMÍNU</span>}
+                 </li>
+               ))}
+diff --git a/webapp/src/pages/OverviewPage.tsx b/webapp/src/pages/OverviewPage.tsx
+--- a/webapp/src/pages/OverviewPage.tsx
++++ b/webapp/src/pages/OverviewPage.tsx
+@@ -230,7 +230,7 @@
+                 <div
+                   key={stage.id}
+                   className="nm-inset-sm mb-2 flex items-center gap-3 rounded-xl p-3"
+                 >
+                   <Spiral className="size-[18px] shrink-0 text-[var(--nm-accent)]" weight="light" />
+                   <div className="min-w-0 flex-1">
+-                    <p className="truncate text-sm font-semibold text-[var(--nm-text)]">
++                    <p className="truncate text-sm font-semibold text-[var(--nm-text)]" title={stage.title}>
+                       {stage.title}
+                     </p>
+                     <p className="text-xs text-[var(--nm-muted)]">{stage.period}</p>
+diff --git a/webapp/src/pages/LearnPage.tsx b/webapp/src/pages/LearnPage.tsx
+--- a/webapp/src/pages/LearnPage.tsx
++++ b/webapp/src/pages/LearnPage.tsx
+@@ -268,7 +268,7 @@
+       aria-label={`${p.name}, detail`} lang="en"
+     >
+       <div className="text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
+-      <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]" lang="en">{p.name}</div>
++      <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]" lang="en" title={p.name}>{p.name}</div>
+       <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
+     </button>
+   );
