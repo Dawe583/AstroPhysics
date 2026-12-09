@@ -3,6 +3,7 @@ import {
   AreaChart,
   Area,
   XAxis,
+  YAxis,
   Tooltip,
   ResponsiveContainer,
   PieChart,
@@ -17,6 +18,8 @@ interface Props {
   total: number;
 }
 
+const nfPct = new Intl.NumberFormat("cs-CZ", { style: "percent", maximumFractionDigits: 1 });
+
 function OverviewChartsInner({ areaData, pieData, total }: Props) {
   const tooltipStyle = {
     background: "#edf0f6",
@@ -24,14 +27,17 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
     borderRadius: 12,
     fontSize: 12,
   };
-  const cappedArea = areaData.length > 300 ? areaData.filter((_, i) => i % Math.ceil(areaData.length / 300) === 0) : areaData;
+  const areaStep = areaData.length > 300 ? Math.ceil(areaData.length / 300) : 1;
+  const cappedArea = areaData.length > 300 ? areaData.filter((_, i) => i % areaStep === 0) : areaData;
+  const pieTotal = pieData.reduce((sum, d) => sum + d.value, 0);
+  const hasPieData = pieTotal > 0;
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-2">
       <NeuCard variant="raised" className="p-6">
         <h3 className="font-semibold text-[var(--nm-text)]">Postup studia</h3>
         <p className="mb-4 text-xs text-[var(--nm-muted)]">Kumulativní počet dokončených týdnů</p>
         <ResponsiveContainer width="100%" height={220}>
-          <AreaChart data={cappedArea}>
+          <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }}>
             <defs>
               <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
@@ -39,26 +45,96 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
               </linearGradient>
             </defs>
             <Area dataKey="hodnota" stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
-            <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#7b8194" }} axisLine={false} tickLine={false} />
+            <XAxis
+              dataKey="name"
+              tick={{ fontSize: 10, fill: "#7b8194" }}
+              axisLine={false}
+              tickLine={false}
+              label={{ value: "Týden", position: "insideBottom", offset: -4 }}
+            />
+            <YAxis
+              tick={{ fontSize: 10, fill: "#7b8194" }}
+              axisLine={false}
+              tickLine={false}
+              allowDecimals={false}
+              width={56}
+              label={{ value: "Počet dokončených týdnů", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }}
+            />
             <Tooltip contentStyle={tooltipStyle} />
           </AreaChart>
         </ResponsiveContainer>
+        <details className="obs-details">
+          <summary>Tabulka hodnot (textová alternativa)</summary>
+          <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Postup studia">
+            <table className="obs-table">
+              <caption>
+                Kumulativní počet dokončených týdnů.{" "}
+                {cappedArea.length === areaData.length
+                  ? `Všechny hodnoty v grafu (počet: ${cappedArea.length}).`
+                  : `Vzorkováno: každý ${areaStep}. bod, zobrazeno ${cappedArea.length} z ${areaData.length}.`}
+              </caption>
+              <thead>
+                <tr><th scope="col">Týden</th><th scope="col">Dokončené týdny</th></tr>
+              </thead>
+              <tbody>
+                {cappedArea.length === 0 ? (
+                  <tr><td colSpan={2}>Žádná data.</td></tr>
+                ) : (
+                  cappedArea.map((d) => (
+                    <tr key={d.name}>
+                      <th scope="row">{d.name}</th>
+                      <td className="mono">{d.hodnota}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </NeuCard>
       <NeuCard variant="raised" className="p-6">
         <h3 className="font-semibold text-[var(--nm-text)]">Stav projektů</h3>
         <p className="mb-4 text-xs text-[var(--nm-muted)]">Rozdělení podle stavu</p>
-        <div className="relative">
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={60} outerRadius={85} paddingAngle={5} stroke="none" isAnimationActive={false} />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="mono tnum text-2xl font-bold text-[var(--nm-text)]">{total}</span>
-            <span className="text-[10px] text-[var(--nm-muted)]">projektů</span>
+        {hasPieData ? (
+          <>
+            <div className="relative">
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={60} outerRadius={85} paddingAngle={5} stroke="none" isAnimationActive={false} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="mono tnum text-2xl font-bold text-[var(--nm-text)]">{total}</span>
+                <span className="text-[10px] text-[var(--nm-muted)]">projektů</span>
+              </div>
+            </div>
+            <details className="obs-details">
+              <summary>Tabulka hodnot (textová alternativa)</summary>
+              <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Stav projektů">
+                <table className="obs-table">
+                  <caption>Počet a podíl pro každou kategorii; podíly se počítají ze součtu zobrazených hodnot.</caption>
+                  <thead>
+                    <tr><th scope="col">Stav</th><th scope="col">Počet</th><th scope="col">Podíl</th></tr>
+                  </thead>
+                  <tbody>
+                    {pieData.map((d) => (
+                      <tr key={d.name}>
+                        <th scope="row">{d.name}</th>
+                        <td className="mono">{d.value}</td>
+                        <td className="mono">{nfPct.format(d.value / pieTotal)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </>
+        ) : (
+          <div className="flex h-[220px] items-center justify-center px-4 text-center text-sm text-[var(--nm-muted)]" role="status">
+            Žádné projekty k zobrazení.
           </div>
-        </div>
+        )}
       </NeuCard>
     </div>
   );
