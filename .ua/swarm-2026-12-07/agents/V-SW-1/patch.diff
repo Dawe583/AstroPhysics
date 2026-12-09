@@ -1,0 +1,35 @@
+diff --git a/webapp/public/sw.js b/webapp/public/sw.js
+--- a/webapp/public/sw.js
++++ b/webapp/public/sw.js
+@@ -40,8 +40,16 @@
+   const { request } = e;
+   if (request.method !== 'GET') return;
+   const url = new URL(request.url);
+-  // Same-origin API vždy ze sítě (žádné cacheování sezení/verzí).
+-  if (url.origin === self.location.origin && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return;
++  // API vždy ze sítě (žádné cacheování sezení/verzí), i procentně enkodované nebo velikostně odlišné varianty.
++  let apiPath = url.pathname;
++  for (let i = 0; i < 3; i++) {
++    let decoded;
++    try { decoded = decodeURIComponent(apiPath); } catch { break; }
++    if (decoded === apiPath) break;
++    apiPath = decoded;
++  }
++  apiPath = apiPath.toLowerCase();
++  if (url.origin === self.location.origin && (apiPath === '/api' || apiPath.startsWith('/api/'))) return;
+   // Runtime cache pro Google Fonts (stale-while-revalidate)
+   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
+     e.respondWith(caches.open(CACHE).then(async (c) => {
+@@ -99,7 +107,11 @@
+ 
+ self.addEventListener('notificationclick', (e) => {
+   e.notification.close();
+-  const url = e.notification.data && typeof e.notification.data.url === 'string' && e.notification.data.url.startsWith('/') ? e.notification.data.url : '/';
++  let url = '/';
++  try {
++    const target = new URL(e.notification.data && typeof e.notification.data.url === 'string' ? e.notification.data.url : '/', self.location.origin);
++    if (target.origin === self.location.origin && (target.protocol === 'https:' || target.protocol === 'http:')) url = target.pathname + target.search + target.hash;
++  } catch { /* neplatná URL -> '/' */ }
+   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+     for (const client of list) {
+       if ('focus' in client) {
