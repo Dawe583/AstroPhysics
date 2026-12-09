@@ -113,10 +113,14 @@ export default function Shell() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("open-command-palette"));
-      }
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k" || e.repeat || e.isComposing) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const editable =
+        !!target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (editable && !target?.closest("[data-command-palette]")) return;
+      e.preventDefault();
+      setPaletteMounted(true);
+      window.dispatchEvent(new CustomEvent("toggle-command-palette"));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

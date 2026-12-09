@@ -49,6 +49,10 @@ function getFocusable(root: HTMLElement): HTMLElement[] {
   );
 }
 
+function fold(value: string): string {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -137,9 +141,9 @@ function CommandPalette() {
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = fold(query.trim());
     if (!q) return items;
-    return items.filter((i) => i.label.toLowerCase().includes(q));
+    return items.filter((i) => fold(i.label).includes(q));
   }, [items, query]);
 
   const groups = useMemo(() => {
@@ -160,15 +164,33 @@ function CommandPalette() {
       setQuery("");
       setActiveIndex(0);
     };
+    const onToggle = () => {
+      if (!isTopOverlay(PALETTE_OVERLAY)) return;
+      if (open) {
+        setOpen(false);
+        return;
+      }
+      onOpen();
+    };
     window.addEventListener("open-command-palette", onOpen);
-    return () => window.removeEventListener("open-command-palette", onOpen);
-  }, []);
+    window.addEventListener("toggle-command-palette", onToggle);
+    return () => {
+      window.removeEventListener("open-command-palette", onOpen);
+      window.removeEventListener("toggle-command-palette", onToggle);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (open) {
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const option = panelRef.current?.querySelector<HTMLElement>(`#cmdk-opt-${activeIndex}`);
+    option?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -216,6 +238,12 @@ function CommandPalette() {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveIndex(Math.max(filtered.length - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
       const item = filtered[activeIndex];
@@ -252,6 +280,7 @@ function CommandPalette() {
             role="dialog"
             aria-modal="true"
             aria-label="Hledat"
+            data-command-palette=""
             initial={{ y: -18, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -14, opacity: 0, scale: 0.98 }}
