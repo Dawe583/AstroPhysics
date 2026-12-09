@@ -70,7 +70,13 @@ class AttemptLimiter:
         self._window_seconds = window_seconds
         self._max_keys = max_keys
         self._events: dict[str, deque[float]] = {}
+        self._evictions = 0
         self._lock = threading.Lock()
+
+    @property
+    def evictions(self) -> int:
+        with self._lock:
+            return self._evictions
 
     def _prune(self, key: str, now: float) -> deque[float] | None:
         events = self._events.get(key)
@@ -84,6 +90,24 @@ class AttemptLimiter:
             return None
         return events
 
+    def _prune_all(self, now: float) -> None:
+        for key in list(self._events):
+            self._prune(key, now)
+
+    def _bucket(self, key: str, now: float) -> deque[float]:
+        events = self._prune(key, now)
+        if events is not None:
+            del self._events[key]
+        else:
+            if len(self._events) >= self._max_keys:
+                self._prune_all(now)
+            while len(self._events) >= self._max_keys:
+                del self._events[next(iter(self._events))]
+                self._evictions += 1
+            events = deque()
+        self._events[key] = events
+        return events
+
     def allowed(self, key: str, now: float | None = None) -> bool:
         with self._lock:
             moment = time.monotonic() if now is None else now
@@ -93,26 +117,14 @@ class AttemptLimiter:
     def record(self, key: str, now: float | None = None) -> None:
         moment = time.monotonic() if now is None else now
         with self._lock:
-            events = self._prune(key, moment)
-            if events is None:
-                if len(self._events) >= self._max_keys:
-                    del self._events[next(iter(self._events))]
-                events = deque()
-                self._events[key] = events
-            events.append(moment)
+            self._bucket(key, moment).append(moment)
 
     def try_record(self, key: str, now: float | None = None) -> bool:
         moment = time.monotonic() if now is None else now
         with self._lock:
-            events = self._prune(key, moment)
-            if events is not None:
-                if len(events) >= self._max_attempts:
-                    return False
-            else:
-                if len(self._events) >= self._max_keys:
-                    del self._events[next(iter(self._events))]
-                events = deque()
-                self._events[key] = events
+            events = self._bucket(key, moment)
+            if len(events) >= self._max_attempts:
+                return False
             events.append(moment)
             return True
 
