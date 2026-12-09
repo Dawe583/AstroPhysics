@@ -213,6 +213,9 @@ def main() -> int:
     assert len({p["arxiv"] for p in papers if p.get("arxiv")}) == sum(
         1 for p in papers if p.get("arxiv")
     )
+    for field in ("doi", "title"):
+        values = [p[field] for p in papers if p.get(field)]
+        assert len(values) == len(set(values)), f"duplicate paper {field}"
     assert tess["series"]["n_bins"] == len(tess["series"]["points"]), (
         "tess n_bins mismatch"
     )
