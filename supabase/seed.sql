@@ -5,7 +5,7 @@
 --   gw-events.json: 17 rows sha256=a1461e189cce
 --   target-systems.json: 6 rows sha256=a4ac3dd69067
 --   recent-results.json: 12 rows sha256=e7d9312ed48c
---   glossary.ts: 117 rows sha256=90a74226753f
+--   glossary.ts: 117 rows sha256=d30870bf781b
 --   timeline.ts: 78 rows sha256=77d768b96924
 --   l98-59-s2.json: 1 product sha256=bfdc214367ed
 BEGIN;

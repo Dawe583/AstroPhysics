@@ -6,6 +6,7 @@ export interface GlossaryTerm {
   termCS: string;
   definitionEN: string;
   definitionCS: string;
+  source?: string;
 }
 
 export const GLOSSARY_TERMS: GlossaryTerm[] = [
@@ -89,7 +90,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Vychladlé dozvuky velkého třsku vyplňující celou oblohu při 2,7 stupně nad absolutní nulou." },
   { id: "lambda-cdm", termEN: "Lambda-CDM", termCS: "Lambda-CDM model",
     definitionEN: "The standard model of cosmology: cold dark matter plus a cosmological constant that drives the speed-up.",
-    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje." },
+    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje.", source: "X01-6: Ω_c h^2 = 0.120 ± 0.001 (Planck, arXiv:1807.06209)" },
   { id: "hubble-constant", termEN: "Hubble constant", termCS: "Hubbleova konstanta",
     definitionEN: "Today's expansion rate of the universe; pinning it down precisely is cosmology's loudest ongoing argument.",
     definitionCS: "Dnešní rychlost rozpínání vesmíru; její přesné změření je nejhlasitější dosud nevyřešenou hádkou kosmologie." },
@@ -278,10 +279,10 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Singularita, kterou neskrývá horizont událostí, takže by její fyzika šla vidět přímo; kosmická cenzura je domněnka, že je příroda zakazuje." },
   { id: "wimp", termEN: "WIMP (weakly interacting massive particle)", termCS: "WIMP (slabě interagující masivní částice)",
     definitionEN: "A hypothetical massive particle beyond the Standard Model that would make dark matter by interacting only weakly — sought, so far without success, through rare recoils in ultra-sensitive underground detectors; null searches exclude spin-independent cross sections above curves such as LZ's 2.2×10⁻⁴⁸ cm² (90% CL) at 40 GeV/c², without excluding WIMPs in general.",
-    definitionCS: "Hypotetická masivní částice za Standardním modelem, která by tvořila temnou hmotu tím, že interaguje jen slabě — hledaná dosud bez úspěchu skrze vzácné zpětné rázy v extrémně citlivých podzemních detektorech; nulová hledání vylučují spinově nezávislé účinné průřezy nad křivkami, jako je LZ 2,2×10⁻⁴⁸ cm² (90% CL) při 40 GeV/c², aniž by vylučovala WIMP obecně." },
+    definitionCS: "Hypotetická masivní částice za Standardním modelem, která by tvořila temnou hmotu tím, že interaguje jen slabě — hledaná dosud bez úspěchu skrze vzácné zpětné rázy v extrémně citlivých podzemních detektorech; nulová hledání vylučují spinově nezávislé účinné průřezy nad křivkami, jako je LZ 2,2×10⁻⁴⁸ cm² (90% CL) při 40 GeV/c², aniž by vylučovala WIMP obecně.", source: "LZ, arXiv:2410.17036" },
   { id: "axion", termEN: "Axion", termCS: "Axion",
     definitionEN: "A hypothetical beyond-Standard-Model particle proposed as a dark-matter candidate, whether as the QCD axion or an axion-like particle; different models (such as PQWW, KSVZ and DFSZ) couple differently, so searches such as ADMX and CASPEr must cover a parameter space rather than a single particle; ADMX has excluded the DFSZ model at 3.27–3.34 μeV (90% CL) under the standard halo model with ρ = 0.45 GeV/cm³ — a model- and range-specific exclusion, not of axions in general.",
-    definitionCS: "Hypotetická částice za Standardním modelem navrhovaná jako kandidát na temnou hmotu, ať už jako QCD axion, nebo axionu podobná částice; různé modely (například PQWW, KSVZ a DFSZ) mají různá vazebná konstanty, takže hledání typu ADMX a CASPEr musí pokrýt prostor parametrů, ne jedinou částici; ADMX vyloučil model DFSZ v rozsahu 3,27–3,34 μeV (90% CL) za standardního halo modelu (SHM) s ρ = 0,45 GeV/cm³ — vyloučení pro konkrétní model a rozsah, ne axionů obecně." },
+    definitionCS: "Hypotetická částice za Standardním modelem navrhovaná jako kandidát na temnou hmotu, ať už jako QCD axion, nebo axionu podobná částice; různé modely (například PQWW, KSVZ a DFSZ) mají různá vazebná konstanty, takže hledání typu ADMX a CASPEr musí pokrýt prostor parametrů, ne jedinou částici; ADMX vyloučil model DFSZ v rozsahu 3,27–3,34 μeV (90% CL) za standardního halo modelu (SHM) s ρ = 0,45 GeV/cm³ — vyloučení pro konkrétní model a rozsah, ne axionů obecně.", source: "ADMX, arXiv:2408.15227" },
   { id: "dark-matter-detection", termEN: "Dark matter detection", termCS: "Detekce temné hmoty",
     definitionEN: "Three ways to hunt the particle itself: direct detection waits for a rare recoil or signal in a terrestrial detector, indirect detection looks for products of dark-matter annihilation or decay in space, and production tries to make the particle in a collider; null results in any channel shrink the surviving parameter space without ruling the idea out wholesale.",
     definitionCS: "Tři způsoby, jak hledat částici samu: přímá detekce čeká na vzácný zpětný ráz či signál v pozemském detektoru, nepřímá detekce hledá produkty anihilace či rozpadu temné hmoty ve vesmíru a produkce se snaží částici vyrobit v urychlovači; nulové výsledky v kterémkoli kanálu zmenšují přežívající prostor parametrů, aniž by myšlenku jako celek vyvrátily." },
@@ -290,7 +291,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Černá díra představovaná jako vzniklá v raném vesmíru, nikoli kolapsem umírající hvězdy; jako kandidát na temnou hmotu má sporný status, protože pozorování omezují, jak velký podíl temné hmoty může mít tuto formu při dané hmotnosti." },
   { id: "pair-instability-mass-gap", termEN: "Pair-instability mass gap", termCS: "Mezera párové nestability",
     definitionEN: "A predicted gap (roughly 50–130 M☉, edges contested) where pair instability in a collapsing core should prevent a black hole, so stars leave no remnant there.",
-    definitionCS: "Předpovězená mezera (zhruba 50–130 M☉, hrany sporné), kde pár-vá nestabilita zhrouceného jádra zabrání vzniku černé díry, takže tam hvězdy nezanechají žádný pozůstatek." },
+    definitionCS: "Předpovězená mezera (zhruba 50–130 M☉, hrany sporné), kde pár-vá nestabilita zhrouceného jádra zabrání vzniku černé díry, takže tam hvězdy nezanechají žádný pozůstatek.", source: "O6-10: published gap predictions ~50–120 Msun and ~50–130 Msun (arXiv:2509.04151, arXiv:2510.18867)" },
   { id: "radius-valley", termEN: "Radius valley", termCS: "Údolí poloměrů",
     definitionEN: "A dip near ~1.8 Earth radii between rocky super-Earths (~1.4 R⊕) and mini-Neptunes (~2.4 R⊕); whether H-envelope stripping, primordial composition or migration carves it is unsettled.",
     definitionCS: "Údolí kolem ~1,8 poloměru Země mezi skalnatými suprazeměmi (~1,4 R⊕) a minineptuny (~2,4 R⊕); zda ho vyhrabává únik atmosfér, výchozí složení, nebo migrace, není rozhodnuto." },
@@ -302,10 +303,10 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Měsíc Saturnu s hojnými organickými látkami pršícími na zmrzlý povrch, jehož moře jsou metan/etan, ne voda; kde se organiky setkají s kapalnou vodou dostatečně dlouho, je otevřené." },
   { id: "cosmic-ray-knee", termEN: "Cosmic-ray knee and ankle", termCS: "Koleno a kotník kosmického záření",
     definitionEN: "Breaks in the all-particle cosmic-ray spectrum near 3×10¹⁵ eV (knee) and 4×10¹⁸ eV (ankle); whether they mark Galactic component cutoffs or the Galactic→extragalactic handover is contested.",
-    definitionCS: "Zlomy ve spektru kosmického záření u ~3×10¹⁵ eV (koleno) a ~4×10¹⁸ eV (kotník); zda jde o konce galaktických složek, nebo přechod od galaktického k extragalaktickému původu, je sporné." },
+    definitionCS: "Zlomy ve spektru kosmického záření u ~3×10¹⁵ eV (koleno) a ~4×10¹⁸ eV (kotník); zda jde o konce galaktických složek, nebo přechod od galaktického k extragalaktickému původu, je sporné.", source: "O6-23: knee ~3×10^15 eV, ankle ~4×10^18 eV (Thoudam et al., arXiv:1605.03111)" },
   { id: "dynamical-dark-energy", termEN: "Dynamical dark energy (w₀, wₐ)", termCS: "Dynamická temná energie",
     definitionEN: "Dark energy whose equation of state evolves, w(a) instead of constant −1; DESI DR2 favours w₀ > −1, wₐ < 0 — 3.1σ for DESI BAO + CMB, 2.8–4.2σ with supernovae depending on sample.",
-    definitionCS: "Temná energie s vyvíjejícím se stavovým parametrem místo konstantních −1; DESI DR2 dává přednost w₀ > −1, wₐ < 0 — 3,1σ pro DESI BAO + CMB, 2,8–4,2σ se supernovami podle vzorku." },
+    definitionCS: "Temná energie s vyvíjejícím se stavovým parametrem místo konstantních −1; DESI DR2 dává přednost w₀ > −1, wₐ < 0 — 3,1σ pro DESI BAO + CMB, 2,8–4,2σ se supernovami podle vzorku.", source: "DESI DR2, arXiv:2503.14738 (3.1σ DESI BAO + CMB; 2.8–4.2σ with supernovae)" },
   { id: "eternal-inflation-measure", termEN: "Measure problem (eternal inflation)", termCS: "Problém míry (věčná inflace)",
     definitionEN: "Eternal inflation makes infinitely many pocket universes, so probabilities need a regulator; different measures change predictions discontinuously and no agreed measure exists.",
     definitionCS: "Věčná inflace plodí nekonečně mnoho kapesních vesmírů, pravděpodobnosti proto potřebují regularizaci; různé míry dávají různé předpovědi a shoda neexistuje." },
@@ -326,7 +327,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Hvězdný pozůstatek ~10 M☉ nebo těžký zárodek přímého kolapsu (~10⁴–10⁵ M☉), který musí do ~10⁹ M☉ dorůst během první miliardy let; kanál i režim růstu jsou neznámé." },
   { id: "tests-of-general-relativity", termEN: "Strong-field tests of general relativity", termCS: "Testy obecné relativity v silném poli",
     definitionEN: "Parametrized waveform checks on merging black holes (deviations, massive graviton, extra polarizations); GWTC-1 finds no inconsistency and bounds m_g ≤ 4.7×10⁻²³ eV/c².",
-    definitionCS: "Parametrizované kontroly průběhů splývajících děr (odchylky, hmotnostní graviton, extra polarizace); GWTC-1 neshodu nenašel a omezuje m_g ≤ 4,7×10⁻²³ eV/c²." },
+    definitionCS: "Parametrizované kontroly průběhů splývajících děr (odchylky, hmotnostní graviton, extra polarizace); GWTC-1 neshodu nenašel a omezuje m_g ≤ 4,7×10⁻²³ eV/c².", source: "O6-11: m_g ≤ 4.7×10^-23 eV/c^2 (90% credible), arXiv:1903.04467" },
   { id: "trappist-1-atmospheres", termEN: "TRAPPIST-1 atmosphere retention", termCS: "Retence atmosfér TRAPPIST-1",
     definitionEN: "Planets b and c look volatile-poor or bare rock, but whether habitable-zone e and f keep secondary atmospheres is open; JWST transit spectroscopy of e/f is the near-term test.",
     definitionCS: "Planety b a c vypadají chudé na těkaviny nebo holé skály, zda ale e a f v obyvatelné zóně drží sekundární atmosféry, je otevřené; blízkým testem je transitní spektroskopie JWST." },
@@ -347,19 +348,19 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definitionCS: "Hmotná hvězda, jejíž zastavená rázová vlna musí být znovu rozběhnuta výbuchem; opožděné neutrino ohřívání vede, ale není uzavřeno, a stejné jádro může skrz různé obálky vypadat jinak." },
   { id: "jwst-early-massive-galaxies", termEN: "Early massive-galaxy candidates (JWST)", termCS: "Kandidáti raných hmotných galaxií (JWST)",
     definitionEN: "Labbé et al.'s six photometric candidates at 7.4 < z < 9.1 with M⋆ > 10¹⁰ M☉; if spectroscopy confirms them, the stellar-mass density at 500–700 Myr far exceeds UV-selected expectations.",
-    definitionCS: "Šest fotometrických kandidátů Labbé et al. při 7,4 < z < 9,1 s M⋆ > 10¹⁰ M☉; potvrdí-li je spektroskopie, hustota hvězdné hmoty po 500–700 Myr výrazně přesahuje očekávání z UV-výběrů." },
+    definitionCS: "Šest fotometrických kandidátů Labbé et al. při 7,4 < z < 9,1 s M⋆ > 10¹⁰ M☉; potvrdí-li je spektroskopie, hustota hvězdné hmoty po 500–700 Myr výrazně přesahuje očekávání z UV-výběrů.", source: "O6-21: >10^10 solar masses at 7.4 < z < 9.1, 500–700 Myr after the Big Bang (Labbé et al., arXiv:2207.12446)" },
   { id: "core-cusp-problem", termEN: "Core–cusp problem", termCS: "Problém jádra a špičky",
     definitionEN: "Dark-matter halos are predicted cuspy and dense at the centre, but many dwarf galaxies look cored and less dense; baryon feedback vs dark-matter physics is degenerate, bundled with missing satellites and too-big-to-fail.",
-    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“." },
+    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“.", source: "O6-22: below ~1 Mpc and ~10^11 solar masses; unresolved as of the 2017 review (Bullock & Boylan-Kolchin, arXiv:1707.04256)" },
   { id: "dormant-black-hole", termEN: "Dormant black hole", termCS: "Spící černá díra",
     definitionEN: "A black hole found purely by the astrometric wobble of its visible companion star — no accretion light at all; Gaia BH3 weighs 32.70 ± 0.82 solar masses at 590 pc.",
-    definitionCS: "Černá díra nalezená čistě z astrometrického kolísání viditelné doprovodné hvězdy — bez jakéhokoli akrečního svitu; Gaia BH3 váží 32,70 ± 0,82 hmotnosti Slunce ve vzdálenosti 590 pc." },
+    definitionCS: "Černá díra nalezená čistě z astrometrického kolísání viditelné doprovodné hvězdy — bez jakéhokoli akrečního svitu; Gaia BH3 váží 32,70 ± 0,82 hmotnosti Slunce ve vzdálenosti 590 pc.", source: "Gaia BH3, arXiv:2404.10486" },
   { id: "hierarchical-merging", termEN: "Hierarchical merging", termCS: "Hierarchické splývání",
     definitionEN: "Black holes born from earlier black-hole mergers joining later mergers again; in GWTC-4.0 about 14% of merging pairs are second-generation, with spins near 70% of maximum.",
     definitionCS: "Černé díry zrozené z dřívějších splynutí vstupující do dalších splynutí; v GWTC-4.0 je asi 14 % párů druhá generace, se spiny kolem 70 % maxima." },
   { id: "direct-detection", termEN: "Direct detection", termCS: "Přímá detekce",
     definitionEN: "Waiting underground for a dark-matter particle to recoil off a nucleus (or otherwise deposit energy) in a terrestrial target; a null result becomes an exclusion curve in mass–interaction-strength space, quoted at a stated confidence level for a stated interaction type and mass — e.g. LZ excludes spin-independent cross sections above 2.2×10⁻⁴⁸ cm² (90% CL) at 40 GeV/c² — not a single universal number.",
-    definitionCS: "Čekání hluboko pod zemí, až částice temné hmoty narazí do jádra (či jinak předá energii) v pozemském terči; nulový výsledek se mění v křivku vyloučení v prostoru hmotnosti a síly interakce, uváděnou při dané hladině spolehlivosti pro daný typ interakce a hmotnost — LZ např. vylučuje spinově nezávislé účinné průřezy nad 2,2×10⁻⁴⁸ cm² (90% CL) při 40 GeV/c² — ne jako jediné univerzální číslo." },
+    definitionCS: "Čekání hluboko pod zemí, až částice temné hmoty narazí do jádra (či jinak předá energii) v pozemském terči; nulový výsledek se mění v křivku vyloučení v prostoru hmotnosti a síly interakce, uváděnou při dané hladině spolehlivosti pro daný typ interakce a hmotnost — LZ např. vylučuje spinově nezávislé účinné průřezy nad 2,2×10⁻⁴⁸ cm² (90% CL) při 40 GeV/c² — ne jako jediné univerzální číslo.", source: "LZ, arXiv:2410.17036" },
 ];
 
 export function glossaryTerm(id: string): GlossaryTerm | undefined {
