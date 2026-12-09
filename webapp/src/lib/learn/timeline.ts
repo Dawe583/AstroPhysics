@@ -321,8 +321,8 @@ export const TIMELINE: TimelineEntry[] = [
     text: "Roy Kerr: The exact spacetime of a rotating black hole, fixed by its mass and angular momentum and still the workhorse for disk, jet and shadow calculations.", equation: "a = \\frac{J}{Mc}" },
   { id: "penrose-1965", year: 1965, decade: 1960, track: "bh", title: "Singularities are generic",
     text: "Roger Penrose: Gravitational collapse generically produces a singularity under reasonable energy conditions, with no symmetry assumptions needed; black holes become a theorem, not a curiosity." },
-  { id: "gaia-bh3-2024", year: 2024, decade: 2020, track: "bh", title: "Gaia BH3: a dormant giant",
-    text: "Gaia Collaboration: Pre-release astrometry of a wobbling companion reveals a dormant 33-solar-mass black hole." },
+  { id: "gaia-bh3-2024", year: 2024, decade: 2020, track: "bh", title: "Gaia BH3: a dormant 33-solar-mass black hole",
+    text: "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of 32.70 ± 0.82 solar masses (period 11.6 years, 590 pc) — the most massive stellar-origin black hole known in the Galaxy.", link: "bh" },
   { id: "numrel-2005", year: 2005, decade: 2000, track: "gw", title: "Binary black holes finally simulated",
     text: "Frans Pretorius: A stable numerical evolution of two orbiting black holes through merger, the breakthrough that made binary-black-hole waveforms a computational tool." },
   { id: "nanograv-2023", year: 2023, decade: 2020, track: "gw", title: "Nanohertz gravitational-wave background",
@@ -357,7 +357,6 @@ export const TIMELINE: TimelineEntry[] = [
   {"id": "hall-2023", "year": 2023, "decade": 2020, "track": "astro", "title": "Oxygen alone is not life", "text": "Hall et al.: Simulated spectra show N₂ needs coverage beyond ~1.6 µm and S/N ~20–40 to exclude abiotic O₂ — false-positive exclusion, not just detection.", "link": "exoplanets"},
   {"id": "eht-m87-2018", "year": 2018, "decade": 2010, "track": "bh", "title": "M87* shadow persists a year later", "text": "Event Horizon Telescope: The 2018 image shows the same familiar ring at the same size as 2017, with the brightest part shifted by about 30 degrees — a persistent shadow, not an artefact.", "link": "bh"},
   {"id": "eht-sgra-pol-2024", "year": 2024, "decade": 2020, "track": "bh", "title": "Spiralling magnetic fields around Sagittarius A*", "text": "Event Horizon Telescope polarization: Strong, twisted, organized magnetic fields spiral at the edge of the Milky Way's central black hole — strikingly similar to M87*, hinting at a hidden jet.", "link": "bh"},
-  {"id": "gaia-bh3-2024", "year": 2024, "decade": 2020, "track": "bh", "title": "Gaia BH3: a dormant 33-solar-mass black hole", "text": "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of 32.70 \u00b1 0.82 solar masses (period 11.6 years, 590 pc) \u2014 the most massive stellar-origin black hole known in the Galaxy.", "link": "bh"},
   {"id": "gaia-dr4-2026", "year": 2026, "decade": 2020, "track": "bh", "title": "Gaia DR4: 23 more dormant black holes", "text": "ESA/Gaia: The fourth data release adds 23 dormant stellar-mass black holes over five solar masses; the most massive reaches 37 solar masses and the closest sits about 650 light-years away, paired with a white dwarf.", "link": "bh"},
 ];
 

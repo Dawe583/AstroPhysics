@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { describe, it, expect } from 'vitest'
 import { clamp, isOverdue, percent } from '../utils'
 
@@ -17,7 +18,7 @@ describe('utils', () => {
   it('isOverdue works', () => {
     expect(isOverdue('2000-01-01')).toBe(true)
     expect(isOverdue(undefined)).toBe(false)
-    const future = new Date(Date.now() + 86400000).toISOString().split('T')[0]
+    const future = format(new Date(Date.now() + 86400000), 'yyyy-MM-dd')
     expect(isOverdue(future)).toBe(false)
   })
 })
