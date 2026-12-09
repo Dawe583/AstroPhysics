@@ -1,0 +1,150 @@
+diff --git a/webapp/e2e/17-a11y-names.spec.ts b/webapp/e2e/17-a11y-names.spec.ts
+index 341195b..f726ee4 100644
+--- a/webapp/e2e/17-a11y-names.spec.ts
++++ b/webapp/e2e/17-a11y-names.spec.ts
+@@ -81,7 +81,7 @@ test("AX21 viz tablist: roving tabindex, arrows, tabpanels", async ({ page }) =>
+   await page.keyboard.press("End");
+   await expect(page.locator("#viz-tab-studio")).toBeFocused();
+   await expect(page.locator('[aria-label="Presety"]')).toBeVisible();
+-  await expect(page.locator("#studio-panel")).toBeVisible();
++  await expect(page.locator("#studio-panel-black-hole")).toBeVisible();
+ });
+ 
+ test("AX40/AX41 orbit canvas named, MathFormula role img", async ({ page }) => {
+diff --git a/webapp/src/components/ui/NeuButton.tsx b/webapp/src/components/ui/NeuButton.tsx
+index 64e034e..7c682c7 100644
+--- a/webapp/src/components/ui/NeuButton.tsx
++++ b/webapp/src/components/ui/NeuButton.tsx
+@@ -21,6 +21,8 @@ export interface NeuButtonProps {
+   magnetic?: boolean;
+   title?: string;
+   "aria-pressed"?: boolean;
++  "aria-expanded"?: boolean;
++  "aria-controls"?: string;
+   "aria-describedby"?: string;
+ }
+ 
+@@ -49,6 +51,8 @@ export function NeuButton({
+   title,
+   magnetic,
+   "aria-pressed": ariaPressed,
++  "aria-expanded": ariaExpanded,
++  "aria-controls": ariaControls,
+   "aria-describedby": ariaDescribedBy,
+ }: NeuButtonProps) {
+   const isDisabled = disabled || loading;
+@@ -78,6 +82,8 @@ export function NeuButton({
+       aria-busy={loading || undefined}
+       aria-label={ariaLabel ?? ariaLabelAttribute}
+       aria-pressed={ariaPressed}
++      aria-expanded={ariaExpanded}
++      aria-controls={ariaControls}
+       aria-describedby={ariaDescribedBy}
+       animate={hasMagnet ? magnet : undefined}
+       transition={hasMagnet ? springTap : undefined}
+diff --git a/webapp/src/components/viz/HrDiagram.tsx b/webapp/src/components/viz/HrDiagram.tsx
+index 1cdfaeb..f9c58c2 100644
+--- a/webapp/src/components/viz/HrDiagram.tsx
++++ b/webapp/src/components/viz/HrDiagram.tsx
+@@ -18,7 +18,7 @@ function HrDiagramInner() {
+       <p className="text-sm text-[var(--nm-muted)] mb-4">Osa X reverzní (horké vlevo) · Y logaritmická. Najetí myší ukáže detail.</p>
+       <div className="flex flex-wrap gap-2 mb-3 text-sm">
+         {[["all", "Vše"], ["main", CLS_LABEL.main], ["giant", CLS_LABEL.giant], ["dwarf", CLS_LABEL.dwarf]].map(([v, l]) => (
+-          <button key={v} onClick={() => setFilter(v)} className={`nm-btn px-3 py-1.5 ${filter === v ? "nm-inset font-bold" : ""}`}>{l}</button>
++          <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)} className={`nm-btn px-3 py-1.5 ${filter === v ? "nm-inset font-bold" : ""}`}>{l}</button>
+         ))}
+         <label className="flex items-center gap-2 ml-2"><input type="checkbox" checked={showSynth} onChange={(e) => setShowSynth(e.target.checked)} /> Syntetické pozadí</label>
+       </div>
+diff --git a/webapp/src/components/viz/StudioPanel.tsx b/webapp/src/components/viz/StudioPanel.tsx
+index 0e9d141..7ae5b17 100644
+--- a/webapp/src/components/viz/StudioPanel.tsx
++++ b/webapp/src/components/viz/StudioPanel.tsx
+@@ -49,40 +49,46 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
+         <p className="text-sm text-[var(--nm-muted)] mb-3">Dvanáct presetů, živá verifikace. Vyber scénu a hýbej posuvníky.</p>
+         <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Presety">
+           {STUDIO_PRESETS.map((p, i) => (
+-            <button key={p.id} id={`studio-tab-${p.id}`} role="tab" aria-selected={sel === p.id} aria-controls="studio-panel" tabIndex={sel === p.id ? 0 : -1}
++            <button key={p.id} id={`studio-tab-${p.id}`} role="tab" aria-selected={sel === p.id} aria-controls={`studio-panel-${p.id}`} tabIndex={sel === p.id ? 0 : -1}
+               onClick={() => pick(p.id)} onKeyDown={(e) => onTabKey(e, i)}
+               className={cn("nm-btn px-3 py-1.5 text-xs", sel === p.id && "nm-inset font-bold")}>{p.title}</button>
+           ))}
+         </div>
+       </div>
+ 
+-      <div className="nm-card p-5" role="tabpanel" id="studio-panel" aria-labelledby={`studio-tab-${sel}`} tabIndex={0}>
+-        <h3 className="font-bold">{preset.title}</h3>
+-        <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
+-        <div className="flex flex-col gap-4">
+-          {preset.params.map((d) => (
+-            <div key={d.key}>
+-              <div className="flex justify-between text-sm mb-1">
+-                <span className="text-[var(--nm-muted)]">{d.label}</span>
+-                <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
++      {STUDIO_PRESETS.map((p) => (
++        <div key={p.id} className="nm-card p-5" role="tabpanel" id={`studio-panel-${p.id}`} aria-labelledby={`studio-tab-${p.id}`} hidden={sel !== p.id} tabIndex={0}>
++          {sel === p.id && (
++            <>
++              <h3 className="font-bold">{preset.title}</h3>
++              <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
++              <div className="flex flex-col gap-4">
++                {preset.params.map((d) => (
++                  <div key={d.key}>
++                    <div className="flex justify-between text-sm mb-1">
++                      <span className="text-[var(--nm-muted)]">{d.label}</span>
++                      <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
++                    </div>
++                    {d.choices ? (
++                      <div className="flex gap-2" role="group" aria-label={d.label}>
++                        {d.choices.map((c, i) => (
++                          <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
++                            className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
++                        ))}
++                      </div>
++                    ) : (
++                      <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
++                        aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
++                        value={raw[d.key] ?? d.value}
++                        onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
++                    )}
++                  </div>
++                ))}
+               </div>
+-              {d.choices ? (
+-                <div className="flex gap-2" role="group" aria-label={d.label}>
+-                  {d.choices.map((c, i) => (
+-                    <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
+-                      className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
+-                  ))}
+-                </div>
+-              ) : (
+-                <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
+-                  aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
+-                  value={raw[d.key] ?? d.value}
+-                  onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
+-              )}
+-            </div>
+-          ))}
++            </>
++          )}
+         </div>
+-      </div>
++      ))}
+ 
+       <div className="nm-card p-5">
+         <p className="font-mono text-[11px] tracking-widest text-[var(--nm-muted)] mb-3">LIVE VERIFICATION — ČISTÁ MATEMATIKA, PŘEPOČET PŘI KAŽDÉM POHYBU</p>
+diff --git a/webapp/src/pages/TasksPage.tsx b/webapp/src/pages/TasksPage.tsx
+index fd0fed2..450c368 100644
+--- a/webapp/src/pages/TasksPage.tsx
++++ b/webapp/src/pages/TasksPage.tsx
+@@ -298,9 +298,9 @@ export default function TasksPage() {
+         <NeuButton size="sm" onClick={handleExportTasks}>Export JSON</NeuButton>
+         <NeuButton size="sm" onClick={() => fileRef.current?.click()}>Import JSON</NeuButton>
+         <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImportFile(f); e.target.value = ""; }} />
+-        <NeuButton size="sm" onClick={() => setShowHelp((v) => !v)} title="Klávesové zkratky (?)" ariaLabel="? Zobrazit klávesové zkratky">?</NeuButton>
++        <NeuButton size="sm" onClick={() => setShowHelp((v) => !v)} title="Klávesové zkratky (?)" ariaLabel="? Zobrazit klávesové zkratky" aria-expanded={showHelp} aria-controls="tasks-shortcuts-help">?</NeuButton>
+       </div>
+-      {showHelp && (<div className="mb-4"><ShortcutsHelp /></div>)}
++      {showHelp && (<div className="mb-4" id="tasks-shortcuts-help"><ShortcutsHelp /></div>)}
+ 
+       {view === "kanban" && (
+         <div className="mb-6"><TaskKanban weekFilter={weekFilter} projectFilter={projectFilter} /></div>
