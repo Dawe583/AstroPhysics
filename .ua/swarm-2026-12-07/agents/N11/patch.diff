@@ -1,0 +1,47 @@
+diff --git a/webapp/src/data/paper-catalog.json b/webapp/src/data/paper-catalog.json
+--- a/webapp/src/data/paper-catalog.json
++++ b/webapp/src/data/paper-catalog.json
+@@ -4540,7 +4540,7 @@
+    "dark matter",
+    "detectors"
+   ],
+-  "annotation": "Review přímé detekce temné hmoty: podzemní detektory rekurzí jader, citlivostní škálování s hmotností částice a systematiky pozadí. Klíčový zdroj X01-6 k identitě částice DM — appka dosud žádnou mez přímé detekce neobsahuje.",
++  "annotation": "Review přímé detekce temné hmoty: podzemní detektory rekurzí jader, citlivostní škálování s hmotností částice a systematiky pozadí. Klíčový zdroj X01-6 k identitě částice DM; konkrétní meze přímé detekce (LZ, XENONnT, PandaX-4T, ADMX) viz recent-results.",
+   "url": "https://arxiv.org/abs/1903.03026"
+  },
+  {
+diff --git a/webapp/src/data/recent-results.json b/webapp/src/data/recent-results.json
+--- a/webapp/src/data/recent-results.json
++++ b/webapp/src/data/recent-results.json
+@@ -93,6 +93,6 @@
+     "id": "pandax-lowmass",
+     "title": "PandaX-4T: nejpřísnější SI limit při nízkých hmotnostech (1,1×10⁻⁴³ cm² při 3 GeV)",
+-    "numbers": "1,54 t·rok standard (1,6×10⁻⁴⁷ cm² @ 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
++    "numbers": "1,54 t·rok standard (1,6×10⁻⁴⁷ cm² @ 90 % CL při 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
+     "uncertainty": "Dvě analýzy (standard + nízkohmotnostní ionizační); čísla doslovně z abstraktů arXiv:2408.00664 a arXiv:2507.11930.",
+     "status": "Publikováno (PRL 134, 011805, 2025) + preprint 2025",
+     "source": "arXiv:2408.00664",
+diff --git a/webapp/src/lib/learn/glossary.ts b/webapp/src/lib/learn/glossary.ts
+--- a/webapp/src/lib/learn/glossary.ts
++++ b/webapp/src/lib/learn/glossary.ts
+@@ -88,8 +88,8 @@
+     definitionEN: "The Big Bang's cooled afterglow filling the whole sky at 2.7 degrees above absolute zero.",
+     definitionCS: "Vychladlé dozvuky velkého třsku vyplňující celou oblohu při 2,7 stupně nad absolutní nulou." },
+   { id: "lambda-cdm", termEN: "Lambda-CDM", termCS: "Lambda-CDM model",
+-    definitionEN: "The standard model of cosmology: cold dark matter plus a cosmological constant that drives the speed-up.",
++    definitionEN: "The standard model of cosmology: cold dark matter plus a cosmological constant that drives the speed-up; the measured cold-dark-matter abundance is Ωc h² = 0.120 ± 0.001 (Planck).",
+-    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje." },
++    definitionCS: "Standardní model kosmologie: studená temná hmota plus kosmologická konstanta, jež rozpínání zrychluje; změřená hustota studené temné hmoty je Ωc h² = 0,120 ± 0,001 (Planck)." },
+   { id: "hubble-constant", termEN: "Hubble constant", termCS: "Hubbleova konstanta",
+     definitionEN: "Today's expansion rate of the universe; pinning it down precisely is cosmology's loudest ongoing argument.",
+     definitionCS: "Dnešní rychlost rozpínání vesmíru; její přesné změření je nejhlasitější dosud nevyřešenou hádkou kosmologie." },
+@@ -349,7 +349,7 @@
+     definitionEN: "Labbé et al.'s six photometric candidates at 7.4 < z < 9.1 with M⋆ > 10¹⁰ M☉; if spectroscopy confirms them, the stellar-mass density at 500–700 Myr far exceeds UV-selected expectations.",
+     definitionCS: "Šest fotometrických kandidátů Labbé et al. při 7,4 < z < 9,1 s M⋆ > 10¹⁰ M☉; potvrdí-li je spektroskopie, hustota hvězdné hmoty po 500–700 Myr výrazně přesahuje očekávání z UV-výběrů." },
+   { id: "core-cusp-problem", termEN: "Core–cusp problem", termCS: "Problém jádra a špičky",
+-    definitionEN: "Dark-matter halos are predicted cuspy and dense at the centre, but many dwarf galaxies look cored and less dense; baryon feedback vs dark-matter physics is degenerate, bundled with missing satellites and too-big-to-fail.",
++    definitionEN: "Dark-matter halos are predicted cuspy and dense at the centre, but many dwarf galaxies look cored and less dense; baryon feedback vs dark-matter physics is degenerate, bundled with missing satellites and too-big-to-fail; the anomalies live below ~1 Mpc and ~10¹¹ M☉, with no resolution declared (Bullock & Boylan-Kolchin 2017).",
+-    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“." },
++    definitionCS: "Haló temné hmoty mají být podle předpovědi ve středu špičatá a hustá, řada trpasličích galaxií ale vypadá jádrově a řidčeji; degenerace zpětné vazby baryonů a fyziky temné hmoty se váže s chybějícími satelity a „too-big-to-fail“; anomálie žijí pod ~1 Mpc a ~10¹¹ M☉ a řešení (Bullock & Boylan-Kolchin 2017) dosud vyhlášeno není." },
+   { id: "dormant-black-hole", termEN: "Dormant black hole", termCS: "Spící černá díra",
+     definitionEN: "A black hole found purely by the astrometric wobble of its visible companion star — no accretion light at all; Gaia BH3 weighs 32.70 ± 0.82 solar masses at 590 pc.",
