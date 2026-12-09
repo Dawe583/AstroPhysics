@@ -30,7 +30,14 @@ export function isOverdue(iso?: string): boolean {
 export function safeWebUrl(u: string | undefined | null): string | null {
   if (!u) return null;
   const trimmed = u.trim();
-  if (trimmed.startsWith("/")) return trimmed;
+  if (trimmed.startsWith("/")) {
+    try {
+      const safeOrigin = "https://safe-web-url.invalid";
+      return new URL(trimmed, safeOrigin).origin === safeOrigin ? trimmed : null;
+    } catch {
+      return null;
+    }
+  }
   try {
     const url = new URL(trimmed);
     return url.protocol === "https:" ? url.href : null;

@@ -34,6 +34,11 @@ describe('utils', () => {
     expect(safeWebUrl('JaVaScRiPt:alert(1)')).toBeNull()
     expect(safeWebUrl('  javascript:alert(1)')).toBeNull()
     expect(safeWebUrl('data:text/html,<script>1</script>')).toBeNull()
+    expect(safeWebUrl('//evil.example/x')).toBeNull()
+    expect(safeWebUrl(String.fromCharCode(47, 92, 101, 118, 105, 108))).toBeNull()  // /\evil
+    expect(safeWebUrl('/\t/evil.example')).toBeNull()
+    expect(safeWebUrl('/\n/evil.example')).toBeNull()
+    expect(safeWebUrl('/\r/evil.example')).toBeNull()
     expect(safeWebUrl('not a url')).toBeNull()
     expect(safeWebUrl(undefined)).toBeNull()
     expect(safeWebUrl(null)).toBeNull()

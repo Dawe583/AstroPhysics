@@ -4,7 +4,14 @@ const API = "https://api.apify.com/v2";
 function safeWebUrl(u) {
   if (!u || typeof u !== "string") return null;
   const trimmed = u.trim();
-  if (trimmed.startsWith("/")) return trimmed;
+  if (trimmed.startsWith("/")) {
+    try {
+      const safeOrigin = "https://safe-web-url.invalid";
+      return new URL(trimmed, safeOrigin).origin === safeOrigin ? trimmed : null;
+    } catch {
+      return null;
+    }
+  }
   try {
     const url = new URL(trimmed);
     return url.protocol === "https:" ? url.href : null;

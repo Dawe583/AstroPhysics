@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { exportState, hasRestoreBackup, resetAll, restoreBackup, STORAGE_KEY, useDashboard } from '../useDashboard'
+import { exportState, flushPendingPersist, hasRestoreBackup, resetAll, restoreBackup, STORAGE_KEY, useDashboard } from '../useDashboard'
 
 const preRestoreKey = `${STORAGE_KEY}.pre-restore`
 
@@ -55,6 +55,21 @@ describe('restoreBackup', () => {
     useDashboard.setState({ notes: [] })
     expect(restoreBackup().ok).toBe(true)
     expect(useDashboard.getState().notes.map((n) => n.title)).toContain('Záloha')
+  })
+
+  it('persists state when called synchronously after resetAll', async () => {
+    useDashboard.setState({ notes: [note('n1', 'Před resetem')] })
+    // reset schedules a reset persist-block; wait for persistence to flush before snapshotting backup is not needed,
+    // resetAll itself captures backup synchronously.
+    const resetResult = resetAll()
+    expect(resetResult.ok).toBe(true)
+    expect(restoreBackup().ok).toBe(true)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toContain('Před resetem')
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()  // not yet re-persisted
+    await Promise.resolve()
+    expect(flushPendingPersist()).toBe(true)
+    const persisted = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as { notes?: Array<{ title?: string }> }
+    expect((persisted.notes ?? []).map((n) => n.title)).toContain('Před resetem')
   })
 
   it('restores what reset preserved: full state round-trip after resetAll', () => {

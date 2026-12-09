@@ -13,10 +13,18 @@ export function isTopOverlay(id: symbol): boolean {
   return stack.length === 0 || stack[stack.length - 1] === id;
 }
 
+let scrollLockCount = 0;
+let previousBodyOverflow = "";
+
 export function lockBodyScroll(): () => void {
-  const previous = document.body.style.overflow;
+  if (scrollLockCount === 0) previousBodyOverflow = document.body.style.overflow;
+  scrollLockCount++;
   document.body.style.overflow = "hidden";
+  let released = false;
   return () => {
-    document.body.style.overflow = previous;
+    if (released) return;
+    released = true;
+    scrollLockCount = Math.max(0, scrollLockCount - 1);
+    if (scrollLockCount === 0) document.body.style.overflow = previousBodyOverflow;
   };
 }

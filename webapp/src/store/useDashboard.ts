@@ -1212,7 +1212,12 @@ export function restoreBackup(): ImportResult {
   } catch {
     return { ok: false, error: "Záloha je poškozená a nelze ji obnovit." };
   }
-  return importState(raw, { replace: true, backup: false });
+  const wasApplyingExternal = applyingExternal;
+  const result = importState(raw, { replace: true, backup: false });
+  if (result.ok && wasApplyingExternal) {
+    queueMicrotask(() => { if (!applyingExternal) persist(useDashboard.getState()); });
+  }
+  return result;
 }
 
 const emptyPersistedState = (): PersistedState => ({
