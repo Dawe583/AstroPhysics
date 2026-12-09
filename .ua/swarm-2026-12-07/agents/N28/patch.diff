@@ -1,0 +1,110 @@
+# N28 patch sketch — NOT APPLIED. Ordered by risk per report.md §6.
+# P0 items gated on Q-MOTION-1/2 are marked [Q]. Apply only after parent decision.
+# --- P0: NeuTooltip 160ms/no-ease -> fade200 token (report §2.4, §6.1) ---
+diff --git a/webapp/src/components/ui/NeuTooltip.tsx b/webapp/src/components/ui/NeuTooltip.tsx
+--- a/webapp/src/components/ui/NeuTooltip.tsx
++++ b/webapp/src/components/ui/NeuTooltip.tsx
+@@
+ import { AnimatePresence, motion } from "framer-motion";
++import { fade200 } from "@/lib/motion";
+@@
+-            transition={{ duration: 0.16 }}
++            transition={fade200}
+# --- P0 [Q-MOTION-1/2]: retokenize off-scale presets in the JS mirror (report §1, §6.2) ---
+diff --git a/webapp/src/lib/motion.ts b/webapp/src/lib/motion.ts
+--- a/webapp/src/lib/motion.ts
++++ b/webapp/src/lib/motion.ts
+@@
+-export const modalEnter: Transition = { duration: 0.24, ease: easeOutExpo };
++export const modalEnter: Transition = { duration: 0.2, ease: easeOutExpo };
+@@
+-    transition: { duration: 0.6, ease: easeOutExpo, delay: 0.06 * i },
++    transition: { duration: 0.3, ease: easeOutExpo, delay: 0.06 * i },
+@@
+-  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: easeOutExpo } },
++  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: easeOutExpo } },
+# tabPillSpring for P1.6 (report §5) — params moved verbatim from NeuTabs.tsx:45
++export const tabPillSpring: Transition = { type: "spring", stiffness: 480, damping: 38 };
+# --- P1: Tailwind default easing -> token (report §2.5, §6.4) ---
+diff --git a/webapp/src/index.css b/webapp/src/index.css
+--- a/webapp/src/index.css
++++ b/webapp/src/index.css
+@@
+ @theme inline {
+   --radius-nm-sm: var(--r-sm);
+   --radius-nm-md: var(--r-md);
+   --radius-nm-lg: var(--r-lg);
+   --radius-nm-full: var(--r-full);
++  --default-transition-timing-function: var(--ease-out-expo);
+ }
+# --- P1 [Q-MOTION-6]: explicit isAnimationActive={false} on the 3 unflagged series (report §3.4) ---
+diff --git a/webapp/src/components/lab/BlackbodyChart.tsx b/webapp/src/components/lab/BlackbodyChart.tsx
+--- a/webapp/src/components/lab/BlackbodyChart.tsx
++++ b/webapp/src/components/lab/BlackbodyChart.tsx
+@@
+-            <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} />
++            <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} isAnimationActive={false} />
+diff --git a/webapp/src/components/surge/LightcurveLab.tsx b/webapp/src/components/surge/LightcurveLab.tsx
+--- a/webapp/src/components/surge/LightcurveLab.tsx
++++ b/webapp/src/components/surge/LightcurveLab.tsx
+@@
+-              <Line type="monotone" dataKey="mag" stroke="var(--nm-accent)" strokeWidth={2} dot={false} />
++              <Line type="monotone" dataKey="mag" stroke="var(--nm-accent)" strokeWidth={2} dot={false} isAnimationActive={false} />
+diff --git a/webapp/src/components/viz/SpectrumExplorer.tsx b/webapp/src/components/viz/SpectrumExplorer.tsx
+--- a/webapp/src/components/viz/SpectrumExplorer.tsx
++++ b/webapp/src/components/viz/SpectrumExplorer.tsx
+@@
+-            <Area type="monotone" dataKey="intensity" stroke="var(--nm-orange)" fill="var(--nm-accent-soft)" strokeWidth={2} dot={false} />
++            <Area type="monotone" dataKey="intensity" stroke="var(--nm-orange)" fill="var(--nm-accent-soft)" strokeWidth={2} dot={false} isAnimationActive={false} />
+# --- P1 [Q-MOTION-7]: NeuTabs spring -> lib token; per-instance layoutId namespace via useId (report §5, §6.6) ---
+diff --git a/webapp/src/components/ui/NeuTabs.tsx b/webapp/src/components/ui/NeuTabs.tsx
+--- a/webapp/src/components/ui/NeuTabs.tsx
++++ b/webapp/src/components/ui/NeuTabs.tsx
+@@
+-import { memo } from "react";
++import { memo, useId } from "react";
++import { tabPillSpring } from "@/lib/motion";
+@@
+ function NeuTabsInner({ tabs, active, onChange, className, ariaLabel = "Záložky" }: NeuTabsProps) {
++  const pillId = `neu-tab-pill-${useId()}`;
+@@
+-            {selected && <motion.span layoutId="neu-tab-pill" className="absolute inset-0 rounded-[var(--r-sm)] bg-[var(--nm-surface)] ring-1 ring-[var(--nm-glass-border)]" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
++            {selected && <motion.span layoutId={pillId} className="absolute inset-0 rounded-[var(--r-sm)] bg-[var(--nm-surface)] ring-1 ring-[var(--nm-glass-border)]" transition={tabPillSpring} />}
+# --- P2: dedupe inline literals to existing tokens (report §2.4, §6.7) ---
+diff --git a/webapp/src/pages/ResourcesPage.tsx b/webapp/src/pages/ResourcesPage.tsx
+--- a/webapp/src/pages/ResourcesPage.tsx
++++ b/webapp/src/pages/ResourcesPage.tsx
+@@
+-                transition={{ duration: 0.2, ease: easeOutExpo }}
++                transition={fade200}
+@@
+-            transition={{ duration: 0.2, ease: easeOutExpo }}
++            transition={fade200}
+diff --git a/webapp/src/components/ui/ThemeToggle.tsx b/webapp/src/components/ui/ThemeToggle.tsx
+--- a/webapp/src/components/ui/ThemeToggle.tsx
++++ b/webapp/src/components/ui/ThemeToggle.tsx
+@@
+-import { easeOutExpo } from "@/lib/motion";
++import { fade200, transitionHover } from "@/lib/motion";
+@@
+-        transition={{ duration: 0.15, ease: easeOutExpo }}
++        transition={transitionHover}
+@@
+-          <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.2, ease: easeOutExpo }} className="block">
++          <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={fade200} className="block">
+diff --git a/webapp/src/pages/RoadmapPage.tsx b/webapp/src/pages/RoadmapPage.tsx
+--- a/webapp/src/pages/RoadmapPage.tsx
++++ b/webapp/src/pages/RoadmapPage.tsx
+@@
+-import { easeOutExpo, fadeUp, springTap } from "@/lib/motion";
++import { fadeUp, springTap, transitionSmooth } from "@/lib/motion";
+@@
+-            transition={{ duration: 0.3, ease: easeOutExpo, delay: allowStagger ? idx * 0.05 : 0 }}
++            transition={{ ...transitionSmooth, delay: allowStagger ? idx * 0.05 : 0 }}
+# --- P2: literal -> token var (report §2.2, §6.8) ---
+diff --git a/webapp/src/components/planner/ProgressRing.tsx b/webapp/src/components/planner/ProgressRing.tsx
+--- a/webapp/src/components/planner/ProgressRing.tsx
++++ b/webapp/src/components/planner/ProgressRing.tsx
+@@
+-          style={{ transition: "stroke-dashoffset 0.3s var(--ease-out-expo)" }}
++          style={{ transition: "stroke-dashoffset var(--dur-300) var(--ease-out-expo)" }}
