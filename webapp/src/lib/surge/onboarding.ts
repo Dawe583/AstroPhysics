@@ -12,7 +12,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: "night", title: "Noční plánovač", text: "Zjisti fázi Měsíce, délku astronomické noci a tipy na cíle.", target: "/night" },
   { id: "lines", title: "Spektrální čáry", text: "Vyhledej čáru a přepočítej ji na libovolný redshift.", target: "/lines" },
   { id: "lab", title: "Světelné křivky", text: "Nahraj CSV a získej graf + statistiku.", target: "/lightcurve" },
-  { id: "journal", title: "Export pro článek", text: "BibTeX a tisková verze zápisu.", target: "/journal" },
+  { id: "journal", title: "Export pro článek", text: "BibTeX a tisková verze zápisu.", target: "/research" },
 ];
 
 export interface Shortcut {
