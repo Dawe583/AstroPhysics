@@ -434,6 +434,7 @@ export default function LearnPage() {
     { id: "timeline", label: "Časová osa", render: () => <TimelineTab /> },
     { id: "concepts", label: "Koncepty", render: () => <ConceptsTab /> },
   ];
+  const activeTab = panels.some((pn) => pn.id === tab) ? tab : "quiz";
   return (
     <section className="obs-page mx-auto w-full max-w-5xl space-y-6 pb-24">
       <SectionHeader
@@ -444,7 +445,7 @@ export default function LearnPage() {
         icon={GraduationCapIcon}
       />
       <NeuTabs
-        active={tab}
+        active={activeTab}
         onChange={setTab}
         ariaLabel="Režimy učení"
         tabs={panels.map((pn, i) => ({ id: pn.id, label: pn.label, icon: [GraduationCapIcon, Book, Atom, Clock, Sparkle][i] }))}
@@ -455,11 +456,11 @@ export default function LearnPage() {
           role="tabpanel"
           id={`neu-tabpanel-${pn.id}`}
           aria-labelledby={`neu-tab-${pn.id}`}
-          hidden={tab !== pn.id}
+          hidden={activeTab !== pn.id}
           tabIndex={0}
         >
           <h2 className="sr-only">{pn.label}</h2>
-          {tab === pn.id && pn.render()}
+          {activeTab === pn.id && pn.render()}
         </div>
       ))}
       <p className="obs-opinion">Co nevíme: koncepty a karty jsou shrnutí, ne důkaz; vzorce a čísla mají zdroj, nejistota není nahrazena nulou.</p>
