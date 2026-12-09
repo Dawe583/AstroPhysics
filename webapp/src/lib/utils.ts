@@ -33,7 +33,7 @@ export function safeWebUrl(u: string | undefined | null): string | null {
   if (trimmed.startsWith("/")) return trimmed;
   try {
     const url = new URL(trimmed);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    return url.protocol === "https:" ? url.href : null;
   } catch {
     return null;
   }

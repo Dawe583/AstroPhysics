@@ -26,9 +26,9 @@ describe('utils', () => {
     expect(isOverdue(yesterday)).toBe(true)
   })
 
-  it('safeWebUrl allows http(s) and paths, blocks script schemes', () => {
+  it('safeWebUrl allows https and paths, blocks http and script schemes', () => {
     expect(safeWebUrl('https://example.com/x')).toBe('https://example.com/x')
-    expect(safeWebUrl('http://example.com')).toBe('http://example.com/')
+    expect(safeWebUrl('http://example.com')).toBeNull()
     expect(safeWebUrl('/local/path')).toBe('/local/path')
     expect(safeWebUrl('javascript:alert(1)')).toBeNull()
     expect(safeWebUrl('JaVaScRiPt:alert(1)')).toBeNull()
