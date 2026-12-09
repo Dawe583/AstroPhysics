@@ -69,7 +69,7 @@ export default function MassRadiusPanel() {
 
   return (
     <div className="obs-panel" style={{ padding: 16 }}>
-      <h2 className="obs-h2">Mass–radius diagram</h2>
+      <h2 className="obs-h2">Diagram hmotnost–poloměr</h2>
       <p className="obs-caption" style={{ marginTop: 0 }}>
         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
         Poloměr je přímo změřen tranzitem jen u {transit.length} tranzitních planet ({pct} %); ostatní metody ({nonTransit}) řadíme mimo tranzitní skupinu — původ jejich poloměru soubor nerozlišuje, v grafu prázdné značky.
@@ -80,7 +80,7 @@ export default function MassRadiusPanel() {
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label="Mass–radius diagram: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
+          aria-label="Diagram hmotnost–poloměr: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
           className="obs-chart-svg"
         >
           {rX.map((t) => (

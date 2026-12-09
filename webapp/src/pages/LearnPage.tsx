@@ -254,6 +254,7 @@ function QuizTab() {
 function GlossaryTab() {
   const [q, setQ] = useState("");
   const [cs, setCs] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const list = useMemo(() => {
     const fold = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
     const needle = fold(q.trim());
@@ -265,9 +266,14 @@ function GlossaryTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-[200px] flex-1">
+        <div className="min-w-[200px] flex-1" ref={searchRef}>
           <NeuInput value={q} onChange={setQ} placeholder="Hledat pojem…" icon={MagnifyingGlass} ariaLabel="Hledat v glosáři" />
         </div>
+        {q && (
+          <NeuButton size="sm" variant="ghost" onClick={() => { setQ(""); searchRef.current?.querySelector<HTMLInputElement>("input")?.focus(); }}>
+            Vymazat
+          </NeuButton>
+        )}
         <div className="flex gap-2" role="group" aria-label="Jazyk definic">
           <NeuButton size="sm" variant={!cs ? "primary" : "default"} aria-pressed={!cs} onClick={() => setCs(false)}>EN</NeuButton>
           <NeuButton size="sm" variant={cs ? "primary" : "default"} aria-pressed={cs} onClick={() => setCs(true)}>CS</NeuButton>

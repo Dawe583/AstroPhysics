@@ -154,7 +154,6 @@ test("live regions: quiz answer and grade are announced through persistent statu
 });
 
 test("live regions [RED PIN]: glossary count is announced and empty search offers a clear action", async ({ page }) => {
-  test.fail();
   await page.goto("/learn?tab=glossary");
   const panel = page.locator("#neu-tabpanel-glossary");
   const input = page.getByRole("textbox", { name: "Hledat v glosáři" });

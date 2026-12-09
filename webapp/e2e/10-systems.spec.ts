@@ -28,7 +28,7 @@ test("non-transit radii carry the (odhad) marker in table and bars", async ({ pa
 
 test("mass-radius caption reports transit-only medians and drawn count", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Mass–radius diagram" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
   await expect(page.locator(".obs-caption").filter({ hasText: "Zobrazeno 1050" })).toBeVisible();
   await expect(page.locator(".obs-caption").filter({ hasText: "2,45" })).toBeVisible();
   await expect(page.locator(".obs-caption").filter({ hasText: "6,99" })).toBeVisible();
