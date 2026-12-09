@@ -42,7 +42,7 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
                 <p className={`text-sm font-medium ${t.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{t.title}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <NeuBadge tone={t.priority === "low" ? "neutral" : "orange"}>{t.priority === "high" ? "Vysoká" : t.priority === "medium" ? "Střední" : "Nízká"}</NeuBadge>
-                  {t.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(t.due), "d. M.")}</span>}
+                  {t.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(`${t.due}T12:00:00`), "d. M.")}</span>}
                 </div>
                 <div className="mt-2 flex gap-1.5">
                   <button type="button" aria-label={`Posunout úkol ${t.title} vzad`} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(t) === "todo"} onClick={() => setTaskStatus(t.id, step(taskKanban(t), -1))}>←</button>

@@ -363,7 +363,7 @@ export default function TasksPage() {
                             }`}
                           >
                             <Clock size={10} weight="light" />
-                            {format(new Date(task.due), "d. M. yyyy")}
+                            {format(new Date(`${task.due}T12:00:00`), "d. M. yyyy")}
                           </span>
                         )}
                       </div>
