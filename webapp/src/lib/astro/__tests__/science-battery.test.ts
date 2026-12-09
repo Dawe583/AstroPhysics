@@ -745,9 +745,12 @@ describe("kontrakty – výjimky a clamp (B20)", () => {
     expect(() => distanceModulus(0)).toThrow();
   });
 
-  it("bptEfficiency clamps spin do [0; 0,9998]", () => {
-    expect(bptEfficiency(-0.5)).toBe(bptEfficiency(0));
-    expect(bptEfficiency(2)).toBe(bptEfficiency(0.9998));
+  it("bptEfficiency přijímá retrográdní spin a vyhazuje mimo |a*| <= 1", () => {
+    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
+    expect(bptEfficiency(-0.5)).toBeGreaterThan(bptEfficiency(-1));
+    expect(bptEfficiency(1)).toBe(bptEfficiency(0.9998));
+    expect(() => bptEfficiency(2)).toThrow();
+    expect(() => bptEfficiency(-2)).toThrow();
   });
 });
 

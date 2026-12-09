@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { eddingtonLuminosityW, iscoRadiusOverM, salpeterTimeYears } from "../compact";
+import { bptEfficiency, eddingtonLuminosityW, iscoRadiusOverM, salpeterTimeYears } from "../compact";
 import { ASTRO_CONSTANTS } from "../constants";
 
 function constantValue(symbol: string): number {
@@ -22,6 +22,47 @@ describe("iscoRadiusOverM (LV)", () => {
 
   it("throws on non-finite spin", () => {
     expect(() => iscoRadiusOverM(Number.NaN)).toThrow();
+  });
+
+  it("is 9M for a*=-1 (retrograde) and pins the a*=0.998 anchor", () => {
+    expect(iscoRadiusOverM(-1)).toBeCloseTo(9, 12);
+    expect(iscoRadiusOverM(0.998)).toBeCloseTo(1.2369707, 4);
+  });
+
+  it("is monotone across signed spin and not even", () => {
+    const grid = [-1, -0.5, 0, 0.5, 0.998];
+    const values = grid.map(iscoRadiusOverM);
+    for (let i = 1; i < values.length; i++) expect(values[i]).toBeLessThan(values[i - 1]);
+    expect(iscoRadiusOverM(-0.5)).toBeGreaterThan(iscoRadiusOverM(0.5));
+  });
+
+  it("throws outside |a*| <= 1", () => {
+    expect(() => iscoRadiusOverM(1.0001)).toThrow();
+    expect(() => iscoRadiusOverM(-1.0001)).toThrow();
+  });
+});
+
+describe("bptEfficiency (LV)", () => {
+  it("anchors η(0) = 1−√(8/9) and η(0.998) = Thorne limit", () => {
+    expect(bptEfficiency(0)).toBeCloseTo(0.0571909584, 10);
+    expect(bptEfficiency(0.998)).toBeCloseTo(0.320994166, 8);
+  });
+
+  it("accepts retrograde spin: monotone over [−1, 0] and not even", () => {
+    expect(bptEfficiency(-1)).toBeLessThan(bptEfficiency(-0.5));
+    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
+    expect(bptEfficiency(-0.5)).not.toBeCloseTo(bptEfficiency(0.5), 3);
+  });
+
+  it("keeps the a*=1 endpoint finite via the 0.9998 clamp", () => {
+    expect(bptEfficiency(1)).toBe(bptEfficiency(0.9998));
+    expect(Number.isFinite(bptEfficiency(1))).toBe(true);
+  });
+
+  it("throws outside |a*| <= 1", () => {
+    expect(() => bptEfficiency(1.0001)).toThrow();
+    expect(() => bptEfficiency(-1.0001)).toThrow();
+    expect(() => bptEfficiency(Number.NaN)).toThrow();
   });
 });
 
