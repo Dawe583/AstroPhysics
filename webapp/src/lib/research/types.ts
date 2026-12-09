@@ -20,6 +20,7 @@ export interface LibraryItem {
   doi?: string;
   arxiv?: string;
   url?: string;
+  contested?: boolean;
   status: LibraryStatus;
   rating: number; // 0-5
   note?: string;

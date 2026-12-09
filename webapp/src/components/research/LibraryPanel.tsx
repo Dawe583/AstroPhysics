@@ -101,6 +101,7 @@ function LibraryPanelInner() {
                 <div className="flex items-center gap-2">
                   <NeuBadge tone={statusTones[i.status]}>{statusLabels[i.status]}</NeuBadge>
                   <NeuBadge tone="neutral">{i.kind === "paper" ? "Článek" : "Kniha"}</NeuBadge>
+                  {i.contested && <NeuBadge tone="orange">sporné</NeuBadge>}
                   {i.rating > 0 && <span className="text-xs text-[var(--nm-tone-orange)]">{"★".repeat(i.rating)}</span>}
                   <button type="button" title="Smazat" aria-label={`Smazat záznam ${i.title}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteLibraryItem(i.id); }}
                     className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>

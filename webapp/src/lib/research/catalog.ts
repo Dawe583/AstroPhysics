@@ -57,6 +57,7 @@ export function toLibraryItem(entry: PaperCatalogEntry): LibraryItem {
     doi: entry.doi ?? undefined,
     arxiv: entry.arxiv ?? undefined,
     url: entry.url ?? undefined,
+    contested: entry.contested ?? undefined,
     status: "to-read",
     rating: 0,
   };
