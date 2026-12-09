@@ -1,0 +1,14 @@
+--- a/scripts/seed_content.py
++++ b/scripts/seed_content.py
+@@ -212,6 +212,11 @@
+     assert len({p["arxiv"] for p in papers if p.get("arxiv")}) == sum(
+         1 for p in papers if p.get("arxiv")
+     )
++    _dois = [re.sub(r"^https?://(dx\.)?doi\.org/", "", (p.get("doi") or "").strip().lower()) for p in papers if p.get("doi")]
++    assert len(set(_dois)) == len(_dois), "duplicate normalized doi"
++    _titles = [" ".join(p["title"].split()).casefold() for p in papers]
++    assert len(set(_titles)) == len(_titles), "duplicate normalized title"
++    assert not both_null, "paper with neither arxiv nor doi (TS/seed fallback keys diverge)"
+     assert tess["series"]["n_bins"] == len(tess["series"]["points"]), (
+         "tess n_bins mismatch"
+     )
