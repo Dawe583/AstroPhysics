@@ -157,7 +157,7 @@ export default function Shell() {
         </Suspense>
       )}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pt-3 sm:pl-[calc(2rem+var(--sal))] sm:pr-[calc(2rem+var(--sar))] sm:pt-4 lg:pl-[calc(6rem+var(--sal))] lg:pr-[calc(2.5rem+var(--sar))]" style={{ zIndex: "var(--z-content)" }}>
-        <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[1400px]">
+        <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]">
           <Outlet />
         </motion.div>
       </main>
