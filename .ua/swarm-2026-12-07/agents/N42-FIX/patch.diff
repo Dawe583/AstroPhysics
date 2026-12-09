@@ -1,0 +1,371 @@
+--- a/docs/api/backend-api.md
++++ b/docs/api/backend-api.md
+@@ -53,9 +53,17 @@
+ }
+ ```
+ 
+-**Response (403 Forbidden):** Registration is disabled.
++**Response (403 Forbidden):** Registration is disabled (`{"detail": "Registration is disabled"}`), or the request origin is not allowed (`{"detail": "Forbidden origin"}`).
+ 
+ **Response (409 Conflict):** Email already registered.
++
++```json
++{
++  "detail": "Email already registered"
++}
++```
++
++**Response (429 Too Many Requests):** Attempt limit exceeded; the `Retry-After` header holds the seconds to wait.
+ 
+ ### 2. Login
+ 
+@@ -76,7 +84,23 @@
+ }
+ ```
+ 
+-Sets cookie: `astrolab_session` (HttpOnly, Secure, SameSite=Lax).
++Sets cookie: `astrolab_session` (HttpOnly, Secure, SameSite=Lax, Path=/).
++
++**Response (401 Unauthorized):** Wrong credentials.
++
++```json
++{
++  "detail": "Invalid credentials"
++}
++```
++
++**Response (429 Too Many Requests):** Attempt limit exceeded; the `Retry-After` header holds the seconds to wait.
++
++```json
++{
++  "detail": "Too many attempts"
++}
++```
+ 
+ ### 3. Logout
+ 
+@@ -104,6 +128,8 @@
+ ---
+ 
+ ## Workspace API
++
++All endpoints require the session cookie (`401` otherwise). The slot is validated after authentication, so an unauthenticated request with an invalid slot still returns `401`; an empty slot segment or a slash inside the slot never reaches the handler and returns `404`.
+ 
+ ### Save Snapshot
+ 
+@@ -127,7 +153,8 @@
+ }
+ ```
+ 
+-**Response (409 Conflict):**
++**Response (409 Conflict):** Two variants; `current_version` is always a sibling of `detail`:
++
+ ```json
+ {
+   "detail": "Version conflict",
+@@ -135,9 +162,31 @@
+ }
+ ```
+ 
++```json
++{
++  "detail": "Slot does not exist",
++  "current_version": null
++}
++```
++
++The second variant is returned when `base_version` is set but the slot has no snapshot yet.
++
++**Response (413 Content Too Large):** Two independent limits:
++
++- `{"detail": "Request body too large"}`: the raw request body exceeds 1 MiB (enforced by the request guard before the handler runs).
++- `{"detail": "Payload too large"}`: `payload` exceeds 512 KiB after compact UTF-8 serialization.
++
++**Response (422 Unprocessable Content):** Several shapes:
++
++- `{"detail": [{"type": ..., "loc": ..., "msg": ...}]}`: request validation failed (missing `payload`, wrong field type, malformed JSON).
++- `{"detail": "Invalid workspace slot"}`: the slot is empty, longer than 64 chars, or contains characters outside the pattern.
++- `{"detail": "Payload is not valid UTF-8 text"}`: the payload cannot be encoded as UTF-8.
++
++**Response (500 Internal Server Error):** Invariant violation after a successful commit (`{"detail": "Snapshot missing"}`).
++
+ **Validation:**
+ - `slot`: 1-64 chars, pattern `^[A-Za-z0-9._-]+$`
+-- `payload`: JSON serializable, max 512 KB
++- `payload`: JSON serializable, max 512 KiB after compact UTF-8 serialization
+ - `base_version`: `null` for first save, must match current version for updates
+ 
+ ### Get Latest Snapshot
+@@ -152,12 +201,19 @@
+   "slot": "main",
+   "version": 42,
+   "payload": {...},
+-  "created_at": "2026-01-01T00:00:00",
+-  "payload": {...}
++  "created_at": "2026-01-01T00:00:00"
+ }
+ ```
+ 
+ **Response (404 Not Found):** No snapshot for this slot.
++
++```json
++{
++  "detail": "No snapshot found"
++}
++```
++
++**Response (422 Unprocessable Content):** Invalid slot (`{"detail": "Invalid workspace slot"}`).
+ 
+ ### Get Snapshot History
+ 
+@@ -180,7 +236,25 @@
+ ```
+ 
+ **Query parameters:**
+-- `limit`: 1-100 (default 20)
++- `limit`: default 20, silently clamped to 1-100 (values below 1 become 1, values above 100 become 100). A non-integer value returns `422` with the validation-list shape:
++
++```json
++{
++  "detail": [{"type": "int_parsing", "loc": ["query", "limit"], "msg": "..."}]
++}
++```
++
++### Delete Slot Snapshots
++
++```http
++DELETE /api/workspace/{slot}
++```
++
++**Response (204 No Content):** Deletes all snapshot versions of the slot. Idempotent: deleting a slot with no snapshots also returns `204`.
++
++**Response (401 Unauthorized):** Not authenticated.
++
++**Response (422 Unprocessable Content):** Invalid slot (`{"detail": "Invalid workspace slot"}`).
+ 
+ ---
+ 
+@@ -201,13 +275,36 @@
+ 
+ ## Error Response Format
+ 
+-All error responses follow:
++Error bodies have one of three shapes:
+ 
+ ```json
+ {
+   "detail": "Error description"
+ }
+ ```
++
++```json
++{
++  "detail": [
++    {"type": "string_too_short", "loc": ["body", "password"], "msg": "..."}
++  ]
++}
++```
++
++```json
++{
++  "detail": "Version conflict",
++  "current_version": 42
++}
++```
++
++- `{"detail": "<string>"}`: the common shape, used by `HTTPException` and request-guard rejections.
++- `{"detail": [{"type", "loc", "msg"}]}`: request validation, including malformed JSON. Entries never echo the submitted value.
++- `{"detail": "<string>", "current_version": <int|null>}`: workspace `409` conflicts only. The register `409` uses the plain string shape.
++
++`429` responses also carry a `Retry-After` header with the number of seconds to wait.
++
++No endpoint returns `400`: malformed JSON is a `422`.
+ 
+ ### Status Code Summary
+ 
+@@ -216,13 +313,14 @@
+ | 200 | Success |
+ | 201 | Created |
+ | 204 | No Content |
+-| 400 | Bad Request |
+-| 401 | Unauthorized |
+-| 403 | Forbidden |
+-| 404 | Not Found |
+-| 409 | Conflict (includes `current_version`) |
+-| 413 | Payload Too Large |
+-| 422 | Unprocessable Entity |
++| 401 | Unauthorized (missing, invalid or expired session; wrong login credentials) |
++| 403 | Forbidden (registration disabled, or disallowed request origin) |
++| 404 | Not Found (unknown route, or no snapshot for the slot) |
++| 405 | Method Not Allowed |
++| 409 | Conflict: register uses `{detail}`; workspace uses `{detail, current_version}` |
++| 413 | Content Too Large: 1 MiB raw request body, or 512 KiB serialized payload |
++| 422 | Unprocessable Content: validation list, or a string `detail` for slot, UTF-8 or depth errors |
++| 429 | Too Many Requests (auth endpoints; includes `Retry-After`) |
+ | 500 | Internal Server Error |
+ 
+ ---
+--- /dev/null
++++ b/server/tests/test_contract.py
+@@ -0,0 +1,161 @@
++from fastapi.testclient import TestClient
++
++from server import auth
++from server.app import create_app
++from server.settings import Settings
++
++
++def make_client(env: dict[str, str] | None = None) -> TestClient:
++    settings = Settings.from_env(
++        {
++            "DATABASE_URL": "sqlite:///:memory:",
++            **(env or {}),
++            "COOKIE_SECURE": "false",
++        }
++    )
++    return TestClient(create_app(settings))
++
++
++def register(client: TestClient, email: str = "contract@example.com") -> None:
++    response = client.post(
++        "/api/auth/register", json={"email": email, "password": "longenough1"}
++    )
++    assert response.status_code == 201, response.text
++
++
++def history_count(client: TestClient, query: str) -> int:
++    response = client.get(f"/api/workspace/hist/history?{query}")
++    assert response.status_code == 200, response.text
++    return len(response.json()["snapshots"])
++
++
++def test_routing_and_auth_status_codes():
++    with make_client() as client:
++        assert client.get("/health").json() == {"status": "ok"}
++        assert client.post("/health").status_code == 405
++        assert client.get("/api/unknown").status_code == 404
++        assert client.get("/openapi.json").status_code == 404
++        assert client.get("/api/auth/me").status_code == 401
++        assert client.post("/api/auth/logout").status_code == 401
++        assert client.get("/api/workspace/main/latest").status_code == 401
++        assert client.delete("/api/workspace/main").status_code == 401
++
++
++def test_register_and_login_status_codes():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as client:
++        register(client)
++        duplicate = client.post(
++            "/api/auth/register",
++            json={"email": "contract@example.com", "password": "longenough1"},
++        )
++        assert duplicate.status_code == 409
++        assert duplicate.json() == {"detail": "Email already registered"}
++        assert client.get("/api/auth/me").status_code == 200
++        assert client.post("/api/auth/logout").status_code == 204
++        login = client.post(
++            "/api/auth/login",
++            json={"email": "contract@example.com", "password": "longenough1"},
++        )
++        assert login.status_code == 200
++        wrong = client.post(
++            "/api/auth/login",
++            json={"email": "contract@example.com", "password": "wrong-pass-1"},
++        )
++        assert wrong.status_code == 401
++        assert wrong.json() == {"detail": "Invalid credentials"}
++
++
++def test_malformed_json_is_422_not_400():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as client:
++        response = client.post(
++            "/api/auth/register",
++            content=b'{"email": ',
++            headers={"content-type": "application/json"},
++        )
++        assert response.status_code == 422
++        assert response.json()["detail"][0]["type"] == "json_invalid"
++        invalid = client.post(
++            "/api/auth/register", json={"email": "a@example.com", "password": "x"}
++        )
++        assert invalid.status_code == 422
++        assert isinstance(invalid.json()["detail"], list)
++
++
++def test_attempt_limit_returns_429_with_retry_after():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as client:
++        client.app.state.auth_email_limiter = auth.AttemptLimiter(1, 60)
++        register(client, "limit@example.com")
++        wrong = {"email": "limit@example.com", "password": "wrong-pass-1"}
++        assert client.post("/api/auth/login", json=wrong).status_code == 401
++        limited = client.post("/api/auth/login", json=wrong)
++        assert limited.status_code == 429
++        assert limited.json() == {"detail": "Too many attempts"}
++        assert limited.headers["retry-after"] == "60"
++
++
++def test_workspace_status_codes():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as client:
++        register(client)
++        assert client.get("/api/workspace/main/latest").status_code == 404
++        assert client.get("/api/workspace/bad!slot/latest").status_code == 422
++        saved = client.put(
++            "/api/workspace/main", json={"base_version": None, "payload": {"n": 1}}
++        )
++        assert saved.status_code == 201
++        conflict = client.put(
++            "/api/workspace/main", json={"base_version": 0, "payload": {"n": 2}}
++        )
++        assert conflict.status_code == 409
++        assert conflict.json()["current_version"] == 1
++        ghost = client.put(
++            "/api/workspace/ghost", json={"base_version": 7, "payload": {}}
++        )
++        assert ghost.status_code == 409
++        assert ghost.json() == {
++            "detail": "Slot does not exist",
++            "current_version": None,
++        }
++        too_large = client.put(
++            "/api/workspace/main",
++            json={"base_version": 1, "payload": {"blob": "x" * (512 * 1024)}},
++        )
++        assert too_large.status_code == 413
++        assert too_large.json() == {"detail": "Payload too large"}
++        oversized = client.post(
++            "/api/auth/register",
++            content=b"x" * (1024 * 1024 + 1),
++            headers={"content-type": "application/json"},
++        )
++        assert oversized.status_code == 413
++        assert oversized.json() == {"detail": "Request body too large"}
++        too_deep = client.post(
++            "/api/auth/login",
++            content=("[" * 33 + "]" * 33).encode(),
++            headers={"content-type": "application/json"},
++        )
++        assert too_deep.status_code == 422
++        assert too_deep.json() == {"detail": "Payload too deep"}
++
++
++def test_history_clamp_and_delete():
++    with make_client({"REGISTRATION_ENABLED": "true"}) as client:
++        register(client)
++        for version in range(1, 4):
++            saved = client.put(
++                "/api/workspace/hist",
++                json={
++                    "base_version": None if version == 1 else version - 1,
++                    "payload": {"v": version},
++                },
++            )
++            assert saved.status_code == 201
++        assert history_count(client, "limit=-5") == 1
++        assert history_count(client, "limit=0") == 1
++        assert history_count(client, "limit=2") == 2
++        assert history_count(client, "limit=1000") == 3
++        invalid_limit = client.get("/api/workspace/hist/history?limit=abc")
++        assert invalid_limit.status_code == 422
++        assert isinstance(invalid_limit.json()["detail"], list)
++        assert client.delete("/api/workspace/hist").status_code == 204
++        assert client.delete("/api/workspace/hist").status_code == 204
++        assert client.delete("/api/workspace/bad!slot").status_code == 422
