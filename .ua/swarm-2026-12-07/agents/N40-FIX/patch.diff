@@ -1,0 +1,145 @@
+diff --git a/server/auth.py b/server/auth.py
+index 95b0d80..04c08d7 100644
+--- a/server/auth.py
++++ b/server/auth.py
+@@ -101,6 +101,30 @@ class AttemptLimiter:
+                 self._events[key] = events
+             events.append(moment)
+ 
++    def try_record(self, key: str, now: float | None = None) -> bool:
++        moment = time.monotonic() if now is None else now
++        with self._lock:
++            events = self._prune(key, moment)
++            if events is not None:
++                if len(events) >= self._max_attempts:
++                    return False
++            else:
++                if len(self._events) >= self._max_keys:
++                    del self._events[next(iter(self._events))]
++                events = deque()
++                self._events[key] = events
++            events.append(moment)
++            return True
++
++    def undo_last(self, key: str) -> None:
++        with self._lock:
++            events = self._events.get(key)
++            if events is None:
++                return
++            events.pop()
++            if not events:
++                del self._events[key]
++
+     def clear(self, key: str) -> None:
+         with self._lock:
+             self._events.pop(key, None)
+diff --git a/server/routes.py b/server/routes.py
+index af29b6e..d1b1080 100644
+--- a/server/routes.py
++++ b/server/routes.py
+@@ -89,9 +89,8 @@ def register(
+         raise HTTPException(status.HTTP_403_FORBIDDEN, "Registration is disabled")
+     ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
+     ip_key = request.client.host if request.client else "unknown"
+-    if not ip_limiter.allowed(ip_key):
++    if not ip_limiter.try_record(ip_key):
+         raise _too_many_attempts(ip_limiter.retry_after(ip_key))
+-    ip_limiter.record(ip_key)
+     if db.scalar(select(User).where(User.email == body.email)) is not None:
+         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
+     try:
+@@ -131,19 +130,18 @@ def login(
+     ip_limiter: auth.AttemptLimiter = request.app.state.auth_ip_limiter
+     email_limiter: auth.AttemptLimiter = request.app.state.auth_email_limiter
+     ip_key = request.client.host if request.client else "unknown"
+-    if not ip_limiter.allowed(ip_key):
++    if not ip_limiter.try_record(ip_key):
+         raise _too_many_attempts(ip_limiter.retry_after(ip_key))
+-    ip_limiter.record(ip_key)
+-    if not email_limiter.allowed(body.email):
++    if not email_limiter.try_record(body.email):
+         raise _too_many_attempts(email_limiter.retry_after(body.email))
+     user = db.scalar(select(User).where(User.email == body.email))
+     stored_hash = user.password_hash if user is not None else auth.dummy_password_hash()
+     try:
+         password_ok = auth.verify_password(body.password, stored_hash)
+     except auth.Argon2Busy:
++        email_limiter.undo_last(body.email)
+         raise _too_many_attempts(1) from None
+     if user is None or not password_ok:
+-        email_limiter.record(body.email)
+         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+     email_limiter.clear(body.email)
+     now = dt.datetime.now(dt.UTC)
+diff --git a/server/tests/test_auth.py b/server/tests/test_auth.py
+index 25797cd..e2edb9d 100644
+--- a/server/tests/test_auth.py
++++ b/server/tests/test_auth.py
+@@ -1,4 +1,5 @@
+ import datetime as dt
++import threading
+ 
+ import pytest
+ from fastapi.testclient import TestClient
+@@ -291,3 +292,61 @@ def test_login_purges_expired_tokens(client):
+     assert login.status_code == 200
+     with make_session_factory(engine)() as session:
+         assert session.query(SessionToken).count() == 1
++
++
++def test_attempt_limiter_window_expiry():
++    limiter = auth.AttemptLimiter(2, 60.0)
++    assert limiter.try_record("key", now=0.0)
++    assert limiter.try_record("key", now=10.0)
++    assert not limiter.try_record("key", now=30.0)
++    assert limiter.try_record("key", now=60.0)
++    assert not limiter.try_record("key", now=61.0)
++    assert limiter.try_record("key", now=70.0)
++    assert not limiter.try_record("key", now=71.0)
++    assert limiter.allowed("key", now=131.0)
++
++
++def test_attempt_limiter_retry_after():
++    limiter = auth.AttemptLimiter(2, 60.0)
++    assert limiter.retry_after("key", now=0.0) == 0
++    limiter.record("key", now=10.0)
++    assert limiter.retry_after("key", now=10.0) == 60
++    assert limiter.retry_after("key", now=40.0) == 30
++    assert limiter.retry_after("key", now=69.0) == 1
++    assert limiter.retry_after("key", now=70.0) == 0
++
++
++def test_attempt_limiter_try_record_is_atomic():
++    limiter = auth.AttemptLimiter(5, 60.0)
++    barrier = threading.Barrier(16)
++    outcomes: list[bool] = []
++    outcomes_lock = threading.Lock()
++
++    def attempt() -> None:
++        barrier.wait()
++        result = limiter.try_record("key", now=100.0)
++        with outcomes_lock:
++            outcomes.append(result)
++
++    threads = [threading.Thread(target=attempt) for _ in range(16)]
++    for thread in threads:
++        thread.start()
++    for thread in threads:
++        thread.join()
++    assert outcomes.count(True) == 5
++
++
++def test_register_rate_limit_response_has_retry_after(client):
++    client.app.state.auth_ip_limiter = auth.AttemptLimiter(1, 60)
++    first = client.post(
++        "/api/auth/register",
++        json={"email": "ra1@example.com", "password": "longenough1"},
++    )
++    second = client.post(
++        "/api/auth/register",
++        json={"email": "ra2@example.com", "password": "longenough1"},
++    )
++    assert first.status_code == 201
++    assert second.status_code == 429
++    assert 1 <= int(second.headers["Retry-After"]) <= 60
++    assert "astrolab_session" not in second.cookies
