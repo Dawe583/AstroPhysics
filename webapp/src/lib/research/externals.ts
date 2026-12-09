@@ -22,5 +22,5 @@ export const QUICK_LINKS = [
   { label: "NASA ADS", href: "https://ui.adsabs.harvard.edu/" },
   { label: "Exoplanet Archive", href: "https://exoplanetarchive.ipac.caltech.edu/" },
   { label: "MAST / Kepler", href: "https://archive.stsci.edu/kepler/" },
-  { label: "Simbad", href: "http://simbad.u-strasbg.fr/simbad/" },
+  { label: "Simbad", href: "https://simbad.u-strasbg.fr/simbad/" },
 ] as const;
