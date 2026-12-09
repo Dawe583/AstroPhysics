@@ -1,0 +1,23 @@
+--- a/supabase/migrations/20261210000000_provenance_domain_and_defaults.sql
++++ b/supabase/migrations/20261210000000_provenance_domain_and_defaults.sql
+@@ -0,0 +1,16 @@
++-- SKETCH ONLY (N49, not applied). Requires N02 approval and a scratch-project
++-- apply test before any live use. Addresses schema gaps G1+G2 in the N49 report:
++--   G1: prov_kind domain lacks the cross-check/contested/unknown classes defined
++--       in papers/astrophysics-provenance.tex claim classes.
++--   G2: retrieved_at is nullable with no default on all 8 content tables; the
++--       seed supplies now() explicitly, but any other insert path gets NULL.
++-- NOTE: 'prov_kind_check' is Postgres' default constraint name for the unnamed
++-- domain CHECK in 20261209000000_content_schema.sql — verify the actual name in
++-- pg_constraint on the scratch database before applying.
++alter domain public.prov_kind drop constraint prov_kind_check;
++alter domain public.prov_kind add constraint prov_kind_check
++  check (value in ('quoted', 'numeric', 'derived', 'cross-check', 'contested', 'unknown'));
++alter table public.papers         alter column retrieved_at set default now();
++alter table public.gw_events      alter column retrieved_at set default now();
++alter table public.systems        alter column retrieved_at set default now();
++alter table public.recent_results alter column retrieved_at set default now();
++alter table public.glossary_terms alter column retrieved_at set default now();
++alter table public.timeline_events alter column retrieved_at set default now();
++alter table public.quiz_cards     alter column retrieved_at set default now();
++alter table public.tess_products  alter column retrieved_at set default now();
