@@ -2,30 +2,11 @@ import datetime as dt
 import threading
 
 import pytest
-from fastapi.testclient import TestClient
 
 from server import auth
-from server.app import create_app
 from server.db import make_session_factory
 from server.models import SessionToken
-from server.settings import Settings
-
-
-def make_client(env: dict[str, str] | None = None) -> TestClient:
-    settings = Settings.from_env(
-        {
-            "DATABASE_URL": "sqlite:///:memory:",
-            **(env or {}),
-            "COOKIE_SECURE": "false",
-        }
-    )
-    return TestClient(create_app(settings))
-
-
-@pytest.fixture()
-def client():
-    with make_client({"REGISTRATION_ENABLED": "true"}) as c:
-        yield c
+from server.tests.conftest import make_client
 
 
 def test_health_still_ok(client):
@@ -334,6 +315,45 @@ def test_attempt_limiter_try_record_is_atomic():
     for thread in threads:
         thread.join()
     assert outcomes.count(True) == 5
+
+
+def test_attempt_limiter_prunes_expired_keys_before_eviction():
+    limiter = auth.AttemptLimiter(5, 10.0, max_keys=2)
+    assert limiter.try_record("stale", now=0.0)
+    assert limiter.try_record("live", now=5.0)
+    assert limiter.try_record("new", now=11.0)
+    assert limiter.evictions == 0
+    assert limiter.retry_after("stale", now=11.0) == 0
+    assert limiter.retry_after("live", now=11.0) == 4
+    assert limiter.retry_after("new", now=11.0) == 10
+
+
+def test_attempt_limiter_capacity_evicts_least_recently_used():
+    limiter = auth.AttemptLimiter(5, 60.0, max_keys=2)
+    assert limiter.try_record("a", now=0.0)
+    assert limiter.try_record("b", now=1.0)
+    assert limiter.try_record("a", now=2.0)
+    assert limiter.evictions == 0
+    assert limiter.try_record("c", now=3.0)
+    assert limiter.evictions == 1
+    assert limiter.retry_after("b", now=3.0) == 0
+    assert limiter.retry_after("a", now=3.0) == 57
+    assert limiter.retry_after("c", now=3.0) == 60
+
+
+def test_attempt_limiter_victim_counter_survives_while_attempted():
+    limiter = auth.AttemptLimiter(2, 60.0, max_keys=3)
+    assert limiter.try_record("victim", now=0.0)
+    assert limiter.try_record("victim", now=1.0)
+    assert not limiter.try_record("victim", now=2.0)
+    assert limiter.try_record("flood-1", now=3.0)
+    assert limiter.try_record("flood-2", now=4.0)
+    assert not limiter.try_record("victim", now=5.0)
+    assert limiter.try_record("flood-3", now=6.0)
+    assert limiter.evictions == 1
+    assert limiter.retry_after("flood-1", now=6.0) == 0
+    assert limiter.retry_after("victim", now=6.0) == 54
+    assert not limiter.try_record("victim", now=7.0)
 
 
 def test_register_rate_limit_response_has_retry_after(client):

@@ -1,22 +1,5 @@
-import pytest
-from fastapi.testclient import TestClient
-
 from server import auth
-from server.app import create_app
-from server.settings import Settings
-
-
-@pytest.fixture()
-def client():
-    settings = Settings.from_env(
-        {
-            "DATABASE_URL": "sqlite:///:memory:",
-            "REGISTRATION_ENABLED": "true",
-            "COOKIE_SECURE": "false",
-        }
-    )
-    with TestClient(create_app(settings)) as c:
-        yield c
+from server.tests.conftest import make_client
 
 
 def test_oversized_body_rejected_before_parsing(client):
@@ -96,14 +79,7 @@ def test_guard_rejections_do_not_consume_auth_limiter(client):
 
 
 def test_preflight_allows_delete():
-    settings = Settings.from_env(
-        {
-            "DATABASE_URL": "sqlite:///:memory:",
-            "CORS_ORIGINS": "https://app.example",
-            "COOKIE_SECURE": "false",
-        }
-    )
-    with TestClient(create_app(settings)) as cors_client:
+    with make_client({"CORS_ORIGINS": "https://app.example"}) as cors_client:
         response = cors_client.options(
             "/api/workspace/main",
             headers={
