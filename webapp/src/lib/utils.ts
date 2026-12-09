@@ -21,7 +21,7 @@ export function formatCzechDate(iso: string): string {
 export function isOverdue(iso?: string): boolean {
   if (!iso) return false;
   try {
-    return parseISO(iso).getTime() < Date.now();
+    return format(parseISO(iso), "yyyy-MM-dd") < format(new Date(), "yyyy-MM-dd");
   } catch {
     return false;
   }
