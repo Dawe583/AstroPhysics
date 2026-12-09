@@ -1,0 +1,121 @@
+diff --git a/webapp/src/components/ui/NeuModal.tsx b/webapp/src/components/ui/NeuModal.tsx
+--- a/webapp/src/components/ui/NeuModal.tsx
++++ b/webapp/src/components/ui/NeuModal.tsx
+@@ -3,6 +3,7 @@
+ import { X } from "@/lib/icons";
+ import { modalEnter, transitionOpen } from "@/lib/motion";
+ import { cn } from "@/lib/cn";
++import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
+ 
+ export interface NeuModalProps {
+   open: boolean;
+@@ -33,11 +34,14 @@
+ 
+   useEffect(() => {
+     if (!open) return;
++    const overlayId = Symbol("neu-modal");
++    pushOverlay(overlayId);
+     restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+     const panel = panelRef.current;
+     panel?.focus();
+     const onKey = (e: KeyboardEvent) => {
+       if (e.key === "Escape") {
++        if (!isTopOverlay(overlayId)) return;
+         e.preventDefault();
+         e.stopPropagation();
+         onCloseRef.current();
+@@ -53,9 +57,14 @@
+       else if (!e.shiftKey && (active === last || active === panel || !panel.contains(active))) { e.preventDefault(); first.focus(); }
+     };
+     window.addEventListener("keydown", onKey);
+-    const prevOverflow = document.body.style.overflow;
+-    document.body.style.overflow = "hidden";
+-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; restoreRef.current?.focus(); };
++    const unlock = lockBodyScroll();
++    return () => {
++      window.removeEventListener("keydown", onKey);
++      unlock();
++      popOverlay(overlayId);
++      if (restoreRef.current?.isConnected) restoreRef.current.focus();
++      else document.getElementById("main-content")?.focus();
++    };
+   }, [open]);
+ 
+   return (
+diff --git a/webapp/src/components/layout/CommandPalette.tsx b/webapp/src/components/layout/CommandPalette.tsx
+--- a/webapp/src/components/layout/CommandPalette.tsx
++++ b/webapp/src/components/layout/CommandPalette.tsx
+@@ -25,6 +25,7 @@
+   UploadSimple,
+ } from "@/lib/icons";
+ import { itemVariants, transitionOpen, useStagger } from "@/lib/motion";
++import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
+ 
+ type PaletteAction = () => void;
+ 
+@@ -37,6 +38,7 @@
+ }
+ 
+ const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
++const PALETTE_OVERLAY = Symbol("command-palette");
+ 
+ const FOCUSABLE =
+   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+@@ -149,6 +151,7 @@
+ 
+   useEffect(() => {
+     const onOpen = () => {
++      if (!isTopOverlay(PALETTE_OVERLAY)) return;
+       const active = document.activeElement;
+       if (active instanceof HTMLElement && active !== inputRef.current) {
+         restoreRef.current = active;
+@@ -169,8 +172,10 @@
+ 
+   useEffect(() => {
+     if (!open) return;
++    pushOverlay(PALETTE_OVERLAY);
+     const onKey = (e: KeyboardEvent) => {
+       if (e.key === "Escape") {
++        if (!isTopOverlay(PALETTE_OVERLAY)) return;
+         e.preventDefault();
+         e.stopPropagation();
+         setOpen(false);
+@@ -188,8 +193,11 @@
+       else if (!e.shiftKey && (active === last || active === panel || !inList)) { e.preventDefault(); first.focus(); }
+     };
+     window.addEventListener("keydown", onKey);
++    const unlock = lockBodyScroll();
+     return () => {
+       window.removeEventListener("keydown", onKey);
++      unlock();
++      popOverlay(PALETTE_OVERLAY);
+       if (restoreRef.current?.isConnected) restoreRef.current.focus();
+     };
+   }, [open]);
+diff --git a/webapp/src/lib/overlayStack.ts b/webapp/src/lib/overlayStack.ts
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/webapp/src/lib/overlayStack.ts
++const stack: symbol[] = [];
++
++export function pushOverlay(id: symbol): void {
++  stack.push(id);
++}
++
++export function popOverlay(id: symbol): void {
++  const index = stack.lastIndexOf(id);
++  if (index !== -1) stack.splice(index, 1);
++}
++
++export function isTopOverlay(id: symbol): boolean {
++  return stack.length === 0 || stack[stack.length - 1] === id;
++}
++
++export function lockBodyScroll(): () => void {
++  const previous = document.body.style.overflow;
++  document.body.style.overflow = "hidden";
++  return () => {
++    document.body.style.overflow = previous;
++  };
++}
