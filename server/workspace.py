@@ -142,15 +142,15 @@ def save_snapshot(
                 },
             )
         version = current.version + 1
-    db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
-    db.execute(
-        delete(WorkspaceSnapshot).where(
-            WorkspaceSnapshot.user_id == user.id,
-            WorkspaceSnapshot.slot == slot,
-            WorkspaceSnapshot.version < version - _MAX_SNAPSHOTS_PER_SLOT + 1,
-        )
-    )
     try:
+        db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
+        db.execute(
+            delete(WorkspaceSnapshot).where(
+                WorkspaceSnapshot.user_id == user.id,
+                WorkspaceSnapshot.slot == slot,
+                WorkspaceSnapshot.version < version - _MAX_SNAPSHOTS_PER_SLOT + 1,
+            )
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -218,3 +218,4 @@ def delete_slot_snapshots(
             WorkspaceSnapshot.slot == slot,
         )
     )
+    db.commit()
