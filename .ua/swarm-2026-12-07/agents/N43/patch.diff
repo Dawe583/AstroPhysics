@@ -1,0 +1,58 @@
+N43 patch sketch — NOT APPLIED, untested. Offline-verifiable guards only:
+seed_content.py --check + atomic write; generate-sw-precache.mjs --check +
+atomic rename. Coordinator: apply on a branch, then verify with
+  nice -n19 <py> scripts/seed_content.py --check            # expect exit 0 today
+  nice -n19 <py> scripts/seed_content.py                     # byte-identical rewrite via .part
+  cd webapp && nice -n19 npm run build && nice -n19 node scripts/generate-sw-precache.mjs --check
+--- a/scripts/seed_content.py
++++ b/scripts/seed_content.py
+@@
+ import hashlib
+ import json
++import os
+ import re
+ import sys
+ from pathlib import Path
+@@
+-    OUT.write_text(sql)
++    if "--check" in sys.argv[1:]:
++        committed = OUT.read_bytes() if OUT.exists() else b""
++        if committed != sql.encode():
++            print(
++                f"seed check FAIL: {OUT} differs from regenerated SQL "
++                f"({len(committed)} vs {len(sql.encode())} B)",
++                file=sys.stderr,
++            )
++            return 1
++        print(f"seed check ok: {OUT} matches regenerated SQL ({OUT.stat().st_size} B)")
++        return 0
++    tmp = OUT.with_suffix(OUT.suffix + f".{os.getpid()}.part")
++    tmp.write_text(sql)
++    os.replace(tmp, OUT)
+     print("\n".join(manifest))
+     print(f"wrote {OUT} ({OUT.stat().st_size} B)")
+     return 0
+--- a/webapp/scripts/generate-sw-precache.mjs
++++ b/webapp/scripts/generate-sw-precache.mjs
+@@
+-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'fs';
++import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'fs';
+ import { createHash } from 'crypto';
+ import { join } from 'path';
+ const dist = new URL('../dist/', import.meta.url).pathname;
+@@
+ const cacheNeedle = "'astrolab-__BUILD__'";
+ if (!sw.includes(cacheNeedle)) { console.error('SW cache needle not found'); process.exit(1); }
+ sw = sw.replace(cacheNeedle, JSON.stringify(`astrolab-${build}`));
+-writeFileSync(join(dist, 'sw.js'), sw);
+-console.log('sw precache:', shell.length, 'souboru, cache astrolab-' + build);
++if (process.argv.includes('--check')) {
++  const current = readFileSync(join(dist, 'sw.js'), 'utf8');
++  if (current !== sw) { console.error('SW precache drift: dist/sw.js != regenerated (run npm run build)'); process.exit(1); }
++  console.log('sw precache check ok:', shell.length, 'souboru, cache astrolab-' + build);
++} else {
++  const tmp = join(dist, 'sw.js.check-part');
++  writeFileSync(tmp, sw);
++  renameSync(tmp, join(dist, 'sw.js'));
++  console.log('sw precache:', shell.length, 'souboru, cache astrolab-' + build);
++}
