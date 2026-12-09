@@ -4,11 +4,36 @@ from server.app import create_app
 from server.settings import Settings
 
 
+_SECURITY_HEADERS = {
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "cross-origin-opener-policy": "same-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
 def test_health_ok():
     client = TestClient(create_app_from_env({}))
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_security_headers_on_success_and_error_responses():
+    client = TestClient(create_app_from_env({}))
+    responses = {
+        "health": client.get("/health"),
+        "not_found": client.get("/missing"),
+        "forbidden": client.post("/health", headers={"Origin": "https://evil.example"}),
+        "validation": client.post("/api/auth/login", json={}),
+    }
+    assert responses["forbidden"].status_code == 403
+    assert responses["validation"].status_code == 422
+    for name, response in responses.items():
+        for header, value in _SECURITY_HEADERS.items():
+            assert response.headers[header] == value, (name, header)
+    assert "strict-transport-security" not in responses["health"].headers
 
 
 def test_no_cors_configured_disallows_cross_origin():
