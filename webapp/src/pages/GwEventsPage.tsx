@@ -79,7 +79,7 @@ export default function GwEventsPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} aria-selected={row.id === selectedId}>
+              <tr key={row.id}>
                 <th scope="row">
                   <button type="button" className="obs-row-btn" onClick={() => setSelectedId(row.id)} aria-pressed={row.id === selectedId}>
                     {row.id}
