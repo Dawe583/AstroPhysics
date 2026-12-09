@@ -12,6 +12,7 @@ Run: nice -n19 <main-venv-python> scripts/seed_content.py
 
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -677,7 +678,20 @@ def main() -> int:
             "",
         ]
     )
-    OUT.write_text(sql)
+    if "--check" in sys.argv[1:]:
+        committed = OUT.read_bytes() if OUT.exists() else b""
+        if committed != sql.encode():
+            print(
+                f"seed check FAIL: {OUT} differs from regenerated SQL "
+                f"({len(committed)} vs {len(sql.encode())} B)",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"seed check ok: {OUT} matches regenerated SQL ({OUT.stat().st_size} B)")
+        return 0
+    tmp = OUT.with_suffix(OUT.suffix + f".{os.getpid()}.part")
+    tmp.write_text(sql)
+    os.replace(tmp, OUT)
     print("\n".join(manifest))
     print(f"wrote {OUT} ({OUT.stat().st_size} B)")
     return 0
