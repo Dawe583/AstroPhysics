@@ -1,0 +1,402 @@
+diff --git a/webapp/src/lib/__tests__/pwaUpdate.test.ts b/webapp/src/lib/__tests__/pwaUpdate.test.ts
+index 4d7eb46..45e122a 100644
+--- a/webapp/src/lib/__tests__/pwaUpdate.test.ts
++++ b/webapp/src/lib/__tests__/pwaUpdate.test.ts
+@@ -6,11 +6,39 @@ vi.mock("sonner", () => ({
+ }));
+ 
+ type RegisterFn = () => void;
++type StatusFn = () => string;
++type SubscribeFn = (listener: () => void) => () => void;
+ let registerServiceWorker: RegisterFn;
++let getServiceWorkerStatus: StatusFn;
++let subscribeServiceWorkerStatus: SubscribeFn;
++
++const SNOOZE_KEY = "astrophysics-pwa-update-snoozed";
+ 
+ beforeEach(async () => {
+   vi.resetModules();
+-  ({ registerServiceWorker } = (await import("../pwaUpdate")) as { registerServiceWorker: RegisterFn });
++  localStorage.clear();
++  ({
++    registerServiceWorker,
++    getServiceWorkerStatus,
++    subscribeServiceWorkerStatus,
++  } = (await import("../pwaUpdate")) as {
++    registerServiceWorker: RegisterFn;
++    getServiceWorkerStatus: StatusFn;
++    subscribeServiceWorkerStatus: SubscribeFn;
++  });
++});
++
++const loadListeners: Array<[EventListenerOrEventListenerObject, AddEventListenerOptions | boolean | undefined]> = [];
++const nativeAddEventListener = window.addEventListener.bind(window);
++const nativeRemoveEventListener = window.removeEventListener.bind(window);
++window.addEventListener = ((type: string, listener: EventListenerOrEventListenerObject, options?: AddEventListenerOptions | boolean) => {
++  if (type === "load") loadListeners.push([listener, options]);
++  nativeAddEventListener(type, listener, options);
++}) as typeof window.addEventListener;
++
++afterEach(() => {
++  for (const [listener, options] of loadListeners) nativeRemoveEventListener("load", listener, options);
++  loadListeners.length = 0;
+ });
+ 
+ class FakeWorker extends EventTarget {
+@@ -28,6 +56,17 @@ function makeServiceWorkerMock(controller: unknown, registration: unknown) {
+   return target;
+ }
+ 
++type RegistrationMock = {
++  waiting: unknown;
++  installing: unknown;
++  addEventListener: ReturnType<typeof vi.fn>;
++  update: ReturnType<typeof vi.fn>;
++};
++
++function makeRegistration(overrides: Partial<RegistrationMock> = {}): RegistrationMock {
++  return { waiting: null, installing: null, addEventListener: vi.fn(), update: vi.fn(), ...overrides };
++}
++
+ function stubReload() {
+   const reload = vi.fn();
+   Object.defineProperty(window, "location", {
+@@ -47,6 +86,28 @@ async function tick() {
+   await new Promise((r) => setTimeout(r, 0));
+ }
+ 
++type ToastOptions = {
++  action: { onClick: () => void };
++  cancel: { onClick: () => void };
++  onDismiss?: () => void;
++};
++
++function lastToastOptions(): ToastOptions {
++  const call = toastMock.mock.calls.at(-1);
++  if (!call) throw new Error("no toast was offered");
++  return call[1] as ToastOptions;
++}
++
++async function watchWaitingWorker(worker: FakeWorker): Promise<RegistrationMock> {
++  const registration = makeRegistration({ waiting: worker });
++  const sw = makeServiceWorkerMock({}, registration);
++  Object.defineProperty(navigator, "serviceWorker", { value: sw, configurable: true });
++  stubReload();
++  registerServiceWorker();
++  await flushLoad();
++  return registration;
++}
++
+ beforeEach(() => {
+   toastMock.mockClear();
+   dismissMock.mockClear();
+@@ -128,3 +189,115 @@ describe("registerServiceWorker consent (F18-1/F18-2)", () => {
+     expect(dismissMock).toHaveBeenCalledWith("pwa-update");
+   });
+ });
++
++describe("update toast lifecycle (H4)", () => {
++  it("SW8b: already-installed worker going redundant dismisses its toast without snoozing", async () => {
++    const worker = new FakeWorker();
++    await watchWaitingWorker(worker);
++
++    worker.state = "redundant";
++    worker.dispatchEvent(new Event("statechange"));
++
++    expect(dismissMock).toHaveBeenCalledWith("pwa-update");
++    expect(localStorage.getItem(SNOOZE_KEY)).toBeNull();
++  });
++
++  it("SW8c: superseded worker going redundant keeps the newer worker's toast", async () => {
++    const older = new FakeWorker();
++    const registration = await watchWaitingWorker(older);
++    const newer = new FakeWorker();
++    registration.installing = newer;
++    const onUpdateFound = registration.addEventListener.mock.calls.find((call) => call[0] === "updatefound")?.[1] as () => void;
++    onUpdateFound();
++    expect(toastMock).toHaveBeenCalledTimes(2);
++
++    older.state = "redundant";
++    older.dispatchEvent(new Event("statechange"));
++
++    expect(dismissMock).not.toHaveBeenCalled();
++  });
++
++  it("SW9: Později persists a snooze marker", async () => {
++    await watchWaitingWorker(new FakeWorker());
++
++    lastToastOptions().cancel.onClick();
++
++    expect(localStorage.getItem(SNOOZE_KEY)).toBeTruthy();
++  });
++
++  it("SW9b: a recent snooze suppresses the offer on a fresh page load", async () => {
++    localStorage.setItem(SNOOZE_KEY, String(Date.now()));
++    const registration = makeRegistration({ waiting: new FakeWorker() });
++    const sw = makeServiceWorkerMock({}, registration);
++    Object.defineProperty(navigator, "serviceWorker", { value: sw, configurable: true });
++    stubReload();
++
++    registerServiceWorker();
++    window.dispatchEvent(new Event("load"));
++    await tick();
++
++    expect(toastMock).not.toHaveBeenCalled();
++  });
++
++  it("SW9c: an expired snooze offers the update again", async () => {
++    localStorage.setItem(SNOOZE_KEY, String(Date.now() - 2 * 60 * 60 * 1000));
++
++    await watchWaitingWorker(new FakeWorker());
++
++    expect(toastMock).toHaveBeenCalledTimes(1);
++  });
++
++  it("SW9d: closing the toast persists the snooze", async () => {
++    await watchWaitingWorker(new FakeWorker());
++
++    lastToastOptions().onDismiss?.();
++
++    expect(localStorage.getItem(SNOOZE_KEY)).toBeTruthy();
++  });
++
++  it("SW9e: confirming the update clears any snooze", async () => {
++    await watchWaitingWorker(new FakeWorker());
++    localStorage.setItem(SNOOZE_KEY, String(Date.now()));
++
++    lastToastOptions().action.onClick();
++
++    expect(localStorage.getItem(SNOOZE_KEY)).toBeNull();
++  });
++});
++
++describe("service worker registration status (H5)", () => {
++  it("SW10: successful registration reports registered", async () => {
++    const registration = makeRegistration();
++    const sw = makeServiceWorkerMock(null, registration);
++    Object.defineProperty(navigator, "serviceWorker", { value: sw, configurable: true });
++
++    registerServiceWorker();
++    window.dispatchEvent(new Event("load"));
++    await tick();
++
++    expect(getServiceWorkerStatus()).toBe("registered");
++  });
++
++  it("SW11: failed registration reports failed and notifies subscribers", async () => {
++    const sw = makeServiceWorkerMock(null, makeRegistration());
++    sw.register = vi.fn().mockRejectedValue(new Error("blocked"));
++    Object.defineProperty(navigator, "serviceWorker", { value: sw, configurable: true });
++    const listener = vi.fn();
++    subscribeServiceWorkerStatus(listener);
++
++    registerServiceWorker();
++    window.dispatchEvent(new Event("load"));
++    await tick();
++
++    expect(getServiceWorkerStatus()).toBe("failed");
++    expect(listener).toHaveBeenCalled();
++  });
++
++  it("SW12: missing service worker support reports unsupported", () => {
++    delete (navigator as unknown as Record<string, unknown>).serviceWorker;
++
++    registerServiceWorker();
++
++    expect(getServiceWorkerStatus()).toBe("unsupported");
++  });
++});
+diff --git a/webapp/src/lib/pwaUpdate.ts b/webapp/src/lib/pwaUpdate.ts
+index 58f9a71..6a0229b 100644
+--- a/webapp/src/lib/pwaUpdate.ts
++++ b/webapp/src/lib/pwaUpdate.ts
+@@ -2,9 +2,62 @@ import { toast } from "sonner";
+ import { flushPendingPersist } from "../store/useDashboard";
+ 
+ const UPDATE_TOAST_ID = "pwa-update";
++const UPDATE_SNOOZE_KEY = "astrophysics-pwa-update-snoozed";
++const UPDATE_SNOOZE_MS = 60 * 60 * 1000;
++
++export type ServiceWorkerStatus = "pending" | "registered" | "failed" | "unsupported";
++
++let serviceWorkerStatus: ServiceWorkerStatus = "pending";
++const serviceWorkerStatusListeners = new Set<() => void>();
++
++function setServiceWorkerStatus(status: ServiceWorkerStatus): void {
++  if (serviceWorkerStatus === status) return;
++  serviceWorkerStatus = status;
++  serviceWorkerStatusListeners.forEach((listener) => listener());
++}
++
++export function getServiceWorkerStatus(): ServiceWorkerStatus {
++  return serviceWorkerStatus;
++}
++
++export function subscribeServiceWorkerStatus(listener: () => void): () => void {
++  serviceWorkerStatusListeners.add(listener);
++  return () => {
++    serviceWorkerStatusListeners.delete(listener);
++  };
++}
++
+ let reloadConsented = false;
++let offeredWorker: ServiceWorker | null = null;
++
++function isUpdateSnoozed(): boolean {
++  try {
++    const snoozedAt = Number(localStorage.getItem(UPDATE_SNOOZE_KEY));
++    return snoozedAt > 0 && Date.now() - snoozedAt < UPDATE_SNOOZE_MS;
++  } catch {
++    return false;
++  }
++}
++
++function snoozeUpdate(): void {
++  try {
++    localStorage.setItem(UPDATE_SNOOZE_KEY, String(Date.now()));
++  } catch {
++    /* ignore */
++  }
++}
++
++function clearUpdateSnooze(): void {
++  try {
++    localStorage.removeItem(UPDATE_SNOOZE_KEY);
++  } catch {
++    /* ignore */
++  }
++}
+ 
+ function offerUpdate(worker: ServiceWorker): void {
++  if (isUpdateSnoozed()) return;
++  offeredWorker = worker;
+   toast("Nová verze AstroLab je připravena", {
+     id: UPDATE_TOAST_ID,
+     duration: Infinity,
+@@ -12,13 +65,17 @@ function offerUpdate(worker: ServiceWorker): void {
+       label: "Aktualizovat",
+       onClick: () => {
+         if (!flushPendingPersist()) return;
++        clearUpdateSnooze();
+         reloadConsented = true;
+         worker.postMessage({ type: "SKIP_WAITING" });
+       },
+     },
+     cancel: {
+       label: "Později",
+-      onClick: () => {},
++      onClick: snoozeUpdate,
++    },
++    onDismiss: () => {
++      if (offeredWorker === worker && worker.state !== "redundant") snoozeUpdate();
+     },
+   });
+ }
+@@ -34,7 +91,8 @@ function watchWorker(worker: ServiceWorker): void {
+   worker.addEventListener("statechange", () => {
+     if (worker.state === "installed" && navigator.serviceWorker.controller) {
+       offerUpdate(worker);
+-    } else if (worker.state === "redundant") {
++    } else if (worker.state === "redundant" && offeredWorker === worker) {
++      offeredWorker = null;
+       reloadConsented = false;
+       toast.dismiss(UPDATE_TOAST_ID);
+     }
+@@ -42,7 +100,10 @@ function watchWorker(worker: ServiceWorker): void {
+ }
+ 
+ export function registerServiceWorker(): void {
+-  if (!("serviceWorker" in navigator)) return;
++  if (!("serviceWorker" in navigator)) {
++    setServiceWorkerStatus("unsupported");
++    return;
++  }
+   let hadController = Boolean(navigator.serviceWorker.controller);
+   let reloaded = false;
+   navigator.serviceWorker.addEventListener("controllerchange", () => {
+@@ -58,6 +119,7 @@ export function registerServiceWorker(): void {
+     navigator.serviceWorker
+       .register("/sw.js")
+       .then((registration) => {
++        setServiceWorkerStatus("registered");
+         if (registration.waiting) watchWorker(registration.waiting);
+         if (registration.installing) watchWorker(registration.installing);
+         registration.addEventListener("updatefound", () => {
+@@ -67,7 +129,9 @@ export function registerServiceWorker(): void {
+           if (document.visibilityState === "visible") void registration.update().catch(() => {});
+         });
+       })
+-      .catch(() => {});
++      .catch(() => {
++        setServiceWorkerStatus("failed");
++      });
+   };
+   if (document.readyState === "complete") register();
+   else window.addEventListener("load", register);
+diff --git a/webapp/src/pages/InstallPage.tsx b/webapp/src/pages/InstallPage.tsx
+index 72005dc..4c05d34 100644
+--- a/webapp/src/pages/InstallPage.tsx
++++ b/webapp/src/pages/InstallPage.tsx
+@@ -1,4 +1,4 @@
+-import {memo, useCallback, useEffect, useState} from "react";
++import {memo, useCallback, useEffect, useState, useSyncExternalStore} from "react";
+ import {
+   AppleLogo,
+   Browser,
+@@ -12,6 +12,7 @@ import {
+ import type { InstallEnvironment } from "@/lib/install";
+ import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, ASTROLAB_RELEASE_VERSION, getInstallEnvironment } from "@/lib/install";
+ import { useInstallPrompt } from "@/lib/installPrompt";
++import { getServiceWorkerStatus, subscribeServiceWorkerStatus } from "@/lib/pwaUpdate";
+ import { NeuButton, NeuCard } from "@/components/ui";
+ import { cn } from "@/lib/cn";
+ 
+@@ -69,7 +70,8 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
+ function InstallPage() {
+   const environment = useInstallEnvironment();
+   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
+-  const isInstalled = environment.standalone || installed;
++  const serviceWorkerStatus = useSyncExternalStore(subscribeServiceWorkerStatus, getServiceWorkerStatus);
++  const standalone = environment.standalone;
+ 
+   return (
+     <div className="mx-auto w-full min-w-0 max-w-5xl space-y-8">
+@@ -77,8 +79,8 @@ function InstallPage() {
+         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+           <div className="min-w-0 space-y-4">
+             <div className="flex flex-wrap gap-2">
+-              <StatusPill ok={isInstalled}>
+-                {isInstalled ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + macOS DMG" : "PWA (DMG čeká na publikaci)"}
++              <StatusPill ok={standalone}>
++                {standalone ? "Spuštěno jako instalovaná aplikace" : ASTROLAB_DMG_PUBLISHED ? "PWA + macOS DMG" : "PWA (DMG čeká na publikaci)"}
+               </StatusPill>
+               <StatusPill>{VERSION}</StatusPill>
+             </div>
+@@ -110,12 +112,18 @@ function InstallPage() {
+         </div>
+       </NeuCard>
+ 
+-      {isInstalled ? (
++      {standalone ? (
+         <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
+           <p className="text-sm leading-7 text-[var(--nm-muted)]">
+             Běžíš v režimu samostatné aplikace. Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
+           </p>
+         </Panel>
++      ) : installed ? (
++        <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
++          <p className="text-sm leading-7 text-[var(--nm-muted)]">
++            Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
++          </p>
++        </Panel>
+       ) : deferredPrompt ? (
+         <Panel title="Instalace v Chromium prohlížeči" icon={Browser}>
+           <p className="text-sm leading-7 text-[var(--nm-muted)]">
+@@ -198,6 +206,7 @@ function InstallPage() {
+               ["Safari", environment.safari],
+               ["Standalone", environment.standalone],
+               ["Prompt připraven", Boolean(deferredPrompt)],
++              ["Service Worker", serviceWorkerStatus === "registered"],
+             ].map(([label, value]) => (
+               <div key={String(label)} className="nm-inset min-w-0 rounded-2xl p-3">
+                 <dt className="break-words text-xs text-[var(--nm-muted)]">{label}</dt>
