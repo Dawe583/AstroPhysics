@@ -77,3 +77,105 @@ test("graviton shows no fabricated mass zero", async ({ page }) => {
   expect(body).not.toContain("0 (predpověď)");
   expect(body.toLowerCase()).not.toContain("predpověď");
 });
+
+test("tab param: invalid or empty ?tab= falls back to quiz, valid deep link selects its tab", async ({ page }) => {
+  await page.goto("/learn?tab=garbage");
+  const quizTab = page.getByRole("tab", { name: "Kvízy" });
+  await expect(quizTab).toHaveAttribute("aria-selected", "true");
+  await expect(quizTab).toHaveAttribute("tabindex", "0");
+  await expect(page.locator("#neu-tabpanel-quiz")).toBeVisible();
+  await expect(page.locator("#neu-tabpanel-glossary")).toBeHidden();
+  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1);
+
+  await page.goto("/learn?tab=");
+  await expect(quizTab).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#neu-tabpanel-quiz")).toBeVisible();
+
+  await page.goto("/learn?tab=timeline");
+  const timelineTab = page.getByRole("tab", { name: "Časová osa" });
+  await expect(timelineTab).toHaveAttribute("aria-selected", "true");
+  await expect(timelineTab).toHaveAttribute("tabindex", "0");
+  await expect(page.locator("#neu-tabpanel-timeline")).toBeVisible();
+  await expect(page.locator("#neu-tabpanel-quiz")).toBeHidden();
+  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1);
+
+  await timelineTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Koncepty" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("focus: focus stays in the quiz card after reveal and after grade", async ({ page }) => {
+  await page.goto("/learn");
+  const panel = page.locator("#neu-tabpanel-quiz");
+  const focusState = () => page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    return {
+      isBody: !el || el === document.body,
+      inQuiz: !!el?.closest("#neu-tabpanel-quiz"),
+      tag: el?.tagName ?? null,
+    };
+  });
+
+  const reveal = panel.getByRole("button", { name: "Ukázat odpověď" });
+  await reveal.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("button", { name: "Dobře", exact: true })).toBeVisible();
+  const afterReveal = await focusState();
+  expect(afterReveal.isBody, "po odhalení odpovědi fokus spadl na body").toBe(false);
+  expect(afterReveal.inQuiz, `fokus po odhalení není v kvízové kartě (${afterReveal.tag})`).toBe(true);
+
+  const grade = panel.getByRole("button", { name: "Dobře", exact: true });
+  await grade.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("button", { name: "Ukázat odpověď" })).toBeVisible();
+  const afterGrade = await focusState();
+  expect(afterGrade.isBody, "po hodnocení fokus spadl na body").toBe(false);
+  expect(afterGrade.inQuiz, `fokus po hodnocení není v kvízové kartě (${afterGrade.tag})`).toBe(true);
+});
+
+test("live regions: quiz answer and grade are announced through persistent status spans", async ({ page }) => {
+  await page.goto("/learn");
+  const statuses = page.locator('#neu-tabpanel-quiz [role="status"]');
+  await expect(statuses).toHaveCount(2);
+  await expect(statuses.nth(0)).toHaveText("");
+  await expect(statuses.nth(1)).toHaveText("");
+  await expect(statuses.nth(0)).toHaveAttribute("aria-atomic", "true");
+
+  const reveal = page.getByRole("button", { name: "Ukázat odpověď" });
+  await reveal.focus();
+  await page.keyboard.press("Enter");
+  await expect(statuses.nth(0)).toContainText("Odpověď:");
+
+  const grade = page.getByRole("button", { name: "Znovu", exact: true });
+  await grade.focus();
+  await page.keyboard.press("Enter");
+  await expect(statuses.nth(1)).toContainText("Hodnocení Znovu.");
+  await expect(statuses.nth(0)).toHaveText("");
+});
+
+test("live regions [RED PIN]: glossary count is announced and empty search offers a clear action", async ({ page }) => {
+  test.fail();
+  await page.goto("/learn?tab=glossary");
+  const panel = page.locator("#neu-tabpanel-glossary");
+  const input = page.getByRole("textbox", { name: "Hledat v glosáři" });
+  await expect(input).toBeVisible();
+  await expect(panel.getByRole("status")).toHaveCount(1);
+  await input.fill("qqzzxx");
+  await expect(panel.getByText(/^0 z \d+ pojmů$/)).toBeVisible();
+  await expect(panel.getByRole("status")).toContainText("0 z");
+  await expect(panel.getByRole("button", { name: /vymazat|zrušit|vyčistit/i })).toBeVisible();
+});
+
+test("live regions: timeline track change is announced with the filtered count", async ({ page }) => {
+  await page.goto("/learn?tab=timeline");
+  const panel = page.locator("#neu-tabpanel-timeline");
+  await expect(panel.getByRole("button", { name: "Vše" })).toHaveAttribute("aria-pressed", "true");
+  const before = await panel.locator("ol > li").count();
+  expect(before).toBeGreaterThan(0);
+  await expect(panel.getByRole("status")).toHaveCount(1);
+  await panel.getByRole("button", { name: "Kosmologie" }).click();
+  const after = await panel.locator("ol > li").count();
+  expect(after).toBeGreaterThan(0);
+  expect(after).toBeLessThan(before);
+  await expect(panel.getByRole("status")).toContainText(String(after));
+});

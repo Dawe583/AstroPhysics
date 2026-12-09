@@ -110,3 +110,30 @@ test("guard: Ctrl+K otevre paletu a fokus se vraci na otviraci tlacitko", async 
   await expect(input).toBeHidden({ timeout: 5000 });
   await expect(opener).toBeFocused();
 });
+
+test("P12: Home/End skips to first/last option and keeps it in view", async ({ page }) => {
+  const { input } = await openPalette(page);
+  const dialog = page.getByRole("dialog", { name: "Hledat", exact: true });
+  const options = dialog.getByRole("option");
+  await input.fill("a");
+  expect(await options.count()).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(options.nth(2)).toHaveAttribute("aria-selected", "true");
+
+  await page.keyboard.press("Home");
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await expect(input).toHaveAttribute("aria-activedescendant", (await options.first().getAttribute("id")) ?? "");
+
+  await page.keyboard.press("End");
+  await expect(options.last()).toHaveAttribute("aria-selected", "true");
+  await expect(input).toHaveAttribute("aria-activedescendant", (await options.last().getAttribute("id")) ?? "");
+  const lastInView = await options.last().evaluate((el) => {
+    const box = el.closest('[role="listbox"]') as HTMLElement;
+    const itemRect = el.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    return itemRect.top >= boxRect.top - 1 && itemRect.bottom <= boxRect.bottom + 1;
+  });
+  expect(lastInView, "aktivní volba musí být odscrollovaná v seznamu").toBe(true);
+  await expect(input).toBeFocused();
+});

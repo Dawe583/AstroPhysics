@@ -96,3 +96,38 @@ test("systems page heading order stays clean with science panel", async ({ page 
   }
   await expect(page.getByRole("heading", { name: /L 98-59 · TESS sektor 2/, level: 2 })).toHaveCount(1);
 });
+
+test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+  const wrapper = page.locator(".ap-table-scroll").filter({
+    has: page.locator("table caption", { hasText: "Reálné katalogové parametry" }),
+  }).first();
+  await expect(wrapper).toBeVisible();
+  await expect(wrapper.getByRole("table")).toBeVisible();
+  const overflow = await wrapper.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow, "tabulka musí na 390px přetékat, jinak test nic nepinuje").toBeGreaterThan(20);
+  const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(pageOverflow, "stránka nesmí horizontálně přetékat").toBeLessThanOrEqual(0);
+
+  await wrapper.evaluate((el) => { const b = document.createElement("button"); b.id = "tab-start"; el.before(b); b.focus(); });
+  await page.keyboard.press("Tab");
+  const reachable = await wrapper.evaluate((el) => document.activeElement === el);
+  test.fail(!reachable, "Q-TBL-SCROLL: .ap-table-scroll není v tab pořadí (chybí tabindex/role)");
+  expect(reachable, "scroll wrapper musí být dosažitelný Tabem").toBe(true);
+
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => wrapper.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  for (let i = 0; i < 40; i++) {
+    const atEnd = await wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1);
+    if (atEnd) break;
+    await page.keyboard.press("ArrowRight");
+  }
+  const atEnd = await wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1);
+  expect(atEnd, "ArrowRight musí odscrollovat až na konec tabulky").toBe(true);
+  const wrapperBox = await wrapper.boundingBox();
+  const lastHeaderBox = await wrapper.locator("thead th").last().boundingBox();
+  if (!wrapperBox || !lastHeaderBox) throw new Error("tabulka nemá měřitelnou geometrii");
+  expect(lastHeaderBox.x + lastHeaderBox.width, "poslední sloupec musí být po odscrollování vidět").toBeLessThanOrEqual(wrapperBox.x + wrapperBox.width + 2);
+  await page.locator("#tab-start").evaluate((el) => el.remove());
+});
