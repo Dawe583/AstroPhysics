@@ -5,13 +5,13 @@ test("/research catalog filters verified papers and adds one to the library once
   await page.getByRole("tab", { name: "Katalog publikací" }).click();
 
   const count = page.locator("#main-content").getByRole("status").filter({ hasText: /publikací/ });
-  await expect(count).toContainText("220 z 220 publikací");
+  await expect(count).toContainText("281 z 281 publikací");
 
   const firstCard = page.locator("#main-content ul > li").first();
   const title = (await firstCard.getByRole("heading", { level: 3 }).innerText()).trim();
 
   await page.getByRole("textbox", { name: "Hledat v katalogu publikací" }).fill("planck");
-  await expect(count).not.toContainText("220 z 220");
+  await expect(count).not.toContainText("281 z 281");
 
   await page.getByRole("textbox", { name: "Hledat v katalogu publikací" }).fill("");
   const chip = page.getByRole("group", { name: "Téma" }).getByRole("button").nth(1);

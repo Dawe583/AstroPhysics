@@ -29,17 +29,27 @@ export const CATALOG_TOPICS: string[] = [...topicCounts.entries()]
 const fold = (value: string): string =>
   value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
+const SEARCH_INDEX: string[] = PAPER_CATALOG.map((entry) =>
+  fold(
+    `${entry.title} ${entry.authors.join(" ")} ${entry.annotation} ${entry.topics.join(" ")} ${entry.arxiv ?? ""} ${entry.doi ?? ""} ${entry.year}`,
+  ),
+);
+
 export function filterCatalog(
   entries: PaperCatalogEntry[],
   query: string,
   topic: string | null,
 ): PaperCatalogEntry[] {
   const needle = fold(query.trim());
-  return entries.filter((entry) => {
+  const indexed = entries === PAPER_CATALOG ? SEARCH_INDEX : null;
+  return entries.filter((entry, i) => {
     if (topic && !entry.topics.includes(topic)) return false;
     if (!needle) return true;
-    const haystack = `${entry.title} ${entry.authors.join(" ")} ${entry.annotation} ${entry.topics.join(" ")}`;
-    return fold(haystack).includes(needle);
+    const haystack =
+      indexed !== null
+        ? indexed[i]
+        : fold(`${entry.title} ${entry.authors.join(" ")} ${entry.annotation} ${entry.topics.join(" ")} ${entry.arxiv ?? ""} ${entry.doi ?? ""} ${entry.year}`);
+    return haystack.includes(needle);
   });
 }
 
