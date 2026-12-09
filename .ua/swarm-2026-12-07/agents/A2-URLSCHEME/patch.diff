@@ -1,0 +1,42 @@
+diff --git a/webapp/api/research-radar.js b/webapp/api/research-radar.js
+index ecb96e2..13b7f96 100644
+--- a/webapp/api/research-radar.js
++++ b/webapp/api/research-radar.js
+@@ -7,7 +7,7 @@ function safeWebUrl(u) {
+   if (trimmed.startsWith("/")) return trimmed;
+   try {
+     const url = new URL(trimmed);
+-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
++    return url.protocol === "https:" ? url.href : null;
+   } catch {
+     return null;
+   }
+diff --git a/webapp/src/lib/__tests__/utils.test.ts b/webapp/src/lib/__tests__/utils.test.ts
+index ac7ffd3..5c6e8d9 100644
+--- a/webapp/src/lib/__tests__/utils.test.ts
++++ b/webapp/src/lib/__tests__/utils.test.ts
+@@ -26,9 +26,9 @@ describe('utils', () => {
+     expect(isOverdue(yesterday)).toBe(true)
+   })
+ 
+-  it('safeWebUrl allows http(s) and paths, blocks script schemes', () => {
++  it('safeWebUrl allows https and paths, blocks http and script schemes', () => {
+     expect(safeWebUrl('https://example.com/x')).toBe('https://example.com/x')
+-    expect(safeWebUrl('http://example.com')).toBe('http://example.com/')
++    expect(safeWebUrl('http://example.com')).toBeNull()
+     expect(safeWebUrl('/local/path')).toBe('/local/path')
+     expect(safeWebUrl('javascript:alert(1)')).toBeNull()
+     expect(safeWebUrl('JaVaScRiPt:alert(1)')).toBeNull()
+diff --git a/webapp/src/lib/utils.ts b/webapp/src/lib/utils.ts
+index 63febc4..96e66ae 100644
+--- a/webapp/src/lib/utils.ts
++++ b/webapp/src/lib/utils.ts
+@@ -33,7 +33,7 @@ export function safeWebUrl(u: string | undefined | null): string | null {
+   if (trimmed.startsWith("/")) return trimmed;
+   try {
+     const url = new URL(trimmed);
+-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
++    return url.protocol === "https:" ? url.href : null;
+   } catch {
+     return null;
+   }
