@@ -1,0 +1,89 @@
+diff --git a/webapp/src/lib/learn/glossary.ts b/webapp/src/lib/learn/glossary.ts
+--- a/webapp/src/lib/learn/glossary.ts
++++ b/webapp/src/lib/learn/glossary.ts
+@@ -15,4 +15,4 @@
+   { id: "photon-sphere", termEN: "Photon sphere", termCS: "Fotonová sféra",
+-    definitionEN: "A razor-thin orbit where light itself can circle the black hole, at 1.5 times the horizon radius.",
++    definitionEN: "A razor-thin orbit where light itself can circle a non-spinning black hole, at 1.5 times the horizon radius.",
+-    definitionCS: "Řezavě tenká dráha, po níž může světlo samo obíhat černou díru, v jedné a půl násobku poloměru obzoru." },
++    definitionCS: "Řezavě tenká dráha, po níž může světlo samo obíhat nerotující černou díru, v jedné a půl násobku poloměru obzoru." },
+   { id: "isco", termEN: "ISCO (innermost stable circular orbit)", termCS: "ISCO (nejvnitřnější stabilní kruhová dráha)",
+@@ -135,4 +135,4 @@
+   { id: "tov-limit", termEN: "TOV limit (Tolman-Oppenheimer-Volkoff)", termCS: "TOV mez",
+-    definitionEN: "The heaviest a neutron star can be before giving up and collapsing into a black hole.",
++    definitionEN: "The heaviest a neutron star can be before giving up and collapsing into a black hole; the exact value depends on the equation of state of dense matter.",
+-    definitionCS: "Nejtěžší možná neutronová hvězda, než se vzdá a zhroutí se do černé díry." },
++    definitionCS: "Nejtěžší možná neutronová hvězda, než se vzdá a zhroutí se do černé díry; přesná hodnota závisí na stavové rovnici husté hmoty." },
+   { id: "gravitational-wave", termEN: "Gravitational wave", termCS: "Gravitační vlna",
+@@ -291,4 +291,4 @@
+   { id: "pair-instability-mass-gap", termEN: "Pair-instability mass gap", termCS: "Mezera párové nestability",
+-    definitionEN: "A predicted gap (roughly 50–130 M☉, edges contested) where pair instability in a collapsing core should prevent a black hole, so stars leave no remnant there.",
++    definitionEN: "A predicted gap where pair instability in a collapsing core should prevent a black hole, so stars leave no remnant there; its lower edge is contested — recent analyses place it near ~44 M☉ (GWTC-4) or find no sharp drop, with a ≳57 M☉ cutoff under population assumptions.",
+-    definitionCS: "Předpovězená mezera (zhruba 50–130 M☉, hrany sporné), kde pár-vá nestabilita zhrouceného jádra zabrání vzniku černé díry." },
++    definitionCS: "Předpovězená mezera, kde by párová nestabilita zhrouceného jádra měla zabránit vzniku černé díry, takže tam hvězdy nezanechávají pozůstatek; její dolní hrana je sporná — nedávné analýzy ji kladou blízko ~44 M☉ (GWTC-4), nebo nenacházejí ostrý pokles a při populačních předpokladech dávají hranici ≳57 M☉." },
+   { id: "radius-valley", termEN: "Radius valley", termCS: "Údolí poloměrů",
+diff --git a/webapp/src/lib/learn/timeline.ts b/webapp/src/lib/learn/timeline.ts
+--- a/webapp/src/lib/learn/timeline.ts
++++ b/webapp/src/lib/learn/timeline.ts
+@@ -324,3 +324,3 @@
+   { id: "gaia-bh3-2024", year: 2024, decade: 2020, track: "bh", title: "Gaia BH3: a dormant 33-solar-mass black hole",
+-    text: "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of 32.70 ± 0.82 solar masses (period 11.6 years, 590 pc) — the most massive stellar-origin black hole known in the Galaxy.", link: "bh" },
++    text: "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of 32.70 ± 0.82 solar masses (period 11.6 years, 590 pc) — the most massive stellar-origin black hole known in the Galaxy at its discovery.", link: "bh" },
+   { id: "numrel-2005", year: 2005, decade: 2000, track: "gw", title: "Binary black holes finally simulated",
+@@ -350,3 +350,3 @@
+   {"id": "fulton-2017", "year": 2017, "decade": 2010, "track": "astro", "title": "The radius valley", "text": "Fulton et al.: Kepler planet radii cluster at ~1.4 and ~2.4 Earth radii with a gap between — a valley no single formation story yet explains.", "link": "exoplanets"},
+-  {"id": "gw190521-2020", "year": 2020, "decade": 2020, "track": "gw", "title": "A black hole in the forbidden gap", "text": "LIGO/Virgo: GW190521 merges black holes of about 85 and 66 solar masses — the heavier sits inside the predicted pair-instability gap; how it got there is still argued.", "link": "gw"},
++  {"id": "gw190521-2020", "year": 2020, "decade": 2020, "track": "gw", "title": "A black hole in the forbidden gap", "text": "LIGO/Virgo: GW190521 merges black holes of about 85 and 66 solar masses in the discovery paper (the GWTC-2.1 reading in this app's GW data is 98 and 57) — the heavier sits inside the predicted pair-instability gap, whose edges are contested; how it got there is still argued.", "link": "gw"},
+   {"id": "frb-20200428-2020", "year": 2020, "decade": 2020, "track": "astro", "title": "A Galactic FRB from a magnetar", "text": "Zhang (Nature 2020): FRB 20200428 from SGR J1935+2154 has a confirmed X-ray counterpart — magnetars proven for at least one FRB; whether they power all, and by which emission mechanism, is open.", "link": "ns"},
+diff --git a/webapp/src/lib/learn/quizbank.ts b/webapp/src/lib/learn/quizbank.ts
+--- a/webapp/src/lib/learn/quizbank.ts
++++ b/webapp/src/lib/learn/quizbank.ts
+@@ -95,3 +95,3 @@
+   { id: "hawking", title: "Hawkingova teplota", summary: "Díra vyzaruje T_H = ħc³/(8πGMk_B); sluneční díra 61 nK, chladnější než CMB." },
+-  { id: "entropy", title: "Bekenstein-Hawkingova entropie", summary: "Entropie je čtvrtina plochy obzoru v Planckových jednotkách; sluneční díra ~10⁷⁷ bitů." },
++  { id: "entropy", title: "Bekenstein-Hawkingova entropie", summary: "Entropie je čtvrtina plochy obzoru v Planckových jednotkách; sluneční díra ~1,5×10⁷⁷ bitů." },
+   { id: "eddington", title: "Eddingtonova zářivost", summary: "Tlak záření vyrovná gravitaci při L_Edd; kvasary nad ní musí být přechodné nebo fokusované." },
+@@ -125,3 +125,3 @@
+   { id: "pbh-abundance", title: "Co znamená, že podíl f primordiálních černých děr na temné hmotě musí být menší než jedna?", summary: "f je podíl hustoty temné hmoty v primordiálních černých dírách; každé pozorování pro danou hmotnost stropuje, kolik neviditelné hmoty smí být v této formě. Kde strop klesne pod jedna, tam primordiální díry samy nestačí být veškerou temnou hmotou — buď chybí jiná složka, nebo daná hmotnostní oblast pro ně neplatí.", equation: "f_{PBH} < 1" },
+-  { id: "pair-gap", title: "Proč by mezi ~50 a ~120 M☉ neměly z hvězd vznikat černé díry?", summary: "Nestabilita párů mění tlak v jádru tak, že hvězda exploduje a nic nezbude. GW190521 ale obsahuje díru ~85 M☉ uvnitř mezery; hrana mezery závisí mj. na rychlosti ¹²C(α,γ)¹⁶O." },
++  { id: "pair-gap", title: "Proč by v párově-instabilitní mezeře neměly z hvězd vznikat černé díry?", summary: "Nestabilita párů mění tlak v jádru tak, že hvězda exploduje a nic nezbude. GW190521 podle discovery práce obsahuje díru ~85 M☉ uvnitř mezery (čtení GWTC-2.1 v datech aplikace: ~98 M☉); dolní hrana mezery je sporná (~44 M☉ oproti ≳57 M☉ bez ostrého poklesu) a závisí mj. na rychlosti ¹²C(α,γ)¹⁶O." },
+   { id: "radius-valley", title: "Co je radius valley a proč je sporné?", summary: "Rozdělení poloměrů exoplanet má propad kolem 1,8 R⊕. Soutěží vysvětlení ztrátou H/He obálek (fotoevaporace, jaderná ztráta hmoty) versus primordiálně vodnaté minineptuny; rozhodnou přesné hmotnosti a složení atmosfér." },
+diff --git a/webapp/src/components/viz/StudioCharts.tsx b/webapp/src/components/viz/StudioCharts.tsx
+--- a/webapp/src/components/viz/StudioCharts.tsx
++++ b/webapp/src/components/viz/StudioCharts.tsx
+@@ -68,3 +68,3 @@
+     case "quasar": {
+-      const rows = lin(-0.2, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
++      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
+       return [{ title: "η(a*) — účinnost akrece", sub: "BPT účinnost 0 → Thorneův limit 0,321.", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
+@@ -143,3 +143,3 @@
+       // quasar fallback shares eta chart already; drake-like N(L) not a preset — show eta
+-      const rows = lin(-0.2, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
++      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(Math.max(0, a)) }));
+       return [{ title: "η(a*)", sub: "Účinnost akrece.", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
+diff --git a/webapp/src/components/lab/WorkbenchCalcs.tsx b/webapp/src/components/lab/WorkbenchCalcs.tsx
+--- a/webapp/src/components/lab/WorkbenchCalcs.tsx
++++ b/webapp/src/components/lab/WorkbenchCalcs.tsx
+@@ -53,3 +53,3 @@
+     <CalcCard title="Černá díra — termostat" formula={"r_s = \\frac{2GM}{c^2},\\quad T_H = \\frac{\\hbar c^3}{8\\pi GMk_B},\\quad S \\propto M^2,\\quad t_{\\mathrm{evap}} \\propto M^3"}
+-      explanation="Hmotnost zadej jako log₁₀(M/M☉); Hawkingova teplota klesá s hmotností, entropie roste s kvadrátem."
++      explanation="Hmotnost zadej jako log₁₀(M/M☉); Hawkingova teplota klesá s hmotností, entropie roste s kvadrátem; ISCO a fotonová sféra platí pro nerotující díru."
+       resultText={res} noteText={`logM=${logM}`}>
+@@ -73,3 +73,3 @@
+       const overTOV = mSol > 2.3;
+-      const verdict = isBH ? "černá díra" : overTOV ? "nad TOV limitem — kolaps" : mSol > 2.0 ? "v pásmu TOV (~2,0–2,3 M☉, EOS-závislé)" : "neutronová hvězda";
++      const verdict = isBH ? "černá díra" : overTOV ? "nad TOV limitem — kolaps (EOS-závislé)" : mSol > 2.0 ? "v pásmu TOV (~2,0–2,3 M☉, EOS-závislé)" : "neutronová hvězda";
+       return `kompaktnost r_s/R = ${fmt(comp)} · ⟨ρ⟩ = ${fmt(rho)} kg/m³ · pF/(m_n·c) = ${fmt(pf)} · verdikt: ${verdict} · kotva kompaktnost < 1 pro NS: ${pass(!isBH)}`;
+@@ -105,3 +105,3 @@
+     <CalcCard title="AGN — Eddingtonův rozpočet" formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_p c}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = 450\\,\\mathrm{Myr}\\,\\frac{\\eta}{\\lambda},\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
+-      explanation="Akrece na supermasivní díru má strop v Eddingtonově limitě; spin určuje účinnost přeměny hmoty na světlo."
++      explanation="Akrece na supermasivní díru má strop v Eddingtonově limitě; spin určuje účinnost přeměny hmoty na světlo. Kalkulátor počítá s pevnou účinností η = 0,1."
+       resultText={res} noteText={`logM=${logM}, λ=${lam}`}>
+diff --git a/webapp/src/lib/studio/presets.ts b/webapp/src/lib/studio/presets.ts
+--- a/webapp/src/lib/studio/presets.ts
++++ b/webapp/src/lib/studio/presets.ts
+@@ -160,3 +160,3 @@
+   id: "black-hole", title: "Černá díra",
+-  blurb: "Tenký disk, fotonový prstenec, stín. Poměry jsou přesné násobky r_s a nezávisí na měřítku hmotnosti.",
++  blurb: "Tenký disk, fotonový prstenec, stín. Poměry jsou přesné násobky r_s a nezávisí na měřítku hmotnosti; platí pro a* = 0.",
+   params: [
