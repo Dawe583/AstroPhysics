@@ -19,7 +19,7 @@ import { Suspense, lazy } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const OverviewCharts = lazy(() => import("@/components/widgets/OverviewCharts"));
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDashboard } from "@/store";
 import { selectWeekProgress } from "@/store";
 import {
@@ -32,9 +32,9 @@ import { TodayPanel } from "@/components/planner";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
-import { toast } from "sonner";
 
 export function OverviewPage() {
+  const navigate = useNavigate();
   const weeks = useDashboard((s) => s.weeks);
   const notes = useDashboard((s) => s.notes);
   const roadmap = useDashboard((s) => s.roadmap);
@@ -250,7 +250,7 @@ export function OverviewPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => toast.info("Export dat najdeš v Nastavení")}
+                onClick={() => navigate("/settings")}
                 className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
               >
                 <DownloadSimple className="size-5" weight="light" />
@@ -258,7 +258,7 @@ export function OverviewPage() {
               </button>
               <button
                 type="button"
-                onClick={() => toast.info("Import dat najdeš v Nastavení")}
+                onClick={() => navigate("/settings")}
                 className="nm-btn flex flex-col items-center gap-2 rounded-xl p-4 text-xs font-semibold text-[var(--nm-text)]"
               >
                 <UploadSimple className="size-5" weight="light" />
