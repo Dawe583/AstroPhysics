@@ -17,15 +17,15 @@ database is a generated projection for study/research expansion.
 
 ## Tables
 
-`papers` (247, `contested` flag for disputed claims), `gw_events` (17,
+`papers` (281, `contested` flag for disputed claims), `gw_events` (17,
 per-event `cat` + `src_ref`/`mass_frame`/`ci_level`/`class_src`),
-`systems` (6), `recent_results` (8), `glossary_terms` (114),
-`timeline_events` (75), `quiz_cards` (204 = 114 def + 47 formula + 43 concept,
+`systems` (6), `recent_results` (12), `glossary_terms` (117),
+`timeline_events` (78), `quiz_cards` (208 = 117 def + 47 formula + 44 concept,
 rebuilt mirroring `buildDeck()`), `tess_products` (L 98-59 S2; series kept
 as JSONB — flip to a points child table only if >50 products AND
 server-side range slicing is needed).
 
-Exoplanet mass–radius (6301 rows) intentionally has no table in v1 — the
+Exoplanet mass–radius (6402 plotted rows) intentionally has no table in v1 — the
 JSON blob already serves the only consumer. Units in column names
 (Earth/Sun/Mpc) follow upstream catalog conventions; verify before first
 production seed. Systems `T0e`/`Pe` error mapping assumed `[hi, lo]`
