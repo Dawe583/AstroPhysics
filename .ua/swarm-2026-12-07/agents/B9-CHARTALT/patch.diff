@@ -1,0 +1,76 @@
+--- a/webapp/src/components/viz/HrDiagram.tsx
++++ b/webapp/src/components/viz/HrDiagram.tsx
+@@ -1,6 +1,15 @@
+ import { memo, useMemo, useState } from "react";
+ import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+ import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
++
++const TABLE_MAX = 60;
++const nfInt = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
++const nfSig = new Intl.NumberFormat("cs-CZ", { maximumSignificantDigits: 3 });
++const chartImg = {
++  role: "img",
++  "aria-label":
++    "HR diagram: teplota [K] na vodorovné ose (obrácená, horké hvězdy vlevo) proti svítivosti [L☉] na svislé ose (logaritmické měřítko). Barva rozlišuje třídy: hlavní posloupnost, červení obři, bílí trpaslíci. Hodnoty jsou v tabulce pod grafem.",
++};
+ 
+ function HrDiagramInner() {
+   const [filter, setFilter] = useState<string>("all");
+@@ -11,6 +20,9 @@
+   }, [showSynth]);
+   const filtered = filter === "all" ? data : data.filter((d) => d.cls === filter);
+   const named = data.filter((d) => (d as { named?: boolean }).named);
++  const filterLabel = filter === "all" ? "Vše" : CLS_LABEL[filter as StarDatum["cls"]];
++  const tableStep = Math.max(1, Math.ceil(filtered.length / TABLE_MAX));
++  const tableRows = filtered.filter((_, i) => i % tableStep === 0);
+ 
+   return (
+     <div className="nm-card p-5">
+@@ -24,10 +36,10 @@
+       </div>
+       <div style={{ height: 340 }}>
+         <ResponsiveContainer>
+-          <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 10 }}>
++          <ScatterChart margin={{ top: 10, right: 20, bottom: 20, left: 10 }} {...chartImg}>
+             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
+-            <XAxis dataKey="tempK" type="number" reversed domain={[35000, 2000]} tick={{ fontSize: 11 }} name="Teplota" unit=" K" />
+-            <YAxis dataKey="lum" type="number" scale="log" domain={[0.0001, 300000]} tick={{ fontSize: 11 }} name="Svítivost" unit=" L☉" />
++            <XAxis dataKey="tempK" type="number" reversed domain={[35000, 2000]} tick={{ fontSize: 11, "aria-hidden": true }} name="Teplota" label={{ value: "Teplota [K]", position: "insideBottom", offset: -4 }} />
++            <YAxis dataKey="lum" type="number" scale="log" domain={[0.0001, 300000]} tick={{ fontSize: 11, "aria-hidden": true }} name="Svítivost" width={72} label={{ value: "Svítivost [L☉] (log)", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }} />
+             <ZAxis range={[30, 120]} />
+             <Tooltip
+               formatter={(v, name) => [String(v), name === "tempK" ? "Teplota (K)" : "Svítivost (L☉)"]}
+@@ -44,6 +56,33 @@
+           <span key={s.name} className="nm-inset rounded-full px-3 py-1">{s.name} · {s.tempK} K · {s.lum} L☉</span>
+         ))}
+       </div>
++      <details className="obs-details">
++        <summary>Tabulka hodnot (textová alternativa)</summary>
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot HR diagramu">
++          <table className="obs-table">
++            <caption>
++              HR diagram, filtr: {filterLabel}.{" "}
++              {tableStep > 1
++                ? `Vzorkováno: každý ${tableStep}. bod, ${tableRows.length} z ${filtered.length} bodů v grafu.`
++                : `Všech ${filtered.length} bodů v grafu.`}{" "}
++              Třída odpovídá barvě bodu.
++            </caption>
++            <thead>
++              <tr><th scope="col">Hvězda</th><th scope="col">Teplota [K]</th><th scope="col">Svítivost [L☉]</th><th scope="col">Třída</th></tr>
++            </thead>
++            <tbody>
++              {tableRows.map((d) => (
++                <tr key={d.name}>
++                  <th scope="row">{d.name}</th>
++                  <td className="mono">{nfInt.format(d.tempK)}</td>
++                  <td className="mono">{nfSig.format(d.lum)}</td>
++                  <td>{CLS_LABEL[d.cls]}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </details>
+     </div>
+   );
+ }
