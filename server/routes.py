@@ -171,7 +171,14 @@ def logout(
     row = db.get(SessionToken, token_hash)
     if row is not None:
         db.delete(row)
-    response.delete_cookie(SESSION_COOKIE, path="/")
+    settings: Settings = request.app.state.settings
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
 
 
 @auth_router.get("/me")
