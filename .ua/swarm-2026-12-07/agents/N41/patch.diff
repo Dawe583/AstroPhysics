@@ -1,0 +1,30 @@
+--- a/server/workspace.py
++++ b/server/workspace.py
+@@ -143,14 +143,14 @@ def save_snapshot(
+         version = current.version + 1
+-    db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
+-    db.execute(
+-        delete(WorkspaceSnapshot).where(
+-            WorkspaceSnapshot.user_id == user.id,
+-            WorkspaceSnapshot.slot == slot,
+-            WorkspaceSnapshot.version < version - _MAX_SNAPSHOTS_PER_SLOT + 1,
+-        )
+-    )
+     try:
++        db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
++        db.execute(
++            delete(WorkspaceSnapshot).where(
++                WorkspaceSnapshot.user_id == user.id,
++                WorkspaceSnapshot.slot == slot,
++                WorkspaceSnapshot.version < version - _MAX_SNAPSHOTS_PER_SLOT + 1,
++            )
++        )
+         db.commit()
+     except IntegrityError:
+         db.rollback()
+         current = _latest_snapshot(db, user.id, slot)
+@@ -217,3 +217,4 @@ def delete_slot_snapshots(
+             WorkspaceSnapshot.slot == slot,
+         )
+     )
++    db.commit()
