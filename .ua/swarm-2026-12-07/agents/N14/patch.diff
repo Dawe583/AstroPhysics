@@ -1,0 +1,47 @@
+# N14 patch sketch — NOT applied. Coordinator applies after Q-COPY-HEADING wording decision
+# and a rendered check. No change to webapp/src/data/exo-mass-radius.json (BU5 variant A).
+# Hunk 1-2: CZ heading (candidate wording; Q-COPY-HEADING) + aria-label prefix to match.
+# Hunk 3: sort a copy by mass before every-500th sampling so caption :124 is true by construction;
+#         output rows identical on current snapshot (JSON is already mass-ascending).
+# Hunk 4: e2e heading selector must land with hunk 1. Stale counts at spec :32/:35 are NOT in this
+#         diff (Q-E2E-STALE - confirm by render first).
+--- a/webapp/src/components/viz/MassRadiusPanel.tsx
++++ b/webapp/src/components/viz/MassRadiusPanel.tsx
+@@ -69,7 +69,7 @@
+ 
+   return (
+     <div className="ap-table-scroll" style={{ padding: 16 }}>
+-      <h2 className="obs-h2">Mass–radius diagram</h2>
++      <h2 className="obs-h2">Diagram hmotnost–poloměr</h2>
+       <p className="obs-caption" style={{ marginTop: 0 }}>
+         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
+         Poloměr je přímo změřen tranzitem jen u {transit.length} tranzitních planet ({pct} %); ostatní metody ({nonTransit}) řadíme mimo tranzitní skupinu — původ jejich poloměru soubor nerozlišuje, v grafu prázdné značky.
+@@ -80,7 +80,7 @@
+         <svg
+           viewBox={`0 0 ${W} ${H}`}
+           role="img"
+-          aria-label="Mass–radius diagram: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
++          aria-label="Diagram hmotnost–poloměr: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
+           className="obs-chart-svg"
+         >
+           {rX.map((t) => (
+@@ -126,7 +126,7 @@
+               <tr><th scope="col">Planeta</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">Metoda</th></tr>
+             </thead>
+             <tbody>
+-              {planets.filter((_, i) => i % 500 === 0).map((p) => (
++              {[...planets].sort((a, b) => a.mass - b.mass).filter((_, i) => i % 500 === 0).map((p) => (
+                 <tr key={p.name}>
+                   <th scope="row">{p.name}</th>
+                   <td>{cs(p.mass, 3)}</td>
+--- a/webapp/e2e/10-systems.spec.ts
++++ b/webapp/e2e/10-systems.spec.ts
+@@ -28,7 +28,7 @@
+ 
+ test("mass-radius caption reports transit-only medians and drawn count", async ({ page }) => {
+   await page.goto("/systems", { waitUntil: "domcontentloaded" });
+-  await expect(page.getByRole("heading", { name: "Mass–radius diagram" })).toBeVisible();
++  await expect(page.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "Zobrazeno 1050" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "2,45" })).toBeVisible();
+   await expect(page.locator(".obs-caption").filter({ hasText: "6,99" })).toBeVisible();
