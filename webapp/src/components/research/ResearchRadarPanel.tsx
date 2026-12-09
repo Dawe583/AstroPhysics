@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowSquareOut, ArrowClockwise, Sparkle } from "@/lib/icons";
 import { EmptyState, NeuBadge, NeuButton, NeuCard } from "@/components/ui";
+import { safeWebUrl } from "@/lib/utils";
 
 type RadarItem = {
   kind?: string;
@@ -65,7 +66,9 @@ export default function ResearchRadarPanel() {
       {error && <NeuCard variant="raised" className="mb-4 p-4 text-sm">{error}</NeuCard>}
       {!loading && !error && items.length === 0 && <EmptyState icon={Sparkle} text="Radar zatím nemá žádné výsledky." />}
       <div className="grid gap-4 md:grid-cols-2">
-        {items.map((item, index) => (
+        {items.map((item, index) => {
+          const safeUrl = safeWebUrl(item.url);
+          return (
           <NeuCard key={`${item.doi ?? item.url ?? item.title}-${index}`} variant="raised" className="p-5 flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <NeuBadge tone={item.kind === "science_news" ? "green" : "blue"}>{item.source || "Vědecký zdroj"}</NeuBadge>
@@ -75,9 +78,10 @@ export default function ResearchRadarPanel() {
             <h3 className="text-sm font-semibold">{item.title || "Bez názvu"}</h3>
             {item.authors?.length ? <p className="text-xs text-[var(--nm-muted)]">{item.authors.join(", ")}</p> : null}
             {item.abstract && <p className="text-xs leading-relaxed text-[var(--nm-muted)]">{item.abstract}</p>}
-            {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-auto pt-2 text-xs text-[var(--nm-accent)] inline-flex items-center gap-1 hover:underline"><ArrowSquareOut size={12} /> Otevřít primární zdroj</a>}
+            {safeUrl && <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="mt-auto pt-2 text-xs text-[var(--nm-accent)] inline-flex items-center gap-1 hover:underline"><ArrowSquareOut size={12} /> Otevřít primární zdroj</a>}
           </NeuCard>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

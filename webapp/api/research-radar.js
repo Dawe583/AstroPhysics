@@ -1,6 +1,18 @@
 const ACTOR_ID = "u182g0KpqTcupc8zq";
 const API = "https://api.apify.com/v2";
 
+function safeWebUrl(u) {
+  if (!u || typeof u !== "string") return null;
+  const trimmed = u.trim();
+  if (trimmed.startsWith("/")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -22,9 +34,13 @@ export default async function handler(req, res) {
     if (!dataResponse.ok) throw new Error(`Apify dataset lookup returned ${dataResponse.status}`);
 
     res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
+    const rawItems = await dataResponse.json();
+    const items = (Array.isArray(rawItems) ? rawItems : []).map((item) => (
+      item && typeof item === "object" ? { ...item, url: safeWebUrl(item.url) } : item
+    ));
     return res.status(200).json({
       run: { startedAt: run.startedAt, finishedAt: run.finishedAt, status: run.status },
-      items: await dataResponse.json(),
+      items,
     });
   } catch {
     return res.status(502).json({ error: "Could not load the latest Apify research results" });

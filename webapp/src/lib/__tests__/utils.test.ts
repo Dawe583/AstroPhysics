@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { describe, it, expect } from 'vitest'
-import { clamp, isOverdue, percent } from '../utils'
+import { clamp, isOverdue, percent, safeWebUrl } from '../utils'
 
 describe('utils', () => {
   it('clamp works', () => {
@@ -24,5 +24,19 @@ describe('utils', () => {
     expect(isOverdue(today)).toBe(false)
     const yesterday = format(new Date(Date.now() - 86400000), 'yyyy-MM-dd')
     expect(isOverdue(yesterday)).toBe(true)
+  })
+
+  it('safeWebUrl allows http(s) and paths, blocks script schemes', () => {
+    expect(safeWebUrl('https://example.com/x')).toBe('https://example.com/x')
+    expect(safeWebUrl('http://example.com')).toBe('http://example.com/')
+    expect(safeWebUrl('/local/path')).toBe('/local/path')
+    expect(safeWebUrl('javascript:alert(1)')).toBeNull()
+    expect(safeWebUrl('JaVaScRiPt:alert(1)')).toBeNull()
+    expect(safeWebUrl('  javascript:alert(1)')).toBeNull()
+    expect(safeWebUrl('data:text/html,<script>1</script>')).toBeNull()
+    expect(safeWebUrl('not a url')).toBeNull()
+    expect(safeWebUrl(undefined)).toBeNull()
+    expect(safeWebUrl(null)).toBeNull()
+    expect(safeWebUrl('')).toBeNull()
   })
 })

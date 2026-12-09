@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { toast } from "sonner";
+import { safeWebUrl } from "@/lib/utils";
 import type {
   Week,
   WeekStatus,
@@ -543,7 +544,9 @@ const hydrateLink = (value: unknown): { label: string; href: string } | null => 
   if (!isRecord(value)) return null;
   const { label, href } = value;
   if (typeof label !== "string" || typeof href !== "string") return null;
-  return { label, href };
+  const safeHref = safeWebUrl(href);
+  if (!safeHref) return null;
+  return { label, href: safeHref };
 };
 
 const hydrateProject = (value: unknown): Project | null => {
@@ -629,11 +632,12 @@ const hydrateResource = (value: unknown): Resource | null => {
   ) {
     return null;
   }
+  const safeUrl = safeWebUrl(typeof url === "string" ? url : undefined);
   return {
     id,
     title,
     kind,
-    ...(typeof url === "string" ? { url } : {}),
+    ...(safeUrl ? { url: safeUrl } : {}),
     ...(typeof note === "string" ? { note } : {}),
   };
 };
@@ -718,6 +722,7 @@ export function hydrateLibrary(value: unknown): LibraryItem | null {
   ) {
     return null;
   }
+  const safeUrl = safeWebUrl(typeof url === "string" ? url : undefined);
   return {
     id,
     title,
@@ -728,7 +733,7 @@ export function hydrateLibrary(value: unknown): LibraryItem | null {
     rating: Math.max(0, Math.min(5, rating)),
     ...(typeof doi === "string" ? { doi } : {}),
     ...(typeof arxiv === "string" ? { arxiv } : {}),
-    ...(typeof url === "string" ? { url } : {}),
+    ...(safeUrl ? { url: safeUrl } : {}),
     ...(typeof contested === "boolean" ? { contested } : {}),
     ...(typeof note === "string" ? { note } : {}),
   };

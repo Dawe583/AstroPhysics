@@ -27,6 +27,18 @@ export function isOverdue(iso?: string): boolean {
   }
 }
 
+export function safeWebUrl(u: string | undefined | null): string | null {
+  if (!u) return null;
+  const trimmed = u.trim();
+  if (trimmed.startsWith("/")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function download(filename: string, data: unknown): void {
   try {
     const blob = new Blob([JSON.stringify(data, null, 2)], {
