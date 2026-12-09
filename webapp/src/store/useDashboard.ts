@@ -706,7 +706,7 @@ export function hydrateDiary(value: unknown): DiaryEntry | null {
 
 export function hydrateLibrary(value: unknown): LibraryItem | null {
   if (!isRecord(value)) return null;
-  const { id, title, authors, year, kind, doi, arxiv, url, status, rating, note } = value;
+  const { id, title, authors, year, kind, doi, arxiv, url, contested, status, rating, note } = value;
   if (
     typeof id !== "string" ||
     typeof title !== "string" ||
@@ -729,6 +729,7 @@ export function hydrateLibrary(value: unknown): LibraryItem | null {
     ...(typeof doi === "string" ? { doi } : {}),
     ...(typeof arxiv === "string" ? { arxiv } : {}),
     ...(typeof url === "string" ? { url } : {}),
+    ...(typeof contested === "boolean" ? { contested } : {}),
     ...(typeof note === "string" ? { note } : {}),
   };
 }
@@ -844,6 +845,10 @@ const readKey = (key: string): Partial<PersistedState> => {
   if (!raw) return {};
   try {
     const parsed: unknown = JSON.parse(raw);
+    if (isRecord(parsed) && typeof parsed.schemaVersion === "number" && parsed.schemaVersion > SCHEMA_VERSION) {
+      rotateRawBackup(key, raw);
+      return {};
+    }
     const hydrated = hydratePersisted(parsed);
     if (Object.keys(hydrated).length === 0 || droppedFields(parsed, hydrated).length > 0) {
       rotateRawBackup(key, raw);
@@ -1058,6 +1063,17 @@ const persist = (state: DashboardState) => {
   persistRetryAttempt = 0;
   schedulePersist(150);
 };
+
+export function flushPendingPersist(): boolean {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  if (!pendingState) return true;
+  const ok = persistNow(pendingState);
+  if (ok) pendingState = null;
+  return ok;
+}
 
 let storeInitialized = false;
 let unsubscribe: (() => void) | null = null;

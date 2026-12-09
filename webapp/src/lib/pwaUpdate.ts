@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { flushPendingPersist } from "../store/useDashboard";
 
 const UPDATE_TOAST_ID = "pwa-update";
 let reloadConsented = false;
@@ -10,6 +11,7 @@ function offerUpdate(worker: ServiceWorker): void {
     action: {
       label: "Aktualizovat",
       onClick: () => {
+        if (!flushPendingPersist()) return;
         reloadConsented = true;
         worker.postMessage({ type: "SKIP_WAITING" });
       },
@@ -28,7 +30,6 @@ function watchWorker(worker: ServiceWorker): void {
   watchedWorkers.add(worker);
   if (worker.state === "installed" && navigator.serviceWorker.controller) {
     offerUpdate(worker);
-    return;
   }
   worker.addEventListener("statechange", () => {
     if (worker.state === "installed" && navigator.serviceWorker.controller) {
@@ -49,10 +50,11 @@ export function registerServiceWorker(): void {
     hadController = Boolean(navigator.serviceWorker.controller);
     if (!wasControlled || reloaded) return;
     if (!reloadConsented) return;
+    if (!flushPendingPersist()) return;
     reloaded = true;
     window.location.reload();
   });
-  window.addEventListener("load", () => {
+  const register = () => {
     navigator.serviceWorker
       .register("/sw.js")
       .then((registration) => {
@@ -66,5 +68,7 @@ export function registerServiceWorker(): void {
         });
       })
       .catch(() => {});
-  });
+  };
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
 }
