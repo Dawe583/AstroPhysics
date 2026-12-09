@@ -3,7 +3,6 @@ import { NeuCard } from "@/components/ui";
 
 const ROWS: [string, string][] = [
   ["Ctrl/⌘ + K", "Command paleta"],
-  ["g pak o / s / t / r", "Přehled / Studium / Úkoly / Roadmapa"],
   ["n", "Nový úkol (na stránce Úkoly)"],
   ["?", "Tato nápověda"],
   ["Esc", "Zavřít dialog"],

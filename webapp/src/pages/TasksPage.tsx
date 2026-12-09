@@ -85,6 +85,7 @@ export default function TasksPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [showHelp, setShowHelp] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  useKeyboardShortcut("?", () => setShowHelp((v) => !v));
   useKeyboardShortcut("n", () => {
     const ae = document.activeElement as HTMLElement | null;
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return;

@@ -21,12 +21,7 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  { keys: "g then n", action: "Noční plánovač" },
-  { keys: "g then l", action: "Spektrální čáry" },
-  { keys: "g then e", action: "Efemeridy" },
-  { keys: "g then s", action: "Družice / SNR kalkulačka" },
-  { keys: "?", action: "Otevřít nápovědu zkratek" },
-  { keys: "t", action: "Přepnout téma" },
+  { keys: "Ctrl/Cmd + K", action: "Command paleta" },
   { keys: "Ctrl/Cmd + P", action: "Tisk / export stránky" },
 ];
 
