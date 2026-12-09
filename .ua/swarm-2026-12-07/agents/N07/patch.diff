@@ -1,0 +1,57 @@
+diff --git a/webapp/src/lib/learn/quizbank.ts b/webapp/src/lib/learn/quizbank.ts
+--- a/webapp/src/lib/learn/quizbank.ts
++++ b/webapp/src/lib/learn/quizbank.ts
+@@ -149,7 +149,7 @@ function buildDeck(): QuizCard[] {
+   for (const f of FORMULA_SEEDS) {
+     push({
+       id: `eq.${f.id}`,
+-      front: `Uveď vztah: ${f.title}.`,
++      front: `Uveď vztah: ${f.title.replace(/[?.]+$/, "")}.`,
+       back: f.back,
+       equation: f.equation,
+       topic: f.group,
+diff --git a/webapp/src/lib/learn/__tests__/quizbank.test.ts b/webapp/src/lib/learn/__tests__/quizbank.test.ts
+--- a/webapp/src/lib/learn/__tests__/quizbank.test.ts
++++ b/webapp/src/lib/learn/__tests__/quizbank.test.ts
+@@ -54,6 +54,7 @@ describe("buildDeck invariants (F24)", () => {
+     const formulaCount = QUIZ_CARDS.filter((c) => c.kind === "formula" || c.kind === "number").length;
+     const formulaByPrefix = QUIZ_CARDS.filter((c) => c.id.startsWith("eq.")).length;
+     const conceptCount = QUIZ_CARDS.filter((c) => c.id.startsWith("kb.")).length;
++    expect(formulaByPrefix).toBe(47);
+     expect(definitionCount).toBe(glossaryCount);
+     expect(formulaByPrefix).toBe(formulaCount);
+     expect(conceptCount).toBe(CONCEPT_IDS.length);
+@@ -72,4 +73,8 @@ describe("buildDeck invariants (F24)", () => {
+       }
+     }
+   });
++
++  it("every card has non-empty front and back", () => {
++    expect(QUIZ_CARDS.every((c) => c.front.trim() && c.back.trim())).toBe(true);
++  });
+ });
+diff --git a/scripts/seed_content.py b/scripts/seed_content.py
+--- a/scripts/seed_content.py
++++ b/scripts/seed_content.py
+@@ -191,6 +191,12 @@ def main() -> int:
+     for t in glossary:
+         for f in ("termEN", "termCS", "definitionEN", "definitionCS"):
+             assert str(t.get(f, "")).strip(), f"glossary {t.get('id')} empty {f}"
++    assert len({f["id"] for f in formula_seeds}) == len(formula_seeds), (
++        "duplicate formula seed ids"
++    )
++    assert len({c["id"] for c in concept_seeds}) == len(concept_seeds), (
++        "duplicate concept seed ids"
++    )
+     assert len({e["id"] for e in timeline}) == len(timeline), "duplicate timeline ids"
+     tracks = {
+         "quantum",
+@@ -241,7 +247,7 @@ def main() -> int:
+         push(
+             {
+                 "id": f"eq.{f['id']}",
+-                "front": f"Uve\u010f vztah: {f['title']}.",
++                "front": f"Uve\u010f vztah: {f['title'].rstrip('?.')}.",
+                 "back": f["back"],
+                 "equation": f.get("equation"),
+                 "topic": f["group"],
