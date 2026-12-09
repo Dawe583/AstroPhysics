@@ -81,7 +81,7 @@ test("AX21 viz tablist: roving tabindex, arrows, tabpanels", async ({ page }) =>
   await page.keyboard.press("End");
   await expect(page.locator("#viz-tab-studio")).toBeFocused();
   await expect(page.locator('[aria-label="Presety"]')).toBeVisible();
-  await expect(page.locator("#studio-panel")).toBeVisible();
+  await expect(page.locator("#studio-panel-black-hole")).toBeVisible();
 });
 
 test("AX40/AX41 orbit canvas named, MathFormula role img", async ({ page }) => {

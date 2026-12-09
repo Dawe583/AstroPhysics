@@ -49,40 +49,46 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
         <p className="text-sm text-[var(--nm-muted)] mb-3">Dvanáct presetů, živá verifikace. Vyber scénu a hýbej posuvníky.</p>
         <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Presety">
           {STUDIO_PRESETS.map((p, i) => (
-            <button key={p.id} id={`studio-tab-${p.id}`} role="tab" aria-selected={sel === p.id} aria-controls="studio-panel" tabIndex={sel === p.id ? 0 : -1}
+            <button key={p.id} id={`studio-tab-${p.id}`} role="tab" aria-selected={sel === p.id} aria-controls={`studio-panel-${p.id}`} tabIndex={sel === p.id ? 0 : -1}
               onClick={() => pick(p.id)} onKeyDown={(e) => onTabKey(e, i)}
               className={cn("nm-btn px-3 py-1.5 text-xs", sel === p.id && "nm-inset font-bold")}>{p.title}</button>
           ))}
         </div>
       </div>
 
-      <div className="nm-card p-5" role="tabpanel" id="studio-panel" aria-labelledby={`studio-tab-${sel}`} tabIndex={0}>
-        <h3 className="font-bold">{preset.title}</h3>
-        <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
-        <div className="flex flex-col gap-4">
-          {preset.params.map((d) => (
-            <div key={d.key}>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-[var(--nm-muted)]">{d.label}</span>
-                <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
+      {STUDIO_PRESETS.map((p) => (
+        <div key={p.id} className="nm-card p-5" role="tabpanel" id={`studio-panel-${p.id}`} aria-labelledby={`studio-tab-${p.id}`} hidden={sel !== p.id} tabIndex={0}>
+          {sel === p.id && (
+            <>
+              <h3 className="font-bold">{preset.title}</h3>
+              <p className="text-sm text-[var(--nm-muted)] mb-4">{preset.blurb}</p>
+              <div className="flex flex-col gap-4">
+                {preset.params.map((d) => (
+                  <div key={d.key}>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-[var(--nm-muted)]">{d.label}</span>
+                      <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
+                    </div>
+                    {d.choices ? (
+                      <div className="flex gap-2" role="group" aria-label={d.label}>
+                        {d.choices.map((c, i) => (
+                          <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
+                            className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
+                        ))}
+                      </div>
+                    ) : (
+                      <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
+                        aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
+                        value={raw[d.key] ?? d.value}
+                        onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
+                    )}
+                  </div>
+                ))}
               </div>
-              {d.choices ? (
-                <div className="flex gap-2" role="group" aria-label={d.label}>
-                  {d.choices.map((c, i) => (
-                    <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
-                      className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
-                  ))}
-                </div>
-              ) : (
-                <input type="range" className="w-full" min={d.min} max={d.max} step={d.step} aria-label={d.label}
-                  aria-valuetext={displayParam(d, raw[d.key] ?? d.value)}
-                  value={raw[d.key] ?? d.value}
-                  onChange={(e) => { const r = { ...raw, [d.key]: Number(e.target.value) }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} />
-              )}
-            </div>
-          ))}
+            </>
+          )}
         </div>
-      </div>
+      ))}
 
       <div className="nm-card p-5">
         <p className="font-mono text-[11px] tracking-widest text-[var(--nm-muted)] mb-3">LIVE VERIFICATION — ČISTÁ MATEMATIKA, PŘEPOČET PŘI KAŽDÉM POHYBU</p>

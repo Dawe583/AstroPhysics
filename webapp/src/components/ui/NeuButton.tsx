@@ -21,6 +21,8 @@ export interface NeuButtonProps {
   magnetic?: boolean;
   title?: string;
   "aria-pressed"?: boolean;
+  "aria-expanded"?: boolean;
+  "aria-controls"?: string;
   "aria-describedby"?: string;
 }
 
@@ -49,6 +51,8 @@ export function NeuButton({
   title,
   magnetic,
   "aria-pressed": ariaPressed,
+  "aria-expanded": ariaExpanded,
+  "aria-controls": ariaControls,
   "aria-describedby": ariaDescribedBy,
 }: NeuButtonProps) {
   const isDisabled = disabled || loading;
@@ -78,6 +82,8 @@ export function NeuButton({
       aria-busy={loading || undefined}
       aria-label={ariaLabel ?? ariaLabelAttribute}
       aria-pressed={ariaPressed}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       aria-describedby={ariaDescribedBy}
       animate={hasMagnet ? magnet : undefined}
       transition={hasMagnet ? springTap : undefined}

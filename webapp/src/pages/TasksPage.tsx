@@ -298,9 +298,9 @@ export default function TasksPage() {
         <NeuButton size="sm" onClick={handleExportTasks}>Export JSON</NeuButton>
         <NeuButton size="sm" onClick={() => fileRef.current?.click()}>Import JSON</NeuButton>
         <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImportFile(f); e.target.value = ""; }} />
-        <NeuButton size="sm" onClick={() => setShowHelp((v) => !v)} title="Klávesové zkratky (?)" ariaLabel="? Zobrazit klávesové zkratky">?</NeuButton>
+        <NeuButton size="sm" onClick={() => setShowHelp((v) => !v)} title="Klávesové zkratky (?)" ariaLabel="? Zobrazit klávesové zkratky" aria-expanded={showHelp} aria-controls="tasks-shortcuts-help">?</NeuButton>
       </div>
-      {showHelp && (<div className="mb-4"><ShortcutsHelp /></div>)}
+      {showHelp && (<div className="mb-4" id="tasks-shortcuts-help"><ShortcutsHelp /></div>)}
 
       {view === "kanban" && (
         <div className="mb-6"><TaskKanban weekFilter={weekFilter} projectFilter={projectFilter} /></div>

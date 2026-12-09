@@ -18,7 +18,7 @@ function HrDiagramInner() {
       <p className="text-sm text-[var(--nm-muted)] mb-4">Osa X reverzní (horké vlevo) · Y logaritmická. Najetí myší ukáže detail.</p>
       <div className="flex flex-wrap gap-2 mb-3 text-sm">
         {[["all", "Vše"], ["main", CLS_LABEL.main], ["giant", CLS_LABEL.giant], ["dwarf", CLS_LABEL.dwarf]].map(([v, l]) => (
-          <button key={v} onClick={() => setFilter(v)} className={`nm-btn px-3 py-1.5 ${filter === v ? "nm-inset font-bold" : ""}`}>{l}</button>
+          <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)} className={`nm-btn px-3 py-1.5 ${filter === v ? "nm-inset font-bold" : ""}`}>{l}</button>
         ))}
         <label className="flex items-center gap-2 ml-2"><input type="checkbox" checked={showSynth} onChange={(e) => setShowSynth(e.target.checked)} /> Syntetické pozadí</label>
       </div>
