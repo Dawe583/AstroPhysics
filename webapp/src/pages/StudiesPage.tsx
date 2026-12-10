@@ -7,6 +7,7 @@ import {
   ArrowClockwise,
   Check,
 } from "@/lib/icons";
+import { StudyOdeExercise } from "@/components/planner/StudyOdeExercise";
 import { useDashboard, selectWeekProgress } from "@/store";
 import {
   NeuCard,
@@ -159,6 +160,7 @@ export default function StudiesPage() {
                     </div>
 
                     <p className="text-sm text-[var(--nm-muted)]">Cíl: {week.goal}</p>
+                    {week.id === 5 && <StudyOdeExercise />}
 
                     {weekTasks.length > 0 && (
                       <div className="flex flex-col">
