@@ -18,6 +18,9 @@ for (const width of [390, 1440]) {
         await expect.poll(() => page.evaluate(() =>
           !!document.elementFromPoint(innerWidth / 2, innerHeight - 36)?.closest(".nm-modal-backdrop"),
         )).toBe(true);
+        const plot = dialog.getByRole("img", { name: /dr[aá]ha/i });
+        await expect(plot).toBeVisible();
+        expect((await plot.boundingBox())?.width).toBeLessThanOrEqual(210);
       }
 
       const readout = page.getByRole("region", { name: "Měření na dráze" });
