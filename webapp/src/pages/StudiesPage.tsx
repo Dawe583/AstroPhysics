@@ -17,6 +17,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
+import { MonteCarloPiLab } from "@/components/planner/MonteCarloPiLab";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
@@ -112,6 +113,8 @@ export default function StudiesPage() {
       <div className="mb-6">
         <StreakHeatmap weeks={weeks} onToggle={(id) => moveWeek(id, 1)} />
       </div>
+
+      <MonteCarloPiLab />
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrovat týdny podle stavu">
         {filters.map((f) => (
