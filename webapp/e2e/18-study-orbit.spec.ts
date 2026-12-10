@@ -14,6 +14,11 @@ for (const width of [390, 1440]) {
       await page.keyboard.press("Enter");
       const dialog = page.getByRole("dialog", { name: "Co se na oběžné dráze zachovává?" });
       await expect(dialog).toBeFocused();
+      if (width === 390) {
+        await expect.poll(() => page.evaluate(() =>
+          !!document.elementFromPoint(innerWidth / 2, innerHeight - 36)?.closest(".nm-modal-backdrop"),
+        )).toBe(true);
+      }
 
       const readout = page.getByRole("region", { name: "Měření na dráze" });
       const measurements = readout.locator("dd annotation");

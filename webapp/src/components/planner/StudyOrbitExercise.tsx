@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { NeuModal } from "@/components/ui/NeuModal";
 import { getG, getMsun, orbitStateFromMeanAnomaly } from "@/lib/astro/orbital";
@@ -47,7 +48,7 @@ function OrbitMeasurements() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="nm-inset min-w-0 space-y-2 rounded-xl p-3">
-          <svg viewBox="70 0 260 220" className="mx-auto block h-auto w-full max-w-[300px]" role="img"
+          <svg viewBox="70 0 260 220" className="mx-auto block h-auto w-full max-w-[210px] sm:max-w-[300px]" role="img"
             aria-label={`${eccentricity === 0 ? "Kruhová" : "Eliptická"} dráha, vybraný bod: ${side.name}`}>
             <line x1="80" x2="320" y1="110" y2="110" stroke="var(--nm-muted)" opacity=".3" strokeDasharray="4 6" />
             <ellipse cx="200" cy="110" rx="100" ry={100 * Math.sqrt(1 - eccentricity ** 2)}
@@ -128,9 +129,12 @@ export function StudyOrbitExercise() {
         className="nm-btn min-h-11 self-start px-4 text-sm font-semibold text-[var(--nm-accent)]">
         Otevřít orbitální cvičení
       </button>
-      <NeuModal open={open} onClose={() => setOpen(false)} title="Co se na oběžné dráze zachovává?" wide>
-        <OrbitMeasurements />
-      </NeuModal>
+      {createPortal(
+        <NeuModal open={open} onClose={() => setOpen(false)} title="Co se na oběžné dráze zachovává?" wide>
+          <OrbitMeasurements />
+        </NeuModal>,
+        document.body,
+      )}
     </>
   );
 }
