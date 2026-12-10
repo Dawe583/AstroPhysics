@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   GraduationCapIcon,
@@ -21,6 +21,8 @@ import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/store";
+
+const ExoplanetPcaLab = lazy(() => import("@/components/studies/ExoplanetPcaLab").then((module) => ({ default: module.ExoplanetPcaLab })));
 
 const filters: { value: "all" | WeekStatus; label: string }[] = [
   { value: "all", label: "Vše" },
@@ -73,6 +75,7 @@ export default function StudiesPage() {
     if (cur) moveWeek(cur.id, -1);
   });
   const [filter, setFilter] = useState<"all" | WeekStatus>("all");
+  const [pcaOpen, setPcaOpen] = useState(false);
 
   const doneCount = weeks.filter((w) => w.status === "done").length;
   const activeCount = weeks.filter((w) => w.status === "in-progress").length;
@@ -175,6 +178,18 @@ export default function StudiesPage() {
 
                     <p className="text-sm text-[var(--nm-muted)]">{t("Cíl: {goal}", { goal: week.goal })}</p>
 
+                    {week.id === 4 && (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label="Otevřít PCA experiment s exoplanetami"
+                        onClick={() => setPcaOpen(true)}
+                        className="nm-btn min-h-11 w-full px-4 py-2.5 text-sm font-semibold text-[var(--nm-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        Otevřít PCA experiment
+                      </button>
+                    )}
+
                     {weekTasks.length > 0 && (
                       <div className="flex flex-col">
                         {weekTasks.map((task) => (
@@ -268,6 +283,9 @@ export default function StudiesPage() {
           ))}
         </div>
       </NeuCard>
+      <Suspense fallback={null}>
+        {pcaOpen && <ExoplanetPcaLab open onClose={() => setPcaOpen(false)} />}
+      </Suspense>
     </div>
   );
 }
