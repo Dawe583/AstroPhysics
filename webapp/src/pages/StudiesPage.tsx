@@ -18,6 +18,7 @@ import {
 } from "@/components/ui";
 import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
 import { MonteCarloPiLab } from "@/components/planner/MonteCarloPiLab";
+import { WeeklyReflection } from "@/components/planner/WeeklyReflection";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
@@ -52,6 +53,9 @@ const rules = [
 export default function StudiesPage() {
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
+  const notes = useDashboard((s) => s.notes);
+  const addNote = useDashboard((s) => s.addNote);
+  const updateNote = useDashboard((s) => s.updateNote);
   const setWeekStatus = useDashboard((s) => s.setWeekStatus);
   const moveWeek = useDashboard((s) => s.moveWeek);
   const weekProgress = useDashboard(selectWeekProgress);
@@ -115,6 +119,7 @@ export default function StudiesPage() {
       </div>
 
       <MonteCarloPiLab />
+      <WeeklyReflection weeks={weeks} notes={notes} addNote={addNote} updateNote={updateNote} />
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrovat týdny podle stavu">
         {filters.map((f) => (
