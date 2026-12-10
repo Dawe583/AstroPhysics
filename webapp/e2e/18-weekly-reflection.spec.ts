@@ -14,7 +14,7 @@ test("weekly reflection is reachable, labeled and usable on a reduced-motion mob
   await lesson.fill("Ověřil/a jsem $E = mc^2$.");
   await expect(page.getByLabel("Náhled: Co jsem se naučil/a?")).toContainText("E = mc^2");
   await page.getByRole("button", { name: "Uložit reflexi" }).click();
-  await expect(page.getByRole("status")).toContainText("Reflexe je uložená v poznámkách.");
+  await expect(page.getByRole("status").filter({ hasText: "Reflexe je uložená v poznámkách." })).toBeVisible();
   expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   await noHorizontalScroll(page);
 });
