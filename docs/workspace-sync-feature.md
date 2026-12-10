@@ -136,7 +136,7 @@ class Settings:
 - Workspace sync operations (save, latest, history)
 - Conflict resolution scenarios
 - Error handling and edge cases
-- **Coverage**: 95 server testů (pytest --collect-only)
+- **Coverage**: 106 server testů (pytest --collect-only)
 
 **E2E Tests (Playwright)**:
 - Complete authentication flow
@@ -144,11 +144,11 @@ class Settings:
 - Conflict resolution scenarios
 - Offline behavior
 - Error states
-- **Coverage**: 176 testů v 17 souborech (playwright --list)
+- **Coverage**: 207 testů v 21 souborech (playwright --list; 207 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
 
 **Account Flow Tests**:
 - Dedicated E2E test suite for account functionality
-- 16/16 tests passing
+- 20 tests collected (playwright --list)
 - Comprehensive sync scenarios
 
 #### Test Structure
@@ -334,5 +334,5 @@ GET /api/workspace/{slot}/history
 
 - **Version 0.1.0**: Initial implementation with full sync functionality
 - **Features**: Authentication, manual sync, conflict resolution, offline support
-- **Tests**: 95 server testů + 176 E2E testů (16 z nich account flow)
+- **Tests**: 106 server testů + 207 E2E testů (20 z nich account flow; 207 je počet sebraných E2E testů dle playwright --list, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
 - **Status**: Production ready with comprehensive testing

@@ -20,15 +20,17 @@ function level(count: number): string {
 }
 
 export function StreakHeatmap({ weeks, onToggle }: Props) {
-  const language = useI18n((s) => s.language);
-  const t = useI18n((s) => s.t);
+  const { t, language } = useI18n();
   const [activity, setActivity] = useState(() => ({ days: lastNDays(84), streak: currentStreak() }));
   const { days, streak } = activity;
   const totalActivity = days.reduce((sum, d) => sum + d.count, 0);
   const activeDays = days.filter((d) => d.count > 0).length;
   const firstDay = days[0]?.date;
   const lastDay = days[days.length - 1]?.date;
-  const heatmapLabel = `Heatmapa aktivity za posledních ${days.length} dní${firstDay && lastDay ? ` (${firstDay} až ${lastDay})` : ""}: celkem ${totalActivity}, aktivních dní ${activeDays}.`;
+  const dayWord = pluralWord(language, days.length, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" });
+  const heatmapLabel = firstDay && lastDay
+    ? t("Heatmapa aktivity za posledních {days} {dayWord} ({from} až {to}): celkem {total}, aktivních dní {active}.", { days: String(days.length), dayWord, from: firstDay, to: lastDay, total: String(totalActivity), active: String(activeDays) })
+    : t("Heatmapa aktivity za posledních {days} {dayWord}: celkem {total}, aktivních dní {active}.", { days: String(days.length), dayWord, total: String(totalActivity), active: String(activeDays) });
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <NeuCard variant="raised" className="p-6">
@@ -37,14 +39,14 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
           <h2 className="font-semibold">{t("Streak a aktivita")}</h2>
           <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {pluralWord(language, streak, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" })} {language === "en" ? "in a row" : "v řadě"}</span>
         </div>
-        <div className="grid grid-cols-12 gap-1" title="Posledních 84 dní" role="img" aria-label={heatmapLabel}>
+        <div className="grid grid-cols-12 gap-1" title={t("Posledních 84 dní")} role="img" aria-label={heatmapLabel}>
           {days.map((d) => (
             <div key={d.date} title={`${d.date}: ${d.count}×`} aria-hidden="true" className={`h-4 rounded ${level(d.count)}`} />
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-[var(--nm-muted)]">Aktivita se zapisuje při dokončení týdne, úkolu a pomodora.</p>
+        <p className="mt-3 text-[11px] text-[var(--nm-muted)]">{t("Aktivita se zapisuje při dokončení týdne, úkolu a pomodora.")}</p>
         <NeuButton size="sm" className="mt-3" onClick={() => { logStudyActivity(1); setActivity({ days: lastNDays(84), streak: currentStreak() }); }}>
-          Zapsat dnešní aktivitu
+          {t("Zapsat dnešní aktivitu")}
         </NeuButton>
       </NeuCard>
       <NeuCard variant="raised" className="p-6">

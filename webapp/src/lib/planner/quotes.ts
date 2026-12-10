@@ -1,3 +1,5 @@
+// Original editorial mottos, not documented quotations — TodayPanel labels
+// them "thought of the day" (myšlenka dne), not a quote attribution.
 export const QUOTES: string[] = [
   "Malé kroky každý den — velké skoky každý týden.",
   "Nejprve jednotky, pak rovnice, pak intuice.",

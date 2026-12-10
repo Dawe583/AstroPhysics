@@ -7,12 +7,12 @@ Tabulka s 7 kartami:
 | Tab | Obsah |
 |---|---|
 | **Konstanty** | Fyzikální konstanty (CODATA), vyhledávání, kopírování |
-| **Převodník** | 9 kategorií: length, mass, time, energy, temperature, pressure, angle, speed, data |
-| **Kalkulačky** | Kepler, úniková rychlost, kruhová orbita, Roche, Wien, modul vzdálenosti, Eddington, rudý posuv |
+| **Převodník** | 3 panely - délka (pc / ly / AU / km), hmotnost (M☉ / kg) a tok ↔ magnituda (AB, vstup v Jy) |
+| **Kalkulačky** | Keplerův 3. zákon a orbitální rychlost, Keplerova rovnice a energie dráhy, Planckovy jednotky a synodická perioda, úniková rychlost, rudý posuv a vzdálenost, modul vzdálenosti, Eddingtonova limita, Rocheova mez, Wienův zákon a Stefanův-Boltzmannův zákon |
 | **Workbench** | Tab s pokročilými výpočty: černé díry, kompaktní objekty, GW, exoplanety, kvantové efekty |
-| **Pozorování** | SNR, spektrum, ephemeris, satelity, noc |
-| **Analyza** | Lightcurve lab |
-| **Spektrum** | Spektrální čáry |
+| **Pozorování** | Plánovač noci, ephemeris, satelity, SNR (expoziční kalkulačka) |
+| **Analýza dat** | Spektrální čáry, Lightcurve lab |
+| **Černé těleso** | Planckovo záření černého tělesa |
 
 ### Kalkulačky
 
@@ -65,7 +65,7 @@ Kontrolní body:
 ## Učení (`/learn`)
 
 - **Kvízy** — SRS (SM-2 lite), 4 stupně: Again/Hard/Good/Easy.
-- **Glosář** — 46 terminů EN+CS.
+- **Glosář** - 117 termínů EN+CS.
 - **Částice** — Standardní model (PDG 2024), 3 generace + bosony + Higgs + hypotetické.
 - **Časová osa** — 1900 → současnost, 8 tracků (quantum, relativity, cosmology, astro, strings, bh, gw, warp).
 

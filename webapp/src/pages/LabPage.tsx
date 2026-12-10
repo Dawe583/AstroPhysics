@@ -49,36 +49,39 @@ export default function LabPage() {
     <div className="page-stack">
       <SectionHeader level={1}
         title={t("Laboratoř")}
-        sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
+        sub={t("Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon.")}
       />
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Sekce laboratoře">
-        {TABS.map((t, idx) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
+      <div className="flex gap-2 flex-wrap" role="tablist" aria-label={t("Sekce laboratoře")}>
+        {TABS.map((tabDef, idx) => {
+          const Icon = tabDef.icon;
+          const active = tab === tabDef.id;
           return (
             <button
-              key={t.id} id={`lab-tab-${t.id}`} role="tab" aria-selected={active} aria-controls={`lab-panel-${t.id}`} tabIndex={active ? 0 : -1}
-              onClick={() => setTab(t.id)} onKeyDown={(e) => onTabKey(e, idx)}
+              key={tabDef.id} id={`lab-tab-${tabDef.id}`} role="tab" aria-selected={active} aria-controls={`lab-panel-${tabDef.id}`} tabIndex={active ? 0 : -1}
+              onClick={() => setTab(tabDef.id)} onKeyDown={(e) => onTabKey(e, idx)}
               className={cn("nm-btn px-4 py-2 text-sm font-semibold flex items-center gap-2",
                 active && "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_28%,transparent)]")}
             >
-              <Icon size={16} aria-hidden="true" /> {t.label}
+              <Icon size={16} aria-hidden="true" /> {t(tabDef.label)}
             </button>
           );
         })}
       </div>
 
       <div role="tabpanel" id="lab-panel-konstanty" aria-labelledby="lab-tab-konstanty" hidden={tab !== "konstanty"} tabIndex={0}>
+        <h2 className="sr-only">{t("Konstanty")}</h2>
         {tab === "konstanty" && (
         <NeuCard className="p-5"><ConstantsPanel /></NeuCard>
       )}
       </div>
       <div role="tabpanel" id="lab-panel-prevodnik" aria-labelledby="lab-tab-prevodnik" hidden={tab !== "prevodnik"} tabIndex={0}>
+        <h2 className="sr-only">{t("Převodník")}</h2>
         {tab === "prevodnik" && (
         <NeuCard className="p-5"><UnitConverter /></NeuCard>
       )}
       </div>
       <div role="tabpanel" id="lab-panel-kalkulacky" aria-labelledby="lab-tab-kalkulacky" hidden={tab !== "kalkulacky"} tabIndex={0}>
+        <h2 className="sr-only">{t("Kalkulačky")}</h2>
         {tab === "kalkulacky" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <KeplerCalc />
@@ -94,6 +97,7 @@ export default function LabPage() {
       )}
       </div>
       <div role="tabpanel" id="lab-panel-workbench" aria-labelledby="lab-tab-workbench" hidden={tab !== "workbench"} tabIndex={0}>
+        <h2 className="sr-only">{t("Workbench")}</h2>
         {tab === "workbench" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <WorkbenchCalcs />
@@ -101,6 +105,7 @@ export default function LabPage() {
       )}
       </div>
       <div role="tabpanel" id="lab-panel-pozorovani" aria-labelledby="lab-tab-pozorovani" hidden={tab !== "pozorovani"} tabIndex={0}>
+        <h2 className="sr-only">{t("Pozorování")}</h2>
         {tab === "pozorovani" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <NightPlannerPanel />
@@ -111,6 +116,7 @@ export default function LabPage() {
       )}
       </div>
       <div role="tabpanel" id="lab-panel-analyza" aria-labelledby="lab-tab-analyza" hidden={tab !== "analyza"} tabIndex={0}>
+        <h2 className="sr-only">{t("Analýza dat")}</h2>
         {tab === "analyza" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <SpectralLinesPanel />
@@ -119,16 +125,17 @@ export default function LabPage() {
       )}
       </div>
       <div role="tabpanel" id="lab-panel-spektrum" aria-labelledby="lab-tab-spektrum" hidden={tab !== "spektrum"} tabIndex={0}>
+        <h2 className="sr-only">{t("Černé těleso")}</h2>
         {tab === "spektrum" && (
         <NeuCard className="p-5 flex flex-col gap-3">
-          <h3 className="display font-bold text-base">Planckovo záření černého tělesa</h3>
+          <h3 className="display font-bold text-base">{t("Planckovo záření černého tělesa")}</h3>
           <MathFormula
             tex="B(\lambda,T)=\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)}-1}"
             display
             className="text-xs"
-            label="Planckův zákon černého tělesa"
+            label={t("Planckův zákon černého tělesa")}
           />
-          <p className="text-xs text-[var(--nm-muted)]">Posuvníkem měň teplotu 500–40 000 K. Vhodné pro odhad barvy hvězd i prachového kontinua; CMB (2,725 K) leží pod rozsahem posuvníku.</p>
+          <p className="text-xs text-[var(--nm-muted)]">{t("Posuvníkem měň teplotu 500–40 000\u00A0K. Vhodné pro odhad barvy hvězd i prachového kontinua; CMB (2,725\u00A0K) leží pod rozsahem posuvníku.")}</p>
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><BlackbodyChart /></Suspense>
         </NeuCard>
       )}

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
+  --radius-lg: var(--r-sm);
+  --radius-xl: var(--r-sm);
+  --radius-2xl: var(--r-lg);
   --radius-nm-sm: var(--r-sm);
   --radius-nm-md: var(--r-md);
   --radius-nm-lg: var(--r-lg);

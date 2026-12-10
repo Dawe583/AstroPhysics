@@ -5,8 +5,8 @@ Workspace sync je volitelná funkce, která ukládá lokální stav dashboardu n
 ## Co to dělá
 
 1. **Uživatelský účet** — registrace, přihlášení, odhlášení (e-mail + heslo).
-2. **Ruční ukládání** — tlačítko "Uložit na server" (push).
-3. **Ruční obnova** — tlačítko "Obnovit ze serveru" (pull).
+2. **Ruční ukládání** - tlačítko „Uložit na server" (push).
+3. **Ruční obnova** - tlačítko „Obnovit ze serveru" (pull).
 4. **Konflikty** — verze založená detekce a možnost restore/push.
 5. **Offline režim** — všechna data fungují bez připojení (localStorage).
 
@@ -17,8 +17,8 @@ Workspace sync je volitelná funkce, která ukládá lokální stav dashboardu n
 1. Otevři **Nastavení** → **Účet AstroLab**.
 2. Klikni **Připojit k serveru**.
 3. Vyber **Registrace** nebo **Přihlášení**.
-4. Zadej e-mail (validace RFC 5322) a heslo (min 8 znaků).
-5. Po úspěšném přihlášení se zobrazí "Připojeno".
+4. Zadej e-mail a heslo (při registraci min. 8 znaků). Server vyžaduje e-mail ve tvaru jmeno@domena.cz (včetně tečky v doméně, nejvýše 255 znaků).
+5. Po úspěšném přihlášení se zobrazí „Připojeno".
 
 ### Synchronizace
 
@@ -62,12 +62,12 @@ Stav je JSON objekt (max 512 KB):
 
 - Hesla: Argon2id.
 - Session token: SHA-256 hash v DB (raw token se neukládá).
-- Cookie: `HttpOnly`, `Secure`, `SameSite=Lax`.
+- Cookie: `HttpOnly`, `SameSite=Lax`; `Secure` jen když je proměnná `COOKIE_SECURE` zapnutá (výchozí stav je zapnuto, vypne ji nastavení `COOKIE_SECURE=false`).
 - Registrace je ve výchozím stavu `false` (env `REGISTRATION_ENABLED`).
 
 ## Omezení
 
 - Server musí být dostupný (stejné jméno hostitele).
-- Při vypnutí serveru se zobrazí "Server je nedostupný — aplikace funguje bez připojení."
+- Při vypnutí serveru se zobrazí „Server je nedostupný — aplikace funguje bez připojení."
 - Na serveru se uchovává nejvýše 100 nejnovějších verzí na slot; starší verze se mažou při uložení nové verze. Slot, který se od nasazení neukládal, může dočasně obsahovat více než 100 verzí. Historie (GET /{slot}/history) vrací nejvýše 100 položek (parametr limit, výchozí 20).
 - Max 512 KB payload.

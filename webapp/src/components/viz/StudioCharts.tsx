@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine } from "recharts";
 import {
   hawkingTemperature, MSUN, bptEfficiency, schwarzschildRadius, transitDepthPpm,
@@ -15,6 +16,7 @@ function formatCell(v: number | undefined): string {
 }
 
 function Card({ title, mathLabel, tex, sub, rows, lines, children }: { title: string; mathLabel?: string; tex?: string; sub: string; rows: Record<string, number>[]; lines: { key: string; name: string }[]; children: React.ReactNode }) {
+  const { t } = useI18n();
   const tableStep = Math.max(1, Math.ceil(rows.length / TABLE_MAX));
   const tableRows = rows.filter((_, i) => i % tableStep === 0);
   return (
@@ -28,15 +30,15 @@ function Card({ title, mathLabel, tex, sub, rows, lines, children }: { title: st
         </ResponsiveContainer>
       </div>
       <details className="obs-details">
-        <summary>Tabulka hodnot (textová alternativa)</summary>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={`Tabulka hodnot: ${mathLabel ?? title}`}>
+        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot: {title}", { title: mathLabel ?? title })}>
           <table className="obs-table">
             <caption>
               {mathLabel ?? title}. {sub}{" "}
               {tableStep > 1
-                ? `Vzorkováno: každý ${tableStep}. bod, ${tableRows.length} z ${rows.length} bodů; tabulka omezena na ${TABLE_MAX} řádků.`
-                : `Všech ${rows.length} bodů.`}{" "}
-              Vzorkování se týká jen tabulky.
+                ? t("Vzorkováno: každý {step}. bod, {shown} z {total} bodů; tabulka omezena na {max} řádků.", { step: String(tableStep), shown: String(tableRows.length), total: String(rows.length), max: String(TABLE_MAX) })
+                : t("Všech {total} bodů.", { total: String(rows.length) })}{" "}
+              {t("Vzorkování se týká jen tabulky.")}
             </caption>
             <thead>
               <tr>
@@ -70,7 +72,9 @@ function capRows<T extends Record<string, number>>(rows: T[]): T[] {
 }
 
 function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
-  const d = useMemo(() => build(id, mapped).map((s) => ({ ...s, rows: capRows(s.rows) })), [id, mapped]);
+  const { t } = useI18n();
+  const language = useI18n((s) => s.language);
+  const d = useMemo(() => build(id, mapped, t).map((s) => ({ ...s, rows: capRows(s.rows) })), [id, mapped, language]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="ap-charts grid gap-4 md:grid-cols-2">
       {d.map((s) => (
@@ -94,7 +98,7 @@ function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
 
 interface Built { title: string; mathLabel?: string; tex?: string; sub: string; rows: Record<string, number>[]; lines: { key: string; name: string; color: string }[]; logX?: boolean; logY?: boolean; refY?: number }
 
-function build(id: string, m: ParamMap): Built[] {
+function build(id: string, m: ParamMap, t: (key: string, params?: Record<string, string>) => string): Built[] {
   const N = 60;
   const lin = (a: number, b: number, n = N) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
   const log = (a: number, b: number, n = N) => Array.from({ length: n }, (_, i) => a * Math.pow(b / a, i / (n - 1)));
@@ -102,23 +106,23 @@ function build(id: string, m: ParamMap): Built[] {
     case "black-hole": {
       const ms = log(0.1, 100);
       const rows = ms.map((k) => ({ x: k, T: hawkingTemperature(k * MSUN), CMB: 2.725 }));
-      return [{ title: "T_H(M) log-log + CMB", mathLabel: "Hawkingova teplota a CMB", tex: String.raw`T_H(M)`, sub: "Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725 K.", rows, lines: [{ key: "T", name: "T_H [K]", color: "var(--nm-orange)" }, { key: "CMB", name: "CMB", color: "var(--nm-accent)" }], logX: true, logY: true }];
+      return [{ title: t("T_H(M) log-log + CMB"), mathLabel: t("Hawkingova teplota a CMB"), tex: String.raw`T_H(M)`, sub: t("Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725\u00A0K."), rows, lines: [{ key: "T", name: t("T_H [K]"), color: "var(--nm-orange)" }, { key: "CMB", name: "CMB", color: "var(--nm-accent)" }], logX: true, logY: true }];
     }
     case "quasar": {
       const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
-      return [{ title: "η(a*) — účinnost akrece", mathLabel: "Účinnost akrece", tex: String.raw`\eta(a_*)`, sub: "BPT účinnost η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp); Thorne 0,321 při 0,998.", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
+      return [{ title: t("η(a*) — účinnost akrece"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("BPT účinnost η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp); Thorne 0,321 při 0,998."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
     }
     case "galaxy": {
       const rs = lin(1, 24);
       const v0 = 220;
       const rows = rs.map((r) => ({ x: Number(r.toFixed(2)), flat: v0, kepler: v0 * Math.sqrt(8 / r) }));
-      return [{ title: "v(r) — plochá vs keplerovská", mathLabel: "Rotační rychlost: plochá a keplerovská křivka", tex: String.raw`v(r)`, sub: "MW kalibrace 220 km/s v 8 kpc; galaxie drží plochou.", rows, lines: [{ key: "flat", name: "plochá (halo)", color: "var(--nm-accent)" }, { key: "kepler", name: "keplerovská", color: "var(--nm-orange)" }] }];
+      return [{ title: t("v(r) — plochá vs keplerovská"), mathLabel: t("Rotační rychlost: plochá a keplerovská křivka"), tex: String.raw`v(r)`, sub: t("MW kalibrace 220\u00A0km/s v 8\u00A0kpc; galaxie drží plochou."), rows, lines: [{ key: "flat", name: t("plochá (halo)"), color: "var(--nm-accent)" }, { key: "kepler", name: t("keplerovská"), color: "var(--nm-orange)" }] }];
     }
     case "grav-waves": {
       const Ds = log(40, 4000, 40);
       const mc = 28.09 * MSUN;
       const rows = Ds.map((D) => ({ x: Number((D).toFixed(1)), h: (4 * Math.pow(6.6743e-11 * mc, 5 / 3) * Math.pow(Math.PI * 150, 2 / 3)) / (Math.pow(C, 4) * D * 1e6 * 3.0856775814913673e16) }));
-      return [{ title: "h(D) — strain vs vzdálenost", mathLabel: "Amplituda gravitační vlny podle vzdálenosti", tex: String.raw`h(D)`, sub: "GW150914-like, f = 150 Hz; pásmo LIGO 1e-22–1e-20.", rows, lines: [{ key: "h", name: "h", color: "var(--nm-violet)" }], logX: true, logY: true }];
+      return [{ title: t("h(D) — strain vs vzdálenost"), mathLabel: t("Amplituda gravitační vlny podle vzdálenosti"), tex: String.raw`h(D)`, sub: t("GW150914-like, f = 150\u00A0Hz; pásmo LIGO 1e-22–1e-20."), rows, lines: [{ key: "h", name: "h", color: "var(--nm-violet)" }], logX: true, logY: true }];
     }
     case "starship": {
       const acc = (m["accelG"] ?? 1) * 9.80665;
@@ -131,8 +135,8 @@ function build(id: string, m: ParamMap): Built[] {
       const betas = lin(0.05, 0.99, 40);
       const rows2 = betas.map((b) => ({ x: Number(b.toFixed(3)), rel: Math.exp(Math.atanh(b) ), newt: Math.exp(b) }));
       return [
-        { title: "TOF — loď vs Země (roky)", sub: `a = ${m["accelG"] ?? 1} g, profil brzdi uprostřed.`, rows, lines: [{ key: "ship", name: "t_ship", color: "var(--nm-accent)" }, { key: "earth", name: "t_earth", color: "var(--nm-orange)" }] },
-        { title: "R(β) — rel vs newtonská raketa", mathLabel: "Hmotnostní poměr: relativistická a newtonská raketa", tex: String.raw`R(\beta)`, sub: "Hmotnostní poměr pro v_e = c (fotonová). R = √3 při β = 0,5.", rows: rows2, lines: [{ key: "rel", name: "relativistická", color: "var(--nm-accent)" }, { key: "newt", name: "newtonská", color: "var(--nm-muted)" }], logY: true },
+        { title: t("TOF — loď vs Země (roky)"), sub: t("a = {accel} g, profil brzdi uprostřed.", { accel: String(m["accelG"] ?? 1) }), rows, lines: [{ key: "ship", name: "t_ship", color: "var(--nm-accent)" }, { key: "earth", name: "t_earth", color: "var(--nm-orange)" }] },
+        { title: t("R(β) — rel vs newtonská raketa"), mathLabel: t("Hmotnostní poměr: relativistická a newtonská raketa"), tex: String.raw`R(\beta)`, sub: t("Hmotnostní poměr pro v_e = c (fotonová). R = √3 při β = 0,5."), rows: rows2, lines: [{ key: "rel", name: t("relativistická"), color: "var(--nm-accent)" }, { key: "newt", name: t("newtonská"), color: "var(--nm-muted)" }], logY: true },
       ];
     }
     case "transit": {
@@ -141,47 +145,47 @@ function build(id: string, m: ParamMap): Built[] {
       const aas = log(0.05, 2, 40);
       const rows2 = aas.map((a) => ({ x: Number(a.toPrecision(3)), p: geometricTransitProbability(1, a) * 100 }));
       return [
-        { title: "δ(Rp/R*) — hloubka tranzitu", mathLabel: "Hloubka tranzitu", tex: String.raw`\delta=(R_p/R_*)^2`, sub: "δ = (Rp/R*)²; Země 83,86 ppm. Log-log.", rows, lines: [{ key: "d", name: "δ [ppm]", color: "var(--nm-accent)" }], logX: true, logY: true },
-        { title: "p(a) — pravděpodobnost tranzitu", mathLabel: "Pravděpodobnost tranzitu", tex: String.raw`p=R_*/a`, sub: "p = R*/a [%]; 0,465 % při 1 AU.", rows: rows2, lines: [{ key: "p", name: "p [%]", color: "var(--nm-orange)" }], logX: true, logY: true },
+        { title: t("δ(Rp/R*) — hloubka tranzitu"), mathLabel: t("Hloubka tranzitu"), tex: String.raw`\delta=(R_p/R_*)^2`, sub: t("δ = (Rp/R*)²; Země 83,86\u00A0ppm. Log-log."), rows, lines: [{ key: "d", name: t("δ [ppm]"), color: "var(--nm-accent)" }], logX: true, logY: true },
+        { title: t("p(a) — pravděpodobnost tranzitu"), mathLabel: t("Pravděpodobnost tranzitu"), tex: String.raw`p=R_*/a`, sub: t("p = R*/a [%]; 0,465\u00A0% při 1\u00A0AU."), rows: rows2, lines: [{ key: "p", name: t("p [%]"), color: "var(--nm-orange)" }], logX: true, logY: true },
       ];
     }
     case "orbital": {
       const r2s = log(7000e3, 450000e3, 50);
       const rows = r2s.map((r2) => { const h = hohmannDeltaV(MU_EARTH, 6678e3, r2); return { x: Number((r2 / 1000).toFixed(0)), dv: h.total / 1000, tof: h.transferTimeS / 3600 }; });
-      return [{ title: "Δv / TOF(r₂) z LEO", mathLabel: "Hohmannův přelet z LEO: změna rychlosti a doba přeletu", tex: String.raw`\Delta v,\;t_{\mathrm{transfer}}(r_2)`, sub: "Hohmann z 6678 km; GEO 3,89 km/s, TOF 5,275 h.", rows, lines: [{ key: "dv", name: "Δv [km/s]", color: "var(--nm-accent)" }, { key: "tof", name: "TOF [h]", color: "var(--nm-orange)" }], logX: true }];
+      return [{ title: t("Δv / TOF(r₂) z LEO"), mathLabel: t("Hohmannův přelet z LEO: změna rychlosti a doba přeletu"), tex: String.raw`\Delta v,\;t_{\mathrm{transfer}}(r_2)`, sub: t("Hohmann z 6678\u00A0km; GEO 3,89\u00A0km/s, TOF 5,275\u00A0h."), rows, lines: [{ key: "dv", name: t("Δv [km/s]"), color: "var(--nm-accent)" }, { key: "tof", name: t("TOF [h]"), color: "var(--nm-orange)" }], logX: true }];
     }
     case "warp-bubble": {
       const ds = log(1e-6, 3, 40);
       const R = m["R"] ?? 100, v = m["v"] ?? 1;
       const rows = ds.map((dd) => ({ x: dd, E: Math.abs(-((v * v * R * R) / (36 * dd))) }));
-      return [{ title: "|E_asym|(Δ) — asymptota ∝ 1/Δ", mathLabel: "Absolutní hodnota asymptotické energie", tex: String.raw`|E_{\mathrm{asym}}|\propto1/\Delta`, sub: `R = ${R.toPrecision(3)} m, v = ${v.toPrecision(3)} c. Křivka je asymptota −v²R²/(36Δ); exaktní kvadratura je jen v ověření warp presetu.` , rows, lines: [{ key: "E", name: "|E_asym| [m]", color: "var(--nm-violet)" }], logX: true, logY: true }];
+      return [{ title: t("|E_asym|(Δ) — asymptota ∝ 1/Δ"), mathLabel: t("Absolutní hodnota asymptotické energie"), tex: String.raw`|E_{\mathrm{asym}}|\propto1/\Delta`, sub: t("R = {R}\u00A0m, v = {v} c. Křivka je asymptota −v²R²/(36Δ); exaktní kvadratura je jen v ověření warp presetu.", { R: R.toPrecision(3), v: v.toPrecision(3) }) , rows, lines: [{ key: "E", name: t("|E_asym| [m]"), color: "var(--nm-violet)" }], logX: true, logY: true }];
     }
     case "wormhole": {
       const ps = lin(0.25, 4);
       const r0 = m["throatR"] ?? 100;
       const rows = ps.map((p) => ({ x: Number(p.toFixed(2)), bp: -p, nec: (-p - 1) / (8 * Math.PI * r0 * r0) }));
-      return [{ title: "b′(p), NEC(p) v hrdle", mathLabel: "Derivace tvarové funkce a energetická podmínka v hrdle", tex: String.raw`b'(r_0)=-p,\quad \rho+p_r=\frac{-p-1}{8\pi r_0^2}`, sub: `r₀ = ${Number(r0).toPrecision(3)} m; flare-out ∀p, NEC vždy < 0.`, rows, lines: [{ key: "bp", name: "b′", color: "var(--nm-accent)" }, { key: "nec", name: "ρ+p_r (škál.)", color: "var(--nm-orange)" }] }];
+      return [{ title: t("b′(p), NEC(p) v hrdle"), mathLabel: t("Derivace tvarové funkce a energetická podmínka v hrdle"), tex: String.raw`b'(r_0)=-p,\quad \rho+p_r=\frac{-p-1}{8\pi r_0^2}`, sub: t("r₀ = {r0}\u00A0m; flare-out ∀p, NEC vždy < 0.", { r0: Number(r0).toPrecision(3) }), rows, lines: [{ key: "bp", name: t("b′"), color: "var(--nm-accent)" }, { key: "nec", name: t("ρ+p_r (škál.)"), color: "var(--nm-orange)" }] }];
     }
     case "pulsar": {
       const Ps = log(0.05, 2, 50);
       const rows = Ps.map((P) => ({ x: Number(P.toPrecision(3)), edot: (4 * Math.PI * Math.PI * 1e38 * 4.21e-13 * (0.0335 / P)) / Math.pow(P, 3) }));
-      return [{ title: "Ė(P) ∝ P⁻⁴", mathLabel: "Ztráta rotační energie pulsaru", tex: String.raw`\dot E(P)\propto P^{-4}`, sub: "Spin-down zářivost; kotva Krab 33,5 ms.", rows, lines: [{ key: "edot", name: "Ė [W]", color: "var(--nm-accent)" }], logX: true, logY: true }];
+      return [{ title: t("Ė(P) ∝ P⁻⁴"), mathLabel: t("Ztráta rotační energie pulsaru"), tex: String.raw`\dot E(P)\propto P^{-4}`, sub: t("Spin-down zářivost; kotva Krab 33,5 ms."), rows, lines: [{ key: "edot", name: t("Ė [W]"), color: "var(--nm-accent)" }], logX: true, logY: true }];
     }
     case "timemachine": {
       const bs = lin(0.05, 0.99, 50);
       const rows = bs.map((b) => { const t = twinParadox(b, 1); return { x: Number(b.toFixed(3)), home: t.earthYears, ship: t.shipProperYears, gamma: timeDilationFactor(b) }; });
-      return [{ title: "Dvojčata: doma / loď (β)", mathLabel: "Dvojčata: čas doma a na lodi", tex: String.raw`\beta`, sub: "Graf pro vlastní čas lodi 1 yr: při β = 0,6 doma 1,25 yr (γ = 1,25). Kotva x = 4 ly (13,33 / 10,67 yr) je v ověření presetu.", rows, lines: [{ key: "home", name: "doma", color: "var(--nm-orange)" }, { key: "ship", name: "loď", color: "var(--nm-accent)" }, { key: "gamma", name: "γ", color: "var(--nm-violet)" }] }];
+      return [{ title: t("Dvojčata: doma / loď (β)"), mathLabel: t("Dvojčata: čas doma a na lodi"), tex: String.raw`\beta`, sub: t("Graf pro vlastní čas lodi 1\u00A0yr: při β = 0,6 doma 1,25\u00A0yr (γ = 1,25). Kotva x = 4\u00A0ly (13,33 / 10,67\u00A0yr) je v ověření presetu."), rows, lines: [{ key: "home", name: t("doma"), color: "var(--nm-orange)" }, { key: "ship", name: t("loď"), color: "var(--nm-accent)" }, { key: "gamma", name: t("γ"), color: "var(--nm-violet)" }] }];
     }
     case "curvature": {
       const bs = lin(1.5, 8, 50);
       const M = (m["mass"] ?? 1.2) * 1.98847e30;
       const rows = bs.map((k) => { const b = k * RSUN; const a = ((4 * 6.6743e-11 * M) / (C * C * b)) / 4.84813681109536e-6; return { x: Number(k.toFixed(2)), gr: a, newt: a / 2 }; });
-      return [{ title: "α(b) — OTR vs Newton", mathLabel: "Úhel ohybu: OTR a Newton", tex: String.raw`\alpha(b)`, sub: "Úhel ohybu [″]; OTR přesně 2×; kalibrace 1,7512″ na limbu.", rows, lines: [{ key: "gr", name: "OTR", color: "var(--nm-accent)" }, { key: "newt", name: "Newton", color: "var(--nm-muted)" }] }];
+      return [{ title: t("α(b) — OTR vs Newton"), mathLabel: t("Úhel ohybu: OTR a Newton"), tex: String.raw`\alpha(b)`, sub: t("Úhel ohybu [″]; OTR přesně 2×; kalibrace 1,7512″ na limbu."), rows, lines: [{ key: "gr", name: "OTR", color: "var(--nm-accent)" }, { key: "newt", name: t("Newton"), color: "var(--nm-muted)" }] }];
     }
     default: {
       // quasar fallback shares eta chart already; drake-like N(L) not a preset — show eta
       const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
-      return [{ title: "η(a*)", mathLabel: "Účinnost akrece", tex: String.raw`\eta(a_*)`, sub: "Účinnost akrece η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp).", rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
+      return [{ title: t("η(a*)"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("Účinnost akrece η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp)."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
     }
   }
 }

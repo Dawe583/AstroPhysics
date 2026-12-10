@@ -4,6 +4,7 @@ import {
 } from "recharts";
 import { sampleBlackbody, stefanBoltzmann, wienPeak } from "@/lib/astro/spectra";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
 
 const TABLE_MAX = 60;
 
@@ -12,6 +13,7 @@ function formatExponential(v: number): string {
 }
 
 export default function BlackbodyChart() {
+  const { t } = useI18n();
   const [temp, setTemp] = useState(5772);
 
   const data = useMemo(() => {
@@ -29,8 +31,8 @@ export default function BlackbodyChart() {
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-xs font-medium">
         <span className="flex items-center justify-between text-[var(--nm-muted)]">
-          <span>Teplota [K]</span>
-          <span className="font-semibold text-[var(--nm-text)]">{temp} K</span>
+          <span>{t("Teplota [K]")}</span>
+          <span className="font-semibold text-[var(--nm-text)]">{temp}&nbsp;K</span>
         </span>
         <input
           type="range"
@@ -40,40 +42,38 @@ export default function BlackbodyChart() {
           value={temp}
           onChange={(e) => setTemp(Number(e.target.value))}
           className="w-full accent-[var(--nm-accent)]"
-          aria-valuetext={`${temp} kelvinů`}
+          aria-valuetext={t("{temp} kelvinů", { temp: String(temp) })}
         />
-        <span className="flex justify-between text-xs text-[var(--nm-muted)]"><span>500 K</span><span>40 000 K</span></span>
+        <span className="flex justify-between text-xs text-[var(--nm-muted)]"><span>500&nbsp;K</span><span>40 000&nbsp;K</span></span>
       </label>
       <div
         className="h-72 w-full"
         role="img"
-        aria-label={`Graf Planckovy křivky pro teplotu ${temp} K, Wienovo maximum ${Math.round(peakNm)} nm${peakInRange ? "" : ", Wienovo maximum je mimo zobrazený rozsah 50–5000 nm"}, zářivý tok ${flux.toExponential(2)} W/m²`}
+        aria-label={t("Graf Planckovy křivky pro teplotu {temp}\u00A0K, Wienovo maximum {peak}\u00A0nm{out}, zářivý tok {flux}\u00A0W/m²", { temp: String(temp), peak: String(Math.round(peakNm)), out: peakInRange ? "" : t(", Wienovo maximum je mimo zobrazený rozsah 50–5000\u00A0nm"), flux: flux.toExponential(2) })}
       >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
             <XAxis dataKey="wl" type="number" scale="log" domain={[50, 5000]}
-              tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v} nm`} label={{ value: "λ [nm] (log)", position: "insideBottom", offset: -2, fontSize: 11 }} />
+              tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v}\u00A0nm`} label={{ value: "λ [nm] (log)", position: "insideBottom", offset: -2, fontSize: 11 }} />
             <YAxis scale="log" domain={["auto", "auto"]} tick={{ fontSize: 11 }}
               tickFormatter={(v: number) => v.toExponential(0)} width={70}
               label={{ value: "B_λ [W·sr⁻¹·m⁻³] (log)", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }} />
-            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v} nm`} />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? v.toExponential(3) : v)} labelFormatter={(v) => `${v}\u00A0nm`} />
             <Legend />
-            <Line type="monotone" dataKey="radiance" name={`${temp} K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} isAnimationActive={false} />
+            <Line type="monotone" dataKey="radiance" name={`${temp}\u00A0K`} stroke="var(--nm-red)" dot={false} strokeWidth={2} isAnimationActive={false} />
             {peakInRange && <ReferenceDot x={near.wl} y={near.radiance} r={5} fill="#e11d48" stroke="white" />}
           </LineChart>
         </ResponsiveContainer>
       </div>
       <details className="obs-details">
-        <summary>Tabulka hodnot (textová alternativa)</summary>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Planckovy křivky">
+        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot Planckovy křivky")}>
           <table className="obs-table">
             <caption>
-              Planckova křivka, řada {temp} K.{" "}
               {tableStep > 1
-                ? `Vzorkováno: každý ${tableStep}. bod, ${tableRows.length} z ${data.length} bodů; tabulka omezena na ${TABLE_MAX} řádků.`
-                : `Všech ${data.length} bodů.`}{" "}
-              Vzorkování se týká jen tabulky.
+                ? t("Planckova křivka, řada {temp}\u00A0K. Vzorkováno: každý {step}. bod, {rows} z {total} bodů; tabulka omezena na {max} řádků. Vzorkování se týká jen tabulky.", { temp: String(temp), step: String(tableStep), rows: String(tableRows.length), total: String(data.length), max: String(TABLE_MAX) })
+                : t("Planckova křivka, řada {temp}\u00A0K. Všech {total} bodů. Vzorkování se týká jen tabulky.", { temp: String(temp), total: String(data.length) })}
             </caption>
             <thead>
               <tr><th scope="col">λ [nm]</th><th scope="col">B_λ [W·sr⁻¹·m⁻³]</th></tr>
@@ -90,11 +90,11 @@ export default function BlackbodyChart() {
         </div>
       </details>
       <div className="space-y-1 text-[11px] text-[var(--nm-muted)]">
-        <div><MathFormula tex={String.raw`B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}`} label="Planckova funkce" /></div>
-        <div><MathFormula tex={String.raw`\lambda_{\max} = \frac{b}{T}`} label="Wienův posun" /></div>
-        <p>Wienovo maximum: {peakNm.toFixed(0)} nm. Celkový vyzářený tok přes všechny vlnové délky: {flux.toExponential(3)} W/m².</p>
-        <p><MathFormula tex={String.raw`F=\sigma T^4`} label="Stefanův–Boltzmannův zákon" /> pro ideální černé těleso; graf naproti tomu ukazuje spektrální zář na jednotku vlnové délky v omezeném intervalu 50–5000 nm.</p>
-        <p>{peakInRange ? "Logaritmické osy; červený bod značí Wienovo maximum (nejbližší vzorek)." : "Logaritmické osy; Wienovo maximum je mimo zobrazený rozsah, červený bod proto chybí (křivka v okně roste k hraně 5000 nm)."}</p>
+        <div><MathFormula tex={String.raw`B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}`} label={t("Planckova funkce")} /></div>
+        <div><MathFormula tex={String.raw`\lambda_{\max} = \frac{b}{T}`} label={t("Wienův posun")} /></div>
+        <p>{t("Wienovo maximum: {peak}\u00A0nm. Celkový vyzářený tok přes všechny vlnové délky: {flux}\u00A0W/m².", { peak: peakNm.toFixed(0), flux: flux.toExponential(3) })}</p>
+        <p lang="cs"><MathFormula tex={String.raw`F=\sigma T^4`} label={t("Stefanův–Boltzmannův zákon")} /> pro ideální černé těleso; graf naproti tomu ukazuje spektrální zář na jednotku vlnové délky v omezeném intervalu 50–5000&nbsp;nm.</p>
+        <p>{peakInRange ? t("Logaritmické osy; červený bod značí Wienovo maximum (nejbližší vzorek).") : t("Logaritmické osy; Wienovo maximum je mimo zobrazený rozsah, červený bod proto chybí (křivka v okně roste k hraně 5000\u00A0nm).")}</p>
       </div>
     </div>
   );

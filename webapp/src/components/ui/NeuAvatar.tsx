@@ -26,9 +26,9 @@ export function NeuAvatar({ name, src, size = "md", online = false, className }:
     <span
       role="img" aria-label={`Avatar: ${name}`}
       title={name}
-      className={cn("nm-avatar relative rounded-full", sizeMap[size], online && "nm-avatar-online", className)}
+      className={cn("nm-avatar relative rounded-nm-full", sizeMap[size], online && "nm-avatar-online", className)}
     >
-      {src ? <img src={src} alt="" className="h-full w-full rounded-full object-cover" loading="lazy" /> : <span aria-hidden="true">{initialsOf(name)}</span>}
+      {src ? <img src={src} alt="" className="h-full w-full rounded-nm-full object-cover" loading="lazy" /> : <span aria-hidden="true">{initialsOf(name)}</span>}
     </span>
   );
 

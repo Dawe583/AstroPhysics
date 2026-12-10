@@ -1,10 +1,12 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { presetSolar, presetCustom, stepBodies, totalEnergy, totalAngularMomentum, type BodyState, type Integrator } from "@/lib/viz/orbits";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
 
 const MAX_TRAIL = 300;
 
 function OrbitSimulatorInner() {
+  const { t } = useI18n();
   const [preset, setPreset] = useState<"solar" | "custom">("solar");
   const [ecc, setEcc] = useState(0.2);
   const [method, setMethod] = useState<Integrator>("rk4");
@@ -132,38 +134,38 @@ function OrbitSimulatorInner() {
 
   return (
     <div className="nm-card p-5">
-      <h3 className="font-bold mb-1">Orbitální simulátor (N-těles, canvas 2D)</h3>
-      <p className="text-sm text-[var(--nm-muted)] mb-4">Integrátory Euler / RK4 · živá energie a moment hybnosti.</p>
+      <h3 className="font-bold mb-1">{t("Orbitální simulátor (N-těles, canvas 2D)")}</h3>
+      <p className="text-sm text-[var(--nm-muted)] mb-4">{t("Integrátory Euler / RK4 · živá energie a moment hybnosti.")}</p>
       <div className="flex flex-wrap gap-3 items-center mb-3 text-sm">
-        <button className="nm-btn px-3 py-1.5" onClick={() => setPlaying((p) => !p)}>{playing ? "Pozastavit" : "Spustit"}</button>
-        <label className="flex items-center gap-2">Preset
+        <button className="nm-btn px-3 py-1.5" onClick={() => setPlaying((p) => !p)}>{playing ? t("Pozastavit") : t("Spustit")}</button>
+        <label className="flex items-center gap-2">{t("Preset")}
           <select value={preset} onChange={(e) => setPreset(e.target.value as "solar" | "custom")} className="nm-btn px-2 py-1.5">
-            <option value="solar">Slunce / Země / Mars</option>
-            <option value="custom">Vlastní systém</option>
+            <option value="solar">{t("Slunce / Země / Mars")}</option>
+            <option value="custom">{t("Vlastní systém")}</option>
           </select>
         </label>
-        <label className="flex items-center gap-2">Integrátor
+        <label className="flex items-center gap-2">{t("Integrátor")}
           <select value={method} onChange={(e) => setMethod(e.target.value as Integrator)} className="nm-btn px-2 py-1.5">
             <option value="rk4">RK4</option>
             <option value="euler">Euler</option>
           </select>
         </label>
-        <label className="flex items-center gap-2">Rychlost: {speed.toFixed(1)}×
+        <label className="flex items-center gap-2">{t("Rychlost: {speed}×", { speed: speed.toFixed(1) })}
           <input type="range" min={0.2} max={4} step={0.2} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
-        <label className="flex items-center gap-2">Excentricita: {ecc.toFixed(2)}
+        <label className="flex items-center gap-2">{t("Excentricita: {ecc}", { ecc: ecc.toFixed(2) })}
           <input type="range" min={0} max={0.8} step={0.05} value={ecc} onChange={(e) => setEcc(Number(e.target.value))} />
         </label>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={showTrail} onChange={(e) => setShowTrail(e.target.checked)} /> Dráhy</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={showTrail} onChange={(e) => setShowTrail(e.target.checked)} /> {t("Dráhy")}</label>
       </div>
       <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }}
         role="img"
-        aria-label={`Orbitální simulátor: ${preset === "solar" ? "Slunce, Země a Mars" : "Hvězda, Planeta b a Planeta c"}, integrátor ${method}, excentricita ${ecc.toFixed(2)}`}>
-        Interaktivní simulátor drah těles. Aktuální energie a moment hybnosti jsou v textu pod grafem.
+        aria-label={t("Orbitální simulátor: {bodies}, integrátor {method}, excentricita {ecc}", { bodies: preset === "solar" ? t("Slunce, Země a Mars") : t("Hvězda, Planeta b a Planeta c"), method, ecc: ecc.toFixed(2) })}>
+        {t("Interaktivní simulátor drah těles. Aktuální energie a moment hybnosti jsou v textu pod grafem.")}
       </canvas>
       <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
-        <div className="nm-inset rounded-xl p-3">Celková energie <b className="mono">E = {stats.energy.toFixed(2)}</b></div>
-        <div className="nm-inset rounded-xl p-3">Moment hybnosti <MathFormula tex="L=\sum_i m_i(r_i\times v_i)" label="Moment hybnosti L" /> <b className="mono">{stats.angMom.toFixed(2)}</b></div>
+        <div className="nm-inset rounded-xl p-3">{t("Celková energie")} <b className="mono">E = {stats.energy.toFixed(2)}</b></div>
+        <div className="nm-inset rounded-xl p-3">{t("Moment hybnosti")} <MathFormula tex="L=\sum_i m_i(r_i\times v_i)" label={t("Moment hybnosti L")} /> <b className="mono">{stats.angMom.toFixed(2)}</b></div>
       </div>
     </div>
   );

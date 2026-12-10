@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { PwaCheckPanel } from "../OnboardingTour";
-import { pwaReadiness } from "@/lib/surge";
+import { OnboardingTour, PwaCheckPanel } from "../OnboardingTour";
+import { TOUR_STEPS, pwaReadiness } from "@/lib/surge";
 
 vi.mock("@/lib/surge", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/surge")>();
@@ -17,6 +18,37 @@ async function flush() {
     await new Promise((r) => setTimeout(r, 0));
   });
 }
+
+describe("OnboardingTour targets and mounted panels", () => {
+  it("points every step at an existing route (/lab, /prehled, /research)", () => {
+    expect(TOUR_STEPS.map((s) => s.target)).toEqual([
+      "/prehled",
+      "/lab",
+      "/lab",
+      "/lab",
+      "/research",
+    ]);
+  });
+
+  it("renders the step link on every step and mounts PWA + shortcuts panels", () => {
+    localStorage.removeItem("surge-tour-done-v1");
+    render(
+      <MemoryRouter>
+        <OnboardingTour />
+      </MemoryRouter>,
+    );
+
+    // First step already links somewhere real (previously only the last step did).
+    expect(screen.getByRole("link", { name: "Vyzkoušet" })).toHaveAttribute("href", "/prehled");
+    // PwaCheckPanel + ShortcutsHelpSurge are mounted inside the tour panel.
+    expect(screen.getByText("Kontrola offline připravenosti")).toBeInTheDocument();
+    expect(screen.getByText(/Command paleta/)).toBeInTheDocument();
+    expect(screen.queryByText(/Ctrl\/Cmd \+ P/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Další" }));
+    expect(screen.getByRole("link", { name: "Vyzkoušet" })).toHaveAttribute("href", "/lab");
+  });
+});
 
 describe("PwaCheckPanel readiness failure", () => {
   it("keeps checks empty and reports no unhandled rejection when pwaReadiness rejects", async () => {

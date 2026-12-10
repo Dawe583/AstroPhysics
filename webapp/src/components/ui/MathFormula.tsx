@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { getKatexRenderer, loadKatex, type KatexRenderer } from "@/lib/viz/katexLoader";
+import { useI18n } from "@/lib/i18n/store";
 
 interface MathFormulaProps {
   tex: string;
@@ -10,6 +11,7 @@ interface MathFormulaProps {
 }
 
 function MathFormulaInner({ tex, display = false, className, label }: MathFormulaProps) {
+  const { t } = useI18n();
   const [renderer, setRenderer] = useState<KatexRenderer | null | false>(() => getKatexRenderer());
 
   useEffect(() => {
@@ -37,7 +39,7 @@ function MathFormulaInner({ tex, display = false, className, label }: MathFormul
   const accessibility = display ? {
     role: "region",
     tabIndex: 0,
-    "aria-label": label || "Posouvatelný matematický vzorec",
+    "aria-label": label || t("Posouvatelný matematický vzorec"),
     onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       const element = event.currentTarget;

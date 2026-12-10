@@ -20,7 +20,7 @@ export const SPECTRAL_LINES: SpectralLine[] = [
   { id: "he4686", element: "He", label: "He II 468.6", lambdaNm: 468.571, series: "He II", note: "Ionizované helium, Wolf-Rayet hvězdy." },
   { id: "cahk", element: "Ca", label: "Ca II K", lambdaNm: 393.366, series: "Ca H&K", note: "Vápník, chromosférická aktivita." },
   { id: "cahh", element: "Ca", label: "Ca II H", lambdaNm: 396.847, series: "Ca H&K", note: "Vápník, chromosférická aktivita." },
-  { id: "nad", element: "Na", label: "Na I D (dvojce)", lambdaNm: 589.293, series: "sodík D", note: "Sodíkový dublet 589.0/589.6 nm." },
+  { id: "nad", element: "Na", label: "Na I D (dvojce)", lambdaNm: 589.293, series: "sodík D", note: "Sodíkový dublet 589.0/589.6\u00A0nm." },
   { id: "oiii5007", element: "O", label: "[O III] 500.7", lambdaNm: 500.684, series: "zakázaná", note: "Planetární mlhoviny a Seyfertovy galaxie." },
   { id: "oiii4959", element: "O", label: "[O III] 495.9", lambdaNm: 495.891, series: "zakázaná", note: "Slabší složka dubletu [O III]." },
   { id: "oii3727", element: "O", label: "[O II] 372.7", lambdaNm: 372.71, series: "zakázaná", note: "Stopař tvorby hvězd ve vzdálených galaxiích." },
@@ -28,8 +28,8 @@ export const SPECTRAL_LINES: SpectralLine[] = [
   { id: "sii6716", element: "S", label: "[S II] 671.6", lambdaNm: 671.644, series: "zakázaná", note: "Měření elektronové hustoty." },
   { id: "mg5175", element: "Mg", label: "Mg I b", lambdaNm: 517.268, series: "triplet", note: "Horčík, chladné hvězdy." },
   { id: "fe5270", element: "Fe", label: "Fe 527.0", lambdaNm: 527.039, series: "Lick", note: "Lickův index metalicity." },
-  { id: "co26", element: "CO", label: "CO(2-1) 1.3 mm", lambdaNm: 1300000, series: "molekulární", note: "Molekulární plyn (radiové pásmo)." },
-  { id: "hi21", element: "H", label: "H I 21 cm", lambdaNm: 211061140, series: "radiová", note: "Spin-flip vodíku, radiová astronomie." },
+  { id: "co26", element: "CO", label: "CO(2-1) 1.3\u00A0mm", lambdaNm: 1300000, series: "molekulární", note: "Molekulární plyn (radiové pásmo)." },
+  { id: "hi21", element: "H", label: "H I 21\u00A0cm", lambdaNm: 211061140, series: "radiová", note: "Spin-flip vodíku, radiová astronomie." },
 ];
 
 export function searchLines(query: string, element?: string): SpectralLine[] {

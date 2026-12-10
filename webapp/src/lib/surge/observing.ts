@@ -64,7 +64,7 @@ const QUOTES: { text: string; author: string }[] = [
   { text: "Někde něco neuvěřitelného čeká, až to objeví.", author: "Carl Sagan" },
   { text: "Hvězdy se nedají koupit, ale dají se pozorovat.", author: "Lidové" },
   { text: "Mnoho těžších prvků v našem těle vzniklo ve hvězdách; většina vodíku pochází z raného vesmíru.", author: "Redakční poznámka" },
-  { text: "Astronomie nutí duši hledět vzhůru.", author: "Platon" },
+  { text: "Astronomie nutí duši hledět vzhůru.", author: "Neznámý" },
   { text: "Věda není jen disciplína rozumu, ale i romantiky a vášně.", author: "Stephen Hawking" },
   { text: "Tma noci odhaluje světlo hvězd.", author: "Neznámý" },
 ];

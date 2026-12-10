@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { springTap, useCanHover } from "@/lib/motion";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n/store";
 
 export interface NeuButtonProps {
   variant?: "default" | "primary" | "danger" | "ghost";
@@ -55,6 +56,7 @@ export function NeuButton({
   "aria-controls": ariaControls,
   "aria-describedby": ariaDescribedBy,
 }: NeuButtonProps) {
+  const { t } = useI18n();
   const isDisabled = disabled || loading;
   const canHover = useCanHover();
   const [magnet, setMagnet] = useState({ x: 0, y: 0 });
@@ -69,7 +71,7 @@ export function NeuButton({
   };
   const toneClass =
     variant === "primary" ? "nm-btn-primary font-semibold" : variant === "danger" ? "nm-btn-danger" : variant === "ghost" ? "nm-btn-ghost" : "text-[var(--nm-text)]";
-  const shapeClass = variant === "default" || variant === "primary" ? "rounded-full" : "rounded-[12px]";
+  const shapeClass = variant === "default" || variant === "primary" ? "rounded-nm-full" : "rounded-[12px]";
   const iconSize = ICON_SIZE[size];
 
   return (
@@ -97,17 +99,17 @@ export function NeuButton({
       )}
     >
       {loading ? (
-        <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+        <span className="inline-block size-4 animate-spin rounded-nm-full border-2 border-current border-t-transparent" aria-hidden="true" />
       ) : (
         IconCmp && <IconCmp size={iconSize} weight="bold" className="shrink-0" aria-hidden="true" />
       )}
       {children && <span>{children}</span>}
       {!loading && IconRight && (
-        <span className={cn("flex shrink-0 items-center justify-center", variant === "primary" ? "ml-1.5 h-6 w-6 rounded-full bg-[rgba(255,255,255,0.25)] transition-transform group-hover:translate-x-0.5" : "")}>
+        <span className={cn("flex shrink-0 items-center justify-center", variant === "primary" ? "ml-1.5 h-6 w-6 rounded-nm-full bg-[rgba(255,255,255,0.25)] transition-transform group-hover:translate-x-0.5" : "")}>
           <IconRight size={iconSize} weight="bold" aria-hidden="true" />
         </span>
       )}
-      {loading && <span className="sr-only">Načítání…</span>}
+      {loading && <span className="sr-only">{t("Načítání…")}</span>}
     </motion.button>
   );
 }

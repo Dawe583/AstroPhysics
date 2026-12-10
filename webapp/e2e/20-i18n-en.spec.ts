@@ -95,3 +95,24 @@ test("runtime language switch updates mounted page headings without reload", asy
   await expect(page.getByRole("heading", { name: /12-week plan/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Streak and activity/i })).toBeVisible();
 });
+
+test("learn tabs render English names in EN mode", async ({ page }) => {
+  await gotoEnglish(page, "/learn");
+  await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+
+  await expect(page.getByText("Education", { exact: true })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Learning modes" })).toBeVisible();
+  for (const name of ["Quizzes", "Glossary", "Particles", "Timeline", "Concepts", "Scientific atlas"]) {
+    await expect(page.getByRole("tab", { name })).toBeVisible();
+  }
+
+  // The sr-only panel heading and the aria-labelledby target (the tab
+  // button) carry the same localized label as the visible tab name.
+  await expect(page.locator('[role="tabpanel"] h2').first()).toHaveText("Quizzes");
+  const labelledByText = await page.evaluate(() => {
+    const panel = document.querySelector('[role="tabpanel"]');
+    const id = panel?.getAttribute("aria-labelledby");
+    return id ? document.getElementById(id)?.textContent?.trim() ?? null : null;
+  });
+  expect(labelledByText).toBe("Quizzes");
+});

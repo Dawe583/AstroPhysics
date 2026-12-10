@@ -21,6 +21,25 @@ describe("GwEventsPage a11y", () => {
     expect(remnantKpi?.textContent).not.toContain("quoted");
   });
 
+  it("renders newly wired chrome in English when language is en", () => {
+    useI18n.setState({ language: "en" });
+    try {
+      const { container } = render(<GwEventsPage />);
+
+      expect(screen.getByRole("button", { name: /Sort by: primary mass in solar masses/ })).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Event GW150914");
+
+      fireEvent.click(screen.getByRole("button", { name: "GW170817" }));
+
+      expect(screen.getByRole("status")).toHaveTextContent("Event GW170817");
+      expect(container.querySelector("#gw-detail")?.textContent).toContain("Catalogue intervals");
+      const remnantKpi = container.querySelector("#gw-detail")?.querySelectorAll(".obs-kpi")[3];
+      expect(remnantKpi?.textContent).toContain("not issued");
+    } finally {
+      useI18n.setState({ language: "cs" });
+    }
+  });
+
   it("formats numbers with en-GB separators when language is en", () => {
     useI18n.setState({ language: "en" });
     try {

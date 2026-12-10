@@ -4,6 +4,7 @@ const { toastMock, dismissMock } = vi.hoisted(() => ({ toastMock: vi.fn(), dismi
 vi.mock("sonner", () => ({
   toast: Object.assign((...args: unknown[]) => toastMock(...args), { dismiss: dismissMock }),
 }));
+vi.mock("../../store/useDashboard", () => ({ flushPendingPersist: vi.fn(() => true) }));
 
 type RegisterFn = () => void;
 type StatusFn = () => string;

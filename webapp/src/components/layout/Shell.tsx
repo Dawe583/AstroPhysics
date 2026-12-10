@@ -97,10 +97,19 @@ export default function Shell() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
-    try {
-      const show = localStorage.getItem("nm-show-depth") === "1";
-      document.documentElement.dataset.showDepth = show ? "true" : "false";
-    } catch { /* ignore */ }
+    const applyDepth = () => {
+      try {
+        const show = localStorage.getItem("nm-show-depth") === "1";
+        document.documentElement.dataset.showDepth = show ? "true" : "false";
+      } catch { /* ignore */ }
+    };
+    applyDepth();
+    window.addEventListener("storage", applyDepth);
+    window.addEventListener("nm-depth-changed", applyDepth);
+    return () => {
+      window.removeEventListener("storage", applyDepth);
+      window.removeEventListener("nm-depth-changed", applyDepth);
+    };
   }, []);
 
   useEffect(() => {

@@ -1,8 +1,10 @@
 import { memo, useMemo, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceDot } from "recharts";
 import { synthLightCurve, detectDips, fitDepth, estimatePeriod } from "@/lib/viz/lightcurve";
+import { useI18n } from "@/lib/i18n/store";
 
 function LightCurveAnalyzerInner() {
+  const { t } = useI18n();
   const [depth, setDepth] = useState(0.02);
   const [period, setPeriod] = useState(40);
   const [noise, setNoise] = useState(0.003);
@@ -14,20 +16,20 @@ function LightCurveAnalyzerInner() {
 
   return (
     <div className="nm-card p-5">
-      <h3 className="font-bold mb-1">Analyzér světelných křivek (tranzit exoplanety)</h3>
-      <p className="text-sm text-[var(--nm-muted)] mb-4">Syntetická křivka · detekce poklesů · fit hloubky tranzitu.</p>
+      <h3 className="font-bold mb-1">{t("Analyzér světelných křivek (tranzit exoplanety)")}</h3>
+      <p className="text-sm text-[var(--nm-muted)] mb-4">{t("Syntetická křivka · detekce poklesů · fit hloubky tranzitu.")}</p>
       <div className="flex flex-wrap gap-4 mb-3 text-sm">
-        <label>Hloubka: {(depth * 100).toFixed(1)} % <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-valuetext={`${(depth * 100).toFixed(1)} %`} /></label>
-        <label>Perioda: {period} <input type="range" min={20} max={80} step={5} value={period} onChange={(e) => setPeriod(Number(e.target.value))} /></label>
-        <label>Šum: {noise.toFixed(3)} <input type="range" min={0} max={0.01} step={0.001} value={noise} onChange={(e) => setNoise(Number(e.target.value))} /></label>
+        <label>{t("Hloubka: {pct}\u00A0%", { pct: (depth * 100).toFixed(1) })} <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-valuetext={`${(depth * 100).toFixed(1)}\u00A0%`} /></label>
+        <label>{t("Perioda: {period}", { period: String(period) })} <input type="range" min={20} max={80} step={5} value={period} onChange={(e) => setPeriod(Number(e.target.value))} /></label>
+        <label>{t("Šum: {noise}", { noise: noise.toFixed(3) })} <input type="range" min={0} max={0.01} step={0.001} value={noise} onChange={(e) => setNoise(Number(e.target.value))} /></label>
       </div>
       <div style={{ height: 280 }}>
         <ResponsiveContainer>
           <LineChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
-            <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: "čas", position: "insideBottomRight", fontSize: 11 }} />
+            <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: t("čas"), position: "insideBottomRight", fontSize: 11 }} />
             <YAxis domain={[1 - depth * 2.5, 1 + depth]} tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(3)} />
-            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => [(v as number).toFixed(4), "tok"]} labelFormatter={(l) => `t = ${l}`} />
+            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => [(v as number).toFixed(4), t("tok")]} labelFormatter={(l) => `t = ${l}`} />
             <Line type="monotone" dataKey="flux" stroke="var(--nm-accent)" dot={false} strokeWidth={1.6} isAnimationActive={false} />
             {dipDots.map((p) => (
               <ReferenceDot key={p.t} x={p.t} y={p.flux} r={3} fill="var(--nm-red)" stroke="none" />
@@ -36,10 +38,10 @@ function LightCurveAnalyzerInner() {
         </ResponsiveContainer>
       </div>
       <div className="grid sm:grid-cols-4 gap-3 mt-3 text-sm">
-        <div className="nm-inset rounded-xl p-3">Detekováno bodů <b>{dips.length}</b></div>
-        <div className="nm-inset rounded-xl p-3">Fit hloubky <b className="mono">{(fit.depth * 100).toFixed(2)} %</b></div>
-        <div className="nm-inset rounded-xl p-3">Základna <b className="mono">{fit.baseline.toFixed(4)}</b></div>
-        <div className="nm-inset rounded-xl p-3">Odhad periody <b className="mono">{estPeriod ?? "—"}</b> (skutečná {period})</div>
+        <div className="nm-inset rounded-xl p-3">{t("Detekováno bodů")} <b>{dips.length}</b></div>
+        <div className="nm-inset rounded-xl p-3">{t("Fit hloubky")} <b className="mono">{(fit.depth * 100).toFixed(2)}&nbsp;%</b></div>
+        <div className="nm-inset rounded-xl p-3">{t("Základna")} <b className="mono">{fit.baseline.toFixed(4)}</b></div>
+        <div className="nm-inset rounded-xl p-3">{t("Odhad periody")} <b className="mono">{estPeriod ?? "—"}</b> {t("(skutečná {period})", { period: String(period) })}</div>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ Produkční URL Vercelu je sporná: repozitář obsahuje dvě různé adresy (`w
 ## Proces nasazení
 
 1. Push do `main` → Vercel spustí build.
-2. Build kroky: `tsc -b && vite build && node scripts/generate-sw-precache.mjs`.
+2. Build kroky: `tsc -b && vite build && node scripts/strip-font-fallbacks.mjs && node scripts/generate-sw-precache.mjs` (celý skript `npm run build`).
 3. Vite output: `webapp/dist/`.
 4. Vercel servíruje statické assety + SPA fallback na `/index.html`.
 
@@ -51,7 +51,7 @@ Server validuje `CORS_ORIGINS`:
 ## Service Worker
 
 - Generováno: `webapp/scripts/generate-sw-precache.mjs`.
-- `dist/sw.js` obsahuje kompletní precache seznam.
+- `dist/sw.js` obsahuje CORE precache seznam (aktuálně 14 záznamů shellu - 13 unikátních souborů; `/` a `/index.html` jsou tentýž soubor: prioritní shell + entry JS/CSS); ostatní assety z `dist/` se cachují až runtime při prvním online fetche (viz `docs/deployment/pwa.md`).
 - Offline shell: `/offline.html` (v `dist/`).
 - Manifest: `/manifest.webmanifest` (PWA).
 - Ikony: `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/apple-touch-icon.png`.
@@ -65,7 +65,7 @@ Vercel vytváří preview URL pro každý PR. `CORS_ORIGINS` musí obsahovat pre
 ```bash
 cd webapp
 npm run lint       # oxlint
-npm run build      # tsc + vite + sw-precache
+npm run build      # tsc + vite + strip-font-fallbacks + sw-precache
 npm run e2e        # playwright
 ```
 

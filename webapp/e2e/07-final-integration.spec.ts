@@ -10,7 +10,7 @@ async function loaded(page: Page, route: string) {
 async function preview(page: Page, source: string) {
   await loaded(page, '/research');
   await page.getByPlaceholder('Název poznámky').fill('Integration regression');
-  await page.getByPlaceholder('Obsah poznámky...').fill(source);
+  await page.getByPlaceholder('Obsah poznámky…').fill(source);
   await page.getByRole('button', { name: 'Uložit poznámku' }).click();
   await page.getByRole('button', { name: 'Náhled Markdown' }).click();
   return page.locator('.kh-preview');

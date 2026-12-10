@@ -44,7 +44,7 @@ const priorityDot: Record<string, { cls: string; title: string }> = {
 const rules = [
   "Teorie → ruční derivace → úlohy → notebook → reflexe.",
   "Každý výsledek má jednotky, limit a numerickou toleranci.",
-  "Rozlišuj derived, numeric, cross-check, quoted a speculative.",
+  "Rozlišuj derived, numeric, cross-check a quoted.",
   "Data třetích stran ukládej jen podle licence.",
   "API klíče a tajemství nikdy necommituj.",
 ];
@@ -52,6 +52,13 @@ const rules = [
 export default function StudiesPage() {
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
+  const projects = useDashboard((s) => s.projects);
+  // Seed detection: useDashboard seedTasks use ids t1–t6 and seedProjects use
+  // ids p1–p5 (fresh install / reset). Banner shows only while any seed id is
+  // present, so it disappears once the user deletes/replaces the sample items.
+  const hasSeedData =
+    tasks.some((task) => /^t[1-6]$/.test(task.id)) ||
+    projects.some((project) => /^p[1-5]$/.test(project.id));
   const setWeekStatus = useDashboard((s) => s.setWeekStatus);
   const moveWeek = useDashboard((s) => s.moveWeek);
   const weekProgress = useDashboard(selectWeekProgress);
@@ -77,37 +84,43 @@ export default function StudiesPage() {
   return (
     <div>
       <SectionHeader level={1}
-        eyebrow="PRVNÍ BLOK"
+        eyebrow={t("PRVNÍ BLOK")}
         title={t("12týdenní plán")}
-        sub="Bakalářské základy: matematika, fyzika a první astrodata"
+        sub={t("Bakalářské základy: matematika, fyzika a první astrodata")}
         icon={GraduationCapIcon}
         className="mb-6"
       />
 
+      {hasSeedData && (
+        <p className="mb-6 text-xs text-[var(--nm-muted)]">
+          {t("Toto je ukázkový studijní plán s předvyplněnými položkami — uprav ho nebo smaž. Procenta, splněné úkoly a milníky nejsou tvůj skutečný pokrok.")}
+        </p>
+      )}
+
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-green)]">{doneCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
+          <div className="text-xs text-[var(--nm-muted)]">{t("Dokončeno")}</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-orange)]">{activeCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">V běhu</div>
+          <div className="text-xs text-[var(--nm-muted)]">{t("V běhu")}</div>
         </NeuCard>
         <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-blue)]">{todoCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">K zahájení</div>
+          <div className="text-xs text-[var(--nm-muted)]">{t("K zahájení")}</div>
         </NeuCard>
       </div>
 
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr_1fr]">
         <NeuCard variant="raised" className="flex items-center justify-center p-6">
-          <ProgressRing value={weekProgress} label="celkový pokrok bloku" />
+          <ProgressRing value={weekProgress} label={t("celkový pokrok bloku")} />
         </NeuCard>
         <FocusTimer />
         <NeuCard variant="raised" className="p-6">
           <h2 className="mb-1 font-semibold">{t("Drag-free posun stavu")}</h2>
-          <p className="mb-3 text-xs text-[var(--nm-muted)]">Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.</p>
-          <p className="text-xs text-[var(--nm-muted)]">Dokončení týdne zapíše aktivitu do streaku.</p>
+          <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.")}</p>
+          <p className="text-xs text-[var(--nm-muted)]">{t("Dokončení týdne zapíše aktivitu do streaku.")}</p>
         </NeuCard>
       </div>
 
@@ -115,23 +128,23 @@ export default function StudiesPage() {
         <StreakHeatmap weeks={weeks} onToggle={(id) => moveWeek(id, 1)} />
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrovat týdny podle stavu">
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat týdny podle stavu")}>
         {filters.map((f) => (
           <button
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
-            className={`nm-btn px-4 py-2 rounded-full text-xs font-semibold ${
+            className={`nm-btn px-4 py-2 rounded-nm-full text-xs font-semibold ${
               filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </button>
         ))}
       </div>
 
       {visibleWeeks.length === 0 ? (
-        <EmptyState text="Žádné týdny neodpovídají filtru" icon={GraduationCapIcon} />
+        <EmptyState text={t("Žádné týdny neodpovídají filtru")} icon={GraduationCapIcon} />
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
@@ -156,37 +169,37 @@ export default function StudiesPage() {
                         <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
-                        {badge.label}
+                        {t(badge.label)}
                       </NeuBadge>
                     </div>
 
-                    <p className="text-sm text-[var(--nm-muted)]">Cíl: {week.goal}</p>
+                    <p className="text-sm text-[var(--nm-muted)]">{t("Cíl: {goal}", { goal: week.goal })}</p>
 
                     {weekTasks.length > 0 && (
                       <div className="flex flex-col">
-                        {weekTasks.map((t) => (
-                          <div key={t.id} className="flex items-center gap-2 py-1">
+                        {weekTasks.map((task) => (
+                          <div key={task.id} className="flex items-center gap-2 py-1">
                             <button
                               type="button"
-                              aria-label={t.done ? `Znovu otevřít úkol ${t.title}` : `Splnit úkol ${t.title}`} aria-pressed={t.done} onClick={() => toggleTask(t.id)}
+                              aria-label={task.done ? t("Znovu otevřít úkol {title}", { title: task.title }) : t("Splnit úkol {title}", { title: task.title })} aria-pressed={task.done} onClick={() => toggleTask(task.id)}
                               className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
                             >
-                              {t.done && <Check size={12} className="text-[var(--nm-accent)]" weight="bold" />}
+                              {task.done && <Check size={12} className="text-[var(--nm-accent)]" weight="bold" />}
                             </button>
                             <span
                               className={`text-xs ${
-                                t.done
+                                task.done
                                   ? "text-[var(--nm-muted)] line-through"
                                   : ""
                               }`}
                             >
-                              {t.title}
+                              {task.title}
                             </span>
                             <span
                               aria-hidden="true"
-                              className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${priorityDot[t.priority].cls}`}
+                              className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-nm-full ${priorityDot[task.priority].cls}`}
                             />
-                            <span className="sr-only">{priorityDot[t.priority].title}</span>
+                            <span className="sr-only">{t(priorityDot[task.priority].title)}</span>
                           </div>
                         ))}
                       </div>
@@ -202,34 +215,34 @@ export default function StudiesPage() {
                             onClick={() => setWeekStatus(week.id, "in-progress")}
                             className="flex flex-1 justify-center"
                           >
-                            Zahájit týden
+                            {t("Zahájit týden")}
                           </NeuButton>
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, 1)} className="px-3" title="Posunout vpřed" ariaLabel={`Posunout týden ${week.title} vpřed`}>→</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, 1)} className="px-3" title={t("Posunout vpřed")} ariaLabel={t("Posunout týden {title} vpřed", { title: week.title })}>→</NeuButton>
                         </div>
                       )}
                       {week.status === "in-progress" && (
                         <div className="flex gap-2">
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět" ariaLabel={`Posunout týden ${week.title} vzad`}>←</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title={t("Posunout zpět")} ariaLabel={t("Posunout týden {title} vzad", { title: week.title })}>←</NeuButton>
                           <NeuButton
                             size="sm"
                             icon={CheckCircle}
                             onClick={() => { setWeekStatus(week.id, "done"); logStudyActivity(1); }}
                             className="flex flex-1 justify-center"
                           >
-                            Dokončit týden
+                            {t("Dokončit týden")}
                           </NeuButton>
                         </div>
                       )}
                       {week.status === "done" && (
                         <div className="flex gap-2">
-                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title="Posunout zpět" ariaLabel={`Posunout týden ${week.title} vzad`}>←</NeuButton>
+                          <NeuButton size="sm" onClick={() => moveWeek(week.id, -1)} className="px-3" title={t("Posunout zpět")} ariaLabel={t("Posunout týden {title} vzad", { title: week.title })}>←</NeuButton>
                           <NeuButton
                             size="sm"
                             icon={ArrowClockwise}
                             onClick={() => setWeekStatus(week.id, "in-progress")}
                             className="flex flex-1 justify-center"
                           >
-                            Znovu otevřít
+                            {t("Znovu otevřít")}
                           </NeuButton>
                         </div>
                       )}
@@ -250,7 +263,7 @@ export default function StudiesPage() {
               <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-[var(--nm-accent)]">
                 {i + 1}
               </span>
-              <p className="text-sm text-[var(--nm-muted)]">{rule}</p>
+              <p className="text-sm text-[var(--nm-muted)]">{t(rule)}</p>
             </div>
           ))}
         </div>

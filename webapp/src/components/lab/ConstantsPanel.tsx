@@ -2,8 +2,10 @@ import { memo } from "react";
 import { useMemo, useState } from "react";
 import { MagnifyingGlass, Check } from "@/lib/icons";
 import { searchConstants, formatConstantValue } from "@/lib/astro/constants";
+import { useI18n } from "@/lib/i18n/store";
 
 function ConstantsPanelInner() {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const list = useMemo(() => searchConstants(q), [q]);
@@ -23,9 +25,9 @@ function ConstantsPanelInner() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Hledat konstantu (např. Planck, pc, G)…"
-          className="bg-transparent outline-none text-sm w-full"
-          aria-label="Hledat konstantu"
+          placeholder={t("Hledat konstantu (např. Planck, pc, G)…")}
+          className="bg-transparent text-sm w-full"
+          aria-label={t("Hledat konstantu")}
         />
       </label>
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -36,9 +38,9 @@ function ConstantsPanelInner() {
               <button
                 onClick={() => void copy(c.symbol, c.value)}
                 className="nm-btn px-2 py-1 text-[11px] font-semibold"
-                title="Kopírovat hodnotu"
+                title={t("Kopírovat hodnotu")}
               >
-                {copied === c.symbol ? <Check size={13} /> : "Kopie"}
+                {copied === c.symbol ? <Check size={13} /> : t("Kopie")}
               </button>
             </div>
             <span className="mono text-xs">{formatConstantValue(c.value)} {c.unit}</span>
@@ -46,7 +48,7 @@ function ConstantsPanelInner() {
           </div>
         ))}
       </div>
-      {list.length === 0 && <p className="text-sm text-[var(--nm-muted)]">Nic jsme nenašli.</p>}
+      {list.length === 0 && <p className="text-sm text-[var(--nm-muted)]">{t("Nic jsme nenašli.")}</p>}
     </div>
   );
 

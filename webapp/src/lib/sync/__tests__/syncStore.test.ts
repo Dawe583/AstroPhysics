@@ -28,10 +28,11 @@ vi.mock('@/store', () => ({
 }))
 
 // Mock the api client — use vi.hoisted for hoist-safe mock references.
-const { mockLatestSnapshot, mockSaveSnapshot, mockConflictVersion, mockApiError, mockNetworkError } = vi.hoisted(() => ({
+const { mockLatestSnapshot, mockSaveSnapshot, mockConflictVersion, mockQuotaExceeded, mockApiError, mockNetworkError } = vi.hoisted(() => ({
   mockLatestSnapshot: vi.fn(),
   mockSaveSnapshot: vi.fn(),
   mockConflictVersion: vi.fn(),
+  mockQuotaExceeded: vi.fn(),
   mockApiError: class extends Error {
     readonly status: number
     readonly body: unknown
@@ -55,6 +56,7 @@ vi.mock('../client', () => ({
     latestSnapshot: mockLatestSnapshot,
     saveSnapshot: mockSaveSnapshot,
     conflictVersion: mockConflictVersion,
+    quotaExceeded: mockQuotaExceeded,
   },
   ApiError: mockApiError,
   NetworkError: mockNetworkError,
@@ -65,6 +67,15 @@ describe('syncStore', () => {
     vi.clearAllMocks()
     localStorageMock.clear()
     mockBackupBeforeRestore.mockReturnValue(true)
+    // Mirror the real api.quotaExceeded against the mocked ApiError class so
+    // instanceof stays consistent with the errors these tests construct.
+    mockQuotaExceeded.mockImplementation((err: unknown) =>
+      err instanceof mockApiError &&
+      err.status === 403 &&
+      typeof err.body === 'object' &&
+      err.body !== null &&
+      (err.body as { detail?: unknown }).detail === 'Too many slots',
+    )
     resetSyncState()
   })
 
@@ -245,6 +256,18 @@ describe('syncStore', () => {
 
       expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 500', status: 500 })
     })
+
+    it('returns generic error (not quota) for quota-shaped 403 on pull; quota branch is push-only', async () => {
+      // The beforeEach mockQuotaExceeded implementation returns true for this
+      // shape, but pullLatest must never consult it: failureOf maps 403 to a
+      // generic error and the quota reason exists only on the push path.
+      mockLatestSnapshot.mockRejectedValue(new mockApiError(403, { detail: 'Too many slots' }))
+
+      const result = await pullLatest()
+
+      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 403', status: 403 })
+      expect(mockQuotaExceeded).not.toHaveBeenCalled()
+    })
   })
 
   describe('pushSnapshot', () => {
@@ -374,6 +397,49 @@ describe('syncStore', () => {
       const result = await pushSnapshot()
 
       expect(result).toEqual({ ok: false, reason: 'too-large' })
+    })
+
+    it('returns quota when server returns 403 Too many slots', async () => {
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockRejectedValue(new mockApiError(403, { detail: 'Too many slots' }))
+
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({ ok: false, reason: 'quota' })
+    })
+
+    it('returns generic error for 403 Forbidden origin (quota helper false)', async () => {
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockRejectedValue(new mockApiError(403, { detail: 'Forbidden origin' }))
+
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 403', status: 403 })
+    })
+
+    it('stale generation discards quota-shaped error with empty message before quota check', async () => {
+      restoreRemoteAfterConflict(7)
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      // Flip generation only (cancelPendingSync, like the B2 stale test), then
+      // reject with a quota-shaped error: the generation guard must win and
+      // the quota branch must not even run.
+      mockSaveSnapshot.mockImplementation(async () => {
+        cancelPendingSync()
+        throw new mockApiError(403, { detail: 'Too many slots' })
+      })
+
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({ ok: false, reason: 'error', message: '' })
+      expect(mockQuotaExceeded).not.toHaveBeenCalled()
+
+      // remoteVersion unchanged (still seeded 7): next good push sends base_version 7.
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 8, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenLastCalledWith(SYNC_SLOT, 7, payload)
     })
 
     it('returns network error when fetch fails', async () => {

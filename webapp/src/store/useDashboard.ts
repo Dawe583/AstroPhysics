@@ -963,15 +963,13 @@ export const useDashboard = create<DashboardState>()((set) => ({
   deleteTasks: (ids) => set((state) => ({ tasks: state.tasks.filter((t) => !ids.includes(t.id)) })),
   importTasks: (incoming) =>
     set((state) => {
-      const ids = new Set(state.tasks.map((t) => t.id));
-      const seen = new Set<string>();
       const fresh: Task[] = [];
       for (const t of incoming) {
         if (!t || typeof t.id !== "string" || typeof t.title !== "string") continue;
-        if (ids.has(t.id) || seen.has(t.id)) continue;
-        seen.add(t.id);
+        // Imported ids are rewritten: an imported "t1" must not look like a seed task.
         fresh.push({
           ...t,
+          id: crypto.randomUUID(),
           done: typeof t.done === "boolean" ? t.done : false,
           priority: isOneOf(t.priority, validPriorities) ? t.priority : "medium",
         });

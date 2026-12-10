@@ -76,7 +76,7 @@ V Nastavení je i možnost **Vymazat všechna data** (nevratné).
 ## Nastavení
 
 - **Téma** — světlé / tmavé.
-- **Zobrazit 3D hloubka** — zapne vizuální vrstvy (povoleno jen na desktopu).
+- **Zobrazit 3D hloubka** - v Nastavení v sekci Vzhled; zapne zvýraznění vrstev hloubky v rozhraní.
 - **Účet AstroLab** — volitelné, viz [Workspace Sync](sync.md).
 - **Export / Import / Reset** — zálohy a obnova.
 

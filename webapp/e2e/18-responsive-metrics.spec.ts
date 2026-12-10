@@ -27,7 +27,7 @@ for (const width of [320, 390]) {
     await page.goto("/research", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Výzkum" })).toBeVisible();
     await expect(page.getByRole("tab", { name: "Poznámky" })).toBeVisible();
-    await expect(page.getByPlaceholder("Hledat v poznámkách...")).toBeVisible();
+    await expect(page.getByPlaceholder("Hledat v poznámkách…")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 

@@ -1,5 +1,5 @@
-import { it, expect, vi, afterEach } from 'vitest'
-import { api, NetworkError } from '../client'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { api, ApiError, NetworkError } from '../client'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -75,6 +75,35 @@ it('clears the fallback timeout timer after a rejected request', async () => {
   await vi.advanceTimersByTimeAsync(10_000)
   expect(capturedSignal).toBeInstanceOf(AbortSignal)
   expect(capturedSignal?.aborted).toBe(false)
+})
+
+describe('api.quotaExceeded', () => {
+  it('is true only for 403 with detail "Too many slots"', () => {
+    const err = new ApiError(403, { detail: 'Too many slots' })
+    expect(() => api.quotaExceeded(err)).not.toThrow()
+    expect(api.quotaExceeded(err)).toBe(true)
+  })
+
+  it.each([
+    ['403 Forbidden origin', new ApiError(403, { detail: 'Forbidden origin' })],
+    ['403 Registration is disabled', new ApiError(403, { detail: 'Registration is disabled' })],
+    ['403 detail array of strings', new ApiError(403, { detail: ['Too many slots'] })],
+    ['403 detail array of objects', new ApiError(403, { detail: [{ msg: 'Too many slots' }] })],
+    ['403 detail number', new ApiError(403, { detail: 123 })],
+    ['403 detail null', new ApiError(403, { detail: null })],
+    ['403 detail nested object', new ApiError(403, { detail: { message: 'Too many slots' } })],
+    ['403 null body', new ApiError(403, null)],
+    ['403 string body', new ApiError(403, 'string body')],
+    ['403 array body', new ApiError(403, ['array'])],
+    ['403 number body', new ApiError(403, 42)],
+    ['409 Too many slots', new ApiError(409, { detail: 'Too many slots' })],
+    ['non-ApiError string', 'x'],
+    ['non-ApiError null', null],
+    ['non-ApiError plain Error', new Error('boom')],
+  ])('is false (and never throws) for %s', (_label, err) => {
+    expect(() => api.quotaExceeded(err)).not.toThrow()
+    expect(api.quotaExceeded(err)).toBe(false)
+  })
 })
 
 it('does not map syntax errors during success body read to NetworkError', async () => {

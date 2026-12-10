@@ -25,13 +25,89 @@ type Mode = "login" | "register";
 
 type PendingOverwrite = { kind: "push" } | { kind: "restore"; version: number } | null;
 
+type StatusMsg = { key: string; params?: Record<string, string> };
+
+function detailString(body: unknown): string | null {
+  if (typeof body !== "object" || body === null) return null;
+  const detail = (body as { detail?: unknown }).detail;
+  return typeof detail === "string" ? detail : null;
+}
+
+function detailItems(body: unknown): { loc: unknown; type: unknown }[] | null {
+  if (typeof body !== "object" || body === null) return null;
+  const detail = (body as { detail?: unknown }).detail;
+  if (!Array.isArray(detail)) return null;
+  return detail
+    .filter((item) => typeof item === "object" && item !== null)
+    .map((item) => ({
+      loc: (item as { loc?: unknown }).loc,
+      type: (item as { type?: unknown }).type,
+    }));
+}
+
+function locHas(loc: unknown, needle: string): boolean {
+  if (Array.isArray(loc)) {
+    return loc.some((part) => typeof part === "string" && part.toLowerCase().includes(needle));
+  }
+  return typeof loc === "string" && loc.toLowerCase().includes(needle);
+}
+
+/** Maps auth failures to fixed localized messages; never renders err.message or server detail. */
+function authErrorMessage(err: unknown, mode: Mode): StatusMsg {
+  if (err instanceof NetworkError) {
+    return { key: "Server je nedostupný — aplikace funguje bez připojení." };
+  }
+  if (err instanceof ApiError) {
+    switch (err.status) {
+      case 401:
+        return { key: "Přihlášení se nezdařilo — zkontrolujte e-mail a heslo." };
+      case 403:
+        // Only the register-disabled detail (register mode) means registration is off;
+        // any other 403 (e.g. the guard's "Forbidden origin") is a generic error.
+        return mode === "register" && detailString(err.body) === "Registration is disabled"
+          ? { key: "Registrace je momentálně zakázaná." }
+          : { key: "Chyba {status}", params: { status: String(err.status) } };
+      case 409:
+        return { key: "Účet s tímto e-mailem už existuje." };
+      case 429:
+        return { key: "Příliš mnoho pokusů — počkejte chvíli a zkuste to znovu." };
+      case 422: {
+        const items = detailItems(err.body);
+        if (!items || items.length === 0 || !items.some((item) => item.loc !== undefined)) {
+          return { key: "Chyba {status}", params: { status: String(err.status) } };
+        }
+        // Password-first priority: any password-loc item decides the branch (the two
+        // length types get their specific message, any other type the generic error),
+        // winning over any email error in the array.
+        const passwordItems = items.filter((item) => locHas(item.loc, "password"));
+        if (passwordItems.length > 0) {
+          if (passwordItems.some((item) => item.type === "string_too_long")) {
+            return { key: "Heslo je příliš dlouhé." };
+          }
+          if (passwordItems.some((item) => item.type === "string_too_short")) {
+            return { key: "Nejméně 8 znaků." };
+          }
+          return { key: "Chyba {status}", params: { status: String(err.status) } };
+        }
+        if (items.some((item) => locHas(item.loc, "email"))) {
+          return { key: "Zkontrolujte zadaný e-mail." };
+        }
+        return { key: "Chyba {status}", params: { status: String(err.status) } };
+      }
+      default:
+        return { key: "Chyba {status}", params: { status: String(err.status) } };
+    }
+  }
+  return { key: "Operace se nezdařila." };
+}
+
 function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void }) {
   const { t } = useI18n();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<StatusMsg | null>(null);
   const generationRef = useRef(0);
 
   useLayoutEffect(() => () => {
@@ -56,7 +132,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
       toast.success(mode === "login" ? t("Připojeno.") : t("Účet vytvořen."));
     } catch (err) {
       if (!isCurrent()) return;
-      setError(err instanceof Error ? err.message : t("Operace se nezdařila."));
+      setError(authErrorMessage(err, mode));
     } finally {
       if (isCurrent()) setBusy(false);
     }
@@ -87,7 +163,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
         type="password"
         value={password}
         onChange={setPassword}
-        error={error ?? undefined}
+        error={error && error.key ? t(error.key, error.params) : undefined}
         hint={mode === "register" ? t("Nejméně 8 znaků.") : undefined}
         name="password"
         disabled={busy}
@@ -124,7 +200,7 @@ export function AccountSection({
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<StatusMsg | null>(null);
   const [pendingOverwrite, setPendingOverwrite] = useState<PendingOverwrite>(null);
   const mountedRef = useRef(true);
   const previousEmailRef = useRef<string | undefined>(undefined);
@@ -176,11 +252,11 @@ export function AccountSection({
         toast.info(t("Odhlášeno — data zůstávají v prohlížeči."));
         return;
       }
-      setStatus(
-        err instanceof NetworkError
-          ? t("Server je nedostupný — zůstáváte přihlášeni.")
-          : t("Odhlášení se nezdařilo — zůstáváte přihlášeni."),
-      );
+      setStatus({
+        key: err instanceof NetworkError
+          ? "Server je nedostupný — zůstáváte přihlášeni."
+          : "Odhlášení se nezdařilo — zůstáváte přihlášeni.",
+      });
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
     }
@@ -195,7 +271,7 @@ export function AccountSection({
       const result = await pushSnapshot();
       if (!isCurrent(myGeneration)) return;
       if (result.ok) {
-        setStatus(t("Data uložena na server (verze {version}).", { version: String(result.version) }));
+        setStatus({ key: "Data uložena na server (verze {version}).", params: { version: String(result.version) } });
       } else if (result.reason === "conflict") {
         setPendingOverwrite(
           result.currentVersion === null
@@ -204,18 +280,20 @@ export function AccountSection({
         );
         setStatus(
           result.currentVersion === null
-            ? t("Na serveru zatím nejsou pro tento účet uložená žádná data. Uložením se lokální data nahrají na server.")
-            : t("Konflikt verzí — server má novější data (verze {version}).", { version: String(result.currentVersion) }),
+            ? { key: "Na serveru zatím nejsou pro tento účet uložená žádná data. Uložením se lokální data nahrají na server." }
+            : { key: "Konflikt verzí — server má novější data (verze {version}).", params: { version: String(result.currentVersion) } },
         );
       } else if (result.reason === "too-large") {
-        setStatus(t("Data přesahují limit 512 kB pro synchronizaci. Použijte export do souboru."));
+        setStatus({ key: "Data přesahují limit 512\u00A0kB pro synchronizaci. Použijte export do souboru." });
       } else if (result.reason === "network") {
-        setStatus(t("Server je nedostupný. Lokální data zůstávají beze změny."));
+        setStatus({ key: "Server je nedostupný. Lokální data zůstávají beze změny." });
       } else if (result.reason === "unauthorized") {
         onUserChange(null);
-        setStatus(t("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají."));
+        setStatus({ key: "Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají." });
+      } else if (result.reason === "quota") {
+        setStatus({ key: "Účet už má na serveru maximální počet slotů. Nové úložiště „main“ nelze vytvořit — smažte nepoužívaný slot na serveru mimo tuto aplikaci (přes API) a zkuste uložení znovu. Lokální data zůstávají beze změny." });
       } else if (result.reason === "error") {
-        setStatus(result.status !== undefined ? t("Chyba {status}", { status: String(result.status) }) : t(result.message || "Uložení na server se nezdařilo."));
+        setStatus(result.status !== undefined ? { key: "Chyba {status}", params: { status: String(result.status) } } : { key: result.message || "Uložení na server se nezdařilo." });
       }
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
@@ -227,7 +305,7 @@ export function AccountSection({
     const confirmed = window.confirm(`${t("Obnovit data ze serveru?")} ${t("Všechna lokální data budou přepsána.")}`);
     if (!isCurrent(myGeneration)) return;
     if (!confirmed) {
-      setStatus(t("Obnova zrušena — lokální data zůstávají beze změny."));
+      setStatus({ key: "Obnova zrušena — lokální data zůstávají beze změny." });
       return;
     }
     setBusy(true);
@@ -237,17 +315,17 @@ export function AccountSection({
       if (result.ok) {
         if (result.applied) {
           setPendingOverwrite(null);
-          setStatus(t("Data obnovena ze serveru (verze {version}).", { version: String(result.version) }));
+          setStatus({ key: "Data obnovena ze serveru (verze {version}).", params: { version: String(result.version) } });
         } else {
-          setStatus(t("Na serveru zatím nejsou žádná data."));
+          setStatus({ key: "Na serveru zatím nejsou žádná data." });
         }
       } else if (result.reason === "network") {
-        setStatus(t("Server je nedostupný. Lokální data zůstávají beze změny."));
+        setStatus({ key: "Server je nedostupný. Lokální data zůstávají beze změny." });
       } else if (result.reason === "unauthorized") {
         onUserChange(null);
-        setStatus(t("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají."));
+        setStatus({ key: "Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají." });
       } else if (result.reason === "error") {
-        setStatus(result.status !== undefined ? t("Chyba {status}", { status: String(result.status) }) : t(result.message || "Stažení ze serveru se nezdařilo."));
+        setStatus(result.status !== undefined ? { key: "Chyba {status}", params: { status: String(result.status) } } : { key: result.message || "Stažení ze serveru se nezdařilo." });
       }
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
@@ -265,11 +343,11 @@ export function AccountSection({
     if (!isCurrent(myGeneration)) return;
     setPendingOverwrite(null);
     if (!confirmed) {
-      setStatus(t("Přepsání zrušeno — lokální i serverová data zůstávají."));
+      setStatus({ key: "Přepsání zrušeno — lokální i serverová data zůstávají." });
       return;
     }
     if (!backupBeforeRestore()) {
-      setStatus(t("Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno."));
+      setStatus({ key: "Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno." });
       return;
     }
     if (pendingOverwrite.kind === "push") {
@@ -288,9 +366,9 @@ export function AccountSection({
   };
 
   const statusNotice =
-    status !== null ? (
+    status && status.key ? (
       <p role="status" className="text-xs text-[var(--nm-muted)]">
-        {status}
+        {t(status.key, status.params)}
       </p>
     ) : null;
 

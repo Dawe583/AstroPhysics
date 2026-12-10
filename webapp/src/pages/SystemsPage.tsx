@@ -27,7 +27,7 @@ interface SystemRecord {
 
 const rows = systems as SystemRecord[];
 
-const fmt = (v: number | null, digits: number): string => (v === null ? "nevydáno" : v.toFixed(digits));
+const fmt = (v: number | null, digits: number, missing: string): string => (v === null ? missing : v.toFixed(digits));
 
 const errOf = (e: number | [number, number] | null): string => {
   if (e === null) return "—";
@@ -35,7 +35,7 @@ const errOf = (e: number | [number, number] | null): string => {
   return `± ${e}`;
 };
 
-const radiusMarker = (s: SystemRecord["radiusStatus"]): string => (s === "measured" ? "" : " (odhad)");
+const radiusMarker = (s: SystemRecord["radiusStatus"], estimated: string): string => (s === "measured" ? "" : ` ${estimated}`);
 
 const sourceCode = (s: string): string =>
   s
@@ -49,21 +49,21 @@ const minD = Math.min(...rows.map((r) => r.d));
 const nearest = rows.find((r) => r.d === minD);
 const maxRow = rows.find((r) => r.Rp === maxRp);
 
-const kpi = [
-  { label: "Planety ve výběru", value: String(rows.length), unit: "", prov: "derived" as const },
-  { label: "Hvězdy ve výběru", value: String(new Set(rows.map((r) => r.host)).size), unit: "", prov: "derived" as const },
-  { label: "Nejbližší ve výběru", value: nearest ? nearest.host : "—", unit: nearest ? `${nearest.d} pc` : "", prov: "derived" as const },
-  { label: `Největší Rₚ ve výběru${radiusMarker(maxRow?.radiusStatus ?? "measured")}`, value: maxRp.toFixed(2), unit: "R⊕", prov: "derived" as const },
-];
-
 export default function SystemsPage() {
   const { t } = useI18n();
+  const estimated = t("(odhad)");
+  const kpi = [
+    { label: t("Planety ve výběru"), value: String(rows.length), unit: "", prov: "derived" as const },
+    { label: t("Hvězdy ve výběru"), value: String(new Set(rows.map((r) => r.host)).size), unit: "", prov: "derived" as const },
+    { label: t("Nejbližší ve výběru"), value: nearest ? nearest.host : "—", unit: nearest ? `${nearest.d}\u00A0pc` : "", prov: "derived" as const },
+    { label: `${t("Největší Rₚ ve výběru")}${radiusMarker(maxRow?.radiusStatus ?? "measured", estimated)}`, value: maxRp.toFixed(2), unit: "R⊕", prov: "derived" as const },
+  ];
   return (
     <div className="obs-page">
       <SectionHeader level={1}
-        eyebrow="KATALOG · LOKÁLNÍ ARCHIV"
+        eyebrow={t("KATALOG · LOKÁLNÍ ARCHIV")}
         title={t("Systémy")}
-        sub="Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem"
+        sub={t("Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem")}
       />
 
       <div className="obs-kpi-grid">
@@ -83,13 +83,13 @@ export default function SystemsPage() {
 
       <div className="obs-panel" style={{ padding: 20 }}>
         <h2 className="obs-h2">{t("Parametry planet")}</h2>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Parametry planet">
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Parametry planet")}>
           <table className="obs-table">
-            <caption className="sr-only">Reálné katalogové parametry vybraných exoplanet</caption>
+            <caption className="sr-only">{t("Reálné katalogové parametry vybraných exoplanet")}</caption>
             <thead>
               <tr>
-                <th scope="col">Planeta</th>
-                <th scope="col">Hostitel</th>
+                <th scope="col">{t("Planeta")}</th>
+                <th scope="col">{t("Hostitel")}</th>
                 <th scope="col"><MathFormula tex="P\,[\mathrm{d}]" /></th>
                 <th scope="col"><MathFormula tex="T_0\,[\mathrm{BJD}]" /></th>
                 <th scope="col"><MathFormula tex="R_p\,[R_{\oplus}]" /></th>
@@ -97,7 +97,7 @@ export default function SystemsPage() {
                 <th scope="col"><MathFormula tex="\delta\,[\%]" /></th>
                 <th scope="col"><MathFormula tex="d\,[\mathrm{pc}]" /></th>
                 <th scope="col"><MathFormula tex="T_{\mathrm{eff}}\,[K]" /></th>
-                <th scope="col">Zdroj</th>
+                <th scope="col">{t("Zdroj")}</th>
               </tr>
             </thead>
             <tbody>
@@ -112,10 +112,10 @@ export default function SystemsPage() {
                     {r.T0.toFixed(3)} <span className="obs-muted">{errOf(r.T0e)}</span>
                   </td>
                   <td>
-                    {r.Rp.toFixed(3)} <span className="obs-muted">{radiusMarker(r.radiusStatus)}</span>
+                    {r.Rp.toFixed(3)} <span className="obs-muted">{radiusMarker(r.radiusStatus, estimated)}</span>
                   </td>
                   <td>{r.Mp.toFixed(3)}{r.msini ? <span className="obs-muted"> m sin i</span> : null}</td>
-                  <td>{fmt(r.dep, 4)}</td>
+                  <td>{fmt(r.dep, 4, t("nevydáno"))}</td>
                   <td>{r.d.toFixed(5)}</td>
                   <td>{r.Teff.toFixed(0)}</td>
                   <td className="obs-source-cell">{sourceCode(r.source)}</td>
@@ -125,36 +125,36 @@ export default function SystemsPage() {
           </table>
         </div>
         <p className="obs-caption">
-          „nevydáno" = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)" za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)" je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i" za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
+          „nevydáno“ = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)“ za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)“ je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i“ za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
         </p>
       </div>
 
-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání světelné křivky" />}>
+      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání světelné křivky")} />}>
         <TessLightCurvePanel />
       </Suspense>
 
       <div className="obs-panel" style={{ padding: 20 }}>
         <h2 className="obs-h2">{t("Poloměry planet")}</h2>
-        <ul className="obs-bars" aria-label="Srovnání poloměrů planet v jednotkách R⊕">
+        <ul className="obs-bars" aria-label={t("Srovnání poloměrů planet v jednotkách R⊕")}>
           {rows.map((r) => (
             <li key={r.id} className="obs-bar-row">
               <span className="obs-bar-label">{r.id}</span>
               <span className="obs-bar-track" aria-hidden="true">
                 <span className="obs-bar-fill" style={{ width: `${(r.Rp / maxRp) * 100}%` }} />
               </span>
-              <span className="obs-bar-value mono">{r.Rp.toFixed(2)} R⊕<span className="obs-muted">{radiusMarker(r.radiusStatus)}</span></span>
+              <span className="obs-bar-value mono">{r.Rp.toFixed(2)}&nbsp;R⊕<span className="obs-muted">{radiusMarker(r.radiusStatus, estimated)}</span></span>
             </li>
           ))}
         </ul>
       </div>
 
-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání diagramu" />}>
+      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání diagramu")} />}>
         <MassRadiusPanel />
       </Suspense>
 
       <p className="obs-source">
         Katalogová data ze snapshotu exoplanets (PSCompPars / target ephemerides). Hodnoty jsou doslovně z archivu,
-        žádný přepočet; hloubka je publikovaná „pl_trandep", ne z poloměrů.
+        žádný přepočet; hloubka je publikovaná „pl_trandep“, ne z poloměrů.
       </p>
     </div>
   );

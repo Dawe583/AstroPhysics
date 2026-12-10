@@ -94,7 +94,7 @@ describe("FocusTimer permission rejection", () => {
       });
 
       expect(closeCalls).toBe(1);
-      expect(alertSpy).toHaveBeenCalledWith("Fokus 25 min hotov! Dej si pauzu.");
+      expect(alertSpy).toHaveBeenCalledWith("Fokus 25\u00A0min hotov! Dej si pauzu.");
       expect(screen.getByText("Pauza 5")).toBeInTheDocument();
       expect(screen.getByText("05:00")).toBeInTheDocument();
       expect(screen.getByText("dnes 1×")).toBeInTheDocument();

@@ -47,79 +47,82 @@ export default function RoadmapPage() {
       : Math.round((ids.reduce((acc, id) => acc + weekWeight(id), 0) / ids.length) * 100);
 
   const radarData = [
-    { oblast: "Matematika", pokrok: pct([1, 2, 3, 4, 5, 6]) },
-    { oblast: "Mechanika", pokrok: pct([7, 8]) },
-    { oblast: "Elektromagnetismus", pokrok: pct([9]) },
-    { oblast: "Kvantová", pokrok: pct([11]) },
-    { oblast: "Relativita", pokrok: pct([11]) },
-    { oblast: "Astrodata", pokrok: pct([12]) },
+    { oblast: t("Matematika"), pokrok: pct([1, 2, 3, 4, 5, 6]) },
+    { oblast: t("Mechanika"), pokrok: pct([7, 8]) },
+    { oblast: t("Elektromagnetismus"), pokrok: pct([9]) },
+    { oblast: t("Kvantová"), pokrok: pct([11]) },
+    { oblast: t("Relativita"), pokrok: pct([11]) },
+    { oblast: t("Astrodata"), pokrok: pct([12]) },
   ];
 
   const remainingLabel =
     remainingWeeks === 0
-      ? "Zopakovat klíčové výpočty prvního bloku"
+      ? t("Zopakovat klíčové výpočty prvního bloku")
       : remainingWeeks === 1
-        ? "Dokončit zbývající týden prvního bloku"
+        ? t("Dokončit zbývající týden prvního bloku")
         : remainingWeeks <= 4
-          ? `Dokončit zbývající ${remainingWeeks} týdny prvního bloku`
-          : `Dokončit zbývajících ${remainingWeeks} týdnů prvního bloku`;
+          ? t("Dokončit zbývající {count} týdny prvního bloku", { count: String(remainingWeeks) })
+          : t("Dokončit zbývajících {count} týdnů prvního bloku", { count: String(remainingWeeks) });
 
   const projectsPhrase =
     activeProjects === 1
-      ? "v jednom aktivním projektu"
-      : `v ${activeProjects} aktivních projektech`;
+      ? t("v jednom aktivním projektu")
+      : t("v {count} aktivních projektech", { count: String(activeProjects) });
 
   const recommendations = [
     remainingLabel,
     nextStage
-      ? `Projít GR doporučenou literaturu pro fázi ${nextStage.title}`
-      : "Projít GR doporučenou literaturu znovu",
+      ? t("Projít GR doporučenou literaturu pro fázi {title}", { title: nextStage.title })
+      : t("Projít GR doporučenou literaturu znovu"),
     activeProjects > 0
-      ? `Reprodukovat jeden publikovaný výsledek ${projectsPhrase}`
-      : "Reprodukovat jeden publikovaný výsledek",
+      ? t("Reprodukovat jeden publikovaný výsledek {phrase}", { phrase: projectsPhrase })
+      : t("Reprodukovat jeden publikovaný výsledek"),
     nextStage
-      ? `Navrhnout vlastní výzkumnou otázku pro fázi ${nextStage.title}`
-      : "Navrhnout vlastní výzkumnou otázku",
+      ? t("Navrhnout vlastní výzkumnou otázku pro fázi {title}", { title: nextStage.title })
+      : t("Navrhnout vlastní výzkumnou otázku"),
   ];
 
   return (
     <div className="flex flex-col gap-8">
       <SectionHeader level={1}
-        eyebrow="DLUUHODOBÁ CESTA"
+        eyebrow={t("DLOUHODOBÁ CESTA")}
         title={t("Roadmapa")}
-        sub="Od bakalářských základů po vlastní frontier výzkum"
+        sub={t("Od bakalářských základů po vlastní frontier výzkum")}
         icon={Spiral}
       />
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
         <NeuCard variant="raised-lg" className="p-8">
           <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--nm-muted)]">
-            Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní
-            matematiky a etablované fyziky.{" "}
+            {t("Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní matematiky a etablované fyziky.")}{" "}
             <span className="font-semibold text-[var(--nm-text)]">
-              Každá fáze staví na té předchozí.
+              {t("Každá fáze staví na té předchozí.")}
             </span>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
               <GraduationCapIcon className="size-4 text-[var(--nm-accent)]" weight="fill" />
-              Týdny splněny: <span className="tnum">{weeksPct}</span> %
+              {t("Týdny splněny:")} <span className="tnum">{weeksPct}</span>&nbsp;%
             </span>
             <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
               <RocketLaunch className="size-4 text-[var(--nm-green)]" weight="fill" />
-              Dokončené projekty: <span className="tnum">{doneProjects}</span>
+              {t("Dokončené projekty:")} <span className="tnum">{doneProjects}</span>
             </span>
             <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
               <Planet className="size-4 text-[var(--nm-blue)]" weight="fill" />
-              Splněné fáze: <span className="tnum">{doneStages}</span> z{" "}
+              {t("Splněné fáze:")} <span className="tnum">{doneStages}</span> {t("z")}{" "}
               <span className="tnum">{roadmap.length}</span>
             </span>
           </div>
         </NeuCard>
       </motion.div>
 
+      {roadmap.some((s) => ["s1", "s2", "s3"].includes(s.id)) && (
+        <p className="text-xs text-[var(--nm-muted)]">{t("Toto je ukázkový studijní plán s předvyplněnými položkami — uprav ho nebo smaž. Procenta, splněné úkoly a milníky nejsou tvůj skutečný pokrok.")}</p>
+      )}
+
       <div className="relative space-y-8">
-        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-full bg-[var(--nm-accent)] opacity-30" />
+        <div className="absolute bottom-8 left-6 top-8 w-0.5 rounded-nm-full bg-[var(--nm-accent)] opacity-30" />
         {roadmap.map((stage, idx) => (
           <motion.div
             key={stage.id}
@@ -130,7 +133,7 @@ export default function RoadmapPage() {
             transition={{ duration: 0.3, ease: easeOutExpo, delay: allowStagger ? idx * 0.05 : 0 }}
           >
             <motion.div
-              className="nm-raised-sm absolute left-0 top-6 z-10 flex size-12 items-center justify-center rounded-full"
+              className="nm-raised-sm absolute left-0 top-6 z-10 flex size-12 items-center justify-center rounded-nm-full"
               initial={{ scale: 0 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true, margin: "-60px" }}
@@ -151,22 +154,22 @@ export default function RoadmapPage() {
               )}
               <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3
+                  <h2
                     className="display text-2xl font-bold text-[var(--nm-text)]"
                   >
                     {stage.title}
-                  </h3>
+                  </h2>
                   <span className="nm-pill px-3 py-1 text-xs font-medium text-[var(--nm-muted)]">
                     {stage.period}
                   </span>
                 </div>
                 {stage.done ? (
                   <NeuButton size="sm" variant="primary" onClick={() => toggleStage(stage.id)}>
-                    Zrušit
+                    {t("Zrušit")}
                   </NeuButton>
                 ) : (
                   <NeuButton size="sm" onClick={() => toggleStage(stage.id)}>
-                    Označit jako splněno
+                    {t("Označit jako splněno")}
                   </NeuButton>
                 )}
               </div>
@@ -185,9 +188,9 @@ export default function RoadmapPage() {
 
       <div className="flex flex-col gap-6">
         <SectionHeader
-          eyebrow="KAM DÁL"
+          eyebrow={t("KAM DÁL")}
           title={t("Čemu se věnovat dál")}
-          sub="Konkrétní kroky a přehled pokroku podle fyzikálních oblastí"
+          sub={t("Konkrétní kroky a přehled pokroku podle fyzikálních oblastí")}
           icon={Planet}
         />
         <div className="ap-charts grid gap-6 md:grid-cols-2">
@@ -196,7 +199,7 @@ export default function RoadmapPage() {
               <div className="nm-raised-sm flex size-10 items-center justify-center rounded-xl">
                 <GraduationCapIcon className="size-5 text-[var(--nm-accent)]" weight="duotone" />
               </div>
-              <h4 className="text-base font-bold text-[var(--nm-text)]">Doporučené další kroky</h4>
+              <h3 className="text-base font-bold text-[var(--nm-text)]">{t("Doporučené další kroky")}</h3>
             </div>
             <ul className="flex flex-col gap-3">
               {recommendations.map((r) => (
@@ -216,7 +219,7 @@ export default function RoadmapPage() {
               <div className="nm-raised-sm flex size-10 items-center justify-center rounded-xl">
                 <Planet className="size-5 text-[var(--nm-accent)]" weight="duotone" />
               </div>
-              <h4 className="text-base font-bold text-[var(--nm-text)]">Fyzika podle oblastí</h4>
+              <h3 className="text-base font-bold text-[var(--nm-text)]">{t("Fyzika podle oblastí")}</h3>
             </div>
             <RoadmapRadar data={radarData} />
           </NeuCard>
@@ -225,9 +228,9 @@ export default function RoadmapPage() {
 
       <div className="flex flex-col gap-4">
         <SectionHeader
-          eyebrow="CÍLE A NÁVYKY"
+          eyebrow={t("CÍLE A NÁVYKY")}
           title={t("Měsíční cíle a habit tracker")}
-          sub="Denní check-in — malé konzistentní kroky"
+          sub={t("Denní check-in — malé konzistentní kroky")}
           icon={Flag}
         />
         <MonthlyGoals />
@@ -235,10 +238,9 @@ export default function RoadmapPage() {
 
       <NeuCard variant="inset" className="p-8">
         <div className="flex items-stretch gap-5">
-          <div className="w-1 shrink-0 rounded-full bg-gradient-to-b from-[var(--nm-accent)] to-[var(--nm-accent-2)] opacity-60" />
+          <div className="w-1 shrink-0 rounded-nm-full bg-gradient-to-b from-[var(--nm-accent)] to-[var(--nm-accent-2)] opacity-60" />
           <p className="text-[15px] italic leading-relaxed text-[var(--nm-muted)]">
-            „Nejdřív etablovaná matematika a fyzika, potom specializace a nakonec frontier
-            témata."
+            {t("„Nejdřív etablovaná matematika a fyzika, potom specializace a nakonec frontier témata.“")}
           </p>
         </div>
       </NeuCard>

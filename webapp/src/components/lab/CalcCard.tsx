@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { FloppyDisk, Check } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import { NeuCard } from "@/components/ui/NeuCard";
+import { useI18n } from "@/lib/i18n/store";
 
 import { MathFormula } from "@/components/ui/MathFormula";
 interface CalcCardProps {
@@ -14,6 +15,7 @@ interface CalcCardProps {
 }
 
 export default function CalcCard({ title, formula, explanation, resultText, noteText, children }: CalcCardProps) {
+  const { t } = useI18n();
   const addNote = useDashboard((s) => s.addNote);
   const [saved, setSaved] = useState(false);
 
@@ -34,15 +36,15 @@ export default function CalcCard({ title, formula, explanation, resultText, note
   return (
     <NeuCard className="p-5 flex flex-col gap-3">
       <h3 className="display font-bold text-base">{title}</h3>
-      <MathFormula tex={formula} display className="text-xs" label={`Vzorec: ${title}`} />
-      <p className="text-xs text-[var(--nm-muted)] leading-relaxed">{explanation}</p>
+      <MathFormula tex={formula} display className="text-xs" label={t("Vzorec: {title}", { title })} />
+      <p className="text-xs text-[var(--nm-muted)] leading-relaxed" lang="cs">{explanation}</p>
       <div className="flex flex-col gap-2.5">{children}</div>
       {resultText && (
         <p className="text-sm font-semibold text-[var(--nm-accent)]" aria-live="polite">{resultText}</p>
       )}
       <button onClick={save} className="nm-btn px-3 py-2 text-xs font-semibold flex items-center gap-2 self-start">
         {saved ? <Check size={15} /> : <FloppyDisk size={15} />}
-        {saved ? "Uloženo do poznámek" : "Uložit do poznámky"}
+        {saved ? t("Uloženo do poznámek") : t("Uložit do poznámky")}
       </button>
     </NeuCard>
   );
@@ -62,7 +64,7 @@ export function NumField(props: {
         step={props.step ?? "any"}
         placeholder={props.placeholder}
         onChange={(e) => props.onChange(e.target.value)}
-        className="nm-inset rounded-lg px-3 py-2 text-sm bg-transparent outline-none"
+        className="nm-inset rounded-lg px-3 py-2 text-sm bg-transparent"
       />
     </label>
   );

@@ -3,18 +3,21 @@ import { motion } from "framer-motion";
 import { MoonStars, Sun } from "@/lib/icons";
 import { useDashboard } from "@/store";
 import { easeOutExpo } from "@/lib/motion";
+import { useI18n } from "@/lib/i18n/store";
 import { NeuTooltip } from "./NeuTooltip";
 
 function ThemeToggleInner() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
+  const { t } = useI18n();
+  const modeLabel = dark ? t("Přepnout na světlý režim") : t("Přepnout na tmavý režim");
   return (
-    <NeuTooltip content={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}>
+    <NeuTooltip content={modeLabel}>
       <motion.button
         type="button"
         onClick={toggleTheme}
-        title="Přepnout motiv"
-        aria-label={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}
+        title={t("Přepnout motiv")}
+        aria-label={modeLabel}
         aria-pressed={dark}
         whileTap={{ scale: 0.9, rotate: 12 }}
         transition={{ duration: 0.15, ease: easeOutExpo }}

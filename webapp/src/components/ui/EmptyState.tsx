@@ -18,7 +18,7 @@ function EmptyStateInner({ icon: IconCmp, text, action, className, title }: Empt
     <motion.div variants={fadeUp} initial="hidden" animate="show" role="status"
       className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
       {IconCmp && (
-        <div className="nm-raised-sm flex h-12 w-12 items-center justify-center rounded-full" aria-hidden="true">
+        <div className="nm-raised-sm flex h-12 w-12 items-center justify-center rounded-nm-full" aria-hidden="true">
           <IconCmp size={20} weight="thin" className="text-[var(--nm-muted)]" />
         </div>
       )}

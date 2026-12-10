@@ -44,5 +44,5 @@ AstroPhysics dashboard obsahuje 16 stránek + hlavní menu.
 
 - Kontrolní rozlišení: 320, 360, 390, 768, 1024, 1280, 1440 px.
 - Dotykové cíle: ≥ 44 × 44 px (coarse pointer).
-- `prefers-reduced-motion` respektován: fade 100 ms, žádné springs/stagger.
+- `prefers-reduced-motion` respektován - CSS přechody se omezí na 100 ms a animace vypnou; animace knihovny motion včetně springů a stagger variant se pro tyto uživatele přes nastavení `reducedMotion` v `MotionConfig` utlumí. Běžný přechod jinak používá token 300 ms (`--dur-300`).
 - `env(safe-area-inset-*)` pro notch a home bar.

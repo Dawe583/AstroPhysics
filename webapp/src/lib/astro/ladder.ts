@@ -372,12 +372,12 @@ export function runLadderChecks(): LadderCheck[] {
   const results: LadderCheck[] = [];
   const onePc = parallaxDistanceParsec(1);
   const oneArcsec = parallaxArcsec(1);
-  results.push({ label: "p = 1″ ⇒ d = 1 pc, a zpet, presne", passed: onePc === 1 && oneArcsec === 1 });
+  results.push({ label: "p = 1″ ⇒ d = 1\u00A0pc, a zpět, přesně", passed: onePc === 1 && oneArcsec === 1 });
 
   const modulusAtTen = distanceModulus(10);
   const tenFromZero = distanceFromModulus(0);
   results.push({
-    label: "μ(10 pc) = 0 a 10^(μ/5+1) = 10 pc",
+    label: "μ(10\u00A0pc) = 0 a 10^(μ/5+1) = 10\u00A0pc",
     passed: Number.isFinite(modulusAtTen) && Math.abs(modulusAtTen) <= 1e-12 && close(tenFromZero, 10, 1e-12),
   });
 
@@ -385,7 +385,7 @@ export function runLadderChecks(): LadderCheck[] {
   const apparentAtKpc = apparentMagnitude(absolute, 1000);
   const modulusAtKpc = distanceModulus(1000);
   results.push({
-    label: "m − M = μ pri 1 kpc (μ = 10 presne)",
+    label: "m − M = μ při 1\u00A0kpc (μ = 10 přesně)",
     passed: close(apparentAtKpc - absolute, modulusAtKpc, 1e-12) && Math.abs(modulusAtKpc - 10) <= 1e-12,
   });
 
@@ -397,7 +397,7 @@ export function runLadderChecks(): LadderCheck[] {
   results.push({ label: "d → μ → d round-trip 10⁻³ až 10¹⁰ pc", passed: roundTripOK });
 
   results.push({
-    label: "D_C(z=1, Planck) souhlasi s publikovanou kalkulackou na 3 %",
+    label: "D_C(z=1, Planck) souhlasí s publikovanou kalkulačkou na 3\u00A0%",
     passed: close(comovingDistanceMpc(1), COMOVING_AT_UNIT_REDSHIFT_REFERENCE_MPC, 0.03),
   });
 
@@ -405,7 +405,7 @@ export function runLadderChecks(): LadderCheck[] {
   const dl = luminosityDistanceMpc(z);
   const da = angularDiameterDistanceMpc(z);
   results.push({
-    label: "D_L/D_A = (1+z)² pri z = 2,3 (Etherington)",
+    label: "D_L/D_A = (1+z)² při z = 2,3 (Etherington)",
     passed: Number.isFinite(dl) && Number.isFinite(da) && da > 0 && close(dl / da, (1 + z) * (1 + z), 1e-9),
   });
 
@@ -422,7 +422,7 @@ export function runLadderChecks(): LadderCheck[] {
     }
   }
   results.push({
-    label: "D_A vrcholi pri z ≈ 1,6 a klesa na obe strany",
+    label: "D_A vrcholí při z ≈ 1,6 a klesá na obě strany",
     passed:
       Number.isFinite(peak) &&
       Number.isFinite(gridPeak) &&
@@ -433,13 +433,13 @@ export function runLadderChecks(): LadderCheck[] {
 
   const tiny = 1e-4;
   results.push({
-    label: "D_L → cz/H₀ pro z → 0 lepe nez 0,1 %",
+    label: "D_L → cz/H₀ pro z → 0 lépe než 0,1\u00A0%",
     passed: close(luminosityDistanceMpc(tiny), hubbleDistanceMpc((C_MS / 1000) * tiny), 1e-3),
   });
 
   const velocity = hubbleRecessionVelocity(100);
   results.push({
-    label: "v = H₀d se invertuje na d = v/H₀ pri 100 Mpc",
+    label: "v = H₀d se invertuje na d = v/H₀ při 100\u00A0Mpc",
     passed: close(hubbleDistanceMpc(velocity), 100, 1e-12),
   });
 
@@ -449,10 +449,10 @@ export function runLadderChecks(): LadderCheck[] {
     const closedForm = 2 * hubbleDistanceHorizonMpc() * (1 - 1 / Math.sqrt(1 + zz));
     if (!close(numeric, closedForm, 1e-9)) edsOK = false;
   }
-  results.push({ label: "D_C souhlasi s EdS uzavrenym tvarem na 10⁻⁹", passed: edsOK });
+  results.push({ label: "D_C souhlasí s EdS uzavřeným tvarem na 10⁻⁹", passed: edsOK });
 
   results.push({
-    label: "EdS D_A se otaci presne pri z = 5/4",
+    label: "EdS D_A se otáčí přesně při z = 5/4",
     passed: close(redshiftOfMaximumAngularDiameterDistance(PLANCK_H0, 1, 0), 1.25, 1e-6),
   });
 

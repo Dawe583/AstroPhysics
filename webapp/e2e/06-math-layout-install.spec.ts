@@ -136,7 +136,7 @@ test("math: research markdown renders valid TeX and keeps malformed TeX readable
   await waitForApp(page, "/research");
 
   await page.getByPlaceholder("Název poznámky").fill("Math markdown coverage");
-  await page.getByPlaceholder("Obsah poznámky...").fill(
+  await page.getByPlaceholder("Obsah poznámky…").fill(
     "Valid inline $E=mc^2$ and block $$\\lambda_{\\max}=\\frac{b}{T}$$. Bad $\\frac{1}{$. HTML <img src=x onerror=alert(1)>",
   );
   await page.getByRole("button", { name: "Uložit poznámku" }).click();

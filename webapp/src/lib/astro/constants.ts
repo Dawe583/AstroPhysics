@@ -25,7 +25,7 @@ export const ASTRO_CONSTANTS: AstroConstant[] = [
   { symbol: "mP", name: "Planckova hmotnost", value: 2.176434e-8, unit: "kg", description: "Hmotnostní škála kvantové gravitace.", category: "fundamentální", uncertainty: 2.4e-13 },
   { symbol: "TP", name: "Planckova teplota", value: 1.416784e32, unit: "K", description: "Teplotní škála kvantové gravitace.", category: "fundamentální", uncertainty: 1.6e27 },
   { symbol: "atm", name: "Standardní atmosféra", value: 101325, unit: "Pa", description: "Definovaný tlak.", category: "fundamentální", exact: true },
-  { symbol: "Vm", name: "Molární objem ideálního plynu", value: 2.2710954641486e-2, unit: "m³·mol⁻¹", description: "Při 273,15 K a 100 kPa.", category: "fundamentální", exact: true },
+  { symbol: "Vm", name: "Molární objem ideálního plynu", value: 2.2710954641486e-2, unit: "m³·mol⁻¹", description: "Při 273,15\u00A0K a 100\u00A0kPa.", category: "fundamentální", exact: true },
   { symbol: "Mu", name: "Molární hmotnostní konstanta", value: 1.00000000105e-3, unit: "kg·mol⁻¹", description: "Téměř 1 g/mol.", category: "fundamentální", uncertainty: 3e-13 },
   { symbol: "mp", name: "Hmotnost protonu", value: 1.67262192595e-27, unit: "kg", description: "Klidová hmotnost protonu.", category: "částicová", uncertainty: 5.2e-37 },
   { symbol: "mn", name: "Hmotnost neutronu", value: 1.67492750056e-27, unit: "kg", description: "Klidová hmotnost neutronu.", category: "částicová", uncertainty: 8.5e-37 },

@@ -32,6 +32,7 @@ const median = (xs: number[]): number => {
 };
 
 export default function MassRadiusPanel() {
+  const { t } = useI18n();
   const language = useI18n((s) => s.language);
   const fmtNum = (v: number, d = 2): string =>
     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
@@ -73,20 +74,16 @@ export default function MassRadiusPanel() {
 
   return (
     <div className="obs-panel" style={{ padding: 16 }}>
-      <h2 className="obs-h2">Diagram hmotnost–poloměr</h2>
+      <h2 className="obs-h2">{t("Diagram hmotnost–poloměr")}</h2>
       <p className="obs-caption" style={{ marginTop: 0 }}>
-        {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
-        Metoda objevu je tranzit u {transit.length} planet ({pct} %); u ostatních ({nonTransit}) soubor neurčuje původ hodnot poloměru. Metoda objevu sama neříká, jak byla jednotlivá hodnota určena.
-        Graf ukazuje vztah katalogové hmotnosti a poloměru, nikoli náhodný ani reprezentativní vzorek všech exoplanet.
-        Po výběru rozsahu os zobrazuje {plotted.length} z {inRangeCount} planet: každý {step}. záznam v pořadí zdrojového souboru; krok je vypočten z celkového počtu {planets.length} záznamů, {outCount} leží mimo rozsah os.
-        Mediány ze všech tranzitních záznamů v souboru, včetně těch mimo rozsah grafu: poloměr {fmtNum(medR)} poloměrů Země, hmotnost {fmtNum(medM)} hmotností Země (u sudého počtu průměr dvou prostředních hodnot).
+        {t("{nPlotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({nTotal} celkem ve zdroji). Metoda objevu je tranzit u {nTransit} planet ({pct}\u00A0%); u ostatních ({nonTransit}) soubor neurčuje původ hodnot poloměru. Metoda objevu sama neříká, jak byla jednotlivá hodnota určena. Graf ukazuje vztah katalogové hmotnosti a poloměru, nikoli náhodný ani reprezentativní vzorek všech exoplanet. Po výběru rozsahu os zobrazuje {shown} z {inRange} planet: každý {step}. záznam v pořadí zdrojového souboru; krok je vypočten z celkového počtu {total} záznamů, {out} leží mimo rozsah os. Mediány ze všech tranzitních záznamů v souboru, včetně těch mimo rozsah grafu: poloměr {medR} poloměrů Země, hmotnost {medM} hmotností Země (u sudého počtu průměr dvou prostředních hodnot).", { nPlotted: String(data.n_plotted), nTotal: String(data.n_total), nTransit: String(transit.length), pct: String(pct), nonTransit: String(nonTransit), shown: String(plotted.length), inRange: String(inRangeCount), step: String(step), total: String(planets.length), out: String(outCount), medR: fmtNum(medR), medM: fmtNum(medM) })}
       </p>
       <figure className="m-0">
-        <figcaption className="obs-caption">Vodorovná osa: poloměr v jednotkách Země; svislá osa: hmotnost v jednotkách Země. Obě osy jsou logaritmické. <MathFormula tex={String.raw`R/R_\oplus,\quad M/M_\oplus`} label="Poloměr a hmotnost v jednotkách Země" /></figcaption>
+        <figcaption className="obs-caption">{t("Vodorovná osa: poloměr v jednotkách Země; svislá osa: hmotnost v jednotkách Země. Obě osy jsou logaritmické.")} <MathFormula tex={String.raw`R/R_\oplus,\quad M/M_\oplus`} label={t("Poloměr a hmotnost v jednotkách Země")} /></figcaption>
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label="Diagram hmotnost–poloměr: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)"
+          aria-label={t("Diagram hmotnost–poloměr: hmotnost v jednotkách Země proti poloměru v jednotkách Země v logaritmickém měřítku, obarveno podle metody objevu; plné body = tranzitní planety, prázdné kroužky = ostatní metody (mimo tranzitní skupinu)")}
           className="obs-chart-svg"
         >
           {rX.map((t) => (
@@ -108,8 +105,8 @@ export default function MassRadiusPanel() {
               <circle key={`${p.name}-${p.radius}-${p.mass}`} cx={p.x} cy={p.y} r={2.1} fill="none" stroke={methodTone(p.method)} strokeWidth={1.3} opacity={0.9} />
             ),
           )}
-          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">poloměr v jednotkách Země (log)</text>
-          <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)" transform={`rotate(-90 14 ${H / 2})`}>hmotnost v jednotkách Země (log)</text>
+          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">{t("poloměr v jednotkách Země (log)")}</text>
+          <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)" transform={`rotate(-90 14 ${H / 2})`}>{t("hmotnost v jednotkách Země (log)")}</text>
         </svg>
       </figure>
       <div className="flex flex-wrap gap-3" style={{ marginTop: 8 }}>
@@ -124,12 +121,12 @@ export default function MassRadiusPanel() {
           ))}
       </div>
       <details className="obs-details" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
-        <summary>Vybrané řádky (textová alternativa)</summary>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Vybrané řádky (textová alternativa)">
+        <summary>{t("Vybrané řádky (textová alternativa)")}</summary>
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Vybrané řádky (textová alternativa)")}>
           <table className="obs-table">
-            <caption>Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci</caption>
+            <caption>{t("Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci")}</caption>
             <thead>
-              <tr><th scope="col">Planeta</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">Metoda</th></tr>
+              <tr><th scope="col">{t("Planeta")}</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">{t("Metoda")}</th></tr>
             </thead>
             <tbody>
               {tableRows.map((p) => (
@@ -144,7 +141,7 @@ export default function MassRadiusPanel() {
           </table>
         </div>
       </details>
-      <p className="obs-source">SHA-256 zdroje: {data.sha256}</p>
+      <p className="obs-source">{t("SHA-256 zdroje: {sha}", { sha: String(data.sha256) })}</p>
     </div>
   );
 }

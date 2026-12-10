@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bell, DotsThree, MagnifyingGlass, Planet } from "@/lib/icons";
 import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
@@ -33,6 +34,7 @@ function openPalette() {
 
 export default function Topbar({ title }: TopbarProps) {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLUListElement>(null);
@@ -78,9 +80,8 @@ export default function Topbar({ title }: TopbarProps) {
           {/* Desktop: notifikace + motiv primo */}
           <span className="hidden shrink-0 items-center gap-2 sm:contents">
             <NeuTooltip content={t("Notifikace")}>
-              <button type="button" title={t("Notifikace")} aria-label={t("Notifikace")} className="nm-btn relative min-h-[44px] min-w-[44px] p-2.5">
+              <button type="button" onClick={() => navigate("/settings")} title={t("Notifikace")} aria-label={t("Notifikace")} className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
                 <Bell size={18} weight="bold" aria-hidden="true" />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
               </button>
             </NeuTooltip>
             <ThemeToggle />
@@ -112,12 +113,11 @@ export default function Topbar({ title }: TopbarProps) {
                 <li>
                   <button
                     type="button"
-                    onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }}
+                    onClick={() => { setMenuOpen(false); navigate("/settings"); }}
                     className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
                   >
                     <Bell size={17} aria-hidden="true" />
                     {t("Notifikace")}
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
                   </button>
                 </li>
                 <li className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">

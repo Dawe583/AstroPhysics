@@ -69,6 +69,17 @@ describe("LightcurveLab file load failure", () => {
 
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByLabelText("CSV data světelné křivky")).toHaveValue(goodCsv);
+    expect(screen.queryByText("Zobrazena jsou vzorová data — nahraj vlastní CSV nebo data uprav.")).toBeNull();
+  });
+
+  it("labels the initial sample data and hides the label after a manual edit", async () => {
+    render(<LightcurveLab />);
+    expect(screen.getByText("Zobrazena jsou vzorová data — nahraj vlastní CSV nebo data uprav.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("CSV data světelné křivky"), {
+      target: { value: "1,20\n2,21" },
+    });
+    await flush();
+    expect(screen.queryByText("Zobrazena jsou vzorová data — nahraj vlastní CSV nebo data uprav.")).toBeNull();
   });
 
   it("clears the error after a manual textarea edit", async () => {

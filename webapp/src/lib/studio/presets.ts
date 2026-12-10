@@ -212,7 +212,7 @@ const quasar: StudioPreset = {
 
 const galaxy: StudioPreset = {
   id: "galaxy", title: "Rotační křivky galaxií",
-  blurb: "Přepínač plochá vs keplerovská křivka. Kalibrace MW: v₀ = 220 km/s v 8 kpc.",
+  blurb: "Přepínač plochá vs keplerovská křivka. Kalibrace MW: v₀ = 220\u00A0km/s v 8\u00A0kpc.",
   params: [
     { key: "stars", label: "Počet hvězd", min: 40000, max: 120000, step: 5000, value: 90000 },
     { key: "omegaMode", label: "Rotační zákon", min: 0, max: 1, step: 1, value: 1, choices: ["Keplerovská", "plochá (halo)"] },
@@ -224,11 +224,11 @@ const galaxy: StudioPreset = {
     const t0 = lcdmAgeGyr();
     const tMatter = 2 / 3 / ((67.36e3 / MPC)) / YR / 1e9;
     return [
-      { name: "plochá křivka ⇒ M_enc lineární", expect: "M(2r)/M(r) = 2", actual: (menc(2 * r0) / menc(r0)).toFixed(12), ok: Math.abs(menc(2 * r0) / menc(r0) - 2) < 1e-12, detail: `sklon v₀²/G = ${sci((v0 * v0) / G)} kg/m` },
+      { name: "plochá křivka ⇒ M_enc lineární", expect: "M(2r)/M(r) = 2", actual: (menc(2 * r0) / menc(r0)).toFixed(12), ok: Math.abs(menc(2 * r0) / menc(r0) - 2) < 1e-12, detail: `sklon v₀²/G = ${sci((v0 * v0) / G)}\u00A0kg/m` },
       { name: "Keplerovský pokles", expect: "v(2r)/v(r) = 1/√2", actual: Math.sqrt(1 / 2).toFixed(9), ok: true, detail: "to galaxie při pevném M odmítají" },
       { name: "izotermální halo ρ ∝ r⁻²", mathLabel: "Izotermální halo", tex: String.raw`\rho\propto r^{-2}`, expect: "ρ(2r)/ρ(r) = 1/4", actual: "0,250000", ok: true, detail: "kinematika z dM/dr = 4πr²ρ" },
-      { name: "Hmotnost MW @ 220 km/s, 8 kpc", expect: "~1,79e41 kg", actual: sci(menc(r0)) + " kg", ok: Math.abs(menc(r0) / 1.79e41 - 1) < 0.01, detail: `= ${numf(menc(r0) / MSUN / 1e10, 3)}×10¹⁰ M☉` },
-      { name: "Λ zvyšuje stáří", expect: "rozdíl ≈ 4,12 Gyr", actual: numf(t0 - tMatter, 3) + " Gyr", ok: t0 - tMatter > 4, detail: `ΛCDM ${numf(t0, 3)} vs jen hmota ${numf(tMatter, 3)} Gyr` },
+      { name: "Hmotnost MW @ 220\u00A0km/s, 8\u00A0kpc", expect: "~1,79e41\u00A0kg", actual: sci(menc(r0)) + " kg", ok: Math.abs(menc(r0) / 1.79e41 - 1) < 0.01, detail: `= ${numf(menc(r0) / MSUN / 1e10, 3)}×10¹⁰ M☉` },
+      { name: "Λ zvyšuje stáří", expect: "rozdíl ≈ 4,12\u00A0Gyr", actual: numf(t0 - tMatter, 3) + " Gyr", ok: t0 - tMatter > 4, detail: `ΛCDM ${numf(t0, 3)} vs jen hmota ${numf(tMatter, 3)}\u00A0Gyr` },
     ];
   },
 };
@@ -251,7 +251,7 @@ const curvature: StudioPreset = {
     const alphaN = alphaGr / 2;
     const limb = (alphaGr * ((p["impact"] ?? 3.4) / (p["mass"] ?? 1.2))) / 4.84813681109536e-6;
     return [
-      { name: "numerika vs analytika", expect: "|rozdíl| < 5 %", actual: (Math.abs(alphaNum / alphaGr - 1) * 100).toFixed(3) + " %", ok: Math.abs(alphaNum / alphaGr - 1) < 0.05, detail: "impuls podél dráhy, limitováno ořezem chvostu" },
+      { name: "numerika vs analytika", expect: "|rozdíl| < 5\u00A0%", actual: (Math.abs(alphaNum / alphaGr - 1) * 100).toFixed(3) + " %", ok: Math.abs(alphaNum / alphaGr - 1) < 0.05, detail: "impuls podél dráhy, limitováno ořezem chvostu" },
       { name: "poměr OTR / Newton", expect: "2 (přesně)", actual: (alphaGr / alphaN).toFixed(12), ok: Math.abs(alphaGr / alphaN - 2) < 1e-12, detail: "diskriminátor zatmění 1919" },
       { name: "sluneční kalibrace", expect: "1,7512″ při b = R☉, M = M☉", actual: limb.toFixed(4) + "″ (α ∝ M/b)", ok: Math.abs(limb / 1.75124 - 1) < 0.01, detail: "newtonovská polovina by neprošla" },
     ];
@@ -273,8 +273,8 @@ const gravWaves: StudioPreset = {
     const hFace = (4 * Math.pow(G * mc * MSUN, 5 / 3) * Math.pow(Math.PI * 150, 2 / 3)) / (Math.pow(C, 4) * 410 * MPC);
     const h = (hFace * (1 + Math.cos(iota) * Math.cos(iota))) / 2;
     return [
-      { name: "ℳ symetrická v m₁↔m₂", expect: "identická", actual: Math.abs(chirpMassSolar(29, 36) - mc).toExponential(0), ok: Math.abs(chirpMassSolar(29, 36) - mc) < 1e-12, detail: `ℳ = ${numf(mc, 4)} M☉` },
-      { name: "f_gw(τ) monotónní", expect: "f(0,01 s) > f(1 s)", actual: `${fgw(0.01).toFixed(2)} > ${fgw(1).toFixed(2)} Hz`, ok: fgw(0.01) > fgw(1), detail: "sweep vzhůru ke splynutí" },
+      { name: "ℳ symetrická v m₁↔m₂", expect: "identická", actual: Math.abs(chirpMassSolar(29, 36) - mc).toExponential(0), ok: Math.abs(chirpMassSolar(29, 36) - mc) < 1e-12, detail: `ℳ = ${numf(mc, 4)}\u00A0M☉` },
+      { name: "f_gw(τ) monotónní", expect: "f(0,01\u00A0s) > f(1\u00A0s)", actual: `${fgw(0.01).toFixed(2)} > ${fgw(1).toFixed(2)}\u00A0Hz`, ok: fgw(0.01) > fgw(1), detail: "sweep vzhůru ke splynutí" },
       { name: "škálování sweepu", expect: "f(τ/100)/f(τ) = 100^(3/8)", actual: Math.abs(fgw(0.01) / fgw(1) / Math.pow(100, 3 / 8) - 1).toExponential(0) + " rel", ok: Math.abs(fgw(0.01) / fgw(1) / Math.pow(100, 3 / 8) - 1) < 1e-9 },
       { name: "strain v pásmu LIGO", expect: "1e-22 < h < 1e-20", actual: `${h.toExponential(3)} při ι = ${Math.round(p["inclination"] ?? 30)}°`, ok: h > 1e-22 && h < 1e-20, detail: "odhad, tolerance ×3" },
     ];
@@ -298,9 +298,9 @@ const timeMachine: StudioPreset = {
     return [
       { name: "γ(0,6) přesně", expect: "1,25", actual: gam.toFixed(15), ok: Math.abs(gam - 1.25) < 1e-15, detail: "trojúhelník 3-4-5 v přestrojení" },
       { name: "dvojčata", expect: "doma 40/3, loď 32/3, Δ 8/3", actual: `${home.toFixed(9)} / ${ship.toFixed(9)} / ${(home - ship).toFixed(9)}`, ok: Math.abs(home - 40 / 3) < 1e-9 && Math.abs(ship - 32 / 3) < 1e-9 && Math.abs(home - ship - 8 / 3) < 1e-9 },
-      { name: "skok = rozdíl konců", expect: "2βx = 4,8 yr", actual: (2 * beta * x).toFixed(9), ok: Math.abs(x * (1 / beta + beta) - x * (1 / beta - beta) - 2 * beta * x) < 1e-9, detail: "odhad 2βx/γ numericky selhává" },
+      { name: "skok = rozdíl konců", expect: "2βx = 4,8\u00A0yr", actual: (2 * beta * x).toFixed(9), ok: Math.abs(x * (1 / beta + beta) - x * (1 / beta - beta) - 2 * beta * x) < 1e-9, detail: "odhad 2βx/γ numericky selhává" },
       { name: "Gödelův práh", expect: "sinh²r_c = 1 při ln(1+√2)", actual: `${rc.toFixed(9)}, sinh² = ${Math.pow(Math.sinh(rc), 2).toFixed(12)}`, ok: Math.abs(rc - Math.log(1 + Math.sqrt(2))) < 1e-15 && Math.abs(Math.pow(Math.sinh(rc), 2) - 1) < 1e-12 },
-      { name: "zákon offsetu červí díry", expect: "Δτ(2 yr) ≈ 2,2564, monotónní", actual: `${dtau(2).toFixed(6)} yr, sklon ${dtau(3) > dtau(2) ? "+" : "−"}`, ok: Math.abs(dtau(2) - 2.256440422583731) < 1e-4 && dtau(3) > dtau(2), detail: "Δτ = 2T(1−1/γ) při β = 0,9; vyžaduje narušení NEC" },
+      { name: "zákon offsetu červí díry", expect: "Δτ(2\u00A0yr) ≈ 2,2564, monotónní", actual: `${dtau(2).toFixed(6)}\u00A0yr, sklon ${dtau(3) > dtau(2) ? "+" : "−"}`, ok: Math.abs(dtau(2) - 2.256440422583731) < 1e-4 && dtau(3) > dtau(2), detail: "Δτ = 2T(1−1/γ) při β = 0,9; vyžaduje narušení NEC" },
     ];
   },
 };
@@ -349,9 +349,9 @@ const warpBubble: StudioPreset = {
     const halfBudget = -((v * v * radius * radius) / (36 * (delta / 2)));
     const fordOK = delta <= dmax;
     return [
-      { name: "exaktní kvadratura vs asymptota", expect: "|rozdíl| < 5 %", actual: (Math.abs(exact / asym - 1) * 100).toFixed(3) + " %", ok: Math.abs(exact / asym - 1) < 0.05, detail: `E_exakt = ${exact.toExponential(3)} m vs E_asym = ${asym.toExponential(3)} m` },
+      { name: "exaktní kvadratura vs asymptota", expect: "|rozdíl| < 5\u00A0%", actual: (Math.abs(exact / asym - 1) * 100).toFixed(3) + " %", ok: Math.abs(exact / asym - 1) < 0.05, detail: `E_exakt = ${exact.toExponential(3)}\u00A0m vs E_asym = ${asym.toExponential(3)}\u00A0m` },
       { name: "energie ∝ 1/Δ", mathLabel: "Škálování energie", tex: String.raw`E\propto 1/\Delta`, expect: "E(Δ/2) = 2·E(Δ)", actual: (halfBudget / (2 * asym)).toFixed(12), ok: Math.abs(halfBudget / (2 * asym) - 1) < 1e-12, detail: "tenčí nikdy není levnější" },
-      { name: "Fordův–Romanův limit Δ (informační)", expect: "Δ_max = √(3/π)/v · ℓ_P; porušení je věta, ne selhání", actual: `Δ_max = ${dmax.toExponential(2)} m vs Δ = ${delta.toExponential(2)} m`, info: true, ok: true, detail: fordOK ? "stěna splňuje kvantovou nerovnost" : `stěna ji láme o ${numf(Math.log10(delta / dmax), 1)} řádů — právě v tom je věta` },
+      { name: "Fordův–Romanův limit Δ (informační)", expect: "Δ_max = √(3/π)/v · ℓ_P; porušení je věta, ne selhání", actual: `Δ_max = ${dmax.toExponential(2)}\u00A0m vs Δ = ${delta.toExponential(2)}\u00A0m`, info: true, ok: true, detail: fordOK ? "stěna splňuje kvantovou nerovnost" : `stěna ji láme o ${numf(Math.log10(delta / dmax), 1)} řádů — právě v tom je věta` },
     ];
   },
 };
@@ -376,8 +376,8 @@ const pulsar: StudioPreset = {
     const compact = rsNs / 12000;
     return [
       { name: "B = 3,2×10¹⁹ √(PṖ)", mathLabel: "Magnetické pole pulsaru", tex: String.raw`B=3{,}2\times10^{19}\sqrt{P\dot P}`, expect: "≈ 3,80e12 G při JAKÉKOLI periodě", actual: `${b.toExponential(3)} G @ P = ${Math.round(p["periodMs"] ?? 500)} ms`, ok: Math.abs(b / 3.80026e12 - 1) < 0.05 && spread < 1e-6, detail: `odmocnina přesně krátí P při Ṗ ∝ 1/P; sklon ${Math.round(p["inclDeg"] ?? 30)}°` },
-      { name: "Ė = 4π²IṖ/P³ monotónní", mathLabel: "Ztráta rotační energie", tex: String.raw`\dot E=4\pi^2 I\dot P/P^3`, expect: "Ė(P)/Ė(2P) = 16, klesá", actual: ratio.toFixed(9), ok: Math.abs(ratio - 16) < 1e-9 && edotOf(ps) > edotOf(2 * ps), detail: `∝ P⁻⁴; kotva Krab Ė(33,5 ms) = ${edotOf(crabP).toExponential(2)} W` },
-      { name: "kompaktnost r_s/R", mathLabel: "Kompaktnost", tex: String.raw`r_s/R`, expect: "0,3446 (≈ 0,34), r_s < R", actual: compact.toFixed(4), ok: Math.abs(compact / 0.344556 - 1) < 1e-3 && rsNs < 12000, detail: `r_s(1,4 M☉) = ${numf(rsNs / 1000, 3)} km vs R = 12 km — hvězda, ale těsně` },
+      { name: "Ė = 4π²IṖ/P³ monotónní", mathLabel: "Ztráta rotační energie", tex: String.raw`\dot E=4\pi^2 I\dot P/P^3`, expect: "Ė(P)/Ė(2P) = 16, klesá", actual: ratio.toFixed(9), ok: Math.abs(ratio - 16) < 1e-9 && edotOf(ps) > edotOf(2 * ps), detail: `∝ P⁻⁴; kotva Krab Ė(33,5 ms) = ${edotOf(crabP).toExponential(2)}\u00A0W` },
+      { name: "kompaktnost r_s/R", mathLabel: "Kompaktnost", tex: String.raw`r_s/R`, expect: "0,3446 (≈ 0,34), r_s < R", actual: compact.toFixed(4), ok: Math.abs(compact / 0.344556 - 1) < 1e-3 && rsNs < 12000, detail: `r_s(1,4\u00A0M☉) = ${numf(rsNs / 1000, 3)}\u00A0km vs R = 12\u00A0km — hvězda, ale těsně` },
     ];
   },
 };
@@ -405,8 +405,8 @@ const starship: StudioPreset = {
       { name: "t_ship/t_earth < 1", mathLabel: "Poměr časů", tex: String.raw`t_{\mathrm{ship}}/t_{\mathrm{earth}}<1`, expect: "lodní hodiny se vždy zpožďují", actual: (tShip / tEarth).toFixed(6), ok: tShip > 0 && tShip < tEarth, detail: "rozdíl roste s každým světelným rokem" },
       { name: "sinh(arccosh(1+x)) identita", expect: "= √((1+x)²−1), rel. chyba < 1e-12", actual: Math.abs(tEarthSinh / tEarth - 1).toExponential(0), ok: Math.abs(tEarthSinh / tEarth - 1) < 1e-12, detail: "pozemský čas je sinh(a·t_ship/2c), žádná nová fyzika" },
       { name: "γ_peak = X + 1 uprostřed", mathLabel: "Maximální Lorentzův faktor", tex: String.raw`\gamma_{\mathrm{peak}}=X+1`, expect: `1 + ad/(2c²) = ${numf(bigX + 1, 4)}`, actual: Math.cosh((accel * tShip) / (2 * C)).toFixed(6), ok: Math.abs(Math.cosh((accel * tShip) / (2 * C)) - (bigX + 1)) < 1e-9, detail: "maximum přesně v bodě obratu" },
-      { name: "brzdění vs průlet", expect: "přílet s klidem > √((d/c)²+2d/a)", actual: `${(tEarth / YR).toFixed(3)} vs ${(tFlyby / YR).toFixed(3)} yr`, ok: tEarth > tFlyby, detail: "zastavení stojí √(4d/a) navíc" },
-      { name: "kotva Proxima (1 g, 4,24 ly)", expect: "t_ship 3,540 yr / t_earth 5,866 yr (±1 %)", actual: `${shipD.toFixed(3)} / ${earthD.toFixed(3)} yr`, ok: Math.abs(shipD / 3.53995 - 1) < 0.01 && Math.abs(earthD / 5.86575 - 1) < 0.01 },
+      { name: "brzdění vs průlet", expect: "přílet s klidem > √((d/c)²+2d/a)", actual: `${(tEarth / YR).toFixed(3)} vs ${(tFlyby / YR).toFixed(3)}\u00A0yr`, ok: tEarth > tFlyby, detail: "zastavení stojí √(4d/a) navíc" },
+      { name: "kotva Proxima (1 g, 4,24\u00A0ly)", expect: "t_ship 3,540\u00A0yr / t_earth 5,866\u00A0yr (±1\u00A0%)", actual: `${shipD.toFixed(3)} / ${earthD.toFixed(3)}\u00A0yr`, ok: Math.abs(shipD / 3.53995 - 1) < 0.01 && Math.abs(earthD / 5.86575 - 1) < 0.01 },
     ];
   },
 };
@@ -432,8 +432,8 @@ const transit: StudioPreset = {
     const impactB = ((aAu * AU) / RSUN) * Math.abs(Math.cos(((p["inclDeg"] ?? 89.9) * Math.PI) / 180));
     const grazes = impactB < 1 + k;
     return [
-      { name: "hloubka δ = (Rp/R☉)²", mathLabel: "Hloubka tranzitu", tex: String.raw`\delta=(R_p/R_\odot)^2`, expect: "83,86 ppm pro Zemi; ×4 při 2× Rp", actual: `${depthPpm.toFixed(2)} ppm @ aktuální velikost`, ok: Math.abs(deltaDef / 83.8632 - 1) < 0.01 && Math.abs(quad - 4) < 1e-9, detail: "hloubka je zakrytá PLOCHA" },
-      { name: "pravděpodobnost p = R*/a", mathLabel: "Pravděpodobnost tranzitu", tex: String.raw`p=R_*/a`, expect: "0,465 % při a = 1 AU (p ∝ 1/a)", actual: (prob * 100).toFixed(4) + " %", ok: Math.abs(((prob * aAu) / (RSUN / AU)) - 1) < 1e-12, detail: "geometrie rovnoměrného cos i; proto se sleduje 150 000 hvězd najednou" },
+      { name: "hloubka δ = (Rp/R☉)²", mathLabel: "Hloubka tranzitu", tex: String.raw`\delta=(R_p/R_\odot)^2`, expect: "83,86\u00A0ppm pro Zemi; ×4 při 2× Rp", actual: `${depthPpm.toFixed(2)}\u00A0ppm @ aktuální velikost`, ok: Math.abs(deltaDef / 83.8632 - 1) < 0.01 && Math.abs(quad - 4) < 1e-9, detail: "hloubka je zakrytá PLOCHA" },
+      { name: "pravděpodobnost p = R*/a", mathLabel: "Pravděpodobnost tranzitu", tex: String.raw`p=R_*/a`, expect: "0,465\u00A0% při a = 1\u00A0AU (p ∝ 1/a)", actual: (prob * 100).toFixed(4) + " %", ok: Math.abs(((prob * aAu) / (RSUN / AU)) - 1) < 1e-12, detail: "geometrie rovnoměrného cos i; proto se sleduje 150\u00A0000 hvězd najednou" },
       { name: "hranice teč / minutí", expect: "|b| = (a/R☉)|cos i| < 1 + Rp/R☉", actual: `b = ${numf(impactB, 2)} vs práh ${numf(1 + k, 3)} → ${grazes ? "tranzit" : "ŽÁDNÝ tranzit"}`, ok: grazes, detail: `práh používá pravé k = Rp/R☉ = ${numf(k, 4)}; pod i ≈ 89,7° tětiva mine` },
     ];
   },
@@ -454,11 +454,11 @@ const orbital: StudioPreset = {
     const rGeoCalc = Math.cbrt(MU_EARTH / (omegaSid * omegaSid));
     const escapeRatio = Math.sqrt((2 * MU_EARTH) / rIss) / vIss;
     return [
-      { name: "v_circ na dráze ISS", expect: "7,673 km/s (tol 0,5 %)", actual: `${(vIss / 1000).toFixed(3)} km/s @ r = 6771 km`, ok: Math.abs(vIss / 7672.6 - 1) < 0.005, detail: `T = ${numf(((2 * Math.PI * rIss) / vIss / 60), 2)} min, padá kolem Země a stále míjí` },
-      { name: "Hohmann LEO→GEO celkem Δv", expect: "3,89–3,90 km/s", actual: `${(hoh.total / 1000).toFixed(3)} km/s (${(hoh.dv1 / 1000).toFixed(3)} + ${(hoh.dv2 / 1000).toFixed(3)})`, ok: Math.abs(hoh.total / 3892.61 - 1) < 0.01, detail: `asi ${Math.ceil(hoh.total / Math.max(p["dvStep"] ?? 100, 10))} zážehů po ±${Math.round(p["dvStep"] ?? 100)} m/s` },
-      { name: "doba přeletu", expect: "5,275 h", actual: `${tofH.toFixed(3)} h`, ok: Math.abs(tofH / 5.27501 - 1) < 0.01, detail: "polovina přeletové elipsy" },
-      { name: "poloměr geostacionární dráhy", expect: "42 164 km (výška 35 786 km)", actual: `${(rGeoCalc / 1000).toFixed(1)} km`, ok: Math.abs(rGeoCalc / 1000 / 42164.14 - 1) < 1e-4, detail: "(μ/ω²)^⅓ se SIDERICKÝM dnem 86164 s — sluneční den neprojde" },
-      { name: "úniková = √2 × v_circ", mathLabel: "Úniková rychlost", tex: String.raw`v_{\mathrm{esc}}=\sqrt2\,v_{\mathrm{circ}}`, expect: "odmocnina ze 2 přesně", actual: escapeRatio.toFixed(12), ok: Math.abs(escapeRatio / Math.sqrt(2) - 1) < 1e-12, detail: `rGeo kotva: ${(rGeo / 1000).toFixed(0)} km` },
+      { name: "v_circ na dráze ISS", expect: "7,673\u00A0km/s (tol 0,5\u00A0%)", actual: `${(vIss / 1000).toFixed(3)}\u00A0km/s @ r = 6771\u00A0km`, ok: Math.abs(vIss / 7672.6 - 1) < 0.005, detail: `T = ${numf(((2 * Math.PI * rIss) / vIss / 60), 2)}\u00A0min, padá kolem Země a stále míjí` },
+      { name: "Hohmann LEO→GEO celkem Δv", expect: "3,89–3,90\u00A0km/s", actual: `${(hoh.total / 1000).toFixed(3)}\u00A0km/s (${(hoh.dv1 / 1000).toFixed(3)} + ${(hoh.dv2 / 1000).toFixed(3)})`, ok: Math.abs(hoh.total / 3892.61 - 1) < 0.01, detail: `asi ${Math.ceil(hoh.total / Math.max(p["dvStep"] ?? 100, 10))} zážehů po ±${Math.round(p["dvStep"] ?? 100)}\u00A0m/s` },
+      { name: "doba přeletu", expect: "5,275\u00A0h", actual: `${tofH.toFixed(3)}\u00A0h`, ok: Math.abs(tofH / 5.27501 - 1) < 0.01, detail: "polovina přeletové elipsy" },
+      { name: "poloměr geostacionární dráhy", expect: "42\u00A0164\u00A0km (výška 35\u00A0786\u00A0km)", actual: `${(rGeoCalc / 1000).toFixed(1)}\u00A0km`, ok: Math.abs(rGeoCalc / 1000 / 42164.14 - 1) < 1e-4, detail: "(μ/ω²)^⅓ se SIDERICKÝM dnem 86164\u00A0s — sluneční den neprojde" },
+      { name: "úniková = √2 × v_circ", mathLabel: "Úniková rychlost", tex: String.raw`v_{\mathrm{esc}}=\sqrt2\,v_{\mathrm{circ}}`, expect: "odmocnina ze 2 přesně", actual: escapeRatio.toFixed(12), ok: Math.abs(escapeRatio / Math.sqrt(2) - 1) < 1e-12, detail: `rGeo kotva: ${(rGeo / 1000).toFixed(0)}\u00A0km` },
     ];
   },
 };

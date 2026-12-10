@@ -39,6 +39,7 @@ for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
 const tableRows = points.filter((_, i) => i % 10 === 0);
 
 export default function TessLightCurvePanel() {
+  const { t } = useI18n();
   const language = useI18n((s) => s.language);
   const fmtNum = (v: number, d = 2): string =>
     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
@@ -50,36 +51,36 @@ export default function TessLightCurvePanel() {
   );
 
   const productRows: [string, string][] = [
-    ["MAST produkt", product.mast_product],
-    ["Soubor FITS", `${product.fits_file} (${fmtNum(product.fits_bytes, 0)} B)`],
+    [t("MAST produkt"), product.mast_product],
+    [t("Soubor FITS"), `${product.fits_file} (${fmtNum(product.fits_bytes, 0)} B)`],
     ["SHA-256", product.sha256],
     ["TIC", product.tic],
-    ["Sektor", fmtNum(product.sector, 0)],
-    ["Mise", product.mission],
-    ["Autor zpracování", product.author],
-    ["Původ toku", product.flux_origin],
-    ["Kadence", `${fmtNum(product.cadence_s, 0)} s`],
-    ["Časový formát", product.time_format],
-    ["Hlavička FITS", `${product.header.ORIGIN} · BJDREFI ${fmtNum(product.header.BJDREFI, 0)} · ${product.header.TIMESYS}`],
+    [t("Sektor"), fmtNum(product.sector, 0)],
+    [t("Mise"), product.mission],
+    [t("Autor zpracování"), product.author],
+    [t("Původ toku"), product.flux_origin],
+    [t("Kadence"), `${fmtNum(product.cadence_s, 0)}\u00A0s`],
+    [t("Časový formát"), product.time_format],
+    [t("Hlavička FITS"), `${product.header.ORIGIN} · BJDREFI ${fmtNum(product.header.BJDREFI, 0)} · ${product.header.TIMESYS}`],
   ];
   const statsRows: [string, string][] = [
-    ["Řádků v archivu", fmtNum(stats.n_rows_archive, 0)],
-    ["Bodů s příznakem kvality", fmtNum(stats.n_quality_flagged, 0)],
-    ["Konečných bodů (použitých)", fmtNum(stats.n_points_finite, 0)],
-    ["Medián toku", `${fmtNum(stats.median_flux_e_s, 2)} e/s`],
-    ["Robustní rozptyl", `${fmtNum(stats.robust_scatter_ppm, 1)} ppm`],
-    ["Rozsah BTJD", `${fmtNum(stats.btjd_min, 2)} – ${fmtNum(stats.btjd_max, 2)}`],
-    ["Rozpětí", `${fmtNum(stats.span_days, 2)} d`],
-    ["Podíl použitelných dat", fmtNum(stats.usable_fraction, 4)],
-    ["Segmenty (mezera > 10 kadencí)", fmtNum(stats.segments, 0)],
-    ["Největší mezera v datech", `${fmtNum(stats.max_gap_days, 2)} d`],
+    [t("Řádků v archivu"), fmtNum(stats.n_rows_archive, 0)],
+    [t("Bodů s příznakem kvality"), fmtNum(stats.n_quality_flagged, 0)],
+    [t("Konečných bodů (použitých)"), fmtNum(stats.n_points_finite, 0)],
+    [t("Medián toku"), `${fmtNum(stats.median_flux_e_s, 2)} e/s`],
+    [t("Robustní rozptyl"), `${fmtNum(stats.robust_scatter_ppm, 1)}\u00A0ppm`],
+    [t("Rozsah BTJD"), `${fmtNum(stats.btjd_min, 2)} – ${fmtNum(stats.btjd_max, 2)}`],
+    [t("Rozpětí"), `${fmtNum(stats.span_days, 2)}\u00A0d`],
+    [t("Podíl použitelných dat"), fmtNum(stats.usable_fraction, 4)],
+    [t("Segmenty (mezera > 10 kadencí)"), fmtNum(stats.segments, 0)],
+    [t("Největší mezera v datech"), `${fmtNum(stats.max_gap_days, 2)}\u00A0d`],
   ];
 
-  const ariaLabel = `Světelná křivka L 98-59, TESS sektor 2: ${series.n_bins} binů po ${series.bin_minutes} minutách (medián), osa x BTJD ${stats.btjd_min} až ${stats.btjd_max}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech ${stats.max_gap_days} d`;
+  const ariaLabel = t("Světelná křivka L 98-59, TESS sektor 2: {bins} binů po {binMinutes} minutách (medián), osa x BTJD {btjdMin} až {btjdMax}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech {maxGap}\u00A0d", { bins: String(series.n_bins), binMinutes: String(series.bin_minutes), btjdMin: String(stats.btjd_min), btjdMax: String(stats.btjd_max), maxGap: String(stats.max_gap_days) });
 
   return (
     <div className="obs-panel" style={{ padding: 20 }}>
-      <h2 className="obs-h2">L 98-59 · TESS sektor 2 — skutečná světelná křivka</h2>
+      <h2 className="obs-h2">{t("L 98-59 · TESS sektor 2 — skutečná světelná křivka")}</h2>
 
       <dl className="grid grid-cols-1 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1 mb-2 min-w-0">
         {productRows.map(([label, value]) => (
@@ -96,7 +97,7 @@ export default function TessLightCurvePanel() {
         ))}
         {ephemeris.zdroje.map((z, i) => (
           <div key={z.soubor} style={{ display: "contents" }}>
-            <dt style={{ fontWeight: 600 }}>Zdroj efemeridy {i + 1}</dt>
+            <dt style={{ fontWeight: 600 }}>{t("Zdroj efemeridy {n}", { n: String(i + 1) })}</dt>
             <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
           </div>
         ))}
@@ -115,27 +116,24 @@ export default function TessLightCurvePanel() {
         </svg>
       </figure>
       <p className="obs-caption">
-        Křivka je odvozená: relativní tok PDCSAP dělený mediánem v mediánových binech po {series.bin_minutes} minutách
-        z {fmtNum(series.n_bins, 0)} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.
+        {t("Křivka je odvozená: relativní tok PDCSAP dělený mediánem v mediánových binech po {binMinutes} minutách z {nBins} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.", { binMinutes: String(series.bin_minutes), nBins: fmtNum(series.n_bins, 0) })}
         {badge("derived")}
       </p>
 
-      <h3 style={{ margin: "16px 0 8px" }}>Hloubky tranzitů planet</h3>
-      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Hloubky tranzitů planet">
+      <h3 style={{ margin: "16px 0 8px" }}>{t("Hloubky tranzitů planet")}</h3>
+      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Hloubky tranzitů planet")}>
         <table className="obs-table">
           <caption>
-            Hloubka tranzitu každé složené planety. Sloupeček katalogu je citovaný z PSComp
-            (pl_trandep × 10⁴ ppm), měření je spočítané z této světelné křivky a rozdíl
-            Δ = změřeno − katalog.
+            {t("Hloubka tranzitu každé složené planety. Sloupeček katalogu je citovaný z PSComp (pl_trandep × 10⁴ ppm), měření je spočítané z této světelné křivky a rozdíl Δ = změřeno − katalog.")}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Planeta</th>
-              <th scope="col">Katalog [ppm]{badge("quoted")}</th>
-              <th scope="col">Změřeno [ppm]{badge("numeric")}</th>
-              <th scope="col">Δ změřeno − katalog [ppm]{badge("derived")}</th>
-              <th scope="col">Body vstup</th>
-              <th scope="col">Body výstup</th>
+              <th scope="col">{t("Planeta")}</th>
+              <th scope="col">{t("Katalog [ppm]")}{badge("quoted")}</th>
+              <th scope="col">{t("Změřeno [ppm]")}{badge("numeric")}</th>
+              <th scope="col">{t("Δ změřeno − katalog [ppm]")}{badge("derived")}</th>
+              <th scope="col">{t("Body vstup")}</th>
+              <th scope="col">{t("Body výstup")}</th>
             </tr>
           </thead>
           <tbody>
@@ -143,7 +141,7 @@ export default function TessLightCurvePanel() {
               <tr key={fold.pl_name}>
                 <th scope="row">
                   {fold.pl_name}
-                  <div>{`P ${fmtNum(fold.period_d, 4)} d · dur ${fmtNum(fold.dur_h, 2)} h`}</div>
+                  <div>{t("P {period}\u00A0d · dur {dur}\u00A0h", { period: fmtNum(fold.period_d, 4), dur: fmtNum(fold.dur_h, 2) })}</div>
                 </th>
                 <td className="mono">{fmtNum(fold.hloubka.catalog_ppm, 0)}</td>
                 <td className="mono">{`${fmtNum(fold.hloubka.depth_ppm, 1)} ± ${fmtNum(fold.hloubka.err_ppm, 1)}`}</td>
@@ -156,29 +154,25 @@ export default function TessLightCurvePanel() {
         </table>
       </div>
       <p className="obs-caption">
-        Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm;
-        vnitřek |fáze| &lt; dur/2, vně dur/2 &lt; |fáze| ≤ 2·dur; body uvnitř tranzitu jiné
-        planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.
+        {t("Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm; vnitřek |fáze| < dur/2, vně dur/2 < |fáze| ≤ 2·dur; body uvnitř tranzitu jiné planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.")}
         {badge("numeric")}
       </p>
       {vylouceni.length > 0 && (
         <p className="obs-caption">
-          Vyřazeny ze složení fází:{" "}
-          {vylouceni.map((v) => `${v.pl_name} (${v.duvod}: chybí ${v.chybejici.join(", ")})`).join(", ")}
+          {t("Vyřazeny ze složení fází: {list}", { list: vylouceni.map((v) => t("{name} ({reason}: chybí {missing})", { name: v.pl_name, reason: v.duvod, missing: v.chybejici.join(", ") })).join(", ") })}
           {badge("derived")}
         </p>
       )}
 
       <details className="obs-details">
-        <summary>Tabulka hodnot (textová alternativa)</summary>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot (textová alternativa)">
+        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
+        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot (textová alternativa)")}>
           <table className="obs-table">
             <caption>
-              Každý 10. bin z {series.n_bins} binů po {series.bin_minutes} minutách (medián); graf používá všechny biny,
-              úplná řada je v artefaktu l98-59-s2.json.
+              {t("Každý 10. bin z {nBins} binů po {binMinutes} minutách (medián); graf používá všechny biny, úplná řada je v artefaktu l98-59-s2.json.", { nBins: String(series.n_bins), binMinutes: String(series.bin_minutes) })}
             </caption>
             <thead>
-              <tr><th scope="col">BTJD [d]</th><th scope="col">Relativní tok</th></tr>
+              <tr><th scope="col">{t("BTJD [d]")}</th><th scope="col">{t("Relativní tok")}</th></tr>
             </thead>
             <tbody>
               {tableRows.map((p) => (
@@ -193,8 +187,7 @@ export default function TessLightCurvePanel() {
       </details>
 
       <p className="obs-source">
-        Produkt: {product.mast_product} · SHA-256 {product.sha256} · Jednosektorový produkt (výsledek 1 z vyhledávání
-        47 produktů) — nejde o celé pokrytí cíle v TESS.
+        {t("Produkt: {product} · SHA-256 {sha} · Jednosektorový produkt (výsledek 1 z vyhledávání 47 produktů) — nejde o celé pokrytí cíle v TESS.", { product: product.mast_product, sha: product.sha256 })}
       </p>
     </div>
   );

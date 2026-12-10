@@ -121,13 +121,13 @@ function ResourcesPage() {
   return (
     <div>
       <SectionHeader level={1}
-        eyebrow="KNIHOVNA"
+        eyebrow={t("KNIHOVNA")}
         title={t("Zdroje a literatura")}
-        sub="Knihy, datasety, kurzy a nástroje pro každý projekt"
+        sub={t("Knihy, datasety, kurzy a nástroje pro každý projekt")}
         icon={BookIcon}
       />
 
-      <div className="mb-5 flex flex-wrap gap-2 sm:mb-6" role="group" aria-label="Filtrovat zdroje podle druhu">
+      <div className="mb-5 flex flex-wrap gap-2 sm:mb-6" role="group" aria-label={t("Filtrovat zdroje podle druhu")}>
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = kindFilter === tab.key;
@@ -136,13 +136,13 @@ function ResourcesPage() {
               key={tab.key}
               type="button"
               onClick={() => setKindFilter(tab.key)} aria-pressed={active}
-              className={`nm-btn min-h-11 rounded-full px-3 py-2 text-xs font-semibold flex items-center gap-1.5 sm:px-4 ${
+              className={`nm-btn min-h-11 rounded-nm-full px-3 py-2 text-xs font-semibold flex items-center gap-1.5 sm:px-4 ${
                 active ? "text-[var(--nm-accent)]" : ""
               }`}
               style={active ? { boxShadow: pressedShadow } : undefined}
             >
               <Icon className="size-3.5 shrink-0" weight={active ? "fill" : "light"} />
-              {tab.label} (<span className="tnum">{counts[tab.key]}</span>)
+              {t(tab.label)} (<span className="tnum">{counts[tab.key]}</span>)
             </button>
           );
         })}
@@ -152,12 +152,12 @@ function ResourcesPage() {
         value={query}
         onChange={setQuery}
         icon={MagnifyingGlass}
-        placeholder="Hledat zdroj..." ariaLabel="Hledat zdroj"
+        placeholder={t("Hledat zdroj…")} ariaLabel={t("Hledat zdroj")}
         className="mb-6 w-full sm:max-w-md"
       />
 
       {filtered.length === 0 ? (
-        <EmptyState icon={BookIcon} text="Žádné zdroje neodpovídají filtrům" />
+        <EmptyState icon={BookIcon} text={t("Žádné zdroje neodpovídají filtrům")} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
@@ -182,7 +182,7 @@ function ResourcesPage() {
                         <KindIcon className="text-[var(--nm-accent)]" size={26} weight="light" />
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto">
-                        {badge.label}
+                        {t(badge.label)}
                       </NeuBadge>
                     </div>
                     <h2 className="text-lg font-semibold text-[var(--nm-text)]">
@@ -201,18 +201,18 @@ function ResourcesPage() {
                         className="nm-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-[var(--nm-accent)]"
                       >
                         <ArrowSquareOut size={13} weight="light" />
-                        Otevřít zdroj
+                        {t("Otevřít zdroj")}
                       </a>
                     ) : (
                       <span className="text-[11px] text-[var(--nm-muted)]">
-                        Bez odkazu
+                        {t("Bez odkazu")}
                       </span>
                     )}
                     <button
                       type="button"
-                      title="Odebrat" aria-label={`Odebrat zdroj ${r.title}`}
+                      title={t("Odebrat")} aria-label={t("Odebrat zdroj {title}", { title: r.title })}
                       onClick={() => {
-                        if (window.confirm("Odebrat zdroj?")) deleteResource(r.id);
+                        if (window.confirm(t("Odebrat zdroj?"))) deleteResource(r.id);
                       }}
                       className="nm-btn min-h-11 min-w-11 rounded-lg absolute right-3 top-3 opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)] [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                     >
@@ -235,7 +235,7 @@ function ResourcesPage() {
           className="w-full flex items-center justify-between p-5"
         >
           <span className="font-semibold text-[var(--nm-text)]">
-            Přidat nový zdroj
+            {t("Přidat nový zdroj")}
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} transition={fade200} className="flex items-center">
             <CaretDown className="size-4 text-[var(--nm-muted)]" weight="light" />
@@ -255,35 +255,35 @@ function ResourcesPage() {
                 <NeuInput
                   value={title}
                   onChange={setTitle}
-                  placeholder="Název zdroje" ariaLabel="Název zdroje"
+                  placeholder={t("Název zdroje")} ariaLabel={t("Název zdroje")}
                 />
                 <div className="relative">
                   <select
                     value={kind}
-                    onChange={(e) => setKind(e.target.value as Resource["kind"])} aria-label="Druh zdroje"
-                    className="nm-btn w-full px-4 py-2 text-sm bg-transparent appearance-none outline-none cursor-pointer"
+                    onChange={(e) => setKind(e.target.value as Resource["kind"])} aria-label={t("Druh zdroje")}
+                    className="nm-btn w-full px-4 py-2 text-sm bg-transparent appearance-none cursor-pointer"
                   >
-                    <option value="book">Kniha</option>
-                    <option value="paper">Publikace</option>
-                    <option value="course">Kurz</option>
-                    <option value="dataset">Dataset</option>
-                    <option value="tool">Nástroj</option>
-                    <option value="link">Odkaz</option>
+                    <option value="book">{t("Kniha")}</option>
+                    <option value="paper">{t("Publikace")}</option>
+                    <option value="course">{t("Kurz")}</option>
+                    <option value="dataset">{t("Dataset")}</option>
+                    <option value="tool">{t("Nástroj")}</option>
+                    <option value="link">{t("Odkaz")}</option>
                   </select>
                   <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-[var(--nm-muted)] pointer-events-none" weight="light" />
                 </div>
                 <NeuInput
                   value={url}
                   onChange={setUrl}
-                  placeholder="URL odkaz (nepovinné)" ariaLabel="URL odkazu (nepovinné)"
+                  placeholder={t("URL odkaz (nepovinné)")} ariaLabel={t("URL odkazu (nepovinné)")}
                 />
                 <NeuInput
                   value={note}
                   onChange={setNote}
-                  placeholder="Poznámka (nepovinná)" ariaLabel="Poznámka (nepovinné)"
+                  placeholder={t("Poznámka (nepovinná)")} ariaLabel={t("Poznámka (nepovinná)")}
                 />
                 <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave} className="self-start">
-                  Uložit zdroj
+                  {t("Uložit zdroj")}
                 </NeuButton>
               </div>
             </motion.div>

@@ -21,7 +21,7 @@ interface Props {
 }
 
 function OverviewChartsInner({ areaData, pieData, total }: Props) {
-  const language = useI18n((s) => s.language);
+  const { t, language } = useI18n();
   const nfPct = new Intl.NumberFormat(localeTagFor(language), { style: "percent", maximumFractionDigits: 1 });
   const tooltipStyle = {
     background: "#edf0f6",
@@ -36,8 +36,8 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-2">
       <NeuCard variant="raised" className="p-6">
-        <h3 className="font-semibold text-[var(--nm-text)]">Postup studia</h3>
-        <p className="mb-4 text-xs text-[var(--nm-muted)]">Kumulativní počet dokončených týdnů</p>
+        <h3 className="font-semibold text-[var(--nm-text)]">{t("Postup studia")}</h3>
+        <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Kumulativní počet dokončených týdnů")}</p>
         <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }}>
             <defs>
@@ -46,13 +46,13 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
                 <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <Area dataKey="hodnota" stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
+            <Area dataKey="hodnota" name={t("Dokončené týdny")} stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
             <XAxis
               dataKey="name"
               tick={{ fontSize: 10, fill: "#7b8194" }}
               axisLine={false}
               tickLine={false}
-              label={{ value: "Týden", position: "insideBottom", offset: -4 }}
+              label={{ value: t("Týden"), position: "insideBottom", offset: -4 }}
             />
             <YAxis
               tick={{ fontSize: 10, fill: "#7b8194" }}
@@ -60,27 +60,27 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
               tickLine={false}
               allowDecimals={false}
               width={56}
-              label={{ value: "Počet dokončených týdnů", angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }}
+              label={{ value: t("Počet dokončených týdnů"), angle: -90, position: "insideLeft", style: { textAnchor: "middle" } }}
             />
             <Tooltip contentStyle={tooltipStyle} />
           </AreaChart>
         </ResponsiveContainer>
         <details className="obs-details">
-          <summary>Tabulka hodnot (textová alternativa)</summary>
-          <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Postup studia">
+          <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
+          <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot Postup studia")}>
             <table className="obs-table">
               <caption>
-                Kumulativní počet dokončených týdnů.{" "}
+                {t("Kumulativní počet dokončených týdnů.")}{" "}
                 {cappedArea.length === areaData.length
-                  ? `Všechny hodnoty v grafu (počet: ${cappedArea.length}).`
-                  : `Vzorkováno: každý ${areaStep}. bod, zobrazeno ${cappedArea.length} z ${areaData.length}.`}
+                  ? t("Všechny hodnoty v grafu (počet: {count}).", { count: String(cappedArea.length) })
+                  : t("Vzorkováno: každý {step}. bod, zobrazeno {shown} z {total}.", { step: String(areaStep), shown: String(cappedArea.length), total: String(areaData.length) })}
               </caption>
               <thead>
-                <tr><th scope="col">Týden</th><th scope="col">Dokončené týdny</th></tr>
+                <tr><th scope="col">{t("Týden")}</th><th scope="col">{t("Dokončené týdny")}</th></tr>
               </thead>
               <tbody>
                 {cappedArea.length === 0 ? (
-                  <tr><td colSpan={2}>Žádná data.</td></tr>
+                  <tr><td colSpan={2}>{t("Žádná data.")}</td></tr>
                 ) : (
                   cappedArea.map((d) => (
                     <tr key={d.name}>
@@ -95,8 +95,8 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
         </details>
       </NeuCard>
       <NeuCard variant="raised" className="p-6">
-        <h3 className="font-semibold text-[var(--nm-text)]">Stav projektů</h3>
-        <p className="mb-4 text-xs text-[var(--nm-muted)]">Rozdělení podle stavu</p>
+        <h3 className="font-semibold text-[var(--nm-text)]">{t("Stav projektů")}</h3>
+        <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Rozdělení podle stavu")}</p>
         {hasPieData ? (
           <>
             <div className="relative">
@@ -108,16 +108,16 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="mono tnum text-2xl font-bold text-[var(--nm-text)]">{total}</span>
-                <span className="text-[10px] text-[var(--nm-muted)]">projektů</span>
+                <span className="text-[10px] text-[var(--nm-muted)]">{t("projektů")}</span>
               </div>
             </div>
             <details className="obs-details">
-              <summary>Tabulka hodnot (textová alternativa)</summary>
-              <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Tabulka hodnot Stav projektů">
+              <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
+              <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot Stav projektů")}>
                 <table className="obs-table">
-                  <caption>Počet a podíl pro každou kategorii; podíly se počítají ze součtu zobrazených hodnot.</caption>
+                  <caption>{t("Počet a podíl pro každou kategorii; podíly se počítají ze součtu zobrazených hodnot.")}</caption>
                   <thead>
-                    <tr><th scope="col">Stav</th><th scope="col">Počet</th><th scope="col">Podíl</th></tr>
+                    <tr><th scope="col">{t("Stav")}</th><th scope="col">{t("Počet")}</th><th scope="col">{t("Podíl")}</th></tr>
                   </thead>
                   <tbody>
                     {pieData.map((d) => (
@@ -134,7 +134,7 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
           </>
         ) : (
           <div className="flex h-[220px] items-center justify-center px-4 text-center text-sm text-[var(--nm-muted)]" role="status">
-            Žádné projekty k zobrazení.
+            {t("Žádné projekty k zobrazení.")}
           </div>
         )}
       </NeuCard>

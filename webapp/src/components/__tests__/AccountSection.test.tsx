@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountSection } from "../AccountSection";
 import { useI18n } from "@/lib/i18n/store";
+import { ApiError, NetworkError } from "@/lib/sync/client";
 
 // Hoisted mocks — syncStore generation is modelled explicitly so the
 // component's isCurrent() checks behave exactly like the real module.
@@ -52,10 +53,12 @@ vi.mock("@/lib/sync/auth", () => ({
 vi.mock("@/lib/sync/client", () => ({
   ApiError: class ApiError extends Error {
     readonly status: number;
-    constructor(status: number, message?: string) {
+    readonly body: unknown;
+    constructor(status: number, body?: unknown, message?: string) {
       super(message ?? `API error ${status}`);
       this.name = "ApiError";
       this.status = status;
+      this.body = body ?? null;
     }
   },
   NetworkError: class NetworkError extends Error {
@@ -70,6 +73,11 @@ const BACKUP_FAIL_STATUS =
   "Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno.";
 const CANCEL_STATUS = "Přepsání zrušeno — lokální i serverová data zůstávají.";
 const OVERWRITE_BUTTON = "Přepsat server verzi 3 lokálními daty";
+const OVERWRITE_BUTTON_EN = "Overwrite server version 3 with local data";
+const QUOTA_CS =
+  "Účet už má na serveru maximální počet slotů. Nové úložiště „main“ nelze vytvořit — smažte nepoužívaný slot na serveru mimo tuto aplikaci (přes API) a zkuste uložení znovu. Lokální data zůstávají beze změny.";
+const QUOTA_EN =
+  'Your account already has the maximum number of slots on the server. The new "main" storage cannot be created — delete an unused slot on the server outside this app (via API) and try saving again. Local data remains unchanged.';
 
 async function renderWithConflict() {
   // First push conflicts at version 3 -> pendingOverwrite {kind:"restore",version:3}.
@@ -172,12 +180,12 @@ describe("AccountSection sync error status rendering", () => {
     useI18n.setState({ language: "cs" });
   });
 
-  const renderAuthed = () =>
+  const renderAuthed = (onUserChange = vi.fn()) =>
     render(
       <AccountSection
         user={{ email: "astro@example.com" }}
         sessionChecked
-        onUserChange={vi.fn()}
+        onUserChange={onUserChange}
         onConnect={vi.fn()}
       />,
     );
@@ -209,5 +217,211 @@ describe("AccountSection sync error status rendering", () => {
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe("Chyba 500"),
     );
+  });
+
+  it("D2 switch: status set in CS switches to EN after language change, no new operation", async () => {
+    useI18n.setState({ language: "cs" });
+    mockPushSnapshot.mockResolvedValue({ ok: true, version: 7 });
+    renderAuthed();
+    fireEvent.click(screen.getByRole("button", { name: "Uložit na server" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Data uložena na server (verze 7)."),
+    );
+    act(() => { useI18n.setState({ language: "en" }); });
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Data saved to server (version 7)."),
+    );
+    expect(mockPushSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("D2 switch: push-error message-branch status switches CS->EN without new operation", async () => {
+    useI18n.setState({ language: "cs" });
+    mockPushSnapshot.mockResolvedValue({ ok: false, reason: "error", message: "Lokální data nelze serializovat." });
+    renderAuthed();
+    fireEvent.click(screen.getByRole("button", { name: "Uložit na server" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Lokální data nelze serializovat."),
+    );
+    act(() => { useI18n.setState({ language: "en" }); });
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Local data cannot be serialized."),
+    );
+    expect(mockPushSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("push quota renders CS final text byte-identical, no overwrite button, onUserChange not called with null", async () => {
+    useI18n.setState({ language: "cs" });
+    const onUserChange = vi.fn();
+    mockPushSnapshot.mockResolvedValue({ ok: false, reason: "quota" });
+    renderAuthed(onUserChange);
+    fireEvent.click(screen.getByRole("button", { name: "Uložit na server" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(QUOTA_CS),
+    );
+    expect(screen.queryByRole("button", { name: "Přepsat serverová data lokálními" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: OVERWRITE_BUTTON })).not.toBeInTheDocument();
+    expect(onUserChange).not.toHaveBeenCalledWith(null);
+    expect(onUserChange).not.toHaveBeenCalled();
+  });
+
+  it("push quota renders EN final text exactly, no overwrite button, onUserChange not called with null", async () => {
+    useI18n.setState({ language: "en" });
+    const onUserChange = vi.fn();
+    mockPushSnapshot.mockResolvedValue({ ok: false, reason: "quota" });
+    renderAuthed(onUserChange);
+    fireEvent.click(screen.getByRole("button", { name: "Save to server" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(QUOTA_EN),
+    );
+    expect(screen.queryByRole("button", { name: "Overwrite server data with local data" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: OVERWRITE_BUTTON_EN })).not.toBeInTheDocument();
+    expect(onUserChange).not.toHaveBeenCalledWith(null);
+    expect(onUserChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("AccountSection auth error mapping (never renders server detail)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    generation.value = 0;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useI18n.setState({ language: "cs" });
+  });
+
+  const submitLogin = async () => {
+    render(
+      <AccountSection
+        user={null}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Heslo"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Přihlásit se|Sign in/ }));
+  };
+
+  it.each([
+    ["network", () => new NetworkError(), "Server je nedostupný — aplikace funguje bez připojení.", "Network error"],
+    ["401", () => new ApiError(401, { detail: "SECRET_401_DETAIL" }), "Přihlášení se nezdařilo — zkontrolujte e-mail a heslo.", "SECRET_401_DETAIL"],
+    ["403-forbidden-origin", () => new ApiError(403, { detail: "Forbidden origin" }), "Chyba 403", "Forbidden origin"],
+    ["409", () => new ApiError(409, { detail: "SECRET_409_DETAIL" }), "Účet s tímto e-mailem už existuje.", "SECRET_409_DETAIL"],
+    ["429", () => new ApiError(429, { detail: "SECRET_429_DETAIL" }), "Příliš mnoho pokusů — počkejte chvíli a zkuste to znovu.", "SECRET_429_DETAIL"],
+    ["422-password-too-short", () => new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_422_PW", type: "string_too_short" }] }), "Nejméně 8 znaků.", "SECRET_422_PW"],
+    ["422-password-too-long", () => new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_422_TL", type: "string_too_long" }] }), "Heslo je příliš dlouhé.", "SECRET_422_TL"],
+    ["422-string-detail", () => new ApiError(422, { detail: "SECRET_422_STRING" }), "Chyba 422", "SECRET_422_STRING"],
+    ["422-email", () => new ApiError(422, { detail: [{ loc: ["body", "email"], msg: "SECRET_422_EMAIL", type: "value_error" }] }), "Zkontrolujte zadaný e-mail.", "SECRET_422_EMAIL"],
+    ["422-password-missing-type", () => new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_422_PW_MISSING" }] }), "Chyba 422", "SECRET_422_PW_MISSING"],
+    ["422-password-string-type", () => new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_422_PW_STRING", type: "string_type" }] }), "Chyba 422", "SECRET_422_PW_STRING"],
+    ["422-username-loc", () => new ApiError(422, { detail: [{ loc: ["body", "username"], msg: "SECRET_422_USERNAME", type: "value_error" }] }), "Chyba 422", "SECRET_422_USERNAME"],
+    ["422-json-invalid", () => new ApiError(422, { detail: [{ loc: [], msg: "SECRET_422_JSON", type: "json_invalid" }] }), "Chyba 422", "SECRET_422_JSON"],
+    ["other-500", () => new ApiError(500, { detail: "SECRET_500_DETAIL" }), "Chyba 500", "SECRET_500_DETAIL"],
+    ["non-error", () => "SECRET_NON_ERROR_STRING", "Operace se nezdařila.", "SECRET_NON_ERROR_STRING"],
+    ["generic-error", () => new Error("SECRET_GENERIC_MESSAGE"), "Operace se nezdařila.", "SECRET_GENERIC_MESSAGE"],
+    ["syntax-error", () => new SyntaxError("SECRET_SYNTAX_MESSAGE"), "Operace se nezdařila.", "SECRET_SYNTAX_MESSAGE"],
+  ])("%s maps to a fixed localized message and never leaks the raw error", async (_case, makeError, expected, secret) => {
+    mockSignIn.mockRejectedValue(makeError());
+    await submitLogin();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(expected));
+    expect(screen.getByRole("alert").textContent).toBe(expected);
+    expect(document.body.textContent).not.toContain(secret);
+  });
+
+  it("401 in EN mode renders the English mapped message", async () => {
+    useI18n.setState({ language: "en" });
+    mockSignIn.mockRejectedValue(new ApiError(401, { detail: "SECRET_EN_DETAIL" }));
+    render(
+      <AccountSection
+        user={null}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Sign-in failed — check your email and password."),
+    );
+    expect(document.body.textContent).not.toContain("SECRET_EN_DETAIL");
+  });
+
+  it("422 password missing-type in EN mode renders generic 'Error 422'", async () => {
+    useI18n.setState({ language: "en" });
+    mockSignIn.mockRejectedValue(new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_422_PW_MISSING_EN" }] }));
+    render(
+      <AccountSection
+        user={null}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Error 422"),
+    );
+    expect(document.body.textContent).not.toContain("SECRET_422_PW_MISSING_EN");
+  });
+
+  it("403 registration-disabled detail in register mode maps to the registration message", async () => {
+    mockCreateAccount.mockRejectedValue(new ApiError(403, { detail: "Registration is disabled" }));
+    render(
+      <AccountSection
+        user={null}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Nemám účet — zaregistrovat" }));
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Heslo"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Vytvořit účet" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Registrace je momentálně zakázaná."),
+    );
+    expect(document.body.textContent).not.toContain("Registration is disabled");
+  });
+
+  it("403 registration-disabled detail in login mode falls back to Chyba 403 (mode-aware)", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(403, { detail: "Registration is disabled" }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Chyba 403"));
+    expect(document.body.textContent).not.toContain("Registration is disabled");
+  });
+
+  it("422 multi-error: password error wins over email error regardless of order", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(422, {
+      detail: [
+        { loc: ["body", "email"], msg: "SECRET_MULTI_EMAIL", type: "value_error" },
+        { loc: ["body", "password"], msg: "SECRET_MULTI_PW", type: "string_too_short" },
+      ],
+    }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Nejméně 8 znaků."));
+    expect(document.body.textContent).not.toContain("SECRET_MULTI_EMAIL");
+    expect(document.body.textContent).not.toContain("SECRET_MULTI_PW");
+  });
+
+  it("D2 switch: auth 401 alert set in CS switches to EN without a new operation", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(401, { detail: "SECRET_SWITCH_DETAIL" }));
+    await submitLogin();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Přihlášení se nezdařilo — zkontrolujte e-mail a heslo."),
+    );
+    act(() => { useI18n.setState({ language: "en" }); });
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Sign-in failed — check your email and password."),
+    );
+    expect(mockSignIn).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).not.toContain("SECRET_SWITCH_DETAIL");
   });
 });

@@ -86,7 +86,7 @@ function CommandPalette() {
       { label: "Instalace", group: "Stránky", icon: DownloadSimple, action: () => navigate("/install") },
       { label: "Přepnout motiv", group: "Akce", icon: Sun, action: toggleTheme },
       {
-        label: "Začít fokus (25 min)",
+        label: "Začít fokus (25\u00A0min)",
         group: "Akce",
         icon: Timer,
         action: () => window.dispatchEvent(new Event("planner-focus-start")),
@@ -307,7 +307,7 @@ function CommandPalette() {
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={t("Hledat akce, stránky, zdroje…")}
-                className="bg-transparent outline-none flex-1 text-[15px]"
+                className="bg-transparent flex-1 text-[15px]"
               />
               <kbd className="nm-inset-sm rounded-lg px-2 py-0.5 text-[10px] mono text-[var(--nm-muted)]">
                 ESC

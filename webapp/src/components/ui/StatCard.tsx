@@ -46,7 +46,7 @@ export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", de
           <IconCmp size={20} weight="light" aria-hidden="true" className={toneColor[tone]} />
         </div>
         {trend && (
-          <span className={cn("tnum mono rounded-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
+          <span className={cn("tnum mono rounded-nm-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
             {trend.up ? "▲ " : "▼ "}{trend.value}
           </span>
         )}

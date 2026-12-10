@@ -29,6 +29,7 @@ import {
   onPushSubscriptionChanged,
 } from "@/lib/push";
 
+type StatusMsg = { key: string; params?: Record<string, string> };
 
 const ActionRow = ({
   icon: IconCmp,
@@ -60,7 +61,7 @@ function NotificationsSection() {
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [subscribed, setSubscribed] = useState(false);
   const [configured, setConfigured] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<StatusMsg | null>(null);
   const [busy, setBusy] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -94,10 +95,10 @@ function NotificationsSection() {
         setSubscribed(false);
       }
       if (on && !(await getExistingSubscription().then(Boolean).catch(() => false))) {
-        setStatus(t("Notifikace se nepodařilo zapnout. Zkus to prosím znovu."));
+        setStatus({ key: "Notifikace se nepodařilo zapnout. Zkus to prosím znovu." });
       }
     } catch {
-      setStatus(t("Notifikace se nepodařilo změnit. Zkus to prosím znovu."));
+      setStatus({ key: "Notifikace se nepodařilo změnit. Zkus to prosím znovu." });
       setSubscribed(await getExistingSubscription().then(Boolean).catch(() => false));
     } finally {
       setBusy(false);
@@ -132,9 +133,9 @@ function NotificationsSection() {
           label={t("Notifikace")}
         />
       </NeuCard>
-      {status && (
+      {status?.key && (
         <p role="status" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
-          {status}
+          {t(status.key, status.params)}
         </p>
       )}
     </div>
@@ -147,11 +148,28 @@ export function SettingsBody() {
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [importStatus, setImportStatus] = useState<string | null>(null);
-  const [resetStatus, setResetStatus] = useState<string | null>(null);
-  const [restoreStatus, setRestoreStatus] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<StatusMsg | null>(null);
+  const [resetStatus, setResetStatus] = useState<StatusMsg | null>(null);
+  const [restoreStatus, setRestoreStatus] = useState<StatusMsg | null>(null);
   const [restoreAvailable, setRestoreAvailable] = useState(() => hasRestoreBackup());
   const [sessionChecked, setSessionChecked] = useState(false);
+  const [showDepth, setShowDepth] = useState(() => {
+    try {
+      return localStorage.getItem("nm-show-depth") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const handleDepthChange = (value: boolean) => {
+    setShowDepth(value);
+    try {
+      if (value) localStorage.setItem("nm-show-depth", "1");
+      else localStorage.removeItem("nm-show-depth");
+      document.documentElement.dataset.showDepth = value ? "true" : "false";
+      window.dispatchEvent(new CustomEvent("nm-depth-changed"));
+    } catch { /* ignore */ }
+  };
   const handleConnect = () => {
     fetchSession()
       .then((u) => { if (u) setUser(u); })
@@ -174,21 +192,21 @@ export function SettingsBody() {
     reader.onload = () => {
       const result = importState(String(reader.result));
       if (result.ok && result.dropped?.length) {
-        setImportStatus(t("Import proběhl, ale část dat byla přeskočena: {dropped}.", { dropped: result.dropped.join(", ") }));
+        setImportStatus({ key: "Import proběhl, ale část dat byla přeskočena: {dropped}.", params: { dropped: result.dropped.join(", ") } });
       } else if (result.ok) {
-        setImportStatus(t("Import proběhl v pořádku."));
+        setImportStatus({ key: "Import proběhl v pořádku." });
       } else {
-        setImportStatus(t(result.error ?? "Import se nezdařil."));
+        setImportStatus({ key: result.error ?? "Import se nezdařil." });
       }
     };
-    reader.onerror = () => setImportStatus(t("Import se nezdařil."));
+    reader.onerror = () => setImportStatus({ key: "Import se nezdařil." });
     reader.readAsText(file);
   };
 
   const handleReset = () => {
     if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
     const result = resetAll();
-    setResetStatus(result.ok ? null : t(result.error ?? "Reset se nezdařil."));
+    setResetStatus(result.ok ? null : { key: result.error ?? "Reset se nezdařil." });
     setRestoreAvailable(hasRestoreBackup());
   };
 
@@ -196,11 +214,11 @@ export function SettingsBody() {
     if (!window.confirm(t("Opravdu obnovit data ze zálohy? Aktuální stav bude nejdřív zálohován."))) return;
     const result = restoreBackup();
     if (result.ok && result.dropped?.length) {
-      setRestoreStatus(t("Data byla obnovena, ale část dat byla přeskočena: {dropped}.", { dropped: result.dropped.join(", ") }));
+      setRestoreStatus({ key: "Data byla obnovena, ale část dat byla přeskočena: {dropped}.", params: { dropped: result.dropped.join(", ") } });
     } else if (result.ok) {
-      setRestoreStatus(t("Data byla obnovena ze zálohy."));
+      setRestoreStatus({ key: "Data byla obnovena ze zálohy." });
     } else {
-      setRestoreStatus(t(result.error ?? "Obnovení se nezdařilo."));
+      setRestoreStatus({ key: result.error ?? "Obnovení se nezdařilo." });
     }
     setRestoreAvailable(hasRestoreBackup());
   };
@@ -223,6 +241,15 @@ export function SettingsBody() {
         </NeuCard>
         <LanguageSelector />
         <HighContrastToggle />
+        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Zobrazit 3D hloubku")}</div>
+            <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
+              {t("Zvýrazní vrstvy barevným obrysem a štítkem 3D hloubky. Změna se projeví okamžitě.")}
+            </div>
+          </div>
+          <NeuToggle checked={showDepth} onChange={handleDepthChange} label={t("Zobrazit 3D hloubku")} />
+        </NeuCard>
       </section>
 
       <section className="space-y-4">
@@ -264,7 +291,7 @@ export function SettingsBody() {
             description={t("Nahraje data z předchozího exportu")}
             onClick={() => fileRef.current?.click()}
           />
-          {importStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{importStatus}</p>}
+          {importStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(importStatus.key, importStatus.params)}</p>}
           <input
             ref={fileRef}
             type="file"
@@ -279,11 +306,11 @@ export function SettingsBody() {
           <ActionRow
             icon={ArrowClockwise}
             title={t("Resetovat vše")}
-            description={t("Smaže všechna data a obnoví výchozí stav")}
+            description={t("Reset obnoví ukázkový výchozí plán (včetně předvyplněných úkolů a pokroku).")}
             onClick={handleReset}
             danger
           />
-          {resetStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{resetStatus}</p>}
+          {resetStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(resetStatus.key, resetStatus.params)}</p>}
           {restoreAvailable && (
             <ActionRow
               icon={Clock}
@@ -292,7 +319,7 @@ export function SettingsBody() {
               onClick={handleRestore}
             />
           )}
-          {restoreStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{restoreStatus}</p>}
+          {restoreStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(restoreStatus.key, restoreStatus.params)}</p>}
         </NeuCard>
       </section>
 

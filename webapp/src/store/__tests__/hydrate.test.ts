@@ -203,3 +203,30 @@ describe('importState shape validation', () => {
     expect(useDashboard.getState().notes).toEqual([])
   })
 })
+
+describe('importTasks id rewrite', () => {
+  it('rewrites an imported seed-like id so it cannot trigger the seed note', () => {
+    useDashboard.setState({ tasks: [] })
+    useDashboard.getState().importTasks([
+      { id: 't1', title: 'Imported task', done: false, priority: 'low' },
+    ])
+
+    const tasks = useDashboard.getState().tasks
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0].title).toBe('Imported task')
+    expect(tasks[0].id).not.toMatch(/^t[1-6]$/)
+  })
+
+  it('appends every valid import with a fresh id (no id dedupe)', () => {
+    useDashboard.setState({ tasks: [] })
+    useDashboard.getState().importTasks([
+      { id: 't1', title: 'First', done: true, priority: 'high' },
+      { id: 't1', title: 'Second', done: false, priority: 'medium' },
+    ])
+
+    const tasks = useDashboard.getState().tasks
+    expect(tasks).toHaveLength(2)
+    expect(tasks[0].id).not.toBe(tasks[1].id)
+    expect(tasks[1].title).toBe('Second')
+  })
+})

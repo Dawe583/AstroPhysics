@@ -57,6 +57,7 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
 
 function QuizTab() {
   const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
   const [topic, setTopic] = useState<string | null>(null);
   const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
@@ -95,8 +96,8 @@ function QuizTab() {
     const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
     const dueCount = countDue(storeRef.current, topicIds);
     const cardWord = pluralWord(language, dueCount, language === "en" ? { one: "card", other: "cards" } : { one: "karta", few: "karty", other: "karet" });
-    setTopicAnnounce(`Téma ${topic ?? "Vše"}: ${dueCount} ${cardWord} ke zopakování.`);
-  }, [topic, language]);
+    setTopicAnnounce(t("Téma {topic}: {count} {word} ke zopakování.", { topic: topic ?? t("Vše"), count: String(dueCount), word: cardWord }));
+  }, [topic, language, t]);
 
   const total = queue.length;
   const current: QuizCard | undefined = queue.length > 0 ? QUIZ_CARDS.find((c) => c.id === queue[0]) : undefined;
@@ -115,7 +116,7 @@ function QuizTab() {
     const base = mergeSrsStores(loadSrsStore(), store);
     const next = gradeCard(base, current.id, g);
     setStore(next);
-    setGradeAnnounce(`Hodnocení ${GRADES.find((x) => x.id === g)?.label ?? g}. ${next.reviewCount} ohodnocení, série ${next.streakDays}.`);
+    setGradeAnnounce(t("Hodnocení {label}. {count} ohodnocení, série {streak}.", { label: t(GRADES.find((x) => x.id === g)?.label ?? g), count: String(next.reviewCount), streak: String(next.streakDays) }));
     setSaveFailed(!saveSrsStore(next));
     setResetFailed(false);
     setRevealed(false);
@@ -124,7 +125,7 @@ function QuizTab() {
       if (g === "again") return [...rest, current.id];
       return rest.length > 0 ? rest : buildQueue(next, topic, Date.now());
     });
-  }, [store, current, topic]);
+  }, [store, current, topic, t]);
 
   useEffect(() => {
     const target = pendingFocus.current;
@@ -167,9 +168,9 @@ function QuizTab() {
     <div className="space-y-4" ref={quizRef}>
       <div className="obs-kpi-grid">
         {[
-          { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
-          { l: "Série", v: `${streak}`, s: streakLabel },
-          { l: "Zvládnuto", v: `${mastered}`, s: `z ${ids.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
+          { l: t("Ke zopakování"), v: `${due}`, s: topic ?? t("Vše") },
+          { l: t("Série"), v: `${streak}`, s: streakLabel },
+          { l: t("Zvládnuto"), v: `${mastered}`, s: t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) }) },
         ].map((s) => (
           <div key={s.l} className="obs-kpi">
             <div className="obs-kpi-label">{s.l}</div>
@@ -178,12 +179,12 @@ function QuizTab() {
           </div>
         ))}
       </div>
-      {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">Pokrok se neukládá, ukládání do prohlížeče selhalo.</p>}
-      {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.</p>}
+      {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
+      {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Téma">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Téma")}>
         <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
-          Vše ({countDue(store, allIds)})
+          {t("Vše ({count})", { count: String(countDue(store, allIds)) })}
         </NeuButton>
         {topics.map((t) => (
           <NeuButton key={t} size="sm" variant={topic === t ? "primary" : "default"} aria-pressed={topic === t} onClick={() => setTopic(t)}>
@@ -196,18 +197,18 @@ function QuizTab() {
       {current ? (
         <NeuCard className="p-5 sm:p-6">
           <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
-            <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
-            <span className="tnum">zbývá {total}</span>
+            <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
+            <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
           <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
           <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
           {!revealed ? (
             <>
-              <p className="mt-1 text-sm text-[var(--nm-muted)]">Definuj / napiš vztah, pak se zkontroluj.</p>
+              <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Definuj / napiš vztah, pak se zkontroluj.")}</p>
               <div data-focus="reveal">
                 <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
-                  Ukázat odpověď
+                  {t("Ukázat odpověď")}
                 </NeuButton>
               </div>
             </>
@@ -222,10 +223,10 @@ function QuizTab() {
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
                 {GRADES.map((g) => (
                   <div key={g.id}>
-                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={g.label} aria-describedby={`grade-${g.id}`}>
-                      {g.label}
+                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
+                      {t(g.label)}
                     </NeuButton>
-                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{g.hint}</div>
+                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{t(g.hint)}</div>
                   </div>
                 ))}
               </div>
@@ -235,21 +236,21 @@ function QuizTab() {
       ) : (
         <NeuCard className="p-6 text-center">
           <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
-          <p className="mt-2 font-medium text-[var(--nm-text)]">Hotovo — nic není splatného.</p>
-          <p className="mt-1 text-sm text-[var(--nm-muted)]">Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.</p>
+          <p className="mt-2 font-medium text-[var(--nm-text)]">{t("Hotovo — nic není splatného.")}</p>
+          <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
         </NeuCard>
       )}
 
       <div className="flex items-center justify-between" ref={resetRef}>
-        <p className="text-xs text-[var(--nm-muted)]">Opakování podle SM-2 se ukládá do prohlížeče. Karty samotné zůstanou.</p>
+        <p className="text-xs text-[var(--nm-muted)]">{t("Opakování podle SM-2 se ukládá do prohlížeče. Karty samotné zůstanou.")}</p>
         {confirmReset ? (
           <div className="flex gap-2">
-            <NeuButton size="sm" variant="danger" onClick={doReset}>Opravdu resetovat</NeuButton>
-            <NeuButton size="sm" onClick={() => { pendingFocus.current = "reset"; setConfirmReset(false); setResetFailed(false); }}>Zpět</NeuButton>
+            <NeuButton size="sm" variant="danger" onClick={doReset}>{t("Opravdu resetovat")}</NeuButton>
+            <NeuButton size="sm" onClick={() => { pendingFocus.current = "reset"; setConfirmReset(false); setResetFailed(false); }}>{t("Zpět")}</NeuButton>
           </div>
         ) : (
           <NeuButton size="sm" variant="ghost" icon={ArrowClockwise} onClick={() => { pendingFocus.current = "confirm"; setConfirmReset(true); }}>
-            Reset pokroku
+            {t("Reset pokroku")}
           </NeuButton>
         )}
       </div>
@@ -260,6 +261,7 @@ function QuizTab() {
 // ---------- Glosář ----------
 
 function GlossaryTab() {
+  const t = useI18n((s) => s.t);
   const [q, setQ] = useState("");
   const [cs, setCs] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -275,21 +277,21 @@ function GlossaryTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-[200px] flex-1" ref={searchRef}>
-          <NeuInput value={q} onChange={setQ} placeholder="Hledat pojem…" icon={MagnifyingGlass} ariaLabel="Hledat v glosáři" />
+          <NeuInput value={q} onChange={setQ} placeholder={t("Hledat pojem…")} icon={MagnifyingGlass} ariaLabel={t("Hledat v glosáři")} />
         </div>
         {q && (
           <NeuButton size="sm" variant="ghost" onClick={() => { setQ(""); searchRef.current?.querySelector<HTMLInputElement>("input")?.focus(); }}>
-            Vymazat
+            {t("Vymazat")}
           </NeuButton>
         )}
-        <div className="flex gap-2" role="group" aria-label="Jazyk definic">
+        <div className="flex gap-2" role="group" aria-label={t("Jazyk definic")}>
           <NeuButton size="sm" variant={!cs ? "primary" : "default"} aria-pressed={!cs} onClick={() => setCs(false)}>EN</NeuButton>
           <NeuButton size="sm" variant={cs ? "primary" : "default"} aria-pressed={cs} onClick={() => setCs(true)}>CS</NeuButton>
         </div>
       </div>
-      <p className="text-xs text-[var(--nm-muted)]" role="status" aria-atomic="true">{list.length} z {GLOSSARY_TERMS.length} pojmů</p>
+      <p className="text-xs text-[var(--nm-muted)]" role="status" aria-atomic="true">{t("{count} z {total} pojmů", { count: String(list.length), total: String(GLOSSARY_TERMS.length) })}</p>
       {list.length === 0 ? (
-        <p className="text-sm text-[var(--nm-muted)]">Žádný pojem neodpovídá hledání.</p>
+        <p className="text-sm text-[var(--nm-muted)]">{t("Žádný pojem neodpovídá hledání.")}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {list.map((t) => (
@@ -406,14 +408,15 @@ function ZooTab() {
 
 function TimelineTab() {
   const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
   const [track, setTrack] = useState<string | null>(null);
   const tracks = useMemo(() => timelineTracks(), []);
   const groups = useMemo(() => timelineByDecade(track), [track]);
   const count = groups.reduce((n, g) => n + g.items.length, 0);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Oblast">
-        <NeuButton size="sm" variant={track === null ? "primary" : "default"} aria-pressed={track === null} onClick={() => setTrack(null)}>Vše</NeuButton>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Oblast")}>
+        <NeuButton size="sm" variant={track === null ? "primary" : "default"} aria-pressed={track === null} onClick={() => setTrack(null)}>{t("Vše")}</NeuButton>
         {tracks.map((t) => (
           <NeuButton key={t} size="sm" variant={track === t ? "primary" : "default"} aria-pressed={track === t} onClick={() => setTrack(t)}>
             {TRACK_LABELS[t] ?? t}
@@ -421,7 +424,7 @@ function TimelineTab() {
         ))}
       </div>
       <p className="sr-only" role="status" aria-atomic="true">
-        {`${track ? TRACK_LABELS[track] ?? track : "Vše"}: ${count} ${pluralWord(language, count, language === "en" ? { one: "event", other: "events" } : { one: "událost", few: "události", other: "událostí" })}`}
+        {`${track ? TRACK_LABELS[track] ?? track : t("Vše")}: ${count} ${pluralWord(language, count, language === "en" ? { one: "event", other: "events" } : { one: "událost", few: "události", other: "událostí" })}`}
       </p>
       {groups.map((g) => (
         <div key={g.decade}>
@@ -452,11 +455,12 @@ function TimelineTab() {
 // ---------- Koncepty ----------
 
 function ConceptsTab() {
+  const t = useI18n((s) => s.t);
   const concepts = useMemo(() => QUIZ_CARDS.filter((c) => c.kind === "concept"), []);
   return (
     <div className="space-y-3">
       <p className="text-sm text-[var(--nm-muted)]">
-        Koncepty z KnowledgeBase — argumenty k zapamatování. Prolinky vedou na žebříček a laboratoř.
+        {t("Koncepty z KnowledgeBase — argumenty k zapamatování. Prolinky vedou na žebříček a laboratoř.")}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {concepts.map((c) => (
@@ -470,8 +474,8 @@ function ConceptsTab() {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/ladder" className="obs-link">Otevřít žebříček</Link>
-        <Link to="/lab" className="obs-link">Otevřít laboratoř</Link>
+        <Link to="/ladder" className="obs-link">{t("Otevřít žebříček")}</Link>
+        <Link to="/lab" className="obs-link">{t("Otevřít laboratoř")}</Link>
       </div>
     </div>
   );
@@ -485,19 +489,19 @@ export default function LearnPage() {
   const tab = params.get("tab") || "quiz";
   const setTab = (id: string): void => { setParams((p) => { p.set("tab", id); return p; }, { replace: true }); };
   const panels: { id: string; label: string; render: () => ReactElement }[] = [
-    { id: "quiz", label: "Kvízy", render: () => <QuizTab /> },
-    { id: "glossary", label: "Glosář", render: () => <GlossaryTab /> },
-    { id: "zoo", label: "Částice", render: () => <ZooTab /> },
-    { id: "timeline", label: "Časová osa", render: () => <TimelineTab /> },
-    { id: "concepts", label: "Koncepty", render: () => <ConceptsTab /> },
-    { id: "atlas", label: "Vědecký atlas", render: () => <ScientificAtlas /> },
+    { id: "quiz", label: t("Kvízy"), render: () => <QuizTab /> },
+    { id: "glossary", label: t("Glosář"), render: () => <GlossaryTab /> },
+    { id: "zoo", label: t("Částice"), render: () => <ZooTab /> },
+    { id: "timeline", label: t("Časová osa"), render: () => <TimelineTab /> },
+    { id: "concepts", label: t("Koncepty"), render: () => <ConceptsTab /> },
+    { id: "atlas", label: t("Vědecký atlas"), render: () => <ScientificAtlas /> },
   ];
   const activeTab = panels.some((pn) => pn.id === tab) ? tab : "quiz";
   return (
     <section className="obs-page mx-auto w-full max-w-5xl space-y-6 pb-24">
       <SectionHeader
         level={1}
-        eyebrow="Výuka"
+        eyebrow={t("Výuka")}
         title={t("Učení")}
         subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · SRS lokálně.`}
         icon={GraduationCapIcon}
@@ -505,7 +509,7 @@ export default function LearnPage() {
       <NeuTabs
         active={activeTab}
         onChange={setTab}
-        ariaLabel="Režimy učení"
+        ariaLabel={t("Režimy učení")}
         tabs={panels.map((pn, i) => ({ id: pn.id, label: pn.label, icon: [GraduationCapIcon, Book, Atom, Clock, Sparkle, Book][i] }))}
       />
       {panels.map((pn) => (

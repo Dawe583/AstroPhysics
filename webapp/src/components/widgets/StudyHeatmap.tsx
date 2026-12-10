@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { itemVariants, springTap, useStagger } from "@/lib/motion";
 import { CheckCircle } from "@/lib/icons";
+import { useI18n } from "@/lib/i18n/store";
 
 interface StudyHeatmapProps {
   weeks: {
@@ -12,14 +13,14 @@ interface StudyHeatmapProps {
   onToggle?: (id: number) => void;
 }
 
-const statusLabels: Record<StudyHeatmapProps["weeks"][number]["status"], string> = {
-  todo: "k udělání",
-  "in-progress": "probíhá",
-  done: "hotovo",
-};
-
 export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
+  const { t } = useI18n();
   const stagger = useStagger();
+  const statusLabels: Record<StudyHeatmapProps["weeks"][number]["status"], string> = {
+    todo: t("k udělání"),
+    "in-progress": t("probíhá"),
+    done: t("hotovo"),
+  };
   return (
     <motion.div
       className="grid grid-cols-6 gap-2"
@@ -42,23 +43,23 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
                 ? { backgroundColor: "color-mix(in srgb, var(--nm-orange) 18%, transparent)" }
                 : undefined
           }
-          title={`Týden ${week.number} — ${week.title} (${statusLabels[week.status]})`}
+          title={t("Týden {number} — {title} ({status})", { number: week.number, title: week.title, status: statusLabels[week.status] })}
           onClick={() => onToggle?.(week.id)}
         >
           {week.status === "done" ? (
             <>
               <CheckCircle size={13} weight="fill" color="var(--nm-accent)" />
-              <span className="mono tnum text-[9px] font-bold text-[var(--nm-accent-strong)]">{week.number}</span>
+              <span className="mono tnum text-[10px] font-bold text-[var(--nm-accent-strong)]">{week.number}</span>
             </>
           ) : week.status === "in-progress" ? (
             <>
               <span className="mono tnum text-xs font-bold text-[var(--nm-tone-orange)]">{week.number}</span>
-              <span className="text-[8px] text-[var(--nm-tone-orange)]">běží</span>
+              <span className="text-[10px] text-[var(--nm-tone-orange)]">{t("běží")}</span>
             </>
           ) : (
             <>
               <span className="mono tnum text-xs font-bold text-[var(--nm-muted)]">{week.number}</span>
-              <span className="text-[8px] text-[var(--nm-muted)]">—</span>
+              <span className="text-[10px] text-[var(--nm-muted)]">—</span>
             </>
           )}
         </motion.button>

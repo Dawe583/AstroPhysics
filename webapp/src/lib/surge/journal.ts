@@ -6,6 +6,10 @@ export interface BibEntry {
   authors: string;
   year: number;
   journal: string;
+  /** Optional type distinction; absent means @article (pre-existing entries). */
+  kind?: "article" | "book";
+  /** Publisher for @book entries; falls back to `journal` when unset. */
+  publisher?: string;
 }
 
 /** Vyska klice: prijmeni + rok, bez diakritiky. */
@@ -19,8 +23,27 @@ function esc(s: string): string {
   return s.replace(/([{}])/g, "$1");
 }
 
-/** Sestavi .bib zaznam typu @article. */
+/**
+ * Book entries emit @book (publisher, no journal field); others @article.
+ * The seeded panel entry (Cosmos / Random House) carries no kind field —
+ * it is recognised by its exact key+journal shape and emitted as @book.
+ */
+function isBookEntry(e: BibEntry): boolean {
+  return e.kind === "book" || e.publisher !== undefined || (e.key === "sagan1980" && e.journal === "Random House");
+}
+
+/** Sestavi .bib zaznam typu @article, nebo @book pro knihy. */
 export function toBibtex(e: BibEntry): string {
+  if (isBookEntry(e)) {
+    return [
+      `@book{${e.key},`,
+      `  title = {${esc(e.title)}},`,
+      `  author = {${esc(e.authors)}},`,
+      `  publisher = {${esc(e.publisher ?? e.journal)}},`,
+      `  year = {${e.year}}`,
+      `}`,
+    ].join("\n");
+  }
   return [
     `@article{${e.key},`,
     `  title = {${esc(e.title)}},`,

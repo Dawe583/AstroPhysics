@@ -65,14 +65,14 @@ export default function GwEventsPage() {
     <div className="obs-page">
       <SectionHeader
         level={1}
-        eyebrow="Katalog kompaktních objektů · GWTC"
+        eyebrow={t("Katalog kompaktních objektů · GWTC")}
         title={t("Gravitační vlny")}
-        sub={`U ${events.length} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.`}
+        sub={t("U {count} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.", { count: String(events.length) })}
       />
 
-      <span className="sr-only" role="status" aria-atomic="true">Událost {selected.id}</span>
+      <span className="sr-only" role="status" aria-atomic="true">{t("Událost {id}", { id: selected.id })}</span>
 
-      <details className="obs-method">
+      <details className="obs-method" lang="cs">
         <summary>Co prozradí zrychlování signálu o hmotnosti dvojice?</summary>
         <p>V rané fázi spirálového přibližování roste frekvence gravitační vlny. Pro téměř kruhovou dráhu dvou bodových těles její růst v nejnižším řádu určuje tato kombinace hmotností:</p>
         <MathFormula display tex="\mathcal M=\frac{(m_1m_2)^{3/5}}{(m_1+m_2)^{1/5}}" label="Chirpová hmotnost ze složek dvojice" />
@@ -80,9 +80,9 @@ export default function GwEventsPage() {
         <a className="obs-link" href="https://arxiv.org/abs/1608.01940">LIGO a Virgo: fyzika signálu GW150914</a>
       </details>
 
-      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Gravitační vlny">
+      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Gravitační vlny")}>
         <table className="obs-table">
-          <caption>Detekce gravitačních vln: hmotnosti, vzdálenost, rudý posuv a poměr signálu k šumu. Kliknutím na hlavičku řadíš.</caption>
+          <caption>{t("Detekce gravitačních vln: hmotnosti, vzdálenost, rudý posuv a poměr signálu k šumu. Kliknutím na hlavičku řadíš.")}</caption>
           <thead>
             <tr>
               {COLUMNS.map((col) => (
@@ -91,16 +91,16 @@ export default function GwEventsPage() {
                   scope="col"
                   aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
                 >
-                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={`Řadit podle: ${col.spoken}`}>
-                    {col.tex ? <MathFormula tex={col.tex} /> : col.label}
+                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={t("Řadit podle: {name}", { name: t(col.spoken) })}>
+                    {col.tex ? <MathFormula tex={col.tex} /> : t(col.label)}
                     {sort.key === col.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
                   </button>
                 </th>
               ))}
-              <th scope="col"><MathFormula tex="\mathcal M" /> katalog</th>
-              <th scope="col"><MathFormula tex="\mathcal M" /> výpočet</th>
-              <th scope="col">Odchylka</th>
-              <th scope="col">Třída</th>
+              <th scope="col"><MathFormula tex="\mathcal M" /> {t("katalog")}</th>
+              <th scope="col"><MathFormula tex="\mathcal M" /> {t("výpočet")}</th>
+              <th scope="col">{t("Odchylka")}</th>
+              <th scope="col">{t("Třída")}</th>
             </tr>
           </thead>
           <tbody>
@@ -119,73 +119,73 @@ export default function GwEventsPage() {
                 <td>{nf.format(row.z)}</td>
                 <td>{nf.format(row.mc)}</td>
                 <td>{nf.format(row.chirpCalculated)}</td>
-                <td>{nf.format(row.chirpDeviationPct)} %</td>
-                <td>{row.gwClass}{row.class_src === "ambiguous" && <span className="obs-muted"> (nejistá)</span>}</td>
+                <td>{nf.format(row.chirpDeviationPct)}&nbsp;%</td>
+                <td>{row.gwClass}{row.class_src === "ambiguous" && <span className="obs-muted"> ({t("nejistá")})</span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <section id="gw-detail" className="obs-panel p-4 sm:p-6" aria-label={`Detail události ${selected.id}`}>
+      <section id="gw-detail" className="obs-panel p-4 sm:p-6" aria-label={t("Detail události {id}", { id: selected.id })}>
         <h2 className="obs-h2">{selected.id} · {selected.date} · {selected.cat}</h2>
         <div className="obs-kpi-grid">
           <div className="obs-kpi">
-            <div className="obs-kpi-label">Chirp mass (katalog)</div>
+            <div className="obs-kpi-label">{t("Chirp mass (katalog)")}</div>
             <div className="obs-kpi-value">{nf.format(selected.mc)} <span className="obs-kpi-unit">M☉</span></div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--quoted">quoted</span></div>
           </div>
           <div className="obs-kpi">
-            <div className="obs-kpi-label">Chirp mass (vypočteno)</div>
+            <div className="obs-kpi-label">{t("Chirp mass (vypočteno)")}</div>
             <div className="obs-kpi-value">{nf.format(selected.chirpCalculated)} <span className="obs-kpi-unit">M☉</span></div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
-            <div className="obs-kpi-label">Poměr hmot <MathFormula tex="q=m_2/m_1" /></div>
+            <div className="obs-kpi-label">{t("Poměr hmot")} <MathFormula tex="q=m_2/m_1" /></div>
             <div className="obs-kpi-value">{nf.format(selected.massRatio)}</div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
-            <div className="obs-kpi-label">Zbytek po srážce</div>
-            <div className="obs-kpi-value">{selected.remnantMass == null ? "nevydáno" : `${nf.format(selected.remnantMass)} M☉`}</div>
+            <div className="obs-kpi-label">{t("Zbytek po srážce")}</div>
+            <div className="obs-kpi-value">{selected.remnantMass == null ? t("nevydáno") : `${nf.format(selected.remnantMass)}\u00A0M☉`}</div>
             <div className="obs-kpi-foot">{selected.remnantMass != null && <span className="obs-badge obs-badge--quoted">quoted</span>}</div>
           </div>
         </div>
-        <h3 className="mt-5 text-lg font-semibold">Katalogové intervaly</h3>
-        <p className="obs-caption">{selected.ci_level != null ? `Věrohodnostní interval: ${selected.ci_level} %. ` : "Hladina intervalu není v tomto výřezu uvedena. "}Horní a dolní index ukazují odchylky od centrálního odhadu, ne krajní hodnoty.</p>
+        <h3 className="mt-5 text-lg font-semibold">{t("Katalogové intervaly")}</h3>
+        <p className="obs-caption" lang="cs">{selected.ci_level != null ? `Věrohodnostní interval: ${selected.ci_level}\u00A0%. ` : "Hladina intervalu není v tomto výřezu uvedena. "}Horní a dolní index ukazují odchylky od centrálního odhadu, ne krajní hodnoty.</p>
         <dl className="obs-intervals">
           {intervalFields.map(({ key, name, symbol, unit }) => {
             const lo = selected[`${key}lo`];
             const hi = selected[`${key}hi`];
             return <div key={key}>
-              <dt>{name}</dt>
+              <dt>{t(name)}</dt>
               <dd>{Number.isFinite(lo) && Number.isFinite(hi)
                 ? <MathFormula tex={`${symbol} = ${intervalTex(selected[key], lo, hi)}\\,${unit}`} />
-                : "Interval ve výřezu chybí"}</dd>
+                : t("Interval ve výřezu chybí")}</dd>
             </div>;
           })}
         </dl>
-        <p className="obs-source">Zdroj: {selected.src_ref ?? selected.cat}. {selected.mass_frame === "source" && "Hmotnosti jsou uvedené v soustavě zdroje."}</p>
+        <p className="obs-source">{t("Zdroj: {ref}.", { ref: selected.src_ref ?? selected.cat })} {selected.mass_frame === "source" && t("Hmotnosti jsou uvedené v soustavě zdroje.")}</p>
         <p className="obs-caption" lang="en">{selected.note}</p>
         {selected.class_src === "ambiguous" && (
-          <p className="obs-caption">
+          <p className="obs-caption" lang="cs">
             Klasifikace této události je nejistá: odvozená třída {selected.gwClass} vychází z řezu
-            hranicí 3 M☉, nikoli z měření složení.
+            hranicí 3&nbsp;M☉, nikoli z měření složení.
           </p>
         )}
         {selected.remnantExceedsTotal && (
-          <p className="obs-caption">
-            Katalogové <MathFormula tex="m_f" /> ({nf.format(selected.remnantMass ?? 0)} M☉) převyšuje součet <MathFormula tex="m_1+m_2" /> ({nf.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
+          <p className="obs-caption" lang="cs">
+            Katalogové <MathFormula tex="m_f" /> ({nf.format(selected.remnantMass ?? 0)}&nbsp;M☉) převyšuje součet <MathFormula tex="m_1+m_2" /> ({nf.format(selected.totalMass)}&nbsp;M☉), proto se vyzářená hmotnost nepočítá.
             {selected.gwClass === "BNS" && " U této události se dvěma neutronovými hvězdami nejde o hmotnost černé díry po srážce."}
           </p>
         )}
         <p className="obs-caption">
-          Četnost falešných poplachů (FAR): {selected.far == null ? "nevydáno" : <>{selected.far.toExponential(2)} <MathFormula tex="\mathrm{yr}^{-1}" label="za rok" /></>} · <MathFormula tex="p_{\mathrm{astro}}" />: {selected.pastro == null ? "nevydáno" : nf.format(selected.pastro)}
-          {selected.radiatedMass != null && ` · vyzářeno ${nf.format(selected.radiatedMass)} M☉`}
+          {t("Četnost falešných poplachů (FAR):")} {selected.far == null ? t("nevydáno") : <>{selected.far.toExponential(2)} <MathFormula tex="\mathrm{yr}^{-1}" label={t("za rok")} /></>} · <MathFormula tex="p_{\mathrm{astro}}" />: {selected.pastro == null ? t("nevydáno") : nf.format(selected.pastro)}
+          {selected.radiatedMass != null && ` ${t("· vyzářeno {value}\u00A0M☉", { value: nf.format(selected.radiatedMass) })}`}
         </p>
       </section>
 
-      <p className="obs-source">
+      <p className="obs-source" lang="cs">
         Data: astro-studio gw-events.js (výběr GWTC). Odchylka v procentech: <MathFormula tex="100\left(\mathcal M_{\text{calc}}/\mathcal M_{\mathrm{katalog}}-1\right)" />;
         kladná znamená, že výpočet dává větší hmotnost než katalog.
       </p>

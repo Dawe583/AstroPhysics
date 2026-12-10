@@ -9,6 +9,7 @@ export const MAX_REMOTE_BYTES = 512 * 1024;
 export type SyncFailure =
   | { ok: false; reason: "conflict"; currentVersion: number | null }
   | { ok: false; reason: "too-large" }
+  | { ok: false; reason: "quota" }
   | { ok: false; reason: "network" }
   | { ok: false; reason: "unauthorized" }
   | { ok: false; reason: "error"; message: string; status?: number };
@@ -113,6 +114,7 @@ export async function pushSnapshot(): Promise<PushResult> {
     if (err instanceof ApiError && err.status === 413) {
       return { ok: false, reason: "too-large" };
     }
+    if (api.quotaExceeded(err)) return { ok: false, reason: "quota" };
     return failureOf(err, "Uložení na server se nezdařilo.");
   }
 }

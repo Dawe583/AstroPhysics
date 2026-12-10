@@ -87,7 +87,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
             if ("Notification" in window && Notification.permission === "granted") {
               try { new Notification(t("Fokus hotov!"), { body: t("Dej si 5 minut pauzu.") }); } catch { /* noop */ }
             } else {
-              window.alert(t("Fokus 25 min hotov! Dej si pauzu."));
+              window.alert(t("Fokus 25\u00A0min hotov! Dej si pauzu."));
             }
             setMode("break"); return BREAK_LEN;
           }

@@ -24,9 +24,14 @@ files.sort();
 const priority = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
 // Entry JS/CSS programove z dist/index.html (script src + modulepreload + stylesheet
 // href, vc. statickych vendor chunk entryho) — zadne hashe natvrdo; sorted + dedup.
-const entryAssets = [...new Set([...readFileSync(join(dist, 'index.html'), 'utf8').matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(m => m[1]))].sort();
-if (!entryAssets.some(f => f.endsWith('.js'))) { console.error('SW precache: no entry .js asset in dist/index.html (script tag missing or format drift) — refusing to generate a shell without the entry script'); process.exit(1); }
+const html = readFileSync(join(dist, 'index.html'), 'utf8');
+const entryMatch = html.match(/<script\b[^>]*\btype\s*=\s*(["'])module\1[^>]*\bsrc\s*=\s*(["'])(\/[^"'\s>]+)\2/);
+const entryScript = entryMatch ? entryMatch[3].split(/[?#]/)[0] : null;
+const entryAssets = [...new Set([...html.matchAll(/(?:src|href)=["'](\/assets\/[^"'\s]+\.(?:js|css))(?:[?#][^"'\s]*)?["']/g)].map(m => m[1]))].sort();
 const rest = entryAssets.filter(f => files.includes(f) && !priority.includes(f));
+if (!entryScript) { console.error('SW precache: missing entry script tag (script type="module" src) in dist/index.html — refusing to generate a shell without the entry script'); process.exit(1); }
+if (!rest.length) { console.error('SW precache: no entry assets found in dist/index.html — refusing to generate an empty shell'); process.exit(1); }
+if (!rest.includes(entryScript)) { console.error('SW precache: entry script ' + entryScript + ' not in precache rest (missing file, .mjs/subpath entry, or format drift) — refusing to generate a shell without the entry script'); process.exit(1); }
 const shell = [...priority.filter(f => f === '/' || existsSync(join(dist, f.slice(1)))), ...rest];
 let sw = readFileSync(join(dist, process.argv.includes('--check') ? '../public/sw.js' : 'sw.js'), 'utf8');
 const needle = "self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html']";

@@ -9,7 +9,7 @@ Stránka `/learn` slouží k aktivnímu opakování a procvičování pojmů z a
 | **Kvízy** | Karteikarty s rozloženým opakováním (SRS) |
 | **Glosář** | Termíny EN + CS, vyhledávání, kategorie |
 | **Částice** | Standardní model: fermiony, bosony, Higgs, hypotetické |
-| **Časová osa** | Klíčové objevy a teorie podle dekád (1900–2024, 55 událostí) |
+| **Časová osa** | Klíčové objevy a teorie podle dekád (1900-2026, 51 událostí) |
 
 ---
 
@@ -49,18 +49,16 @@ interface SrsStore {
 
 - Klíč: `astrophysics.srs.v1` v `localStorage`
 - Automatické uložení po každém hodnocení
-- Export/import JSON v Nastavení → Data
+- V Nastavení → Data se exportuje a importuje jen JSON dashboardu; data SRS v něm nejsou - zůstávají pouze pod klíčem `astrophysics.srs.v1`
 
 ### Klávesové zkratky
 
 | Klávesa | Akce |
 |---|---|
-| `Space` / `Enter` | Otočit kartu (ukázat odpověď) |
-| `1` | Again |
-| `2` | Hard |
-| `3` | Good |
-| `4` | Easy |
-| `R` | Reset SRS (potvrzení) |
+| `1` až `4` | Again (`1`), Hard (`2`), Good (`3`), Easy (`4`) - funguje až po zobrazení odpovědi a mimo vstupní pole |
+| `Enter` / `Space` na zaměřeném tlačítku | Aktivuje zaměřené tlačítko (běžné chování prohlížeče) - tlačítko „Ukázat odpověď" tak kartu otočí, jen když má fokus |
+
+Reset SRS klávesou neexistuje - reset probíhá tlačítkem „Reset pokroku" a potvrzením „Opravdu resetovat".
 
 ---
 
@@ -99,7 +97,7 @@ Jediný export pro jednotlivý termín je `glossaryTerm(id)`; vyhledávání a f
 | **Leptony** | electron, muon, tau, e-neutrino, mu-neutrino, tau-neutrino |
 | **Kalibrační bosony** | photon, W±, Z⁰, gluon |
 | **Higgs** | Higgs boson |
-| **Hypotetické** | graviton, axion, dark photon, sterile neutrino |
+| **Hypotetické** | graviton |
 
 ### Zobrazené vlastnosti
 
@@ -128,7 +126,7 @@ Jediný export pro jednotlivý termín je `glossaryTerm(id)`; vyhledávání a f
 
 ### Zdroj dat
 
-`webapp/src/lib/learn/timeline.ts` — události seskupené do dekád 1900–2020 (13 dekád, 1900–2024).
+`webapp/src/lib/learn/timeline.ts` - 51 událostí v letech 1900-2026, seskupených do dekád podle roku.
 
 ### Traty (tracks)
 
@@ -201,7 +199,7 @@ export function spinDisplay(p: Particle): string
 
 ```typescript
 // webapp/src/lib/learn/timeline.ts
-export const TIMELINE: TimelineEvent[] (55 událostí)
+export const TIMELINE: TimelineEvent[] (51 událostí)
 export function timelineTracks(): string[]
 export function timelineByDecade(track?: string): { decade: number; items: TimelineEvent[] }[]
 export const TRACK_LABELS: Record<string, string>

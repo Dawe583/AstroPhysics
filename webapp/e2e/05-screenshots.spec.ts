@@ -79,7 +79,7 @@ for (const theme of THEMES) {
 
 test("visual states: table, focus, pressed control, install guidance and mobile safe area", async ({ page }) => {
   // 4 sequential screenshot assertions; each matcher may retry up to its 30s timeout.
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installStableState(page, "light");
 

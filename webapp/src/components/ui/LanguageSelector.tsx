@@ -30,7 +30,7 @@ export function LanguageSelector() {
             aria-label={lang.label}
             aria-pressed={language === lang.value}
             className={`
-              flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium
+              flex items-center gap-1.5 px-3 py-1.5 rounded-nm-full text-sm font-medium
               transition-all duration-150 min-h-[44px] min-w-[44px]
               ${language === lang.value
                 ? "bg-[var(--nm-accent)] text-[var(--nm-bg)]"

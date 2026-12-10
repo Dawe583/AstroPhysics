@@ -193,4 +193,13 @@ export const api = {
     }
     return null;
   },
+
+  quotaExceeded(err: unknown): boolean {
+    if (err instanceof ApiError && err.status === 403) {
+      if (typeof err.body === "object" && err.body !== null) {
+        return (err.body as { detail?: unknown }).detail === "Too many slots";
+      }
+    }
+    return false;
+  },
 };

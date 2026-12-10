@@ -98,4 +98,42 @@ describe("MarkdownPreview", () => {
     expect(shell).toHaveAttribute("aria-busy", "false");
     expect(screen.queryByText("Načítání náhledu…")).toBeNull();
   });
+
+  it("calls renderMarkdownLite exactly once per distinct source switch and not on same-source rerender", async () => {
+    const callsFor = (value: string) =>
+      mockedRender.mock.calls.filter(([s]) => s === value).length;
+    const { rerender } = render(<MarkdownPreview source="A" />);
+    expect(callsFor("A")).toBe(1);
+
+    // Same-source rerender while pending must not re-call.
+    rerender(<MarkdownPreview source="A" />);
+    expect(callsFor("A")).toBe(1);
+
+    await act(async () => {
+      pending.get("A")?.resolve('<p class="kh-p">AAA</p>');
+    });
+    expect(screen.getByText("AAA")).toBeInTheDocument();
+
+    // Same-source rerender after settling must not re-call either.
+    rerender(<MarkdownPreview source="A" />);
+    expect(callsFor("A")).toBe(1);
+
+    rerender(<MarkdownPreview source="B" />);
+    expect(callsFor("B")).toBe(1);
+    expect(callsFor("A")).toBe(1);
+
+    rerender(<MarkdownPreview source="B" />);
+    expect(callsFor("B")).toBe(1);
+
+    // Switching back is a new distinct switch: exactly one more call for A.
+    rerender(<MarkdownPreview source="A" />);
+    expect(callsFor("A")).toBe(2);
+    expect(callsFor("B")).toBe(1);
+    expect(mockedRender).toHaveBeenCalledTimes(3);
+
+    await act(async () => {
+      pending.get("A")?.resolve('<p class="kh-p">AAA2</p>');
+    });
+    expect(screen.getByText("AAA2")).toBeInTheDocument();
+  });
 });

@@ -47,10 +47,10 @@ const statusBadge: Record<
   paused: { tone: "orange", label: "Pozastaveno" },
 };
 
-const priorityDot: Record<string, { cls: string; title: string }> = {
-  high: { cls: "bg-[var(--nm-tone-red)]", title: "Vysoká priorita" },
-  medium: { cls: "bg-[var(--nm-tone-orange)]", title: "Střední priorita" },
-  low: { cls: "bg-[var(--nm-tone-blue)]", title: "Nízká priorita" },
+const priorityDot: Record<string, { cls: string; key: string }> = {
+  high: { cls: "bg-[var(--nm-tone-red)]", key: "Vysoká priorita" },
+  medium: { cls: "bg-[var(--nm-tone-orange)]", key: "Střední priorita" },
+  low: { cls: "bg-[var(--nm-tone-blue)]", key: "Nízká priorita" },
 };
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
@@ -61,6 +61,10 @@ function ProjectsPage() {
   const projects = useDashboard((s) => s.projects);
   const setProjectStatus = useDashboard((s) => s.setProjectStatus);
   const setProjectProgress = useDashboard((s) => s.setProjectProgress);
+  const addProject = useDashboard((s) => s.addProject);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newDescription, setNewDescription] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterValue>("all");
   const [sort, setSort] = useState<SortKey>("number");
@@ -87,46 +91,132 @@ function ProjectsPage() {
     return a.number.localeCompare(b.number, undefined, { numeric: true });
   });
 
+  const handleCreateProject = () => {
+    const name = newName.trim();
+    if (!name) return;
+    const maxNumber = projects.reduce((max, p) => {
+      const n = Number.parseInt(p.number, 10);
+      return Number.isFinite(n) && n > max ? n : max;
+    }, 0);
+    addProject({
+      id: crypto.randomUUID(),
+      number: String(maxNumber + 1).padStart(2, "0"),
+      name,
+      description: newDescription.trim(),
+      status: "planned",
+      priority: "medium",
+      progress: 0,
+      tags: [],
+      links: [],
+    });
+    setCreating(false);
+    setNewName("");
+    setNewDescription("");
+    setQuery("");
+    setFilter("all");
+  };
+
+  const createProjectCard = (
+            <motion.div
+              key="new-project"
+              layout
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={fade200}
+              className="flex min-h-[220px] flex-col items-center justify-center rounded-nm-lg border-2 border-dashed border-[color-mix(in_srgb,var(--nm-muted)_45%,transparent)] p-6 text-[var(--nm-muted)]"
+            >
+              {creating ? (
+                <form
+                  className="flex w-full flex-col gap-3"
+                  onSubmit={(e) => { e.preventDefault(); handleCreateProject(); }}
+                >
+                  <NeuInput
+                    label={t("Název nového projektu")}
+                    value={newName}
+                    onChange={setNewName}
+                    placeholder={t("Název nového projektu")}
+                    autoFocus
+                  />
+                  <NeuInput
+                    label={t("Popis nového projektu (nepovinné)")}
+                    value={newDescription}
+                    onChange={setNewDescription}
+                    placeholder={t("Popis nového projektu (nepovinné)")}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <NeuButton type="submit" variant="primary" size="sm" disabled={!newName.trim()}>
+                      {t("Vytvořit projekt")}
+                    </NeuButton>
+                    <NeuButton
+                      type="button"
+                      size="sm"
+                      onClick={() => { setCreating(false); setNewName(""); setNewDescription(""); }}
+                    >
+                      {t("Zrušit")}
+                    </NeuButton>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCreating(true)}
+                  className="flex min-h-[180px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-nm-lg text-[var(--nm-muted)] transition-colors hover:text-[var(--nm-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)]"
+                >
+                  <Plus size={28} weight="light" aria-hidden="true" />
+                  <span className="text-sm font-semibold">{t("Přidat projekt")}</span>
+                  <span className="text-[11px] text-[var(--nm-muted)]">
+                    {t("Nový výzkumný projekt")}
+                  </span>
+                </button>
+              )}
+            </motion.div>
+  );
+
   return (
     <div>
       <SectionHeader level={1}
-        eyebrow="VÝZKUMNÉ FRONTY"
+        eyebrow={t("VÝZKUMNÉ FRONTY")}
         title={t("Projekty")}
-        sub="Od numerických základů po kosmologii — každý projekt má kód, data a reflexi"
+        sub={t("Od numerických základů po kosmologii — každý projekt má kód, data a reflexi")}
         icon={FolderIcon}
       />
+
+      {projects.some((p) => /^p[1-5]$/.test(p.id)) && (
+        <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Toto je ukázkový studijní plán s předvyplněnými položkami — uprav ho nebo smaž. Procenta, splněné úkoly a milníky nejsou tvůj skutečný pokrok.")}</p>
+      )}
 
       <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-3 sm:p-4">
         <NeuInput
           className="w-full min-w-0 sm:w-56"
           value={query}
           onChange={setQuery}
-          placeholder="Hledat projekt..." ariaLabel="Hledat projekt"
+          placeholder={t("Hledat projekt…")} ariaLabel={t("Hledat projekt")}
           icon={MagnifyingGlass}
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrovat projekty podle stavu">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat projekty podle stavu")}>
           {filterPills.map((f) => (
             <button
               key={f.value}
               type="button"
               onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
-              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
+              className={`nm-btn rounded-nm-full px-4 py-1.5 text-xs font-semibold ${
                 filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
             >
-              {f.label}
+              {t(f.label)}
             </button>
           ))}
         </div>
         <div className="relative ml-auto">
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Seřadit projekty"
+            onChange={(e) => setSort(e.target.value as SortKey)} aria-label={t("Seřadit projekty")}
             className="nm-btn appearance-none bg-transparent px-4 py-1.5 text-xs"
           >
-            <option value="number">Podle čísla</option>
-            <option value="progress">Podle pokroku</option>
-            <option value="name">Abecedně</option>
+            <option value="number">{t("Podle čísla")}</option>
+            <option value="progress">{t("Podle pokroku")}</option>
+            <option value="name">{t("Abecedně")}</option>
           </select>
           <CaretDown
             size={14}
@@ -137,14 +227,17 @@ function ProjectsPage() {
       </NeuCard>
 
       <div className="mb-6 flex flex-wrap gap-2">
-        <NeuBadge tone="indigo">Aktivní {activeCount}</NeuBadge>
-        <NeuBadge tone="green">Dokončeno {completedCount}</NeuBadge>
-        <NeuBadge tone="blue">Plánováno {plannedCount}</NeuBadge>
-        <NeuBadge tone="orange">Pozastaveno {pausedCount}</NeuBadge>
+        <NeuBadge tone="indigo">{t("Aktivní")} {activeCount}</NeuBadge>
+        <NeuBadge tone="green">{t("Dokončeno")} {completedCount}</NeuBadge>
+        <NeuBadge tone="blue">{t("Plánováno")} {plannedCount}</NeuBadge>
+        <NeuBadge tone="orange">{t("Pozastaveno")} {pausedCount}</NeuBadge>
       </div>
 
       {visibleProjects.length === 0 ? (
-        <EmptyState text="Žádné projekty neodpovídají filtrům" icon={FolderIcon} />
+        <>
+          <EmptyState text={t("Žádné projekty neodpovídají filtrům")} icon={FolderIcon} />
+          <div className="mt-4">{createProjectCard}</div>
+        </>
       ) : (
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           <AnimatePresence mode="popLayout">
@@ -167,13 +260,13 @@ function ProjectsPage() {
                       </span>
                       <h2 className="text-lg font-semibold">{p.name}</h2>
                       <span
-                        title={dot.title}
+                        title={t(dot.key)}
                         aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 rounded-full ${dot.cls}`}
+                        className={`h-2 w-2 shrink-0 rounded-nm-full ${dot.cls}`}
                       />
-                      <span className="sr-only">{dot.title}</span>
+                      <span className="sr-only">{t(dot.key)}</span>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
-                        {badge.label}
+                        {t(badge.label)}
                       </NeuBadge>
                     </div>
 
@@ -189,9 +282,9 @@ function ProjectsPage() {
 
                     <div>
                       <div className="mb-1.5 text-[11px] font-semibold text-[var(--nm-muted)]">
-                        Pokrok
+                        {t("Pokrok")}
                       </div>
-                      <NeuProgress value={p.progress} showLabel ariaLabel={`Pokrok projektu ${p.name}`} />
+                      <NeuProgress value={p.progress} showLabel ariaLabel={t("Pokrok projektu {name}", { name: p.name })} />
                     </div>
 
                     {p.links.length > 0 ? (
@@ -210,7 +303,7 @@ function ProjectsPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-[var(--nm-muted)]">Žádné odkazy</p>
+                      <p className="text-[11px] text-[var(--nm-muted)]">{t("Žádné odkazy")}</p>
                     )}
 
                     <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[color-mix(in_srgb,var(--nm-muted)_14%,transparent)] pt-2">
@@ -220,14 +313,14 @@ function ProjectsPage() {
                         onClick={() => setProjectStatus(p.id, "active")}
                         disabled={p.status === "active"}
                       >
-                        Aktivovat
+                        {t("Aktivovat")}
                       </NeuButton>
                       <NeuButton
                         size="sm"
                         icon={CheckCircle}
                         onClick={() => setProjectStatus(p.id, "completed")}
                       >
-                        Dokončit
+                        {t("Dokončit")}
                       </NeuButton>
                       <NeuButton
                         size="sm"
@@ -235,20 +328,20 @@ function ProjectsPage() {
                         onClick={() => setProjectStatus(p.id, "paused")}
                         disabled={p.status === "paused"}
                       >
-                        Pozastavit
+                        {t("Pozastavit")}
                       </NeuButton>
                       <div className="ml-auto flex items-center gap-1">
                         <NeuButton
                           size="sm"
-                          icon={Minus} ariaLabel={`Snížit pokrok projektu ${p.name} o 10 %`}
+                          icon={Minus} ariaLabel={t("Snížit pokrok projektu {name} o 10\u00A0%", { name: p.name })}
                           onClick={() => setProjectProgress(p.id, clamp(p.progress - 10))}
                         />
                         <span className="nm-inset-sm tnum mono rounded-lg px-3 py-1 text-xs font-bold">
-                          {p.progress}%
+                          {p.progress}&nbsp;%
                         </span>
                         <NeuButton
                           size="sm"
-                          icon={Plus} ariaLabel={`Zvýšit pokrok projektu ${p.name} o 10 %`}
+                          icon={Plus} ariaLabel={t("Zvýšit pokrok projektu {name} o 10\u00A0%", { name: p.name })}
                           onClick={() => setProjectProgress(p.id, clamp(p.progress + 10))}
                         />
                       </div>
@@ -257,26 +350,7 @@ function ProjectsPage() {
                 </motion.div>
               );
             })}
-            <motion.div
-              key="new-project"
-              layout
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={fade200}
-              role="button"
-              aria-disabled="true"
-              tabIndex={0}
-              onClick={() => window.alert("Nový projekt — již brzy")}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.alert("Nový projekt — již brzy"); } }}
-              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--r-lg)] border-2 border-dashed border-[color-mix(in_srgb,var(--nm-muted)_45%,transparent)] p-6 text-[var(--nm-muted)] transition-colors hover:border-[var(--nm-accent)] hover:text-[var(--nm-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)]"
-            >
-              <Plus size={28} weight="light" />
-              <span className="text-sm font-semibold">Přidat projekt<span className="sr-only"> — zatím není dostupné</span></span>
-              <span className="text-[11px] text-[var(--nm-muted)]">
-                Nový výzkumný projekt
-              </span>
-            </motion.div>
+            {createProjectCard}
           </AnimatePresence>
         </div>
       )}

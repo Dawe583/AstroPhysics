@@ -52,7 +52,7 @@ cd webapp
 npm run e2e
 ```
 
-Playwright matrix: 176 testů v 17 souborech (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow, offline PWA, systems, gw, learn, keyboard, paper catalog, route a11y, command palette, a11y names).
+Playwright matrix: 207 testů v 21 souborech (playwright --list; 207 je počet sebraných testů, ne provedených v jediném běhu; počet zahrnuje i offline spec 09, který se v plném lokálním gate běhu bez PWA_PREVIEW_URL přeskakuje záměrně (skipped by design) a spouští zvlášť nad preview buildem) (routes, mobile dock, desktop dock, a11y, screenshots, math/layout/install, final integration, account flow, offline PWA, systems, gw, learn, keyboard, focus timer, paper catalog, route a11y, command palette, a11y names, responsive metrics, streak activity, i18n EN).
 
 ## Lint
 

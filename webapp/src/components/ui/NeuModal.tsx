@@ -4,6 +4,7 @@ import { X } from "@/lib/icons";
 import { modalEnter, transitionOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
+import { useI18n } from "@/lib/i18n/store";
 
 export interface NeuModalProps {
   open: boolean;
@@ -25,6 +26,7 @@ function getFocusable(root: HTMLElement): HTMLElement[] {
 }
 
 function NeuModalInner({ open, onClose, title, children, footer, className, wide = false }: NeuModalProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,7 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <h3 id={titleId} className="display text-xl font-bold text-[var(--nm-text)]">{title}</h3>
-              <button type="button" onClick={onClose} aria-label="Zavřít dialog" className="nm-btn shrink-0 p-2">
+              <button type="button" onClick={onClose} aria-label={t("Zavřít dialog")} className="nm-btn shrink-0 p-2">
                 <X size={17} aria-hidden="true" />
               </button>
             </div>

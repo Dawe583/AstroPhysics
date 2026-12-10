@@ -25,8 +25,9 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function ChartFallback() {
+  const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-2" role="status" aria-label="Načítání grafu">
+    <div className="flex flex-col gap-2" role="status" aria-label={t("Načítání grafu")}>
       <Skeleton className="h-6 w-48" />
       <Skeleton className="h-64 w-full" />
     </div>
@@ -52,42 +53,48 @@ export default function VizPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="display text-2xl font-bold">{t("Vizualizační laboratoř")}</h1>
-        <p className="text-sm text-[var(--nm-muted)]">Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.</p>
+        <p className="text-sm text-[var(--nm-muted)]">{t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")}</p>
       </div>
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Vizualizace">
-        {TABS.map((t, i) => (
+      <div className="flex gap-2 flex-wrap" role="tablist" aria-label={t("Vizualizace")}>
+        {TABS.map((tabDef, i) => (
           <button
-            key={t.id}
-            id={`viz-tab-${t.id}`}
+            key={tabDef.id}
+            id={`viz-tab-${tabDef.id}`}
             role="tab"
-            aria-selected={tab === t.id}
-            aria-controls={`viz-panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
+            aria-selected={tab === tabDef.id}
+            aria-controls={`viz-panel-${tabDef.id}`}
+            tabIndex={tab === tabDef.id ? 0 : -1}
+            onClick={() => setTab(tabDef.id)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={cn("nm-btn px-4 py-2 text-sm", tab === t.id && "nm-inset font-bold")}
+            className={cn("nm-btn px-4 py-2 text-sm", tab === tabDef.id && "nm-inset font-bold")}
           >
-            {t.label}
+            {t(tabDef.label)}
           </button>
         ))}
       </div>
       <Suspense fallback={<ChartFallback />}>
         <div role="tabpanel" id="viz-panel-orbits" aria-labelledby="viz-tab-orbits" hidden={tab !== "orbits"} tabIndex={0}>
+          <h2 className="sr-only">{t("Dráhy")}</h2>
           {tab === "orbits" && <div className="flex flex-col gap-6"><OrbitPanel /><OrbitSimulator /></div>}
         </div>
         <div role="tabpanel" id="viz-panel-hr" aria-labelledby="viz-tab-hr" hidden={tab !== "hr"} tabIndex={0}>
+          <h2 className="sr-only">{t("HR diagram")}</h2>
           {tab === "hr" && <HrDiagram />}
         </div>
         <div role="tabpanel" id="viz-panel-lc" aria-labelledby="viz-tab-lc" hidden={tab !== "lc"} tabIndex={0}>
+          <h2 className="sr-only">{t("Světelné křivky")}</h2>
           {tab === "lc" && <LightCurveAnalyzer />}
         </div>
         <div role="tabpanel" id="viz-panel-spec" aria-labelledby="viz-tab-spec" hidden={tab !== "spec"} tabIndex={0}>
+          <h2 className="sr-only">{t("Spektrum")}</h2>
           {tab === "spec" && <SpectrumExplorer />}
         </div>
         <div role="tabpanel" id="viz-panel-cosmo" aria-labelledby="viz-tab-cosmo" hidden={tab !== "cosmo"} tabIndex={0}>
+          <h2 className="sr-only">{t("Kosmologie")}</h2>
           {tab === "cosmo" && <CosmologyGraph />}
         </div>
         <div role="tabpanel" id="viz-panel-studio" aria-labelledby="viz-tab-studio" hidden={tab !== "studio"} tabIndex={0}>
+          <h2 className="sr-only">{t("Studio")}</h2>
           {tab === "studio" && <StudioTab />}
         </div>
       </Suspense>

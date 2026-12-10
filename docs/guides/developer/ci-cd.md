@@ -13,7 +13,7 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 
 ## Playwright Matrix
 
-`webapp/e2e/` — 176 testů v 17 souborech:
+`webapp/e2e/` - 207 testů v 21 souborech (playwright --list; 207 je počet sebraných testů, ne provedených v jediném běhu; offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a spouští se zvlášť nad preview buildem):
 
 | Spec | Popis |
 |---|---|
@@ -29,11 +29,15 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 | `10-systems.spec.ts` | /systems katalog |
 | `11-gw.spec.ts` | /gw tabulka |
 | `12-learn.spec.ts` | Learn a11y/taby |
+| `13-focus-timer.spec.ts` | Focus timer - obnovení stavu po reloadu |
 | `13-keyboard.spec.ts` | AX39 klávesy |
 | `14-paper-catalog.spec.ts` | Katalog publikací |
 | `15-route-a11y.spec.ts` | 404/title/focus |
 | `16-command-palette-a11y.spec.ts` | Command palette a11y |
 | `17-a11y-names.spec.ts` | A11y názvy, tablists, disclosure |
+| `18-responsive-metrics.spec.ts` | Responzivní metriky 320/390 px |
+| `19-streak-activity.spec.ts` | Streak aktivita - heatmap buňka a text |
+| `20-i18n-en.spec.ts` | Angličtina v EN módu |
 
 ### Screenshot matrix
 

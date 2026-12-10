@@ -1,6 +1,6 @@
 # PWA — Offline First
 
-AstroPhysics webapp je plně offline-first PWA.
+AstroPhysics webapp je offline-first PWA pro stránky a assety načtené při předchozí online návštěvě (offline chování dosud nenavštívených routes viz sekce Offline funkčnost).
 
 ## Manifest
 
@@ -59,16 +59,17 @@ AstroPhysics webapp je plně offline-first PWA.
 Build proces (`npm run build`):
 1. `tsc -b` — TypeScript check.
 2. `vite build` — produkční build do `dist/`.
-3. `node scripts/generate-sw-precache.mjs` — nahradí `__ASTROLAB_SHELL__` seznamem souborů z `dist/` a `__BUILD__` desetiznakovým SHA-256 hashem (výsledná cache `astrolab-<hash>`).
+3. `node scripts/strip-font-fallbacks.mjs` — z CSS v `dist/` odstraní ttf alternativu v `@font-face` a smaže `dist/assets/*.ttf`.
+4. `node scripts/generate-sw-precache.mjs` — nahradí `__ASTROLAB_SHELL__` CORE precache seznamem (aktuálně 14 záznamů shellu - 13 unikátních souborů; `/` a `/index.html` jsou tentýž soubor: prioritní shell + entry JS/CSS z `dist/index.html`) a `__BUILD__` desetiznakovým SHA-256 hashem (výsledná cache `astrolab-<hash>`). Zbytek `dist/` se do precache nepřidává - viz Precache strategie.
 
 ### Precache strategie
 
-- Všechny assety z `dist/` (kromě `.map`, `.woff`, `.ttf`, `.DS_Store` a adresáře `download/`; `.woff2` se cachují, `sw.js` se do seznamu nepřidává).
+- Jen CORE shell pro install: prioritní soubory níže + entry JS/CSS assety z `dist/index.html` (aktuálně 14 záznamů shellu - 13 unikátních souborů; `/` a `/index.html` jsou tentýž soubor; `.map`, `.woff`, `.ttf`, `.DS_Store` a adresář `download/` se vylučují, `sw.js` se do seznamu nepřidává). Ostatní assety z `dist/` (lazy route a panel chunky včetně KaTeX JS/CSS a v nich bundlovaných JSON dat, vendor chunky dostupné jen přes lazy routy a woff2 fonty) nejsou v precache - cachuje je až runtime cache při prvním online fetche, a po první návštěvě pak obslouží offline.
 - Priorita: `/`, `/index.html`, `/offline.html`, `/manifest.webmanifest`, ikony.
 - Navigace (HTML): network-first → cache → `/index.html` → `/offline.html`.
 - Same-origin `/api/**`: service worker request obchází, vždy síť (žádné cachování sezení ani verzí).
 - Google Fonts: stale-while-revalidate.
-- Ostatní assety: cache-first → network; úspěšné same-origin odpovědi se ukládají do runtime cache.
+- Ostatní assety: cache-first → network; úspěšné same-origin odpovědi (script, style, image, font, manifest) se ukládají do runtime cache při prvním fetche. Runtime cache drží nejvýše 120 záznamů mimo shell (při překročení limitu se nejstarší záznamy odstraňují v pořadí FIFO), takže offline je k dispozici jen to, co bylo předtím online načteno a nebylo eviktováno.
 - Offline fallback: `/offline.html` jen pro navigace; ostatní requesty bez cache vracejí 503.
 
 ## Instalace (iOS)
@@ -86,7 +87,8 @@ Build proces (`npm run build`):
 
 - Všechna data v localStorage.
 - Sync vyžaduje server (volitelné).
-- Service worker cachuje shell (HTML, JS, CSS, ikony, manifest).
+- Service worker cachuje CORE shell při instalaci (HTML, entry JS/CSS, ikony, manifest) a lazy chunky a ostatní assety při jejich prvním online načtení do runtime cache (nejvýše 120 záznamů mimo shell).
+- Route, která nebyla nikdy navštívena online (její lazy chunk není v cache), offline zobrazí kořenovou chybovou hlášku „Stránku se nepodařilo zobrazit". U chunk chyby tlačítko „Zkusit znovu" provede reload stránky; offline reload chybu vrátí. Po obnovení připojení stačí kliknout „Zkusit znovu" - reload chunk načte a stránku obnoví. Tlačítko „Obnovit stránku" provádí reload vždy (u obecných chyb i u chunk chyb).
 
 ## Aktualizace
 

@@ -1,3 +1,5 @@
+import { useI18n } from "@/lib/i18n/store";
+
 export interface RoadmapRadarPoint {
   oblast: string;
   pokrok: number;
@@ -20,6 +22,7 @@ function ring(count: number, ratio: number): string {
 }
 
 export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
+  const { t } = useI18n();
   const points = data.map((d) => ({ ...d, pokrok: Math.max(0, Math.min(100, d.pokrok)) }));
   const count = points.length;
   const shape = points
@@ -32,10 +35,10 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
   return (
     <figure className="m-0">
       <figcaption className="sr-only left-0 top-0">
-        <p>Pokrok podle oblastí:</p>
+        <p>{t("Pokrok podle oblastí:")}</p>
         <ul>
           {points.map((d) => (
-            <li key={d.oblast}>{d.oblast}: {d.pokrok} %</li>
+            <li key={d.oblast}>{d.oblast}: {d.pokrok}&nbsp;%</li>
           ))}
         </ul>
       </figcaption>
@@ -43,7 +46,7 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"
-          aria-label="Radar pokroku podle fyzikálních oblastí"
+          aria-label={t("Radar pokroku podle fyzikálních oblastí")}
           className="mx-auto block h-auto w-full max-w-[280px]"
         >
           {[0.25, 0.5, 0.75, 1].map((ratio) => (

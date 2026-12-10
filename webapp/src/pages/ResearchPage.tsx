@@ -138,7 +138,7 @@ export default function ResearchPage() {
   }, [notes, query, tagFilter, sortMode, language]);
 
   const handleSave = () => {
-    if (!title.trim()) return alert("Vyplň název poznámky");
+    if (!title.trim()) return alert(t("Vyplň název poznámky"));
     addNote({
       id: crypto.randomUUID(),
       title: title.trim(),
@@ -162,13 +162,13 @@ export default function ResearchPage() {
     <div className="min-w-0">
       <SectionHeader
         level={1}
-        eyebrow="LABORATOŘ POZNÁMEK"
+        eyebrow={t("LABORATOŘ POZNÁMEK")}
         title={t("Výzkum")}
-        sub="Poznámky, myšlenky a zdroje na jednom místě"
+        sub={t("Poznámky, myšlenky a zdroje na jednom místě")}
         icon={NotePencilIcon}
       />
 
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label="Výzkumné prostředí">
+      <div className="mb-6 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label={t("Výzkumné prostředí")}>
         {tabs.map((tb, i) => (
           <button
             key={tb.value}
@@ -185,56 +185,56 @@ export default function ResearchPage() {
             }`}
           >
             <tb.icon size={14} weight="light" aria-hidden="true" />
-            {tb.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
 
       <div role="tabpanel" id="research-panel-denik" aria-labelledby="research-tab-denik" hidden={tab !== "denik"} tabIndex={0}>
         {tab === "denik" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání deníku" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání deníku")} />}>
             <DiaryPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-knihovna" aria-labelledby="research-tab-knihovna" hidden={tab !== "knihovna"} tabIndex={0}>
         {tab === "knihovna" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání knihovny" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání knihovny")} />}>
             <LibraryPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-katalog" aria-labelledby="research-tab-katalog" hidden={tab !== "katalog"} tabIndex={0}>
         {tab === "katalog" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání katalogu publikací" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání katalogu publikací")} />}>
             <CatalogPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-zdroje" aria-labelledby="research-tab-zdroje" hidden={tab !== "zdroje"} tabIndex={0}>
         {tab === "zdroje" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání externích zdrojů" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání externích zdrojů")} />}>
             <ExternalsPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-radar" aria-labelledby="research-tab-radar" hidden={tab !== "radar"} tabIndex={0}>
         {tab === "radar" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání research radaru" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání research radaru")} />}>
             <ResearchRadarPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-pozorovani" aria-labelledby="research-tab-pozorovani" hidden={tab !== "pozorovani"} tabIndex={0}>
         {tab === "pozorovani" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání pozorování" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání pozorování")} />}>
             <ObsLogPanel />
           </Suspense>
         )}
       </div>
       <div role="tabpanel" id="research-panel-export" aria-labelledby="research-tab-export" hidden={tab !== "export"} tabIndex={0}>
         {tab === "export" && (
-          <Suspense fallback={<Skeleton className="h-64 w-full" label="Načítání exportu deníku" />}>
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání exportu deníku")} />}>
             <JournalExportPanel />
           </Suspense>
         )}
@@ -243,31 +243,31 @@ export default function ResearchPage() {
       <div role="tabpanel" id="research-panel-poznamky" aria-labelledby="research-tab-poznamky" hidden={tab !== "poznamky"} tabIndex={0}>
         {tab === "poznamky" && (
       <>
-      <Suspense fallback={<Skeleton className="h-16 w-full" label="Načítání nástrojů poznámek" />}>
+      <Suspense fallback={<Skeleton className="h-16 w-full" label={t("Načítání nástrojů poznámek")} />}>
         <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
       </Suspense>
       <NeuCard variant="raised-lg" className="mb-6 p-4 sm:p-6">
         <div className="flex flex-col gap-3">
-          <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} ariaLabel="Název poznámky" />
+          <NeuInput placeholder={t("Název poznámky")} value={title} onChange={setTitle} ariaLabel={t("Název poznámky")} />
           <textarea
-            aria-label="Obsah poznámky"
+            aria-label={t("Obsah poznámky")}
             className="nm-input p-4 w-full resize-none"
             rows={3}
-            placeholder="Obsah poznámky..."
+            placeholder={t("Obsah poznámky…")}
             value={content}
             onChange={(e) => setContent(e.target.value)}
           />
           <NeuInput
-            placeholder="tagy, oddělené čárkou" ariaLabel="Tagy, oddělené čárkou"
+            placeholder={t("tagy, oddělené čárkou")} ariaLabel={t("Tagy, oddělené čárkou")}
             value={tagsInput}
             onChange={setTagsInput}
           />
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <span className="text-xs text-[var(--nm-muted)]">
-              Tip: poznámky se ukládají lokálně
+              {t("Tip: poznámky se ukládají lokálně")}
             </span>
             <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave}>
-              Uložit poznámku
+              {t("Uložit poznámku")}
             </NeuButton>
           </div>
         </div>
@@ -276,12 +276,12 @@ export default function ResearchPage() {
       <div className="flex flex-wrap gap-3 mb-6">
         <NeuInput
           icon={MagnifyingGlass}
-          placeholder="Hledat v poznámkách..." ariaLabel="Hledat v poznámkách"
+          placeholder={t("Hledat v poznámkách…")} ariaLabel={t("Hledat v poznámkách")}
           value={query}
           onChange={setQuery}
           className="w-full sm:w-64"
         />
-        <div className="research-sort flex flex-wrap gap-2" role="group" aria-label="Seřadit poznámky">
+        <div className="research-sort flex flex-wrap gap-2" role="group" aria-label={t("Seřadit poznámky")}>
           {sortOptions.map((opt) => (
             <button
               key={opt.value}
@@ -291,14 +291,14 @@ export default function ResearchPage() {
                 sortMode === opt.value ? "pressed text-[var(--nm-accent)]" : ""
               }`}
             >
-              {opt.label}
+              {t(opt.label)}
             </button>
           ))}
         </div>
       </div>
 
       {sorted.length === 0 ? (
-        <EmptyState icon={NotePencilIcon} text="Žádné poznámky nenalezeny" />
+        <EmptyState icon={NotePencilIcon} text={t("Žádné poznámky nenalezeny")} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
@@ -321,7 +321,7 @@ export default function ResearchPage() {
                       )}
                       <button
                         type="button"
-                        title="Připnout/Odepnout" aria-label={note.pinned ? `Odepnout poznámku ${note.title}` : `Připnout poznámku ${note.title}`} aria-pressed={note.pinned}
+                        title={t("Připnout/Odepnout")} aria-label={note.pinned ? t("Odepnout poznámku {title}", { title: note.title }) : t("Připnout poznámku {title}", { title: note.title })} aria-pressed={note.pinned}
                         onClick={() => togglePin(note.id)}
                         className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100"
                       >
@@ -338,10 +338,10 @@ export default function ResearchPage() {
                         <NeuInput
                           value={editingTitle}
                           onChange={setEditingTitle}
-                          placeholder="Název poznámky" ariaLabel="Název upravované poznámky"
+                          placeholder={t("Název poznámky")} ariaLabel={t("Název upravované poznámky")}
                         />
                         <textarea
-                          aria-label="Obsah upravované poznámky"
+                          aria-label={t("Obsah upravované poznámky")}
                           className="nm-input p-4 w-full resize-none"
                           rows={3}
                           value={editingContent}
@@ -360,10 +360,10 @@ export default function ResearchPage() {
                               setEditingId(null);
                             }}
                           >
-                            Uložit
+                            {t("Uložit")}
                           </NeuButton>
                           <NeuButton size="sm" onClick={() => setEditingId(null)}>
-                            Zrušit
+                            {t("Zrušit")}
                           </NeuButton>
                         </div>
                       </div>
@@ -394,16 +394,16 @@ export default function ResearchPage() {
                     <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100">
                       <button
                         type="button"
-                        aria-label={`Upravit poznámku ${note.title}`} onClick={() => startEdit(note)}
+                        aria-label={t("Upravit poznámku {title}", { title: note.title })} onClick={() => startEdit(note)}
                         className="nm-btn p-1.5 rounded-lg"
                       >
                         <Pencil size={13} weight="light" />
                       </button>
                       <button
                         type="button"
-                        aria-label={`Smazat poznámku ${note.title}`}
+                        aria-label={t("Smazat poznámku {title}", { title: note.title })}
                         onClick={() => {
-                          if (window.confirm("Smazat poznámku?")) deleteNote(note.id);
+                          if (window.confirm(t("Smazat poznámku?"))) deleteNote(note.id);
                         }}
                         className="nm-btn p-1.5 rounded-lg"
                       >
@@ -424,7 +424,7 @@ export default function ResearchPage() {
           <h2 className="font-semibold">{t("Odkazovaná literatura a zdroje")}</h2>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-4">
-          Rychlý přístup ke klíčovým publikacím a datasetům
+          {t("Rychlý přístup ke klíčovým publikacím a datasetům")}
         </p>
         <div className="ap-charts flex gap-4 overflow-x-auto pb-2">
           {resources.map((resource) => {
@@ -439,7 +439,7 @@ export default function ResearchPage() {
                     <Icon size={18} className="text-[var(--nm-accent)]" weight="light" />
                   </div>
                   <NeuBadge tone="indigo" className="ml-auto">
-                    {resourceLabels[resource.kind]}
+                    {t(resourceLabels[resource.kind])}
                   </NeuBadge>
                 </div>
                 <p className="text-sm font-semibold">{resource.title}</p>
@@ -451,10 +451,10 @@ export default function ResearchPage() {
                     className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 text-[11px] font-semibold text-[var(--nm-accent)] hover:underline"
                   >
                     <ArrowSquareOut size={11} weight="light" />
-                    Otevřít
+                    {t("Otevřít")}
                   </a>
                 ) : (
-                  <span className="text-[10px] text-[var(--nm-muted)]">Bez odkazu</span>
+                  <span className="text-[10px] text-[var(--nm-muted)]">{t("Bez odkazu")}</span>
                 )}
               </div>
             );

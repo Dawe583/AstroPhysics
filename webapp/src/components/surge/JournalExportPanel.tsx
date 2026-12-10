@@ -3,8 +3,10 @@ import { useMemo, useState } from "react";
 import { NeuCard, NeuButton, NeuInput } from "@/components/ui";
 import { bibKey, exportBibtex, downloadTextFile, printPage } from "@/lib/surge";
 import type { BibEntry } from "@/lib/surge";
+import { useI18n } from "@/lib/i18n";
 
 function JournalExportPanelInner() {
+  const { t } = useI18n();
   const [title, setTitle] = useState("Kinematika trpasličí galaxie");
   const [authors, setAuthors] = useState("Novák, Jan");
   const [year, setYear] = useState("2026");
@@ -33,7 +35,8 @@ function JournalExportPanelInner() {
         <NeuButton onClick={printPage}>Tisk / PDF</NeuButton>
         <NeuButton onClick={() => setList([])}>Vymazat</NeuButton>
       </div>
-      <pre className="nm-inset mt-4 overflow-x-auto rounded-2xl p-4 text-xs mono">{bib || "Zatím žádné záznamy."}</pre>
+      {bib && <p className="mt-4 text-xs text-[var(--nm-muted)]">{t("Předvyplněný ukázkový záznam — před stažením .bib ho nahraď vlastními citacemi.")}</p>}
+      <pre className="nm-inset mt-2 overflow-x-auto rounded-2xl p-4 text-xs mono">{bib || "Zatím žádné záznamy."}</pre>
       <style>{`@media print { body * { visibility: hidden; } .surge-print-area, .surge-print-area * { visibility: visible; } .surge-print-area { position: absolute; inset: 0; } }`}</style>
     </NeuCard>
   );
