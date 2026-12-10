@@ -24,7 +24,8 @@ def make_test_settings():
 
 def make_test_client(settings):
     """Create a TestClient with given settings."""
-    return TestClient(create_app(settings))
+    # Simulate a same-origin browser: unsafe requests carry Origin.
+    return TestClient(create_app(settings), headers={"Origin": "http://testserver"})
 
 
 @pytest.fixture

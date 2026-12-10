@@ -125,7 +125,7 @@ export default function LadderPage() {
         icon={ListChecks}
       />
 
-      <RungShell n={1} title="Radar a paralaxa" range="AU až po ~5 kpc (Gaia 10% horizont)" relationTex="d\\,[\\mathrm{pc}] = 1 / p\\,[^{\\prime\\prime}]">
+      <RungShell n={1} title="Radar a paralaxa" range="AU až po ~5 kpc (Gaia 10% horizont)" relationTex="d\,[\mathrm{pc}] = 1 / p\,[^{\prime\prime}]">
         <div className="flex flex-wrap gap-3">
           <NumField label="Paralaxa" unit="mas" value={parMas} onChange={setParMas} />
         </div>
@@ -137,7 +137,7 @@ export default function LadderPage() {
         <Handoff text="Žádná: definice parsecu z 1 AU. Základ, o který se opírá vše ostatní." />
       </RungShell>
 
-      <RungShell n={2} title="Cefeidy" range="10² pc až ~40 Mpc (HST)" relationTex="M_V = -2.81\\log_{10}(P/\\mathrm{den}) - 1.43">
+      <RungShell n={2} title="Cefeidy" range="10² pc až ~40 Mpc (HST)" relationTex="M_V = -2.81\log_{10}(P/\mathrm{den}) - 1.43">
         <div className="flex flex-wrap gap-3">
           <NumField label="Perioda" unit="dny" value={cepP} onChange={setCepP} />
         </div>
@@ -161,7 +161,7 @@ export default function LadderPage() {
         <Handoff text="Kalibrace cefeidami v hostitelských galaxiích (SH0ES: M_B = −19,253 ± 0,027)." />
       </RungShell>
 
-      <RungShell n={4} title="Tully-Fisher" range="5×10⁶ až 1,5×10⁸ pc" relationTex="M = M_{MW} - 2.5\\alpha\\log_{10}(v / (220\\,\\mathrm{km\\,s^{-1}}))">
+      <RungShell n={4} title="Tully-Fisher" range="5×10⁶ až 1,5×10⁸ pc" relationTex="M = M_{MW} - 2.5\alpha\log_{10}(v / (220\,\mathrm{km\,s^{-1}}))">
         <div className="flex flex-wrap gap-3">
           <NumField label="Rotační rychlost" unit="km/s" value={tfV} onChange={setTfV} />
         </div>
@@ -228,8 +228,9 @@ export default function LadderPage() {
           {checks.map((c) => (
             <li key={c.label} className="flex items-start gap-2 text-[13px] text-[var(--nm-muted)]">
               {c.passed
-                ? <CheckCircle size={15} className="mt-0.5 shrink-0 text-[var(--nm-green)]" aria-label="pass" />
-                : <X size={15} className="mt-0.5 shrink-0 text-red-500" aria-label="fail" />}
+                ? <CheckCircle size={15} className="mt-0.5 shrink-0 text-[var(--nm-green)]" aria-hidden="true" />
+                : <X size={15} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />}
+              <span className="sr-only">({c.passed ? "pass" : "fail"})</span>
               <span>{c.label}</span>
             </li>
           ))}

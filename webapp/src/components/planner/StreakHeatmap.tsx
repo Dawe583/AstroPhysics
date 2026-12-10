@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { StudyHeatmap } from "@/components/widgets/StudyHeatmap";
 import { lastNDays, currentStreak, logStudyActivity } from "@/lib/planner/activity";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { Flame } from "@/lib/icons";
 import type { WeekStatus } from "@/lib/types";
+import { pluralWord } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/store";
 
 interface Props {
   weeks: { id: number; number: string; title: string; status: WeekStatus }[];
@@ -18,25 +20,29 @@ function level(count: number): string {
 }
 
 export function StreakHeatmap({ weeks, onToggle }: Props) {
-  const [tick, setTick] = useState(0);
-  const days = useMemo(() => lastNDays(84), [tick]);
-  const streak = useMemo(() => currentStreak(), [tick]);
-  void tick;
+  const language = useI18n((s) => s.language);
+  const [activity, setActivity] = useState(() => ({ days: lastNDays(84), streak: currentStreak() }));
+  const { days, streak } = activity;
+  const totalActivity = days.reduce((sum, d) => sum + d.count, 0);
+  const activeDays = days.filter((d) => d.count > 0).length;
+  const firstDay = days[0]?.date;
+  const lastDay = days[days.length - 1]?.date;
+  const heatmapLabel = `Heatmapa aktivity za posledních ${days.length} dní${firstDay && lastDay ? ` (${firstDay} až ${lastDay})` : ""}: celkem ${totalActivity}, aktivních dní ${activeDays}.`;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <NeuCard variant="raised" className="p-6">
         <div className="mb-3 flex items-center gap-2">
           <Flame size={18} className="text-orange-500" weight="fill" />
           <h2 className="font-semibold">Streak a aktivita</h2>
-          <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {streak === 1 ? "den" : streak >= 2 && streak <= 4 ? "dny" : "dní"} v řadě</span>
+          <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {pluralWord(language, streak, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" })} {language === "en" ? "in a row" : "v řadě"}</span>
         </div>
-        <div className="grid grid-cols-12 gap-1" title="Posledních 84 dní">
+        <div className="grid grid-cols-12 gap-1" title="Posledních 84 dní" role="img" aria-label={heatmapLabel}>
           {days.map((d) => (
-            <div key={d.date} title={`${d.date}: ${d.count}×`} className={`h-4 rounded ${level(d.count)}`} />
+            <div key={d.date} title={`${d.date}: ${d.count}×`} aria-hidden="true" className={`h-4 rounded ${level(d.count)}`} />
           ))}
         </div>
         <p className="mt-3 text-[11px] text-[var(--nm-muted)]">Aktivita se zapisuje při dokončení týdne, úkolu a pomodora.</p>
-        <NeuButton size="sm" className="mt-3" onClick={() => { logStudyActivity(1); setTick((t) => t + 1); }}>
+        <NeuButton size="sm" className="mt-3" onClick={() => { logStudyActivity(1); setActivity({ days: lastNDays(84), streak: currentStreak() }); }}>
           Zapsat dnešní aktivitu
         </NeuButton>
       </NeuCard>

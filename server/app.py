@@ -18,6 +18,7 @@ from .auth import (
     AttemptLimiter,
 )
 from .db import init_db, make_engine, make_session_factory
+from .deps import SESSION_COOKIE
 from .routes import auth_router, health_router
 from .settings import Settings
 from .workspace import workspace_router
@@ -141,12 +142,20 @@ class RequestGuardMiddleware:
 
         await self._app(scope, receive_replay, send)
 
+    @staticmethod
+    def _has_session_cookie(headers: dict[str, str]) -> bool:
+        for part in headers.get("cookie", "").split(";"):
+            name, separator, value = part.partition("=")
+            if separator and name.strip() == SESSION_COOKIE and value.strip():
+                return True
+        return False
+
     def _origin_allowed(self, scope: Scope, headers: dict[str, str]) -> bool:
         origin = headers.get("origin")
         if origin is None:
             referer = headers.get("referer")
             if referer is None:
-                return True
+                return not self._has_session_cookie(headers)
             origin = _normalize_origin(referer)
             if origin is None:
                 return False
@@ -205,11 +214,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
+    @app.exception_handler(Exception)
+    async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            {"detail": "Internal server error"},
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
     @app.middleware("http")
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            response = JSONResponse(
+                {"detail": "Internal server error"},
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"

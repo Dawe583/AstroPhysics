@@ -22,7 +22,7 @@ export default function CalcCard({ title, formula, explanation, resultText, note
     addNote({
       id: `lab-${Date.now()}`,
       title: `Lab: ${title}`,
-      content: `${formula}\n${resultText ?? ""}\n${noteText ?? ""}`.trim(),
+      content: `$${formula}$\n${resultText ?? ""}\n${noteText ?? ""}`.trim(),
       date: new Date().toISOString(),
       tags: ["laboratoř"],
       pinned: false,

@@ -68,32 +68,37 @@ export async function pullLatest(): Promise<PullResult> {
       message: "Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.",
     };
   }
-  const result = importState(JSON.stringify(remote.payload), { replace: true });
-  if (!result.ok) {
-    return {
-      ok: false,
-      reason: "error",
-      message: result.error ?? "Data na serveru mají neplatný formát.",
-    };
+  try {
+    const result = importState(JSON.stringify(remote.payload), { replace: true });
+    if (!result.ok) {
+      return {
+        ok: false,
+        reason: "error",
+        message: result.error ?? "Data na serveru mají neplatný formát.",
+      };
+    }
+    remoteVersion = remote.version;
+    return { ok: true, applied: true, version: remote.version };
+  } catch (err) {
+    if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
+    return failureOf(err, "Stažení ze serveru se nezdařilo.");
   }
-  remoteVersion = remote.version;
-  return { ok: true, applied: true, version: remote.version };
 }
 
 export async function pushSnapshot(): Promise<PushResult> {
   const myGeneration = generation;
-  const json = exportState();
   let parsedPayload: unknown;
   try {
-    parsedPayload = JSON.parse(json);
-  } catch {
-    return { ok: false, reason: "error", message: "Lokální data nelze serializovat." };
-  }
-  const compact = JSON.stringify(parsedPayload);
-  if (new TextEncoder().encode(compact).byteLength > MAX_REMOTE_BYTES) {
-    return { ok: false, reason: "too-large" };
-  }
-  try {
+    const json = exportState();
+    try {
+      parsedPayload = JSON.parse(json);
+    } catch {
+      return { ok: false, reason: "error", message: "Lokální data nelze serializovat." };
+    }
+    const compact = JSON.stringify(parsedPayload);
+    if (new TextEncoder().encode(compact).byteLength > MAX_REMOTE_BYTES) {
+      return { ok: false, reason: "too-large" };
+    }
     const saved = await api.saveSnapshot(SYNC_SLOT, remoteVersion, parsedPayload);
     if (!isGenerationCurrent(myGeneration)) {
       return { ok: false, reason: "error", message: "" };

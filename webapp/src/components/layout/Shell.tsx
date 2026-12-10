@@ -10,6 +10,7 @@ import {
 import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { useDashboard } from "@/store";
+import { useI18n } from "@/lib/i18n/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
 import DockBar from "./DockBar";
 import { Starfield } from "@/components/ui";
@@ -82,6 +83,8 @@ function FloatingNavDesktop() {
 export default function Shell() {
   const { pathname } = useLocation();
   const dark = useDashboard((s) => s.dark);
+  const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
   const pageTitle = pageTitleFromPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
@@ -102,8 +105,19 @@ export default function Shell() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.classList.toggle("dark", dark);
+    const themeColor = dark ? "#05080f" : "#e5e7eb";
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = themeColor;
+    });
     try { localStorage.setItem("astrophysics-theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = "ltr";
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (meta) meta.content = t("AstroLab — reálná TESS fotometrie, exoplanety a výpočty v jedné offline-first aplikaci.");
+  }, [language, t]);
 
   useEffect(() => {
     const onOpen = () => setPaletteMounted(true);

@@ -18,6 +18,7 @@ import {
   restoreRemoteAfterConflict,
 } from "@/lib/sync/syncStore";
 import { ApiError, NetworkError } from "@/lib/sync/client";
+import { backupBeforeRestore } from "@/store";
 
 type Mode = "login" | "register";
 
@@ -36,6 +37,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
   }, []);
 
   const submit = async () => {
+    if (busy || !email || !password) return;
     const myGeneration = ++generationRef.current;
     const syncGeneration = getSyncGeneration();
     const isCurrent = () => myGeneration === generationRef.current && isGenerationCurrent(syncGeneration);
@@ -59,7 +61,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
   };
 
   return (
-    <div className="space-y-4">
+    <form className="space-y-4" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="flex items-center gap-3">
         <UserCircle size={28} weight="light" className="text-[var(--nm-accent)]" aria-hidden />
         <div>
@@ -84,14 +86,13 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
         type="password"
         value={password}
         onChange={setPassword}
-        onEnter={() => void submit()}
         error={error ?? undefined}
         hint={mode === "register" ? "Nejméně 8 znaků." : undefined}
         name="password"
         disabled={busy}
       />
       <div className="flex items-center gap-3">
-        <NeuButton size="sm" onClick={() => void submit()} disabled={busy || !email || !password}>
+        <NeuButton type="submit" size="sm" disabled={busy || !email || !password}>
           {mode === "login" ? "Přihlásit se" : "Vytvořit účet"}
         </NeuButton>
         <button
@@ -105,7 +106,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
           {mode === "login" ? "Nemám účet — zaregistrovat" : "Mám účet — přihlásit"}
         </button>
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -263,6 +264,10 @@ export function AccountSection({
     setPendingOverwrite(null);
     if (!confirmed) {
       setStatus("Přepsání zrušeno — lokální i serverová data zůstávají.");
+      return;
+    }
+    if (!backupBeforeRestore()) {
+      setStatus("Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno.");
       return;
     }
     if (pendingOverwrite.kind === "push") {

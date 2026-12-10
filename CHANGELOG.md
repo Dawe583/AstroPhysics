@@ -20,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Missing documentation files referenced in docs/README.md
+- Sync conflict after page reload is now covered end to end; a confirmed overwrite takes a local backup first and aborts if that backup fails, and push/pull can no longer surface unhandled rejections from serialization failures
+- Unhandled promise rejections fixed across shell, planner, lab and sync code (notification permission, audio context close, file reads, radar fetch timeout via a shared timeout signal)
+- Accessibility gaps closed on the refreshed UI surfaces: chart text alternatives, live regions for GW selection and converter results, 44px summary targets, touch-visible note and resource actions
+- GW250114 catalog note corrected to the GWTC-5.0 abstract scope (highest network SNR, 76.9); the unverified Hawking area-theorem clause was removed and supabase/seed.sql was regenerated to match
+
+### Errata (historical entries corrected)
+- Test counts in the 0.2.0 entry ("106 Playwright tests") are stale. The current docs gate number is 176 executed Playwright tests, and all gated docs must agree on it. Sourced declaration counts at scout time were 119 tracked / 126 including untracked for E2E and 260 sourced unit declarations in 22 files (snapshot). Sourced counts are declarations, not run results; re-measure at release.
+- The timeline claim in the 0.2.0 entry ("1910-2020, 4 tracks") was already wrong at its tag. At v0.2.0-beta.1 the timeline (`webapp/src/lib/learn/timeline.ts`) spans 1900-2022 with 8 tracks and 28 entries; current HEAD spans 1900-2026 with 8 tracks and 51 entries.
+- Release dates in the historical headers do not match the git tags. Verified with `git for-each-ref`: v0.2.0-beta.1 creatordate 2026-09-16 (header says 2026-01-15) and v0.1.0-beta.1 creatordate 2026-09-15 (header says 2025-12-01). The v0.2.0-beta.1 commit is contained in `remotes/gitlab/main` only; it is not an ancestor of the pwa-ipad HEAD.
+- Version fields are placeholders, unchanged at both tags and at HEAD: `webapp/package.json` is 0.0.0 and `pyproject.toml` is 0.1.0. Release identity lives in the git tags, not in these files.
 
 ---
 

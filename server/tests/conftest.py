@@ -15,7 +15,8 @@ def make_client(env: dict[str, str] | None = None) -> TestClient:
             "COOKIE_SECURE": "false",
         }
     )
-    return TestClient(create_app(settings))
+    # Simulate a same-origin browser: unsafe requests carry Origin.
+    return TestClient(create_app(settings), headers={"Origin": "http://testserver"})
 
 
 @pytest.fixture()

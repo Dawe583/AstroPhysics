@@ -90,12 +90,10 @@ export default function BlackbodyChart() {
         </div>
       </details>
       <div className="space-y-1 text-[11px] text-[var(--nm-muted)]">
-        <MathFormula tex="B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}" label="Planckova funkce" />
-        <MathFormula tex="\lambda_{\max} = \frac{b}{T}" label="Wienův posun" />
-        <p>
-          λ<sub>max</sub> = {peakNm.toFixed(0)} nm (Wien, b = 2,897771955×10⁻³ m·K) ·
-          F = σT⁴ = {flux.toExponential(3)} W·m⁻² (Stefan–Boltzmann, σ = 5,670374419×10⁻⁸ W·m⁻²·K⁻⁴)
-        </p>
+        <div><MathFormula tex={String.raw`B_\lambda(T) = \frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)} - 1}`} label="Planckova funkce" /></div>
+        <div><MathFormula tex={String.raw`\lambda_{\max} = \frac{b}{T}`} label="Wienův posun" /></div>
+        <p>Wienovo maximum: {peakNm.toFixed(0)} nm. Celkový vyzářený tok přes všechny vlnové délky: {flux.toExponential(3)} W/m².</p>
+        <p><MathFormula tex={String.raw`F=\sigma T^4`} label="Stefanův–Boltzmannův zákon" /> pro ideální černé těleso; graf naproti tomu ukazuje spektrální zář na jednotku vlnové délky v omezeném intervalu 50–5000 nm.</p>
         <p>{peakInRange ? "Logaritmické osy; červený bod značí Wienovo maximum (nejbližší vzorek)." : "Logaritmické osy; Wienovo maximum je mimo zobrazený rozsah, červený bod proto chybí (křivka v okně roste k hraně 5000 nm)."}</p>
       </div>
     </div>

@@ -181,6 +181,7 @@ export function SettingsBody() {
         setImportStatus(result.error ?? "Import se nezdařil.");
       }
     };
+    reader.onerror = () => setImportStatus("Import se nezdařil.");
     reader.readAsText(file);
   };
 
@@ -254,7 +255,7 @@ export function SettingsBody() {
           <ActionRow
             icon={DownloadSimple}
             title={t("Exportovat data")}
-            description="Stáhne JSON se všech dat dashboardu"
+            description="Stáhne soubor JSON se všemi daty dashboardu"
             onClick={handleExport}
           />
           <ActionRow

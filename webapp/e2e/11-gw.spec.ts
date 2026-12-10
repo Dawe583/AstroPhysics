@@ -11,7 +11,7 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
 
   await expect(page.locator('table.obs-table thead th[aria-sort="ascending"]')).toHaveCount(1);
   const firstMass = await rows.first().locator("td").first().textContent();
-  const massHeader = page.getByRole("columnheader").filter({ has: page.getByRole("button", { name: /Řadit podle m1/ }) });
+  const massHeader = page.getByRole("columnheader").filter({ has: page.getByRole("button", { name: /Řadit podle: primární hmotnost ve slunečních hmotnostech/ }) });
   await massHeader.getByRole("button").click();
   await expect(massHeader).toHaveAttribute("aria-sort", "ascending");
   await expect(page.locator("table.obs-table thead th[aria-sort]")).toHaveCount(1);
@@ -26,11 +26,22 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
   await expect(page.getByText(/only event here with an electromagnetic counterpart/)).toBeVisible();
 });
 
+test("GW uncertainty intervals follow the selected event", async ({ page }) => {
+  await page.goto("/gw", { waitUntil: "domcontentloaded" });
+  const detail = page.getByRole("region", { name: /Detail události/ });
+  await expect(detail).toContainText("90 %");
+  await expect(detail).toContainText("GWOSC GWTC-2.1 catalog table");
+  await expect(detail.locator(".obs-intervals .katex-mathml")).toHaveCount(4);
+  await page.getByRole("button", { name: "GW170817" }).click();
+  await expect(detail).toContainText("arXiv:1811.12907");
+  await expect(detail.locator(".obs-intervals")).toContainText("1,186");
+});
+
 test("GW170817 remnant is unpublished and FAR unit yr⁻¹", async ({ page }) => {
   await page.goto("/gw", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: /GW170817/ }).click();
   await expect(page.getByText(/převyšuje součet/)).toHaveCount(0);
-  await expect(page.getByText(/yr⁻¹/)).toBeVisible();
+  await expect(page.getByRole("img", { name: "za rok" })).toBeVisible();
 });
 
 test("GW190814 class is marked uncertain", async ({ page }) => {
@@ -38,4 +49,18 @@ test("GW190814 class is marked uncertain", async ({ page }) => {
   await expect(page.getByRole("row", { name: /GW190814/ })).toContainText("(nejistá)");
   await page.getByRole("button", { name: /GW190814/ }).click();
   await expect(page.getByText(/Klasifikace této události je nejistá/)).toBeVisible();
+});
+
+test("GW chirp-mass details opens and reveals the derived explanation", async ({ page }) => {
+  await page.goto("/gw", { waitUntil: "domcontentloaded" });
+  const details = page.locator("details.obs-method");
+  const summary = details.locator("summary");
+  await expect(summary).toHaveText("Co prozradí zrychlování signálu o hmotnosti dvojice?");
+  await expect(details).not.toHaveAttribute("open", "");
+
+  await summary.click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.getByText(/Dosazením katalogových mediánů nemusí vyjít medián rozdělení odvozené veličiny/)).toBeVisible();
+  await expect(details.getByText(/procentní rozdíl není významnost neshody/)).toBeVisible();
+  await expect(details.getByRole("link", { name: "LIGO a Virgo: fyzika signálu GW150914" })).toBeVisible();
 });

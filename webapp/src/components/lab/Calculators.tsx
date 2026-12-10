@@ -75,7 +75,7 @@ export function RedshiftCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [z, h0]);
   return (
-    <CalcCard title="Rudý posuv ↔ vzdálenost" formula={"d = \\frac{cz}{H_0}\\;\\text{(malé }z\\text{)},\\quad D_C = \\frac{c}{H_0}\\int_0^z\\frac{dz\\prime}{E(z\\prime)},\\quad D_L = (1+z)D_C"}
+    <CalcCard title="Rudý posuv ↔ vzdálenost" formula={"d \\simeq \\frac{cz}{H_0},\\quad z\\ll1,\\quad D_C = \\frac{c}{H_0}\\int_0^z\\frac{dz\\prime}{E(z\\prime)},\\quad D_L = (1+z)D_C"}
       explanation="Lineární Hubbleův zákon platí do z ≪ 1. Pro větší z použij numerickou ΛCDM integraci (Ωm = 0,315, ΩΛ = 0,685, lichoběžníky N=1000). H₀ nastavitelná 60–80 km/s/Mpc."
       resultText={res} noteText={`z=${z}, H0=${h0}`}>
       <NumField label="Rudý posuv z" value={z} onChange={setZ} min={0} step="0.001" />
@@ -135,7 +135,7 @@ export function RocheCalc() {
     } catch (e) { return e instanceof Error ? e.message : "Chyba"; }
   }, [r, rhop, rhos]);
   return (
-    <CalcCard title="Rocheova mez" formula={"d = R_p\\left(\\frac{2\\rho_p}{\\rho_s}\\right)^{1/3}\\;\\text{(tuhá)},\\quad d_{\\mathrm{tekutá}} = d\\,\\frac{2{,}44}{1{,}26}"}
+    <CalcCard title="Rocheova mez" formula={"d = R_p\\left(\\frac{2\\rho_p}{\\rho_s}\\right)^{1/3}\\;\\text{(rigid)},\\quad d_{\\mathrm{liquid}} = d\\,\\frac{2{,}44}{1{,}26}"}
       explanation="Vzdálenost, uvnitř níž slapové síly roztrhají měsíc/družici. Poloměr primáru v R☉, hustoty v kg/m³. Předvolba Slunce–Země."
       resultText={res} noteText={`R=${r} R☉, ρp=${rhop}, ρs=${rhos} kg/m³`}>
       <NumField label="Poloměr primáru" unit="R☉" value={r} onChange={setR} min={0} />

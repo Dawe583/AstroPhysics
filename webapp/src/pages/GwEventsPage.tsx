@@ -4,20 +4,32 @@ import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
 
+const intervalFields = [
+  { key: "m1", symbol: "m_1", name: "Primární hmotnost", unit: "M_\\odot" },
+  { key: "m2", symbol: "m_2", name: "Sekundární hmotnost", unit: "M_\\odot" },
+  { key: "mc", symbol: "\\mathcal{M}", name: "Chirpová hmotnost", unit: "M_\\odot" },
+  { key: "dl", symbol: "D_L", name: "Zářivá vzdálenost", unit: "\\mathrm{Mpc}" },
+] as const;
+
+function intervalTex(value: number, lower: number, upper: number): string {
+  const number = (v: number) => String(v).replace(".", "{,}");
+  return `${number(value)}_{${number(lower)}}^{+${number(upper)}}`;
+}
+
 const events = (raw as GwEvent[]).map(deriveGw);
 
 const cs = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 });
 
 type SortKey = "id" | "m1" | "m2" | "totalMass" | "snr" | "dl" | "z";
 
-const COLUMNS: { key: SortKey; label: string; tex?: string }[] = [
-  { key: "id", label: "Událost" },
-  { key: "m1", label: "m1", tex: "m_1\\,[M_\\odot]" },
-  { key: "m2", label: "m2", tex: "m_2\\,[M_\\odot]" },
-  { key: "totalMass", label: "M", tex: "M\\,[M_\\odot]" },
-  { key: "snr", label: "SNR" },
-  { key: "dl", label: "D_L", tex: "D_L\\,[\\mathrm{Mpc}]" },
-  { key: "z", label: "z", tex: "z" },
+const COLUMNS: { key: SortKey; label: string; spoken: string; tex?: string }[] = [
+  { key: "id", label: "Událost", spoken: "událost" },
+  { key: "m1", label: "m1", spoken: "primární hmotnost ve slunečních hmotnostech", tex: "m_1\\,[M_\\odot]" },
+  { key: "m2", label: "m2", spoken: "sekundární hmotnost ve slunečních hmotnostech", tex: "m_2\\,[M_\\odot]" },
+  { key: "totalMass", label: "M", spoken: "celková hmotnost ve slunečních hmotnostech", tex: "M\\,[M_\\odot]" },
+  { key: "snr", label: "SNR", spoken: "poměr signálu k šumu" },
+  { key: "dl", label: "D_L", spoken: "zářivá vzdálenost v megaparsekech", tex: "D_L\\,[\\mathrm{Mpc}]" },
+  { key: "z", label: "z", spoken: "rudý posuv", tex: "z" },
 ];
 
 function value(row: DerivedGw, key: SortKey): number | string {
@@ -49,14 +61,24 @@ export default function GwEventsPage() {
     <div className="obs-page">
       <SectionHeader
         level={1}
-        eyebrow="KATALOG · GWTC SUBSET"
+        eyebrow="Katalog kompaktních objektů · GWTC"
         title="Gravitační vlny"
-        sub="17 událostí z GWTC · kompaktní objekty · M, m_c (výpočet), odchylka a třída odvozené, ostatní sloupce z katalogu"
+        sub={`U ${events.length} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.`}
       />
+
+      <span className="sr-only" role="status" aria-atomic="true">Událost {selected.id}</span>
+
+      <details className="obs-method">
+        <summary>Co prozradí zrychlování signálu o hmotnosti dvojice?</summary>
+        <p>V rané fázi spirálového přibližování roste frekvence gravitační vlny. Pro téměř kruhovou dráhu dvou bodových těles její růst v nejnižším řádu určuje tato kombinace hmotností:</p>
+        <MathFormula display tex="\mathcal M=\frac{(m_1m_2)^{3/5}}{(m_1+m_2)^{1/5}}" label="Chirpová hmotnost ze složek dvojice" />
+        <p>V signálu měříme rudým posuvem zvětšenou hodnotu <MathFormula tex="\mathcal M_{\mathrm{det}}=(1+z)\mathcal M_{\mathrm{zdroj}}" />. Tabulka naopak porovnává hmotnosti ve stejné soustavě. Dosazením katalogových mediánů nemusí vyjít medián rozdělení odvozené veličiny; procentní rozdíl není významnost neshody.</p>
+        <a className="obs-link" href="https://arxiv.org/abs/1608.01940">LIGO a Virgo: fyzika signálu GW150914</a>
+      </details>
 
       <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Gravitační vlny">
         <table className="obs-table">
-          <caption>Detekce gravitačních vln: hmotnosti, poměr hmot, chirp mass a SNR. Kliknutím na hlavičku řadíš.</caption>
+          <caption>Detekce gravitačních vln: hmotnosti, vzdálenost, rudý posuv a poměr signálu k šumu. Kliknutím na hlavičku řadíš.</caption>
           <thead>
             <tr>
               {COLUMNS.map((col) => (
@@ -65,14 +87,14 @@ export default function GwEventsPage() {
                   scope="col"
                   aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
                 >
-                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={`Řadit podle ${col.label}`}>
+                  <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={`Řadit podle: ${col.spoken}`}>
                     {col.tex ? <MathFormula tex={col.tex} /> : col.label}
                     {sort.key === col.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
                   </button>
                 </th>
               ))}
-              <th scope="col"><MathFormula tex="m_c" /> katalog</th>
-              <th scope="col"><MathFormula tex="m_c" /> výpočet</th>
+              <th scope="col"><MathFormula tex="\mathcal M" /> katalog</th>
+              <th scope="col"><MathFormula tex="\mathcal M" /> výpočet</th>
               <th scope="col">Odchylka</th>
               <th scope="col">Třída</th>
             </tr>
@@ -81,7 +103,7 @@ export default function GwEventsPage() {
             {rows.map((row) => (
               <tr key={row.id}>
                 <th scope="row">
-                  <button type="button" className="obs-row-btn" onClick={() => setSelectedId(row.id)} aria-pressed={row.id === selectedId}>
+                  <button type="button" className="obs-row-btn" onClick={() => setSelectedId(row.id)} aria-pressed={row.id === selectedId} aria-controls="gw-detail">
                     {row.id}
                   </button>
                 </th>
@@ -101,7 +123,7 @@ export default function GwEventsPage() {
         </table>
       </div>
 
-      <section className="obs-panel" style={{ padding: 20 }} aria-live="polite" aria-label={`Detail události ${selected.id}`}>
+      <section id="gw-detail" className="obs-panel p-4 sm:p-6" aria-label={`Detail události ${selected.id}`}>
         <h2 className="obs-h2">{selected.id} · {selected.date} · {selected.cat}</h2>
         <div className="obs-kpi-grid">
           <div className="obs-kpi">
@@ -115,17 +137,32 @@ export default function GwEventsPage() {
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
-            <div className="obs-kpi-label">Poměr hmot q = m₂/m₁</div>
+            <div className="obs-kpi-label">Poměr hmot <MathFormula tex="q=m_2/m_1" /></div>
             <div className="obs-kpi-value">{cs.format(selected.massRatio)}</div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
             <div className="obs-kpi-label">Zbytek po srážce</div>
             <div className="obs-kpi-value">{selected.remnantMass == null ? "nevydáno" : `${cs.format(selected.remnantMass)} M☉`}</div>
-            <div className="obs-kpi-foot"><span className="obs-badge obs-badge--quoted">quoted</span></div>
+            <div className="obs-kpi-foot">{selected.remnantMass != null && <span className="obs-badge obs-badge--quoted">quoted</span>}</div>
           </div>
         </div>
-        <p className="obs-caption">{selected.note}</p>
+        <h3 className="mt-5 text-lg font-semibold">Katalogové intervaly</h3>
+        <p className="obs-caption">{selected.ci_level != null ? `Věrohodnostní interval: ${selected.ci_level} %. ` : "Hladina intervalu není v tomto výřezu uvedena. "}Horní a dolní index ukazují odchylky od centrálního odhadu, ne krajní hodnoty.</p>
+        <dl className="obs-intervals">
+          {intervalFields.map(({ key, name, symbol, unit }) => {
+            const lo = selected[`${key}lo`];
+            const hi = selected[`${key}hi`];
+            return <div key={key}>
+              <dt>{name}</dt>
+              <dd>{Number.isFinite(lo) && Number.isFinite(hi)
+                ? <MathFormula tex={`${symbol} = ${intervalTex(selected[key], lo, hi)}\\,${unit}`} />
+                : "Interval ve výřezu chybí"}</dd>
+            </div>;
+          })}
+        </dl>
+        <p className="obs-source">Zdroj: {selected.src_ref ?? selected.cat}. {selected.mass_frame === "source" && "Hmotnosti jsou uvedené v soustavě zdroje."}</p>
+        <p className="obs-caption" lang="en">{selected.note}</p>
         {selected.class_src === "ambiguous" && (
           <p className="obs-caption">
             Klasifikace této události je nejistá: odvozená třída {selected.gwClass} vychází z řezu
@@ -134,18 +171,18 @@ export default function GwEventsPage() {
         )}
         {selected.remnantExceedsTotal && (
           <p className="obs-caption">
-            Katalogové mf ({cs.format(selected.remnantMass ?? 0)} M☉) převyšuje součet m₁ + m₂ ({cs.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
-            {selected.gwClass === "BNS" && " U této BNS události mf není hmotnost černé díry po srážce."}
+            Katalogové <MathFormula tex="m_f" /> ({cs.format(selected.remnantMass ?? 0)} M☉) převyšuje součet <MathFormula tex="m_1+m_2" /> ({cs.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
+            {selected.gwClass === "BNS" && " U této události se dvěma neutronovými hvězdami nejde o hmotnost černé díry po srážce."}
           </p>
         )}
         <p className="obs-caption">
-          FAR: {selected.far == null ? "nevydáno" : selected.far.toExponential(2)} yr⁻¹ · p_astro: {selected.pastro == null ? "nevydáno" : cs.format(selected.pastro)}
+          Četnost falešných poplachů (FAR): {selected.far == null ? "nevydáno" : <>{selected.far.toExponential(2)} <MathFormula tex="\mathrm{yr}^{-1}" label="za rok" /></>} · <MathFormula tex="p_{\mathrm{astro}}" />: {selected.pastro == null ? "nevydáno" : cs.format(selected.pastro)}
           {selected.radiatedMass != null && ` · vyzářeno ${cs.format(selected.radiatedMass)} M☉`}
         </p>
       </section>
 
       <p className="obs-source">
-        Data: astro-studio gw-events.js (GWTC subset, 17 událostí). Odchylka = 100·(m_c,výpočet/m_c,katalog − 1);
+        Data: astro-studio gw-events.js (výběr GWTC). Odchylka v procentech: <MathFormula tex="100\left(\mathcal M_{\text{calc}}/\mathcal M_{\mathrm{katalog}}-1\right)" />;
         kladná znamená, že výpočet dává větší hmotnost než katalog.
       </p>
     </div>

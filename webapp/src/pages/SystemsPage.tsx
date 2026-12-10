@@ -88,13 +88,13 @@ export default function SystemsPage() {
               <tr>
                 <th scope="col">Planeta</th>
                 <th scope="col">Hostitel</th>
-                <th scope="col"><MathFormula tex="P\\,[\\mathrm{d}]" /></th>
-                <th scope="col"><MathFormula tex="T_0\\,[\\mathrm{BJD}]" /></th>
-                <th scope="col"><MathFormula tex="R_p\\,[R_{\oplus}]" /></th>
-                <th scope="col"><MathFormula tex="M_p\\,[M_{\oplus}]" /></th>
-                <th scope="col"><MathFormula tex="\\delta\\,[\\%]" /></th>
-                <th scope="col"><MathFormula tex="d\\,[\\mathrm{pc}]" /></th>
-                <th scope="col"><MathFormula tex="T_{\\mathrm{eff}}\\,[K]" /></th>
+                <th scope="col"><MathFormula tex="P\,[\mathrm{d}]" /></th>
+                <th scope="col"><MathFormula tex="T_0\,[\mathrm{BJD}]" /></th>
+                <th scope="col"><MathFormula tex="R_p\,[R_{\oplus}]" /></th>
+                <th scope="col"><MathFormula tex="M_p\,[M_{\oplus}]" /></th>
+                <th scope="col"><MathFormula tex="\delta\,[\%]" /></th>
+                <th scope="col"><MathFormula tex="d\,[\mathrm{pc}]" /></th>
+                <th scope="col"><MathFormula tex="T_{\mathrm{eff}}\,[K]" /></th>
                 <th scope="col">Zdroj</th>
               </tr>
             </thead>
@@ -127,7 +127,7 @@ export default function SystemsPage() {
         </p>
       </div>
 
-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} aria-label="Načítání světelné křivky" />}>
+      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání světelné křivky" />}>
         <TessLightCurvePanel />
       </Suspense>
 
@@ -146,7 +146,7 @@ export default function SystemsPage() {
         </ul>
       </div>
 
-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} aria-label="Načítání diagramu" />}>
+      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label="Načítání diagramu" />}>
         <MassRadiusPanel />
       </Suspense>
 

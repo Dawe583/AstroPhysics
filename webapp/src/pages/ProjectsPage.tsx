@@ -92,9 +92,9 @@ function ProjectsPage() {
         icon={FolderIcon}
       />
 
-      <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-4">
+      <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-3 sm:p-4">
         <NeuInput
-          className="w-56"
+          className="w-full min-w-0 sm:w-56"
           value={query}
           onChange={setQuery}
           placeholder="Hledat projekt..." ariaLabel="Hledat projekt"
@@ -114,7 +114,7 @@ function ProjectsPage() {
             </button>
           ))}
         </div>
-        <div className="relative">
+        <div className="relative ml-auto">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Seřadit projekty"
@@ -142,7 +142,7 @@ function ProjectsPage() {
       {visibleProjects.length === 0 ? (
         <EmptyState text="Žádné projekty neodpovídají filtrům" icon={FolderIcon} />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((p) => {
               const badge = statusBadge[p.status];
@@ -156,7 +156,7 @@ function ProjectsPage() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={fade200}
                 >
-                  <NeuCard variant="raised" className="flex h-full flex-col gap-4 p-6">
+                  <NeuCard variant="raised" className="flex h-full flex-col gap-4 p-4 sm:p-6">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="mono nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
                         {p.number}
@@ -164,8 +164,10 @@ function ProjectsPage() {
                       <h2 className="text-lg font-semibold">{p.name}</h2>
                       <span
                         title={dot.title}
+                        aria-hidden="true"
                         className={`h-2 w-2 shrink-0 rounded-full ${dot.cls}`}
                       />
+                      <span className="sr-only">{dot.title}</span>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
                         {badge.label}
                       </NeuBadge>
@@ -259,13 +261,14 @@ function ProjectsPage() {
               exit={{ opacity: 0, scale: 0.95 }}
               transition={fade200}
               role="button"
+              aria-disabled="true"
               tabIndex={0}
               onClick={() => window.alert("Nový projekt — již brzy")}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.alert("Nový projekt — již brzy"); } }}
               className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--r-lg)] border-2 border-dashed border-[color-mix(in_srgb,var(--nm-muted)_45%,transparent)] p-6 text-[var(--nm-muted)] transition-colors hover:border-[var(--nm-accent)] hover:text-[var(--nm-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)]"
             >
               <Plus size={28} weight="light" />
-              <span className="text-sm font-semibold">Přidat projekt</span>
+              <span className="text-sm font-semibold">Přidat projekt<span className="sr-only"> — zatím není dostupné</span></span>
               <span className="text-[11px] text-[var(--nm-muted)]">
                 Nový výzkumný projekt
               </span>

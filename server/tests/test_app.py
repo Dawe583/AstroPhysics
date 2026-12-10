@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
+from server import workspace
 from server.app import create_app
 from server.settings import Settings
-
 
 _SECURITY_HEADERS = {
     "cache-control": "no-store",
@@ -60,6 +60,41 @@ def test_preflight_options():
         },
     )
     assert response.status_code == 200
+
+
+def test_unhandled_exception_returns_generic_500_with_security_headers(monkeypatch):
+    app = create_app_from_env({"REGISTRATION_ENABLED": "true"})
+    setup_client = TestClient(app)
+    origin = {"Origin": "http://testserver"}
+    registered = setup_client.post(
+        "/api/auth/register",
+        json={"email": "boom@example.com", "password": "longenough1"},
+        headers=origin,
+    )
+    assert registered.status_code == 201, registered.text
+    token = registered.cookies["astrolab_session"]
+    saved = setup_client.put(
+        "/api/workspace/main",
+        json={"base_version": None, "payload": {"v": 1}},
+        headers={**origin, "Cookie": f"astrolab_session={token}"},
+    )
+    assert saved.status_code == 201, saved.text
+
+    def boom(_created_at):
+        raise RuntimeError("secret-db-detail SELECT payload FROM workspace_snapshots")
+
+    monkeypatch.setattr(workspace, "_iso", boom)
+    client = TestClient(app, raise_server_exceptions=False)
+    response = client.get(
+        "/api/workspace/main/latest",
+        headers={"Cookie": f"astrolab_session={token}"},
+    )
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Internal server error"}
+    assert "secret-db-detail" not in response.text
+    assert "workspace_snapshots" not in response.text
+    for header, value in _SECURITY_HEADERS.items():
+        assert response.headers[header] == value, header
 
 
 def create_app_from_env(env: dict[str, str]):

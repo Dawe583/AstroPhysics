@@ -32,43 +32,50 @@ function isAbortOrTimeout(err: unknown): boolean {
   );
 }
 
-function timeoutSignal(): AbortSignal | undefined {
+export function createTimeoutSignal(): { signal: AbortSignal; cleanup: () => void } {
   try {
-    return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+    return { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), cleanup: () => undefined };
   } catch {
-    return undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    return { signal: controller.signal, cleanup: () => clearTimeout(timer) };
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+  const timeout = init?.signal ? null : createTimeoutSignal();
   try {
-    response = await fetch(path, {
-      credentials: "same-origin",
-      cache: "no-store",
-      ...init,
-      signal: init?.signal ?? timeoutSignal(),
-      headers: { ...JSON_HEADERS, ...init?.headers },
-    });
-  } catch {
-    throw new NetworkError();
-  }
-  if (!response.ok) {
-    let body: unknown = null;
+    let response: Response;
     try {
-      body = await response.json();
+      response = await fetch(path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...init,
+        signal: init?.signal ?? timeout?.signal,
+        headers: { ...JSON_HEADERS, ...init?.headers },
+      });
+    } catch {
+      throw new NetworkError();
+    }
+    if (!response.ok) {
+      let body: unknown = null;
+      try {
+        body = await response.json();
+      } catch (err) {
+        if (isAbortOrTimeout(err)) throw new NetworkError();
+        body = null;
+      }
+      throw new ApiError(response.status, body);
+    }
+    if (response.status === 204) return undefined as T;
+    try {
+      return (await response.json()) as T;
     } catch (err) {
       if (isAbortOrTimeout(err)) throw new NetworkError();
-      body = null;
+      throw err;
     }
-    throw new ApiError(response.status, body);
-  }
-  if (response.status === 204) return undefined as T;
-  try {
-    return (await response.json()) as T;
-  } catch (err) {
-    if (isAbortOrTimeout(err)) throw new NetworkError();
-    throw err;
+  } finally {
+    timeout?.cleanup();
   }
 }
 

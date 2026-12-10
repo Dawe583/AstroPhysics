@@ -62,7 +62,7 @@ test("AX15: combobox/listbox/option + aria-activedescendant", async ({ page }) =
   const listboxId = await listbox.getAttribute("id");
   expect(listboxId).toBeTruthy();
   await expect(combobox).toHaveAttribute("aria-controls", listboxId ?? "");
-  await combobox.fill("viz");
+  await combobox.fill("gr");
   const options = dialog.getByRole("option");
   await expect(options).toHaveCount(2);
   await expect(options.first()).toHaveAttribute("aria-selected", "true");

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import data from "@/data/exo-mass-radius.json";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 const planets = (data.planets as unknown as [string, number, number, string][]).map((p) => ({
   name: p[0],
@@ -34,7 +35,7 @@ const cs = (v: number, d = 2): string =>
 export default function MassRadiusPanel() {
   const [showAll, setShowAll] = useState(false);
 
-  const { plotted, counts, xMin, xMax, yMin, yMax, step, inRangeCount, outCount } = useMemo(() => {
+  const { plotted, counts, xMin, xMax, yMin, yMax, step, inRangeCount, outCount, transit, medR, medM, tableRows } = useMemo(() => {
     const xs = planets.map((p) => p.radius);
     const xMin = Math.log10(0.3);
     const xMax = Math.log10(30);
@@ -49,7 +50,11 @@ export default function MassRadiusPanel() {
       .map((p) => ({ ...p, x: px(p.radius), y: py(p.mass) }));
     const counts: Record<string, number> = {};
     for (const p of plot) counts[p.method] = (counts[p.method] ?? 0) + 1;
-    return { plotted: plot, counts, xMin, xMax, yMin, yMax, step, inRangeCount: inRange.length, outCount: planets.length - inRange.length };
+    const transit = planets.filter((p) => p.method === "Transit");
+    const medR = median(transit.map((p) => p.radius));
+    const medM = median(transit.map((p) => p.mass));
+    const tableRows = [...planets].sort((a, b) => a.mass - b.mass).filter((_, i) => i % 500 === 0);
+    return { plotted: plot, counts, xMin, xMax, yMin, yMax, step, inRangeCount: inRange.length, outCount: planets.length - inRange.length, transit, medR, medM, tableRows };
   }, []);
 
   const px = (r: number) => PAD + ((Math.log10(r) - xMin) / (xMax - xMin)) * (W - 2 * PAD);
@@ -61,9 +66,6 @@ export default function MassRadiusPanel() {
   };
 
   const [rX, rY] = [decadeTicks(xMin, xMax), decadeTicks(yMin, yMax)];
-  const transit = planets.filter((p) => p.method === "Transit");
-  const medR = median(transit.map((p) => p.radius));
-  const medM = median(transit.map((p) => p.mass));
   const pct = Math.round((transit.length / planets.length) * 100);
   const nonTransit = planets.length - transit.length;
 
@@ -72,11 +74,13 @@ export default function MassRadiusPanel() {
       <h2 className="obs-h2">Diagram hmotnost–poloměr</h2>
       <p className="obs-caption" style={{ marginTop: 0 }}>
         {data.n_plotted} planet se záznamem hmotnosti i poloměru ze snapshotu PSCompPars ({data.n_total} celkem ve zdroji).
-        Poloměr je přímo změřen tranzitem jen u {transit.length} tranzitních planet ({pct} %); ostatní metody ({nonTransit}) řadíme mimo tranzitní skupinu — původ jejich poloměru soubor nerozlišuje, v grafu prázdné značky.
-        Zobrazeno {plotted.length} z {inRangeCount} v rozsahu os (každý {step}. záznam; {outCount} mimo rozsah).
-        Medián (prostřední hodnota; u sudého počtu průměr dvou prostředních) jen pro tranzitní: R = {cs(medR)} R⊕, M = {cs(medM)} M⊕.
+        Metoda objevu je tranzit u {transit.length} planet ({pct} %); u ostatních ({nonTransit}) soubor neurčuje původ hodnot poloměru. Metoda objevu sama neříká, jak byla jednotlivá hodnota určena.
+        Graf ukazuje vztah katalogové hmotnosti a poloměru, nikoli náhodný ani reprezentativní vzorek všech exoplanet.
+        Po výběru rozsahu os zobrazuje {plotted.length} z {inRangeCount} planet: každý {step}. záznam v pořadí zdrojového souboru; krok je vypočten z celkového počtu {planets.length} záznamů, {outCount} leží mimo rozsah os.
+        Mediány ze všech tranzitních záznamů v souboru, včetně těch mimo rozsah grafu: poloměr {cs(medR)} poloměrů Země, hmotnost {cs(medM)} hmotností Země (u sudého počtu průměr dvou prostředních hodnot).
       </p>
       <figure className="m-0">
+        <figcaption className="obs-caption">Vodorovná osa: poloměr v jednotkách Země; svislá osa: hmotnost v jednotkách Země. Obě osy jsou logaritmické. <MathFormula tex={String.raw`R/R_\oplus,\quad M/M_\oplus`} label="Poloměr a hmotnost v jednotkách Země" /></figcaption>
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
@@ -102,8 +106,8 @@ export default function MassRadiusPanel() {
               <circle key={`${p.name}-${p.radius}-${p.mass}`} cx={p.x} cy={p.y} r={2.1} fill="none" stroke={methodTone(p.method)} strokeWidth={1.3} opacity={0.9} />
             ),
           )}
-          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">poloměr R [R⊕] (log)</text>
-          <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)" transform={`rotate(-90 14 ${H / 2})`}>hmotnost M [M⊕] (log)</text>
+          <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">poloměr v jednotkách Země (log)</text>
+          <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)" transform={`rotate(-90 14 ${H / 2})`}>hmotnost v jednotkách Země (log)</text>
         </svg>
       </figure>
       <div className="flex flex-wrap gap-3" style={{ marginTop: 8 }}>
@@ -126,7 +130,7 @@ export default function MassRadiusPanel() {
               <tr><th scope="col">Planeta</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">Metoda</th></tr>
             </thead>
             <tbody>
-              {[...planets].sort((a, b) => a.mass - b.mass).filter((_, i) => i % 500 === 0).map((p) => (
+              {tableRows.map((p) => (
                 <tr key={p.name}>
                   <th scope="row">{p.name}</th>
                   <td>{cs(p.mass, 3)}</td>

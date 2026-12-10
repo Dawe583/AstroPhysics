@@ -79,8 +79,29 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   background: linear-gradient(90deg, transparent, var(--nm-dark), transparent);
 }
 
+.section-heading { min-width: 0; }
+.section-heading > div { min-width: 0; }
+.section-heading--page {
+  border-block-end: 1px solid var(--nm-glass-border);
+  padding-block-end: clamp(1rem, 3vw, 1.75rem);
+}
+.section-heading--page .section-heading__title {
+  font-size: clamp(1.95rem, 1.35rem + 2.4vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.section-heading__eyebrow {
+  display: inline-flex; align-items: center; gap: .65rem;
+  margin-block-end: .7rem; color: var(--nm-accent);
+  font: 600 .75rem/1.5 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.section-heading__eyebrow::before { content: ""; width: 1.5rem; border-block-start: 2px solid currentColor; }
+
 /* Local accessible math rendering */
 .math-formula {
+  text-transform: none;
+  letter-spacing: normal;
   max-width: 100%;
   min-width: 0;
 }
@@ -92,11 +113,18 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   padding: var(--sp-3) var(--sp-4);
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--nm-text) 4%, transparent);
+  border: 1px solid var(--nm-glass-border);
+  border-inline-start: 3px solid var(--nm-accent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--nm-accent) 4%, var(--nm-surface));
+  color: var(--nm-text);
+  font-size: clamp(1rem, .95rem + .35vw, 1.2rem);
+  scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 .math-formula--display > .katex-display {
+  width: max-content;
+  min-width: 100%;
   margin: 0;
 }
 .math-formula--display .katex {

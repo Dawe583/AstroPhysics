@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { getPreset, STUDIO_PRESETS, defaultRaw, mappedParams, displayParam, type ParamMap } from "@/lib/studio/presets";
 import { cn } from "@/lib/cn";
+import { MathFormula } from "@/components/ui/MathFormula";
 
 export default function StudioPanel({ onParams }: { onParams: (id: string, mapped: ParamMap) => void }) {
   const [sel, setSel] = useState(STUDIO_PRESETS[0].id);
@@ -96,7 +97,7 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
           {rows.map((r) => (
             <div key={r.name} className="border-b border-black/5 pb-2">
               <div className="flex justify-between items-start gap-2">
-                <span className="text-sm font-semibold">{r.name}</span>
+                <span className="text-sm font-semibold">{r.tex ? <>{r.mathLabel}: <MathFormula tex={r.tex} /></> : r.name}</span>
                 <span lang="en" className={cn("font-mono text-xs font-bold px-2 py-0.5 rounded-full nm-inset",
                   r.info ? "text-[var(--nm-muted)]" : r.ok ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>{r.info ? "INFO" : r.ok ? "PASS" : "FAIL"}</span>
               </div>

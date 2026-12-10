@@ -1,7 +1,8 @@
 import json
+import re
 
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from server.models import WorkspaceSnapshot
 
@@ -144,6 +145,36 @@ def test_history_lists_versions_desc(client):
     )
     assert all("payload" not in item for item in body["snapshots"])
     assert all("created_at" in item for item in body["snapshots"])
+
+
+def test_history_query_does_not_select_payload_blob(client):
+    register_and_get_client(client, "histquery@example.com")
+    origin = {"Origin": "http://testserver"}
+    response = client.put(
+        "/api/workspace/main",
+        json={"base_version": None, "payload": {"v": 1}},
+        headers=origin,
+    )
+    assert response.status_code == 201, response.text
+    statements: list[str] = []
+
+    def capture(_conn, _cursor, statement, _params, _context, _executemany):
+        statements.append(statement)
+
+    event.listen(client.app.state.engine, "before_cursor_execute", capture)
+    try:
+        history = client.get("/api/workspace/main/history")
+    finally:
+        event.remove(client.app.state.engine, "before_cursor_execute", capture)
+    assert history.status_code == 200, history.text
+    selects = [s for s in statements if "FROM workspace_snapshots" in s]
+    assert selects
+    for statement in selects:
+        select_list = statement.split(" FROM ")[0]
+        without_length = re.sub(
+            r"length\([^)]*payload[^)]*\)", "", select_list, flags=re.IGNORECASE
+        )
+        assert "payload" not in without_length, statement
 
 
 def test_history_limit_clamped(client):

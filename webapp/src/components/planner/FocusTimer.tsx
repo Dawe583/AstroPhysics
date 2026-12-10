@@ -18,29 +18,23 @@ function load(): Persisted | null {
 }
 
 export function FocusTimer({ compact = false }: { compact?: boolean }) {
-  const [mode, setMode] = useState<"focus" | "break">("focus");
-  const [left, setLeft] = useState(FOCUS_LEN);
-  const [running, setRunning] = useState(false);
-  const [doneToday, setDoneToday] = useState(0);
+  const [initial] = useState(() => {
+    const p = load();
+    if (!p) return { mode: "focus" as const, left: FOCUS_LEN, running: false, doneToday: 0 };
+    const elapsed = p.running ? Math.floor((Date.now() - p.savedAt) / 1000) : 0;
+    const left = p.running ? Math.max(0, p.left - elapsed) : p.left;
+    return { mode: p.mode, left, running: p.running && left > 0, doneToday: p.doneToday ?? 0 };
+  });
+  const [mode, setMode] = useState(initial.mode);
+  const [left, setLeft] = useState(initial.left);
+  const [running, setRunning] = useState(initial.running);
+  const [doneToday, setDoneToday] = useState(initial.doneToday);
   const iv = useRef<number | null>(null);
 
   useEffect(() => {
     const onRemoteStart = () => setRunning(true);
     window.addEventListener("planner-focus-start", onRemoteStart);
     return () => window.removeEventListener("planner-focus-start", onRemoteStart);
-  }, []);
-
-  useEffect(() => {
-    const p = load();
-    if (p) {
-      // dopocitej ubehly cas pri zavrene strance
-      let l = p.left;
-      if (p.running) {
-        const elapsed = Math.floor((Date.now() - p.savedAt) / 1000);
-        l = Math.max(0, p.left - elapsed);
-      }
-      setMode(p.mode); setLeft(l); setRunning(p.running && l > 0); setDoneToday(p.doneToday ?? 0);
-    }
   }, []);
 
   useEffect(() => {
@@ -60,7 +54,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
           if (mode === "focus") {
             setDoneToday((d) => d + 1);
             logStudyActivity(1);
-            try { new AudioContext().close(); } catch { /* noop */ }
+            try { void new AudioContext().close().catch(() => {}); } catch { /* noop */ }
             if ("Notification" in window && Notification.permission === "granted") {
               try { new Notification("Fokus hotov!", { body: "Dej si 5 minut pauzu." }); } catch { /* noop */ }
             } else {
@@ -90,14 +84,15 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
       <div className="flex flex-wrap justify-center gap-2">
         <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
           if ("Notification" in window && Notification.permission === "default") {
-            try { void Notification.requestPermission(); } catch { /* noop */ }
+            // Rejection ignored: the finish-time alert fallback remains.
+            try { void Notification.requestPermission().catch(() => {}); } catch { /* noop */ }
           }
           setRunning((r) => !r);
         }}>
-          {running ? "Pozastavit" : "Start"}
+          {running ? "Pozastavit" : "Spustit"}
         </NeuButton>
         <NeuButton size="sm" icon={ArrowClockwise} onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
-          Reset
+          Vynulovat
         </NeuButton>
         <NeuButton size="sm" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
           {mode === "focus" ? "Pauza" : "Fokus"}

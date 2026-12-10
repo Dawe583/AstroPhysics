@@ -31,7 +31,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1900,
     "track": "quantum",
     "title": "Planck's quantum of action",
-    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets E = h nu.",
+    "text": "Max Planck: Fitting the black-body spectrum forces energy to come in packets $E = h\\nu$.",
     "equation": "E = h\\nu",
     "link": "constants"
   },
@@ -152,7 +152,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 1970,
     "track": "bh",
     "title": "Hawking radiation",
-    "text": "Stephen Hawking: Black holes are not black. T_H = hbar c^3 / (8 pi G M k_B), and a solar-mass hole sits at 61 nanokelvin.",
+    "text": "Stephen Hawking: Black holes are not black. $T_H = \\hbar c^3/(8\\pi G M k_B)$, and a solar-mass hole sits at 61 nanokelvin.",
     "link": "bh"
   },
   {
@@ -251,7 +251,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2010,
     "track": "gw",
     "title": "GW170817 with light",
-    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — c_gw = c to 1 part in 10^15.",
+    "text": "LIGO/Virgo and 70 observatories: A neutron-star merger seen in gravitational waves and gamma rays 1.7 s apart — $c_{gw} = c$ to 1 part in 10^15.",
     "link": "ns"
   },
   {
@@ -269,7 +269,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2020,
     "track": "cosmology",
     "title": "Planck final parameters",
-    "text": "Planck Collaboration: H0 = 67.36 ± 0.54, Omega_m = 0.3153, t0 = 13.80 Gyr — the numbers this app integrates. Under base ΛCDM this sits ~4.9σ below the local SH0ES 2022 ladder value (73.04 ± 1.04): the Hubble tension.",
+    "text": "Planck Collaboration: $H_0 = 67.36 \\pm 0.54$, $\\Omega_m = 0.3153$, $t_0 = 13.80\\,\\mathrm{Gyr}$ — the numbers this app integrates. Under base ΛCDM this sits ~4.9σ below the local SH0ES 2022 ladder value (73.04 ± 1.04): the Hubble tension.",
     "link": "galaxies"
   },
   {
@@ -296,7 +296,7 @@ export const TIMELINE: TimelineEntry[] = [
   { id: "epr-1935", year: 1935, decade: 1930, track: "quantum", title: "EPR: is quantum mechanics complete?",
     text: "Einstein, Podolsky and Rosen: Entangled particles seem to possess definite values for incompatible observables, so either quantum mechanics is incomplete or local realism fails." },
   { id: "bell-test-2015", year: 2015, decade: 2010, track: "quantum", title: "Loophole-free Bell violation",
-    text: "Hensen et al.: Entangled electron spins 1.3 km apart violate the CHSH inequality with S = 2.42 ± 0.20, closing the detection and locality loopholes at once.", equation: "|S| = |E(a,b) - E(a,b') + E(a',b) + E(a',b')| \\le 2" },
+    text: "Hensen et al.: Entangled electron spins 1.3 km apart violate the CHSH inequality with $S = 2.42 \\pm 0.20$, closing the detection and locality loopholes at once.", equation: "|S| = |E(a,b) - E(a,b') + E(a',b) + E(a',b')| \\le 2" },
   { id: "eddington-1919", year: 1919, decade: 1910, track: "relativity", title: "Light bends at the Sun",
     text: "Dyson, Eddington and Davidson: Starlight measured near the Sun during the 1919 eclipse is deflected by roughly the general-relativistic amount, not the Newtonian half.", equation: "\\delta = \\frac{4GM_\\odot}{c^2 R_\\odot} \\approx 1.75''" },
   { id: "pound-rebka-1960", year: 1960, decade: 1960, track: "relativity", title: "Gravitational redshift measured",
@@ -352,7 +352,7 @@ export const TIMELINE: TimelineEntry[] = [
   {"id": "frb-20200428-2020", "year": 2020, "decade": 2020, "track": "astro", "title": "A Galactic FRB from a magnetar", "text": "Zhang (Nature 2020): FRB 20200428 from SGR J1935+2154 has a confirmed X-ray counterpart — magnetars proven for at least one FRB; whether they power all, and by which emission mechanism, is open.", "link": "ns"},
   {"id": "sh0es-2022", "year": 2022, "decade": 2020, "track": "cosmology", "title": "The local H0 stands firm", "text": "SH0ES (Riess et al.): H0 = 73.04 ± 1.04 km/s/Mpc from the distance ladder, a 5-sigma clash with Planck+ΛCDM's 67.4 ± 0.5 — the source of the Hubble tension is unknown.", "link": "galaxies"},
   {"id": "eht-sgra-2022", "year": 2022, "decade": 2020, "track": "bh", "title": "Second shadow: Sagittarius A*", "text": "Event Horizon Telescope: The Milky Way's own central black hole — about four million solar masses, 27,000 light-years away — casts a shadow of almost the same angular size as M87*'s, though the hole is far lighter and far nearer.", "link": "bh"},
-  {"id": "uhz1-2023", "year": 2023, "decade": 2020, "track": "bh", "title": "UHZ1: a heavy seed, contested", "text": "Bogdan et al. (CfA/Chandra): UHZ1 at z = 10.1 hosts a black hole of 10–100 million solar masses estimated from X-ray brightness; a 2026 reassessment of the full 2.2 Ms Chandra data finds only 2.0–2.9σ and no compelling AGN evidence.", "link": "bh"},
+  {"id": "uhz1-2023", "year": 2023, "decade": 2020, "track": "bh", "title": "UHZ1: a heavy seed, contested", "text": "Bogdan et al. (CfA/Chandra): UHZ1 at $z = 10.1$ hosts a black hole of 10–100 million solar masses estimated from X-ray brightness; a 2026 reassessment of the full 2.2 Ms Chandra data finds only 2.0–2.9σ and no compelling AGN evidence.", "link": "bh"},
   {"id": "trappist-c-2023", "year": 2023, "decade": 2020, "track": "astro", "title": "TRAPPIST-1 c looks like bare rock", "text": "Zieba et al.: JWST/MIRI dayside temperature of TRAPPIST-1 c (380 ± 31 K) disfavours a thick CO₂ atmosphere — thinner air or bare rock remain possible.", "link": "exoplanets"},
   {"id": "hall-2023", "year": 2023, "decade": 2020, "track": "astro", "title": "Oxygen alone is not life", "text": "Hall et al.: Simulated spectra show N₂ needs coverage beyond ~1.6 µm and S/N ~20–40 to exclude abiotic O₂ — false-positive exclusion, not just detection.", "link": "exoplanets"},
   {"id": "eht-m87-2018", "year": 2018, "decade": 2010, "track": "bh", "title": "M87* shadow persists a year later", "text": "Event Horizon Telescope: The 2018 image shows the same familiar ring at the same size as 2017, with the brightest part shifted by about 30 degrees — a persistent shadow, not an artefact.", "link": "bh"},

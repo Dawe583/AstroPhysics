@@ -74,6 +74,19 @@ async function seedLocalNote(page: import("@playwright/test").Page) {
   });
 }
 
+test("account form accepts Enter and leaves empty submissions disabled", async ({ page }) => {
+  await mockApi(page);
+  await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
+  await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeDisabled();
+  await page.getByLabel("E-mail").fill("a@b.cz");
+  await page.getByLabel("Heslo").fill("password123");
+  const request = page.waitForRequest("**/api/auth/login");
+  await page.getByLabel("E-mail").press("Enter");
+  expect((await request).method()).toBe("POST");
+  await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
+});
+
 test("no /api call on settings mount; connect is explicit", async ({ page }) => {
   let apiCalls = 0;
   await mockApi(page);
@@ -444,4 +457,128 @@ test("logout with an expired session (401) signs out locally", async ({ page }) 
   await page.getByRole("button", { name: "Odhlásit" }).click();
   await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeVisible();
   await expect(page.getByText("a@b.cz", { exact: true })).toHaveCount(0);
+});
+
+const REMOTE_RELOAD_PAYLOAD = {
+  notes: [{
+    id: "remote-note",
+    title: "Poznámka ze serveru",
+    content: "Data ze serveru.",
+    date: "2026-09-17",
+    tags: [],
+    pinned: false,
+  }],
+};
+
+function isWorkspacePut(request: import("@playwright/test").Request) {
+  return request.method() === "PUT" && request.url().includes("/api/workspace/main") && !request.url().includes("/latest");
+}
+
+function trackWorkspaceRequests(page: import("@playwright/test").Page) {
+  const counters = { putCount: 0, latestGetCount: 0 };
+  page.on("request", (request) => {
+    if (isWorkspacePut(request)) counters.putCount += 1;
+    if (request.method() === "GET" && request.url().includes("/api/workspace/main/latest")) counters.latestGetCount += 1;
+  });
+  return counters;
+}
+
+// Local note is seeded, the mock server already holds a v3 snapshot, the user
+// logs in (server-side session), then a REAL reload happens. Reconnecting goes
+// through the session-restore path (api.me) which must not fetch any version.
+async function seedRemoteThenReloadRestoreSession(page: import("@playwright/test").Page): Promise<MockState> {
+  await seedLocalNote(page);
+  const state = await mockApi(page);
+  state.version = 3;
+  state.payload = REMOTE_RELOAD_PAYLOAD;
+  await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
+  await login(page);
+  await page.reload();
+  await openSettings(page);
+  await page.getByRole("button", { name: "Připojit k serveru" }).click();
+  await expect(page.getByText("a@b.cz", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Uložit na server" })).toBeVisible();
+  return state;
+}
+
+async function pushExpectingReloadConflict(page: import("@playwright/test").Page) {
+  const firstPut = page.waitForRequest(isWorkspacePut);
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  expect((await firstPut).postDataJSON()).toMatchObject({ base_version: null });
+  await expect(page.getByRole("status").last()).toContainText("Konflikt verzí — server má novější data (verze 3).");
+  await expect(page.getByRole("button", { name: "Přepsat server verzi 3 lokálními daty" })).toBeVisible();
+}
+
+test("first push after reload with existing remote data conflicts, changes nothing, then pull restores remote and keeps local backup", async ({ page }) => {
+  const counters = trackWorkspaceRequests(page);
+  const state = await seedRemoteThenReloadRestoreSession(page);
+  await pushExpectingReloadConflict(page);
+
+  // Before any choice: nothing changed on either side, and no pull happened.
+  expect(counters.putCount).toBe(1);
+  expect(counters.latestGetCount).toBe(0);
+  expect(state.version).toBe(3);
+  expect(state.payload).toEqual(REMOTE_RELOAD_PAYLOAD);
+  const localBefore = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3") ?? "");
+  expect(localBefore).toContain("restore-local-note");
+  expect(localBefore).not.toContain("remote-note");
+
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Obnovit ze serveru" }).click();
+  await expect(page.getByRole("status").last()).toContainText("Data obnovena ze serveru (verze 3).");
+  expect(counters.latestGetCount).toBe(1);
+
+  // Dashboard persist is debounced 150ms (useDashboard.ts schedulePersist),
+  // so the pulled state may not reach localStorage yet when the status shows.
+  await expect.poll(async () => {
+    const p = await page.evaluate(() => JSON.parse(localStorage.getItem("astrophysics-dashboard-v3") ?? "{}"));
+    return (p.notes ?? []).map((n: { id: string }) => n.id);
+  }).toEqual(["remote-note"]);
+  const backup = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3.pre-restore") ?? "");
+  expect(backup).toContain("restore-local-note");
+
+  const secondPut = page.waitForRequest(isWorkspacePut);
+  await page.getByRole("button", { name: "Uložit na server" }).click();
+  expect((await secondPut).postDataJSON()).toMatchObject({ base_version: 3 });
+  await expect(page.getByRole("status").last()).toContainText("Data uložena na server (verze 4).");
+  expect(state.version).toBe(4);
+});
+
+test("first push after reload: cancelling overwrite sends no further PUT and leaves local and remote unchanged", async ({ page }) => {
+  const counters = trackWorkspaceRequests(page);
+  const state = await seedRemoteThenReloadRestoreSession(page);
+  await pushExpectingReloadConflict(page);
+
+  const localBefore = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3") ?? "");
+  expect(localBefore).toContain("restore-local-note");
+
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await page.getByRole("button", { name: "Přepsat server verzi 3 lokálními daty" }).click();
+  await expect(page.getByRole("status").last()).toContainText("Přepsání zrušeno — lokální i serverová data zůstávají.");
+  await expect(page.getByRole("button", { name: "Přepsat server verzi 3 lokálními daty" })).not.toBeVisible();
+
+  expect(counters.putCount).toBe(1);
+  expect(state.version).toBe(3);
+  expect(state.payload).toEqual(REMOTE_RELOAD_PAYLOAD);
+  const localAfter = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3") ?? "");
+  expect(localAfter).toBe(localBefore);
+});
+
+test("first push after reload: confirmed overwrite pushes local with seeded base_version and creates local backup", async ({ page }) => {
+  const counters = trackWorkspaceRequests(page);
+  const state = await seedRemoteThenReloadRestoreSession(page);
+  await pushExpectingReloadConflict(page);
+
+  const secondPut = page.waitForRequest(isWorkspacePut);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Přepsat server verzi 3 lokálními daty" }).click();
+  expect((await secondPut).postDataJSON()).toMatchObject({ base_version: 3 });
+  await expect(page.getByRole("status").last()).toContainText("Data uložena na server (verze 4).");
+
+  expect(counters.putCount).toBe(2);
+  expect(state.version).toBe(4);
+  expect(JSON.stringify(state.payload)).toContain("restore-local-note");
+  const backup = await page.evaluate(() => localStorage.getItem("astrophysics-dashboard-v3.pre-restore") ?? "");
+  expect(backup).toContain("restore-local-note");
 });

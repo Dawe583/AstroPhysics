@@ -1,3 +1,5 @@
+from fastapi.testclient import TestClient
+
 from server import auth
 from server.tests.conftest import make_client
 
@@ -76,6 +78,62 @@ def test_guard_rejections_do_not_consume_auth_limiter(client):
         json={"email": "guarded@example.com", "password": "longenough1"},
     )
     assert allowed.status_code == 201
+
+
+def _register_token(client: TestClient, email: str) -> str:
+    response = client.post(
+        "/api/auth/register", json={"email": email, "password": "longenough1"}
+    )
+    assert response.status_code == 201, response.text
+    return response.cookies["astrolab_session"]
+
+
+def test_headerless_post_with_session_cookie_rejected(client):
+    token = _register_token(client, "headerless-cookie@example.com")
+    raw = TestClient(client.app)
+    response = raw.put(
+        "/api/workspace/main",
+        json={"base_version": None, "payload": {"x": 1}},
+        headers={"Cookie": f"astrolab_session={token}"},
+    )
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Forbidden origin"}
+    assert response.headers.get("cache-control") == "no-store"
+
+
+def test_headerless_post_without_cookie_passes_guard_to_handler_auth(client):
+    raw = TestClient(client.app)
+    response = raw.post("/api/auth/logout")
+    assert response.status_code == 401
+
+
+def test_referer_only_same_origin_with_cookie_allowed(client):
+    token = _register_token(client, "referer-same@example.com")
+    raw = TestClient(client.app)
+    response = raw.put(
+        "/api/workspace/main",
+        json={"base_version": None, "payload": {"x": 1}},
+        headers={
+            "Cookie": f"astrolab_session={token}",
+            "Referer": "http://testserver/some/page",
+        },
+    )
+    assert response.status_code == 201, response.text
+
+
+def test_referer_only_cross_origin_with_cookie_rejected(client):
+    token = _register_token(client, "referer-evil@example.com")
+    raw = TestClient(client.app)
+    response = raw.put(
+        "/api/workspace/main",
+        json={"base_version": None, "payload": {"x": 1}},
+        headers={
+            "Cookie": f"astrolab_session={token}",
+            "Referer": "https://evil.example/page",
+        },
+    )
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Forbidden origin"}
 
 
 def test_preflight_allows_delete():

@@ -61,10 +61,10 @@ export function OverviewPage() {
   }));
 
   const pieData = [
-    { name: "Dokončeno", value: stats.completed, fill: "#8b5cf6" },
-    { name: "Aktivní", value: stats.active, fill: "#6366f1" },
-    { name: "Plánováno", value: stats.planned, fill: "#3b82f6" },
-    { name: "Pozastaveno", value: stats.paused, fill: "#f59e0b" },
+    { name: "Dokončeno", value: stats.completed, fill: "var(--nm-green)" },
+    { name: "Aktivní", value: stats.active, fill: "var(--nm-accent)" },
+    { name: "Plánováno", value: stats.planned, fill: "var(--nm-blue)" },
+    { name: "Pozastaveno", value: stats.paused, fill: "var(--nm-orange)" },
   ].filter((d) => d.value > 0);
 
   const nextStages = roadmap.filter((s) => !s.done).slice(0, 3);

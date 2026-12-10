@@ -7,7 +7,7 @@ Repozitář je navržený jako dlouhodobý pracovní prostor: každý projekt m�
 ## Začni zde
 
 - [Interaktivní dashboard](dashboard/index.html) — offline přehled roadmapy, 12týdenního plánu a projektů.
-- [Study Lab webapp](webapp/) — React + TypeScript dashboard (`npm run dev` ve `webapp/`): studium, projekty, výzkum (deník, knihovna, pozorování), úkoly-kanban, zdroje, roadmapa, **Laboratoř** (fyzikální kalkulačky, konstanty, Planck, tab **Workbench**), **Viz lab** (orbitální simulátor, H-R diagram, světelné křivky, spektra, kosmologie, tab **Studio**), **Žebříček vzdáleností** (5 příček paralaxa → Hubbleův tok + 11 kontrol) a **Učení** (kvízy s SRS, glosář EN+CS, zoo částic, osa času). Data lokálně (localStorage `astrophysics-dashboard-v3`, SRS `astrophysics.srs.v1`), export/import JSON v Nastavení.
+- [Study Lab webapp](webapp/) - React + TypeScript dashboard (`npm run dev` ve `webapp/`): studium, projekty, výzkum (deník, knihovna, pozorování), úkoly-kanban, zdroje, roadmapa, **Observatory** (index), systémy, GW události, instalace, **Laboratoř** (fyzikální kalkulačky, konstanty, Planck, tab **Workbench**), **Viz lab** (orbitální simulátor, H-R diagram, světelné křivky, spektra, kosmologie, tab **Studio**), **Žebříček vzdáleností** (5 příček paralaxa → Hubbleův tok + 11 kontrol) a **Učení** (kvízy s SRS, glosář EN+CS, zoo částic, osa času, tab **Koncepty**, **Vědecký atlas**). Data lokálně (localStorage `astrophysics-dashboard-v3`, SRS `astrophysics.srs.v1`), export/import JSON v Nastavení; volitelně synchronizace účtu (registrace/přihlášení, ruční push/pull snapshotu na server), lokální úložiště zůstává výchozí.
 - [Roadmapa](docs/roadmap.md) — bakalářská, magisterská a PhD/frontier cesta.
 - [12týdenní plán](docs/weekly-plan.md) — konkrétní první studijní blok.
 - [První notebook](notebooks/week01_physics_foundations.ipynb) — diagnostika, jednotky, numerická derivace, integrace, Monte Carlo a ODE.
@@ -30,6 +30,8 @@ Notebook otevři v Jupyteru a spusť buď celý, nebo po buňkách. Pro rychlou 
 PYTHONPATH=src python3 -m pytest
 ```
 
+Závislosti drží autoritativní piny v `pyproject.toml` a `uv.lock` (`uv sync`); `requirements.txt` obsahuje jen 6 rozsahů s `>=`. Holé `pytest` sbírá podle `testpaths` v `pyproject.toml` pouze `tests/`; testy serveru spusť zvlášť explicitní cestou, například `python3 -m pytest server/tests`.
+
 ## Instalace AstroLab
 
 Na iPhonu a iPadu použij Safari → Sdílet → Přidat na plochu. macOS beta je ad-hoc podepsaná a není Apple-notarizovaná. Po zkopírování aplikace z DMG do Aplikací ji při prvním spuštění otevři přes Control-klik → **Otevřít**. Pokud macOS tuto volbu nepovolí, otevři **Nastavení systému → Soukromí a zabezpečení**, u blokované aplikace zvol **Přesto otevřít / Open Anyway** a potvrď **Otevřít**. Gatekeeper ani jiné systémové zabezpečení nevypínej.
@@ -48,11 +50,17 @@ Na iPhonu a iPadu použij Safari → Sdílet → Přidat na plochu. macOS beta j
 AstroPhysics/
 ├── dashboard/                 offline studijní dashboard
 ├── docs/                      roadmapa, plán, metodika a výzkumné poznámky
+├── macos/                     macOS wrapper aplikace
 ├── notebooks/                 Jupyter experimenty
 ├── projects/                  specifikace a výstupy projektů
+├── scripts/                   skriptování: seed dat, build DMG, push
+├── server/                    FastAPI backend (auth, workspace sync)
 ├── src/astrophysics_week01/   testovatelný kód prvního projektu
+├── supabase/                  schéma a seed SQL databáze
+├── swift/                     nativní Swift aplikace AstroLab
 ├── tests/                     automatické kontroly
-├── data/                      lokální data; skutečné datasety nejsou verzovány
+├── webapp/                    React + TypeScript PWA aplikace
+├── data/                      lokální data; data aplikace verzována ve webapp/src/data/*.json (zdroj pro scripts/seed_content.py)
 └── .github/workflows/         CI pro testy
 ```
 

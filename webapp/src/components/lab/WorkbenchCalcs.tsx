@@ -154,7 +154,7 @@ export function GwCalc() {
   }, [m1, m2, f]);
   return (
     <CalcCard title="Gravitační vlny — chirp a strain" formula={"\\mathcal{M} = \\frac{(m_1m_2)^{3/5}}{(m_1+m_2)^{1/5}},\\quad \\tau \\propto \\frac{a^4}{m^2\\mu},\\quad h \\propto \\frac{\\mathcal{M}^{5/6}f^{2/3}}{D}"}
-      explanation="Dvojhvězda černých děr třídy GW150914 ve 410 Mpc; křížová kotva je stáčení periastra Hulseova–Taylorova pulzaru."
+      explanation="Dvojhvězda černých děr třídy GW150914 ve 410 Mpc (objevový článek); křížová kotva je stáčení periastra Hulseova–Taylorova pulzaru."
       resultText={res} noteText={`m1=${m1}, m2=${m2} M☉, f=${f} Hz`}>
       <NumField label="m₁" unit="M☉" value={m1} onChange={setM1} min={0} step="0.1" />
       <NumField label="m₂" unit="M☉" value={m2} onChange={setM2} min={0} step="0.1" />

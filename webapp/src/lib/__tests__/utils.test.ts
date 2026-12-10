@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { describe, it, expect } from 'vitest'
-import { clamp, isOverdue, percent, safeWebUrl } from '../utils'
+import { clamp, isOverdue, percent, pluralWord, safeWebUrl } from '../utils'
 
 describe('utils', () => {
   it('clamp works', () => {
@@ -24,6 +24,22 @@ describe('utils', () => {
     expect(isOverdue(today)).toBe(false)
     const yesterday = format(new Date(Date.now() - 86400000), 'yyyy-MM-dd')
     expect(isOverdue(yesterday)).toBe(true)
+  })
+
+  it('pluralWord picks Intl.PluralRules forms for cs and en', () => {
+    const csForms = { one: 'karta', few: 'karty', other: 'karet' }
+    expect(pluralWord('cs', 1, csForms)).toBe('karta')
+    expect(pluralWord('cs', 2, csForms)).toBe('karty')
+    expect(pluralWord('cs', 5, csForms)).toBe('karet')
+    // Intl.PluralRules('cs') in this runtime selects 'other' for 21+ (measured),
+    // so compound endings keep the genitive-other form rather than last-digit agreement.
+    expect(pluralWord('cs', 21, csForms)).toBe('karet')
+    expect(pluralWord('cs', 22, csForms)).toBe('karet')
+    expect(pluralWord('cs', 25, csForms)).toBe('karet')
+    expect(pluralWord('cs', 101, csForms)).toBe('karet')
+    const enForms = { one: 'card', other: 'cards' }
+    expect(pluralWord('en', 1, enForms)).toBe('card')
+    expect(pluralWord('en', 2, enForms)).toBe('cards')
   })
 
   it('safeWebUrl allows https and paths, blocks http and script schemes', () => {

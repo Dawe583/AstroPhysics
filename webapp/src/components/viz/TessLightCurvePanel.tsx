@@ -10,33 +10,38 @@ const PAD_R = 28;
 const PAD_T = 12;
 const PLOT_H = 232;
 
+const { product, stats, series, ephemeris, folds, vylouceni } = artifact;
+const points: [number, number][] = series.points.map((p) => [p[0], p[1]]);
+const xMin = stats.btjd_min;
+const xMax = stats.btjd_max;
+const yMin = series.y_min ?? 0;
+const yMax = series.y_max ?? 1;
+const yPad = (yMax - yMin) * 0.1 || 0.001;
+const yLo = yMin - yPad;
+const yHi = yMax + yPad;
+
+const xAt = (t: number) => PAD_L + ((t - xMin) / (xMax - xMin)) * (W - PAD_L - PAD_R);
+const yAt = (v: number) => PAD_T + ((yHi - v) / (yHi - yLo)) * PLOT_H;
+
+const gapThresholdD = (stats.gap_threshold_cadences * product.cadence_s) / 86400;
+const segments: [number, number][][] = [];
+for (const p of points) {
+  const last = segments[segments.length - 1];
+  if (last && p[0] - last[last.length - 1][0] <= gapThresholdD) last.push(p);
+  else segments.push([p]);
+}
+const path = segments
+  .map((seg) => seg.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(p[0]).toFixed(1)},${yAt(p[1]).toFixed(1)}`).join(""))
+  .join("");
+
+const ticks: number[] = [];
+for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
+
+const tableRows = points.filter((_, i) => i % 10 === 0);
+
 export default function TessLightCurvePanel() {
-  const { product, stats, series, ephemeris, folds, vylouceni } = artifact;
-  const points: [number, number][] = series.points.map((p) => [p[0], p[1]]);
-  const xMin = stats.btjd_min;
-  const xMax = stats.btjd_max;
-  const yMin = series.y_min ?? 0;
-  const yMax = series.y_max ?? 1;
-  const yPad = (yMax - yMin) * 0.1 || 0.001;
-  const yLo = yMin - yPad;
-  const yHi = yMax + yPad;
-
-  const x = (t: number) => PAD_L + ((t - xMin) / (xMax - xMin)) * (W - PAD_L - PAD_R);
-  const y = (v: number) => PAD_T + ((yHi - v) / (yHi - yLo)) * PLOT_H;
-
-  const gapThresholdD = (stats.gap_threshold_cadences * product.cadence_s) / 86400;
-  const segments: [number, number][][] = [];
-  for (const p of points) {
-    const last = segments[segments.length - 1];
-    if (last && p[0] - last[last.length - 1][0] <= gapThresholdD) last.push(p);
-    else segments.push([p]);
-  }
-  const path = segments
-    .map((seg) => seg.map((p, i) => `${i === 0 ? "M" : "L"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(""))
-    .join("");
-
-  const ticks: number[] = [];
-  for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
+  const x = xAt;
+  const y = yAt;
 
   const badge = (prov: string) => (
     <span className={`obs-badge obs-badge--${prov}`} style={{ marginLeft: 8 }}>{prov}</span>
@@ -74,23 +79,23 @@ export default function TessLightCurvePanel() {
     <div className="obs-panel" style={{ padding: 20 }}>
       <h2 className="obs-h2">L 98-59 · TESS sektor 2 — skutečná světelná křivka</h2>
 
-      <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "4px 16px", margin: "0 0 8px" }}>
+      <dl className="grid grid-cols-1 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1 mb-2 min-w-0">
         {productRows.map(([label, value]) => (
           <div key={label} style={{ display: "contents" }}>
             <dt style={{ fontWeight: 600 }}>{label}</dt>
-            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{value}{badge("quoted")}</dd>
+            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{value}{badge("quoted")}</dd>
           </div>
         ))}
         {statsRows.map(([label, value]) => (
           <div key={label} style={{ display: "contents" }}>
             <dt style={{ fontWeight: 600 }}>{label}</dt>
-            <dd style={{ margin: 0 }}>{value}{badge("numeric")}</dd>
+            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{value}{badge("numeric")}</dd>
           </div>
         ))}
         {ephemeris.zdroje.map((z, i) => (
           <div key={z.soubor} style={{ display: "contents" }}>
             <dt style={{ fontWeight: 600 }}>Zdroj efemeridy {i + 1}</dt>
-            <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
+            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
           </div>
         ))}
       </dl>
@@ -174,7 +179,7 @@ export default function TessLightCurvePanel() {
               <tr><th scope="col">BTJD [d]</th><th scope="col">Relativní tok</th></tr>
             </thead>
             <tbody>
-              {points.filter((_, i) => i % 10 === 0).map((p) => (
+              {tableRows.map((p) => (
                 <tr key={p[0]}>
                   <td className="mono">{cs(p[0], 4)}</td>
                   <td className="mono">{cs(p[1], 6)}</td>

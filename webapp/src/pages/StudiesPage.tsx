@@ -34,10 +34,10 @@ const statusBadge: Record<WeekStatus, { tone: "neutral" | "orange" | "green"; la
   done: { tone: "green", label: "Dokončeno" },
 };
 
-const priorityDot: Record<string, string> = {
-  high: "bg-[var(--nm-tone-red)]",
-  medium: "bg-[var(--nm-tone-orange)]",
-  low: "bg-[var(--nm-tone-blue)]",
+const priorityDot: Record<string, { cls: string; title: string }> = {
+  high: { cls: "bg-[var(--nm-tone-red)]", title: "Vysoká priorita" },
+  medium: { cls: "bg-[var(--nm-tone-orange)]", title: "Střední priorita" },
+  low: { cls: "bg-[var(--nm-tone-blue)]", title: "Nízká priorita" },
 };
 
 const rules = [
@@ -82,16 +82,16 @@ export default function StudiesPage() {
         className="mb-6"
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-4">
-        <NeuCard variant="raised-sm" className="p-5">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-green)]">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">Dokončeno</div>
         </NeuCard>
-        <NeuCard variant="raised-sm" className="p-5">
+        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-orange)]">{activeCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">V běhu</div>
         </NeuCard>
-        <NeuCard variant="raised-sm" className="p-5">
+        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-blue)]">{todoCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">K zahájení</div>
         </NeuCard>
@@ -181,8 +181,10 @@ export default function StudiesPage() {
                               {t.title}
                             </span>
                             <span
-                              className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${priorityDot[t.priority]}`}
+                              aria-hidden="true"
+                              className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${priorityDot[t.priority].cls}`}
                             />
+                            <span className="sr-only">{priorityDot[t.priority].title}</span>
                           </div>
                         ))}
                       </div>

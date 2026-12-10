@@ -163,6 +163,22 @@ describe('future schemaVersion', () => {
   })
 })
 
+describe('corrupt persisted data', () => {
+  it('preserves invalid JSON and rotates an existing backup on load', async () => {
+    const raw = '{invalid json'
+    const previousBackup = '{previous backup}'
+    localStorage.setItem(STORAGE_KEY, raw)
+    localStorage.setItem(`${STORAGE_KEY}.backup`, previousBackup)
+    vi.resetModules()
+    const mod = await import('../useDashboard')
+    mod.initStore()
+
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw)
+    expect(localStorage.getItem(`${STORAGE_KEY}.backup`)).toBe(raw)
+    expect(localStorage.getItem(`${STORAGE_KEY}.backup.prev`)).toBe(previousBackup)
+  })
+})
+
 describe('importState shape validation', () => {
   it('rejects an object with no recognized collections', () => {
     const result = importState(JSON.stringify({ garbage: true }))

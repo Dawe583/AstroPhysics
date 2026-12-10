@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { exportState, flushPendingPersist, hasRestoreBackup, resetAll, restoreBackup, STORAGE_KEY, useDashboard } from '../useDashboard'
+import { exportState, flushPendingPersist, hasRestoreBackup, resetAll, restoreBackup, SCHEMA_VERSION, STORAGE_KEY, useDashboard } from '../useDashboard'
 
 const preRestoreKey = `${STORAGE_KEY}.pre-restore`
 
@@ -45,6 +45,28 @@ describe('restoreBackup', () => {
     const result = restoreBackup()
     expect(result.ok).toBe(false)
     expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Aktuální'])
+  })
+
+  it('rejects a future-version backup without changing the source or current state', () => {
+    const source = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, notes: [note('future', 'Budoucí')] })
+    localStorage.setItem(preRestoreKey, source)
+    useDashboard.setState({ notes: [note('current', 'Aktuální')] })
+
+    expect(restoreBackup().ok).toBe(false)
+    expect(localStorage.getItem(preRestoreKey)).toBe(source)
+    expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Aktuální'])
+  })
+
+  it('restores a compatible older backup repeatedly without changing the source', () => {
+    const source = JSON.stringify({ schemaVersion: SCHEMA_VERSION - 1, notes: [note('old', 'Starší')] })
+    localStorage.setItem(preRestoreKey, source)
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(restoreBackup().ok).toBe(true)
+      expect(useDashboard.getState().notes.map((n) => n.title)).toEqual(['Starší'])
+      expect(localStorage.getItem(preRestoreKey)).toBe(source)
+      useDashboard.setState({ notes: [] })
+    }
   })
 
   it('keeps the source backup intact so restore can run again', () => {

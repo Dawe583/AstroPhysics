@@ -144,6 +144,7 @@ export default function TasksPage() {
         importTasks(clean);
       } catch { alert("Import se nezdařil: neplatný JSON."); }
     };
+    reader.onerror = () => { alert("Import se nezdařil: soubor se nepodařilo načíst."); };
     reader.readAsText(file);
   };
 

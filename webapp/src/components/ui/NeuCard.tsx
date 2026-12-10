@@ -20,7 +20,7 @@ const variantMap: Record<string, string> = {
   "raised-lg": "nm-raised-lg rounded-nm-lg",
   "raised-sm": "nm-raised-sm rounded-nm-sm",
   inset: "nm-inset rounded-nm-md",
-  "inset-sm": "nm-inset-sm rounded-[0.5rem]",
+  "inset-sm": "nm-inset-sm rounded-nm-sm",
   glass: "nm-glass-card",
   glow: "nm-glow-card",
 };

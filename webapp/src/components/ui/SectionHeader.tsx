@@ -25,19 +25,19 @@ function SectionHeaderInner({ eyebrow, title, sub, subtitle, icon: IconCmp, righ
   return (
     <motion.div
       variants={fadeUp} initial="hidden" animate="show"
-      className={cn("mb-8 flex flex-wrap gap-5 sm:mb-10", centered ? "flex-col items-center text-center" : "items-end justify-between", className)}
+      className={cn("section-heading mb-6 flex flex-wrap gap-x-6 gap-y-3", level === 1 && "section-heading--page", centered ? "flex-col items-center text-center" : "items-end justify-between", className)}
     >
       <div className={cn(centered && "flex flex-col items-center")}>
         {eyebrow && (
-          <span className="nm-pill mb-3 inline-flex items-center px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--nm-accent)]">
+          <span className="section-heading__eyebrow">
             {eyebrow}
           </span>
         )}
-        <Heading className="display flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--nm-text)] sm:text-3xl">
+        <Heading className="section-heading__title display flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[var(--nm-text)]">
           {IconCmp && <IconCmp size={24} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />}
           {title}
         </Heading>
-        {desc && <p className="text-balance mt-3 max-w-[65ch] text-sm leading-6 text-[var(--nm-muted)] sm:text-sm">{desc}</p>}
+        {desc && <p className="mt-2 max-w-[63ch] text-base leading-relaxed text-[var(--nm-muted)]">{desc}</p>}
       </div>
       {right && <div className="flex shrink-0 flex-wrap items-center gap-3">{right}</div>}
     </motion.div>

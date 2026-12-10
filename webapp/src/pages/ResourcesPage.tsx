@@ -125,7 +125,7 @@ function ResourcesPage() {
         icon={BookIcon}
       />
 
-      <div className="flex gap-2 flex-wrap mb-6" role="group" aria-label="Filtrovat zdroje podle druhu">
+      <div className="mb-5 flex flex-wrap gap-2 sm:mb-6" role="group" aria-label="Filtrovat zdroje podle druhu">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = kindFilter === tab.key;
@@ -134,7 +134,7 @@ function ResourcesPage() {
               key={tab.key}
               type="button"
               onClick={() => setKindFilter(tab.key)} aria-pressed={active}
-              className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
+              className={`nm-btn min-h-11 rounded-full px-3 py-2 text-xs font-semibold flex items-center gap-1.5 sm:px-4 ${
                 active ? "text-[var(--nm-accent)]" : ""
               }`}
               style={active ? { boxShadow: pressedShadow } : undefined}
@@ -151,13 +151,13 @@ function ResourcesPage() {
         onChange={setQuery}
         icon={MagnifyingGlass}
         placeholder="Hledat zdroj..." ariaLabel="Hledat zdroj"
-        className="w-full max-w-md mb-6"
+        className="mb-6 w-full sm:max-w-md"
       />
 
       {filtered.length === 0 ? (
         <EmptyState icon={BookIcon} text="Žádné zdroje neodpovídají filtrům" />
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filtered.map((r) => {
               const KindIcon = kindIcons[r.kind];
@@ -173,7 +173,7 @@ function ResourcesPage() {
                 >
                   <NeuCard
                     variant="raised"
-                    className="p-6 flex flex-col gap-3 group relative"
+                    className="p-4 flex flex-col gap-3 group relative sm:p-5 lg:p-6"
                   >
                     <div className="flex items-start">
                       <div className="nm-raised-sm w-14 h-14 rounded-2xl flex items-center justify-center">
@@ -212,7 +212,7 @@ function ResourcesPage() {
                       onClick={() => {
                         if (window.confirm("Odebrat zdroj?")) deleteResource(r.id);
                       }}
-                      className="nm-btn p-2 rounded-lg opacity-0 group-hover:opacity-100 absolute top-3 right-3"
+                      className="nm-btn min-h-11 min-w-11 rounded-lg absolute right-3 top-3 opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)] [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                     >
                       <Trash size={14} className="text-[var(--nm-tone-red)]" weight="light" />
                     </button>

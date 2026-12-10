@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToString } from "katex";
 import * as ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GLOSSARY_TERMS } from "../glossary";
 import { PARTICLES, chargeTex, massTex, particleWidth, particleWidthTex, spinTex, symbolTex } from "../particles";
@@ -14,6 +14,15 @@ const repoRoot = resolve(webappRoot, "..");
 const srcRoot = join(webappRoot, "src");
 const propertyTexFields = new Set(["equation", "tex", "relationTex"]);
 const jsxTexFields = new Set(["equation", "formula", "tex", "relationTex"]);
+// Inline $…$ math is authored only in the learn data files and in String.raw
+// prose passed to a JSX `text=` attribute (e.g. MathText); keep the scan
+// scoped there so unrelated src strings containing "$" are never read as TeX.
+const inlineTexFields = new Set(["front", "back", "summary", "text", "definitionEN", "definitionCS"]);
+const inlineTexFiles = new Set([
+  "webapp/src/lib/learn/quizbank.ts",
+  "webapp/src/lib/learn/glossary.ts",
+  "webapp/src/lib/learn/timeline.ts",
+]);
 const renderOptions = { throwOnError: true, strict: "warn", trust: false, output: "htmlAndMathml" } as const;
 
 interface EquationCase {
@@ -48,12 +57,40 @@ function propertyName(name: ts.PropertyName): string | null {
   return null;
 }
 
-function extractStrings(expr: ts.Expression | undefined): string[] {
+function isStringRawNoSubstitution(expr: ts.Expression | undefined): boolean {
+  if (!expr || !ts.isTaggedTemplateExpression(expr) || !ts.isNoSubstitutionTemplateLiteral(expr.template)) return false;
+  const { tag } = expr;
+  return ts.isPropertyAccessExpression(tag) && tag.name.text === "raw" && ts.isIdentifier(tag.expression) && tag.expression.text === "String";
+}
+
+function extractStrings(expr: ts.Expression | undefined, sourceFile?: ts.SourceFile): string[] {
   if (!expr) return [];
   if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) return [expr.text];
-  if (ts.isParenthesizedExpression(expr)) return extractStrings(expr.expression);
-  if (ts.isConditionalExpression(expr)) return [...extractStrings(expr.whenTrue), ...extractStrings(expr.whenFalse)];
+  if (ts.isParenthesizedExpression(expr)) return extractStrings(expr.expression, sourceFile);
+  if (ts.isConditionalExpression(expr)) return [...extractStrings(expr.whenTrue, sourceFile), ...extractStrings(expr.whenFalse, sourceFile)];
+  if (ts.isTaggedTemplateExpression(expr)) {
+    // String.raw`…` keeps backslashes literal, so the cooked .text would corrupt
+    // TeX (\f, \b, …); slice the raw source between the backticks instead.
+    // String.raw WITH substitutions (${…}) is skipped: not one static TeX string.
+    const { template } = expr;
+    if (isStringRawNoSubstitution(expr)) {
+      const sf = sourceFile ?? template.getSourceFile();
+      if (!sf) return [];
+      const raw = template.getText(sf);
+      return raw.length >= 2 && raw.startsWith("`") && raw.endsWith("`") ? [raw.slice(1, -1)] : [];
+    }
+    return [];
+  }
   return [];
+}
+
+function extractInlineTex(value: string): { tex: string; displayMode: boolean }[] {
+  const segments: { tex: string; displayMode: boolean }[] = [];
+  for (const m of value.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)) {
+    const tex = (m[1] ?? m[2] ?? "").trim();
+    if (tex) segments.push({ tex, displayMode: m[1] !== undefined });
+  }
+  return segments;
 }
 
 function lineOf(sourceFile: ts.SourceFile, node: ts.Node): number {
@@ -73,12 +110,20 @@ function scanSourceTree(): EquationCase[] {
     const source = sourcePath(file);
     const add = (node: ts.Node, field: string, expr: ts.Expression | undefined, displayMode = false): void => {
       const line = lineOf(sourceFile, node);
-      for (const tex of extractStrings(expr)) cases.push({ source, sourceLine: line, field, tex, displayMode });
+      for (const tex of extractStrings(expr, sourceFile)) cases.push({ source, sourceLine: line, field, tex, displayMode });
     };
     const visit = (node: ts.Node): void => {
       if (ts.isPropertyAssignment(node)) {
         const name = propertyName(node.name);
         if (name && propertyTexFields.has(name)) add(node, name, node.initializer, name === "equation" || name === "relationTex");
+        else if (name && inlineTexFields.has(name) && inlineTexFiles.has(source)) {
+          const line = lineOf(sourceFile, node);
+          for (const value of extractStrings(node.initializer, sourceFile)) {
+            for (const seg of extractInlineTex(value)) {
+              cases.push({ source, sourceLine: line, field: `${name} $…$`, tex: seg.tex, displayMode: seg.displayMode });
+            }
+          }
+        }
       }
       if (ts.isJsxAttribute(node)) {
         const name = node.name.getText(sourceFile);
@@ -87,6 +132,15 @@ function scanSourceTree(): EquationCase[] {
           if (node.initializer && ts.isStringLiteral(node.initializer)) expr = node.initializer;
           if (node.initializer && ts.isJsxExpression(node.initializer)) expr = node.initializer.expression;
           add(node, name, expr, name === "equation" || name === "formula" || name === "relationTex");
+        } else if (name === "text" && node.initializer && ts.isJsxExpression(node.initializer) && isStringRawNoSubstitution(node.initializer.expression)) {
+          // Prose passed via String.raw`…` to a `text=` JSX attribute (MathText)
+          // is not TeX as a whole, but its embedded $…$ / $$…$$ segments are.
+          const line = lineOf(sourceFile, node);
+          for (const value of extractStrings(node.initializer.expression, sourceFile)) {
+            for (const seg of extractInlineTex(value)) {
+              cases.push({ source, sourceLine: line, field: "text $…$", tex: seg.tex, displayMode: seg.displayMode });
+            }
+          }
         }
       }
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === "rowNames" && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
@@ -129,6 +183,7 @@ describe("KaTeX syntax", () => {
     const cases = [...scanSourceTree(), ...generatedParticleCases()].sort((a, b) => `${a.source}:${a.sourceLine}:${a.field}:${a.tex}`.localeCompare(`${b.source}:${b.sourceLine}:${b.field}:${b.tex}`));
     const counts: Record<string, number> = {};
     const failures: string[] = [];
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const c of cases) {
       counts[c.source] = (counts[c.source] ?? 0) + 1;
       try {
@@ -137,12 +192,21 @@ describe("KaTeX syntax", () => {
         failures.push(formatFailure(c, error));
       }
     }
-    if (process.env.KATEX_REPORT) console.log(JSON.stringify({ total: cases.length, counts, failures }, null, 2));
+    const warnings = warn.mock.calls.flat().map(String);
+    warn.mockRestore();
+    if (process.env.KATEX_REPORT) console.log(JSON.stringify({ total: cases.length, counts, failures, warnings }, null, 2));
     expect(cases.length).toBeGreaterThan(0);
     expect(GLOSSARY_TERMS.length).toBeGreaterThan(0);
     expect(cases.some((c) => c.source === "webapp/src/lib/learn/quizbank.ts")).toBe(true);
     expect(cases.some((c) => c.source === "webapp/src/lib/learn/timeline.ts")).toBe(true);
     expect(cases.some((c) => c.field === "tex" && c.source.startsWith("webapp/src/components/"))).toBe(true);
+    expect(cases.some((c) => c.field === "back $…$" && c.source === "webapp/src/lib/learn/quizbank.ts")).toBe(true);
+    expect(cases.some((c) => c.field === "summary $…$" && c.source === "webapp/src/lib/learn/quizbank.ts")).toBe(true);
+    expect(cases.some((c) => c.field === "definitionEN $…$" && c.source === "webapp/src/lib/learn/glossary.ts")).toBe(true);
+    expect(cases.some((c) => c.field === "definitionCS $…$" && c.source === "webapp/src/lib/learn/glossary.ts")).toBe(true);
+    expect(cases.some((c) => c.field === "text $…$" && c.source === "webapp/src/lib/learn/timeline.ts")).toBe(true);
+    expect(cases.some((c) => c.field === "text $…$" && c.source === "webapp/src/pages/ScientificAtlas.tsx")).toBe(true);
     expect(failures.join("\n\n")).toBe("");
+    expect(warnings.join("\n")).toBe("");
   });
 });

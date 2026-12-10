@@ -40,7 +40,7 @@ export function PwaCheckPanel() {
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">PWA / OFFLINE</p>
       <h2 className="mt-1 text-lg font-extrabold">Kontrola offline připravenosti</h2>
-      <NeuButton className="mt-3" size="sm" onClick={() => { void pwaReadiness().then(setChecks); }}>Zkontrolovat</NeuButton>
+      <NeuButton className="mt-3" size="sm" onClick={() => { void pwaReadiness().then(setChecks).catch(() => { /* selhání kontroly ponechá aktuální výsledky */ }); }}>Zkontrolovat</NeuButton>
       <ul className="mt-2 space-y-1 text-sm">{checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} <b>{c.label}:</b> {c.hint}</li>)}</ul>
       {checks.length === 0 && <p className="mt-2 text-xs text-[var(--nm-muted)]">Manifest už je v projektu — ověř i service worker pro plný offline režim.</p>}
     </NeuCard>

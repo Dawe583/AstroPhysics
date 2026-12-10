@@ -133,7 +133,8 @@
   --font-ui: "Sora", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo) ---- */
+  /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo; */
+  /*      pojmenovane vyjimky vstupnich presetu v lib/motion.ts: fadeUp 600 ms, itemVariants 320 ms) ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-150: 150ms;
   --dur-200: 200ms;

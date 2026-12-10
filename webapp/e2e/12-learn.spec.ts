@@ -136,21 +136,23 @@ test("focus: focus stays in the quiz card after reveal and after grade", async (
 test("live regions: quiz answer and grade are announced through persistent status spans", async ({ page }) => {
   await page.goto("/learn");
   const statuses = page.locator('#neu-tabpanel-quiz [role="status"]');
-  await expect(statuses).toHaveCount(2);
-  await expect(statuses.nth(0)).toHaveText("");
-  await expect(statuses.nth(1)).toHaveText("");
-  await expect(statuses.nth(0)).toHaveAttribute("aria-atomic", "true");
+  await expect(statuses).toHaveCount(3);
+  const answerStatus = statuses.nth(1);
+  const gradeStatus = statuses.nth(2);
+  await expect(answerStatus).toHaveText("");
+  await expect(gradeStatus).toHaveText("");
+  await expect(answerStatus).toHaveAttribute("aria-atomic", "true");
 
   const reveal = page.getByRole("button", { name: "Ukázat odpověď" });
   await reveal.focus();
   await page.keyboard.press("Enter");
-  await expect(statuses.nth(0)).toContainText("Odpověď:");
+  await expect(answerStatus).toContainText("Odpověď:");
 
   const grade = page.getByRole("button", { name: "Znovu", exact: true });
   await grade.focus();
   await page.keyboard.press("Enter");
-  await expect(statuses.nth(1)).toContainText("Hodnocení Znovu.");
-  await expect(statuses.nth(0)).toHaveText("");
+  await expect(gradeStatus).toContainText("Hodnocení Znovu.");
+  await expect(answerStatus).toHaveText("");
 });
 
 test("live regions [RED PIN]: glossary count is announced and empty search offers a clear action", async ({ page }) => {

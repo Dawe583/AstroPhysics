@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { pullLatest, pushSnapshot, resetSyncState, getSyncGeneration, isGenerationCurrent, restoreRemoteAfterConflict, SYNC_SLOT, MAX_REMOTE_BYTES } from '../syncStore'
+import { pullLatest, pushSnapshot, resetSyncState, cancelPendingSync, getSyncGeneration, isGenerationCurrent, restoreRemoteAfterConflict, SYNC_SLOT, MAX_REMOTE_BYTES } from '../syncStore'
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -131,6 +131,65 @@ describe('syncStore', () => {
       expect(mockImportState).not.toHaveBeenCalled()
     })
 
+    it('never rejects when payload serialization throws; resolves error, no import, version unchanged', async () => {
+      const circular: Record<string, unknown> = { weeks: [] }
+      circular.self = circular
+      mockLatestSnapshot.mockResolvedValue({
+        slot: SYNC_SLOT, version: 5,
+        payload: circular,
+        created_at: '2026-01-01T00:00:00',
+      })
+      restoreRemoteAfterConflict(7)
+
+      const result = await pullLatest()
+
+      expect(result).toEqual({
+        ok: false, reason: 'error',
+        message: 'Stažení ze serveru se nezdařilo.',
+      })
+      // Backup ordering preserved: backup ran before the failing import step.
+      expect(mockBackupBeforeRestore).toHaveBeenCalledTimes(1)
+      expect(mockImportState).not.toHaveBeenCalled()
+
+      // remoteVersion unchanged (still seeded 7): next push sends base_version 7.
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 8, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, 7, payload)
+    })
+
+    it('B1 stale-on-throw: generation flip before circular-stringify throw discards with empty message, remoteVersion unchanged', async () => {
+      const circular: Record<string, unknown> = { weeks: [] }
+      circular.self = circular
+      mockLatestSnapshot.mockResolvedValue({
+        slot: SYNC_SLOT, version: 5,
+        payload: circular,
+        created_at: '2026-01-01T00:00:00',
+      })
+      // Flip generation only (cancelPendingSync, not resetSyncState which would
+      // also null remoteVersion) from the backup step that runs before the throw.
+      mockBackupBeforeRestore.mockImplementation(() => {
+        cancelPendingSync()
+        return true
+      })
+      restoreRemoteAfterConflict(7)
+
+      const result = await pullLatest()
+
+      // Stale discard shape from the catch at syncStore.ts:82-85, not the fallback message.
+      expect(result).toEqual({ ok: false, reason: 'error', message: '' })
+      expect(mockBackupBeforeRestore).toHaveBeenCalledTimes(1)
+      expect(mockImportState).not.toHaveBeenCalled()
+
+      // remoteVersion unchanged (still seeded 7): next push sends base_version 7.
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 8, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, 7, payload)
+    })
+
     it('clears remoteVersion when server has no snapshot', async () => {
       restoreRemoteAfterConflict(7)
       mockLatestSnapshot.mockResolvedValue(null)
@@ -241,6 +300,73 @@ describe('syncStore', () => {
       expect(result).toEqual({ ok: false, reason: 'conflict', currentVersion: 3 })
     })
 
+    it('does not seed remoteVersion from a 409 on first push; second push still sends null', async () => {
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      const conflictErr = new mockApiError(409, { current_version: 3 })
+      mockSaveSnapshot.mockRejectedValueOnce(conflictErr)
+      mockConflictVersion.mockReturnValue(3)
+
+      const first = await pushSnapshot()
+
+      expect(first).toEqual({ ok: false, reason: 'conflict', currentVersion: 3 })
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, null, payload)
+
+      mockSaveSnapshot.mockResolvedValueOnce({ slot: SYNC_SLOT, version: 4, created_at: '2026-01-01T00:00:00' })
+      const second = await pushSnapshot()
+
+      expect(second).toEqual({ ok: true, version: 4 })
+      // No seeding happened on the 409: the retry still offers base_version null,
+      // so the server must conflict again unless the user explicitly resolves it.
+      expect(mockSaveSnapshot).toHaveBeenLastCalledWith(SYNC_SLOT, null, payload)
+      expect(mockImportState).not.toHaveBeenCalled()
+      expect(mockBackupBeforeRestore).not.toHaveBeenCalled()
+    })
+
+    it('never rejects when exportState throws; resolves error, no save, version unchanged', async () => {
+      restoreRemoteAfterConflict(7)
+      mockExportState.mockImplementation(() => { throw new Error('store exploded') })
+
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({
+        ok: false, reason: 'error',
+        message: 'Uložení na server se nezdařilo.',
+      })
+      expect(mockSaveSnapshot).not.toHaveBeenCalled()
+
+      // remoteVersion unchanged (still seeded 7): next good push sends base_version 7.
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 8, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, 7, payload)
+    })
+
+    it('B2 stale-on-throw: generation flip then exportState throw discards with empty message, no save', async () => {
+      restoreRemoteAfterConflict(7)
+      // Flip generation only (cancelPendingSync, not resetSyncState which would
+      // also null remoteVersion), then throw from inside pushSnapshot's try.
+      mockExportState.mockImplementation(() => {
+        cancelPendingSync()
+        throw new Error('store exploded')
+      })
+
+      const result = await pushSnapshot()
+
+      // Stale discard shape from the catch-first check at syncStore.ts:109,
+      // not the 'Uložení na server se nezdařilo.' fallback.
+      expect(result).toEqual({ ok: false, reason: 'error', message: '' })
+      expect(mockSaveSnapshot).not.toHaveBeenCalled()
+
+      // remoteVersion unchanged (still seeded 7): next good push sends base_version 7.
+      const payload = { weeks: [] }
+      mockExportState.mockReturnValue(JSON.stringify(payload))
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 8, created_at: '2026-01-01T00:00:00' })
+      await pushSnapshot()
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, 7, payload)
+    })
+
     it('returns too-large when server returns 413', async () => {
       mockExportState.mockReturnValue(JSON.stringify({ weeks: [] }))
       mockSaveSnapshot.mockRejectedValue(new mockApiError(413, { detail: 'Payload too large' }))
@@ -285,12 +411,16 @@ describe('syncStore', () => {
   })
 
   describe('restoreRemoteAfterConflict', () => {
-    it('sets remoteVersion to provided value', () => {
-      restoreRemoteAfterConflict(10)
+    it('seeds remoteVersion so the next actual push sends it as base_version', async () => {
       const payload = { weeks: [] }
       mockExportState.mockReturnValue(JSON.stringify(payload))
-      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 11, created_at: '2026-01-01T00:00:00' })
-      expect(() => restoreRemoteAfterConflict(10)).not.toThrow()
+      mockSaveSnapshot.mockResolvedValue({ slot: SYNC_SLOT, version: 4, created_at: '2026-01-01T00:00:00' })
+
+      await restoreRemoteAfterConflict(3)
+      const result = await pushSnapshot()
+
+      expect(result).toEqual({ ok: true, version: 4 })
+      expect(mockSaveSnapshot).toHaveBeenCalledWith(SYNC_SLOT, 3, payload)
     })
   })
 

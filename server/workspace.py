@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import delete, desc, select
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as OrmSession
 
@@ -143,7 +143,9 @@ def save_snapshot(
             )
         version = current.version + 1
     try:
-        db.add(WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data))
+        db.add(
+            WorkspaceSnapshot(user_id=user.id, slot=slot, version=version, payload=data)
+        )
         db.execute(
             delete(WorkspaceSnapshot).where(
                 WorkspaceSnapshot.user_id == user.id,
@@ -183,8 +185,12 @@ def read_snapshot_history(
     db: OrmSession = Depends(get_db),
 ) -> SnapshotHistoryResponse:
     slot = _validate_slot(slot)
-    rows = db.scalars(
-        select(WorkspaceSnapshot)
+    rows = db.execute(
+        select(
+            WorkspaceSnapshot.version,
+            func.length(WorkspaceSnapshot.payload).label("size"),
+            WorkspaceSnapshot.created_at,
+        )
         .where(
             WorkspaceSnapshot.user_id == user.id,
             WorkspaceSnapshot.slot == slot,
@@ -197,7 +203,7 @@ def read_snapshot_history(
         snapshots=[
             SnapshotHistoryItem(
                 version=row.version,
-                size=len(row.payload),
+                size=row.size,
                 created_at=_iso(row.created_at),
             )
             for row in rows

@@ -21,8 +21,11 @@ import {
 } from "@/lib/learn/particles";
 import { timelineByDecade, timelineTracks, TRACK_LABELS } from "@/lib/learn/timeline";
 
+import { pluralWord } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/store";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { MathText } from "@/components/ui/MathText";
+import { ScientificAtlas } from "./ScientificAtlas";
 const KIND_LABEL: Record<QuizCardKind, string> = {
   definition: "Definice",
   formula: "Vzorec",
@@ -33,15 +36,11 @@ const KIND_LABEL: Record<QuizCardKind, string> = {
 // ---------- Kvízy ----------
 
 const GRADES: { id: SrsGrade; label: string; hint: string }[] = [
-  { id: "again", label: "Znovu", hint: "Nevěděl jsem" },
+  { id: "again", label: "Znovu", hint: "Nevím" },
   { id: "hard", label: "Těžké", hint: "S námahou" },
   { id: "good", label: "Dobře", hint: "OK" },
   { id: "easy", label: "Lehké", hint: "Hned" },
 ];
-
-function czechCount(n: number, one: string, few: string, many: string): string {
-  return `${n} ${n === 1 ? one : n >= 2 && n < 5 ? few : many}`;
-}
 
 function buildQueue(store: SrsStore, topic: string | null, now: number): string[] {
   const cards = topic ? QUIZ_CARDS.filter((c) => c.topic === topic) : QUIZ_CARDS;
@@ -57,6 +56,7 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
 }
 
 function QuizTab() {
+  const language = useI18n((s) => s.language);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
   const [topic, setTopic] = useState<string | null>(null);
   const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
@@ -82,15 +82,21 @@ function QuizTab() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const prevTopic = useRef(topic);
   useEffect(() => {
     setQueue(buildQueue(storeRef.current, topic, Date.now()));
     setRevealed(false);
-    if (prevTopic.current === topic) return;
-    prevTopic.current = topic;
-    const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
-    setTopicAnnounce(`Téma ${topic ?? "Vše"}: ${czechCount(countDue(storeRef.current, topicIds), "karta", "karty", "karet")} ke zopakování.`);
   }, [topic]);
+
+  const announceKey = useRef(`${topic ?? ""}|${language}`);
+  useEffect(() => {
+    const key = `${topic ?? ""}|${language}`;
+    if (announceKey.current === key) return;
+    announceKey.current = key;
+    const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
+    const dueCount = countDue(storeRef.current, topicIds);
+    const cardWord = pluralWord(language, dueCount, language === "en" ? { one: "card", other: "cards" } : { one: "karta", few: "karty", other: "karet" });
+    setTopicAnnounce(`Téma ${topic ?? "Vše"}: ${dueCount} ${cardWord} ke zopakování.`);
+  }, [topic, language]);
 
   const total = queue.length;
   const current: QuizCard | undefined = queue.length > 0 ? QUIZ_CARDS.find((c) => c.id === queue[0]) : undefined;
@@ -100,6 +106,8 @@ function QuizTab() {
   const due = countDue(store, ids);
   const mastered = masteredCount(store, ids);
   const streak = currentStreak(store);
+  const streakWord = pluralWord(language, streak, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" });
+  const streakLabel = language === "en" ? `${streakWord} in a row` : `${streakWord} v řadě`;
 
   const grade = useCallback((g: SrsGrade): void => {
     if (!current) return;
@@ -160,7 +168,7 @@ function QuizTab() {
       <div className="obs-kpi-grid">
         {[
           { l: "Ke zopakování", v: `${due}`, s: topic ?? "Vše" },
-          { l: "Série", v: `${streak}`, s: streak === 1 ? "den v řadě" : "dní v řadě" },
+          { l: "Série", v: `${streak}`, s: streakLabel },
           { l: "Zvládnuto", v: `${mastered}`, s: `z ${ids.length}, interval ≥ ${MASTERED_INTERVAL_DAYS} d` },
         ].map((s) => (
           <div key={s.l} className="obs-kpi">
@@ -192,7 +200,7 @@ function QuizTab() {
             <span className="tnum">zbývá {total}</span>
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang} tabIndex={-1}><MathText text={current.front} lang={current.lang} /></h3>
-          <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
+          <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang} /></>}</span>
           <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
           {!revealed ? (
             <>
@@ -256,7 +264,7 @@ function GlossaryTab() {
   const [cs, setCs] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const list = useMemo(() => {
-    const fold = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const fold = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[$\\{}]/g, "");
     const needle = fold(q.trim());
     if (!needle) return GLOSSARY_TERMS;
     return GLOSSARY_TERMS.filter((t) =>
@@ -319,7 +327,12 @@ function ZooTab() {
   const higgs = higgsParticle();
   const hypo = useMemo(() => hypotheticalParticles(), []);
   const labels: (keyof (typeof cols)[number])[] = ["upQuark", "downQuark", "chargedLepton", "neutrino"];
-  const rowNames = ["\\text{Kvark }+\\tfrac{2}{3}", "\\text{Kvark }-\\tfrac{1}{3}", "\\text{Nabitý lepton}", "\\text{Neutrino}"];
+  const rowNames: { label: string; tex?: string; chargeLabel?: string }[] = [
+    { label: "Kvark", tex: "+\\tfrac{2}{3}", chargeLabel: "Náboj kvarku plus dvě třetiny" },
+    { label: "Kvark", tex: "-\\tfrac{1}{3}", chargeLabel: "Náboj kvarku minus jedna třetina" },
+    { label: "Nabitý lepton" },
+    { label: "Neutrino" },
+  ];
   return (
     <div className="space-y-5">
       <p className="text-sm text-[var(--nm-muted)]">Sloupce jsou generace, pak nosiče sil a skalár. Klepni na buňku pro detail (PDG 2024).</p>
@@ -333,7 +346,7 @@ function ZooTab() {
               if (!p) return <div key={k} />;
               return (
                 <div key={k}>
-                  <div className="mb-1 text-xs uppercase tracking-wide text-[var(--nm-muted)]"><MathFormula tex={rowNames[ri]} label="typ" /></div>
+                  <div className="mb-1 text-xs uppercase tracking-wide text-[var(--nm-muted)]">{rowNames[ri].label}{rowNames[ri].tex && <> <MathFormula tex={rowNames[ri].tex} label={rowNames[ri].chargeLabel ?? `Náboj ${rowNames[ri].label}`} /></>}</div>
                   <ParticleCell p={p} onOpen={setOpen} />
                 </div>
               );
@@ -392,6 +405,7 @@ function ZooTab() {
 // ---------- Timeline ----------
 
 function TimelineTab() {
+  const language = useI18n((s) => s.language);
   const [track, setTrack] = useState<string | null>(null);
   const tracks = useMemo(() => timelineTracks(), []);
   const groups = useMemo(() => timelineByDecade(track), [track]);
@@ -407,7 +421,7 @@ function TimelineTab() {
         ))}
       </div>
       <p className="sr-only" role="status" aria-atomic="true">
-        {`${track ? TRACK_LABELS[track] ?? track : "Vše"}: ${czechCount(count, "událost", "události", "událostí")}`}
+        {`${track ? TRACK_LABELS[track] ?? track : "Vše"}: ${count} ${pluralWord(language, count, language === "en" ? { one: "event", other: "events" } : { one: "událost", few: "události", other: "událostí" })}`}
       </p>
       {groups.map((g) => (
         <div key={g.decade}>
@@ -475,6 +489,7 @@ export default function LearnPage() {
     { id: "zoo", label: "Částice", render: () => <ZooTab /> },
     { id: "timeline", label: "Časová osa", render: () => <TimelineTab /> },
     { id: "concepts", label: "Koncepty", render: () => <ConceptsTab /> },
+    { id: "atlas", label: "Vědecký atlas", render: () => <ScientificAtlas /> },
   ];
   const activeTab = panels.some((pn) => pn.id === tab) ? tab : "quiz";
   return (
@@ -490,7 +505,7 @@ export default function LearnPage() {
         active={activeTab}
         onChange={setTab}
         ariaLabel="Režimy učení"
-        tabs={panels.map((pn, i) => ({ id: pn.id, label: pn.label, icon: [GraduationCapIcon, Book, Atom, Clock, Sparkle][i] }))}
+        tabs={panels.map((pn, i) => ({ id: pn.id, label: pn.label, icon: [GraduationCapIcon, Book, Atom, Clock, Sparkle, Book][i] }))}
       />
       {panels.map((pn) => (
         <div

@@ -31,10 +31,10 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
     <div className="nm-raised-sm rounded-2xl p-4 mb-6 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <NeuButton size="sm" icon={DownloadSimple} onClick={() => exportNotes(`poznamky-${new Date().toISOString().slice(0, 10)}.md`, notes)}>
-          Export .md ({notes.length})
+          Exportovat poznámky .md ({notes.length})
         </NeuButton>
         <NeuButton size="sm" icon={UploadSimple} onClick={() => fileRef.current?.click()}>
-          Import .md
+          Importovat poznámky .md
         </NeuButton>
         <input ref={fileRef} type="file" accept=".md,.markdown,.txt" className="hidden"
           onChange={(e) => { void handleImport(e.target.files?.[0]); e.target.value = ""; }} />

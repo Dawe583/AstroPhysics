@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { lazy, Suspense, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   NotePencilIcon,
@@ -113,25 +113,26 @@ export default function ResearchPage() {
   };
   const [tagFilter, setTagFilter] = useState("");
 
-  const filtered = notes.filter((n) => {
-    if (tagFilter && !n.tags.includes(tagFilter)) return false;
+  const sorted = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      n.title.toLowerCase().includes(q) ||
-      n.content.toLowerCase().includes(q) ||
-      n.tags.some((t) => t.toLowerCase().includes(q))
-    );
-  });
-
-  const sorted = [...filtered].sort((a, b) => {
-    if (sortMode === "alpha") return a.title.localeCompare(b.title, "cs");
-    if (sortMode === "pinned") {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    const filtered = notes.filter((n) => {
+      if (tagFilter && !n.tags.includes(tagFilter)) return false;
+      if (!q) return true;
+      return (
+        n.title.toLowerCase().includes(q) ||
+        n.content.toLowerCase().includes(q) ||
+        n.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+    return [...filtered].sort((a, b) => {
+      if (sortMode === "alpha") return a.title.localeCompare(b.title, "cs");
+      if (sortMode === "pinned") {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.date.localeCompare(a.date);
+      }
       return b.date.localeCompare(a.date);
-    }
-    return b.date.localeCompare(a.date);
-  });
+    });
+  }, [notes, query, tagFilter, sortMode]);
 
   const handleSave = () => {
     if (!title.trim()) return alert("Vyplň název poznámky");
@@ -155,7 +156,7 @@ export default function ResearchPage() {
   };
 
   return (
-    <div>
+    <div className="min-w-0">
       <SectionHeader
         level={1}
         eyebrow="LABORATOŘ POZNÁMEK"
@@ -164,7 +165,7 @@ export default function ResearchPage() {
         icon={NotePencilIcon}
       />
 
-      <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Výzkumné prostředí">
+      <div className="mb-6 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label="Výzkumné prostředí">
         {tabs.map((tb, i) => (
           <button
             key={tb.value}
@@ -176,7 +177,7 @@ export default function ResearchPage() {
             tabIndex={tab === tb.value ? 0 : -1}
             onClick={() => setTab(tb.value)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={`nm-btn rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
+            className={`nm-btn min-h-11 shrink-0 rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
               tab === tb.value ? "pressed text-[var(--nm-accent)]" : ""
             }`}
           >
@@ -242,7 +243,7 @@ export default function ResearchPage() {
       <Suspense fallback={<Skeleton className="h-16 w-full" label="Načítání nástrojů poznámek" />}>
         <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
       </Suspense>
-      <NeuCard variant="raised-lg" className="mb-6 p-6">
+      <NeuCard variant="raised-lg" className="mb-6 p-4 sm:p-6">
         <div className="flex flex-col gap-3">
           <NeuInput placeholder="Název poznámky" value={title} onChange={setTitle} ariaLabel="Název poznámky" />
           <textarea
@@ -258,7 +259,7 @@ export default function ResearchPage() {
             value={tagsInput}
             onChange={setTagsInput}
           />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <span className="text-xs text-[var(--nm-muted)]">
               Tip: poznámky se ukládají lokálně
             </span>
@@ -275,7 +276,7 @@ export default function ResearchPage() {
           placeholder="Hledat v poznámkách..." ariaLabel="Hledat v poznámkách"
           value={query}
           onChange={setQuery}
-          className="w-64"
+          className="w-full sm:w-64"
         />
         <div className="research-sort flex flex-wrap gap-2" role="group" aria-label="Seřadit poznámky">
           {sortOptions.map((opt) => (
@@ -308,7 +309,7 @@ export default function ResearchPage() {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ scale: 0.95, opacity: 0 }}
                 >
-                  <NeuCard variant="raised" className="group relative flex flex-col gap-2 p-5">
+                  <NeuCard variant="raised" className="group relative flex min-w-0 flex-col gap-3 p-4 sm:p-5">
                     <div className="flex items-center">
                       {note.pinned ? (
                         <Bookmark size={16} className="text-[var(--nm-accent)]" weight="fill" />
@@ -319,7 +320,7 @@ export default function ResearchPage() {
                         type="button"
                         title="Připnout/Odepnout" aria-label={note.pinned ? `Odepnout poznámku ${note.title}` : `Připnout poznámku ${note.title}`} aria-pressed={note.pinned}
                         onClick={() => togglePin(note.id)}
-                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100"
                       >
                         {note.pinned ? (
                           <Bookmark size={14} weight="fill" />
@@ -365,8 +366,8 @@ export default function ResearchPage() {
                       </div>
                     ) : (
                       <>
-                        <h2 className="text-base font-semibold">{note.title}</h2>
-                        <p className="text-sm text-[var(--nm-muted)] break-words">
+                        <h2 className="break-words text-lg font-semibold leading-snug">{note.title}</h2>
+                        <p className="text-sm leading-6 text-[var(--nm-muted)] break-words">
                           {note.content}
                         </p>
                         <p className="text-[10px] text-[var(--nm-muted)]">
@@ -387,7 +388,7 @@ export default function ResearchPage() {
                       </>
                     )}
 
-                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100">
+                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100">
                       <button
                         type="button"
                         aria-label={`Upravit poznámku ${note.title}`} onClick={() => startEdit(note)}

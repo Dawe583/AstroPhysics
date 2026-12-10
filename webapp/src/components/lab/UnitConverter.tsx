@@ -40,7 +40,7 @@ function UnitConverterInner() {
           <span className="text-[var(--nm-muted)]">→</span>
           <select value={toL} onChange={(e) => setToL(e.target.value as LengthUnit)} className={sel} aria-label="Na jednotku">{LENGTHS.map((u) => <option key={u} value={u}>{u}</option>)}</select>
         </div>
-        <p className="mono text-sm font-semibold">= {lenOut} {toL}</p>
+        <p className="mono text-sm font-semibold" aria-live="polite">= {lenOut} {toL}</p>
       </div>
       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
         <h4 className="font-bold text-sm">Hmotnost — M☉ / kg</h4>
@@ -50,16 +50,16 @@ function UnitConverterInner() {
           <span className="text-[var(--nm-muted)]">→</span>
           <select value={toM} onChange={(e) => setToM(e.target.value as MassUnit)} className={sel} aria-label="Na jednotku">{MASSES.map((u) => <option key={u} value={u}>{u}</option>)}</select>
         </div>
-        <p className="mono text-sm font-semibold">= {massOut} {toM}</p>
+        <p className="mono text-sm font-semibold" aria-live="polite">= {massOut} {toM}</p>
       </div>
       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
         <h4 className="font-bold text-sm">Tok ↔ magnituda (AB)</h4>
         <label className="text-xs text-[var(--nm-muted)]">Tok v Jy
           <input value={jy} onChange={(e) => setJy(e.target.value)} type="number" step="any" className={inp} aria-label="Tok v Jy" />
         </label>
-        <p className="mono text-sm font-semibold">= {magOut} mag (AB)</p>
-        <MathFormula tex="m_{AB} = -2.5\\log_{10}(F_{Jy}) + 8.90" label="AB magnituda relation" />
-        <MathFormula tex="F_1/F_2 = 10^{-0.4\\Delta m}" label="AB flux ratio relation" />
+        <p className="mono text-sm font-semibold" aria-live="polite">= {magOut} mag (AB)</p>
+        <MathFormula tex="m_{AB} = -2.5\log_{10}(F_{Jy}) + 8.90" label="AB magnituda relation" />
+        <MathFormula tex="F_1/F_2 = 10^{-0.4\Delta m}" label="AB flux ratio relation" />
         <p className="text-[11px] text-[var(--nm-muted)]">Kontrola: 0 mag = {abMagToJy(0).toPrecision(6)} Jy.</p>
       </div>
     </div>

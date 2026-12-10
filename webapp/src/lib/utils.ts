@@ -10,6 +10,13 @@ export function percent(part: number, total: number): number {
   return Math.round((part / total) * 100);
 }
 
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
+export function pluralWord(language: string, count: number, forms: PluralForms): string {
+  const rule = new Intl.PluralRules(language).select(count);
+  return forms[rule] ?? forms.other;
+}
+
 export function formatCzechDate(iso: string): string {
   try {
     return format(parseISO(iso), "d. MMMM yyyy", { locale: cs });

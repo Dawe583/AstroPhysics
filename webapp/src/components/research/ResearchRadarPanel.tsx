@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowSquareOut, ArrowClockwise, Sparkle } from "@/lib/icons";
 import { EmptyState, NeuBadge, NeuButton, NeuCard } from "@/components/ui";
 import { safeWebUrl } from "@/lib/utils";
+import { createTimeoutSignal } from "@/lib/sync/client";
 
 type RadarItem = {
   kind?: string;
@@ -32,14 +33,18 @@ export default function ResearchRadarPanel() {
   const refresh = async () => {
     setLoading(true);
     setError("");
+    const timeout = createTimeoutSignal();
     try {
-      const response = await fetch("/api/research-radar");
+      const response = await fetch("/api/research-radar", { signal: timeout.signal });
       const result: RadarResponse = await response.json();
       if (!response.ok) throw new Error(result.error || "Radar teď není dostupný.");
       setData(result);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Radar teď není dostupný.");
+      // Cross-realm: abort reason constructs may not pass instanceof DOMException, so also accept Error with abort name.
+      const isTimeoutAbort = (cause instanceof DOMException || cause instanceof Error) && (cause.name === "AbortError" || cause.name === "TimeoutError");
+      setError(isTimeoutAbort ? "Požadavek vypršel. Zkus to prosím znovu." : cause instanceof Error ? cause.message : "Radar teď není dostupný.");
     } finally {
+      timeout.cleanup();
       setLoading(false);
     }
   };

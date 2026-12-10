@@ -29,6 +29,46 @@ async function dispatchBeforeInstallPrompt(page: import("@playwright/test").Page
   }, outcome);
 }
 
+test("math: science pages render readable equations at mobile width", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForApp(page, "/systems");
+  const firstHeaderMath = page.locator("thead th .math-formula").first();
+  await expect(firstHeaderMath.locator(".katex-mathml")).toBeAttached();
+  await expect(firstHeaderMath).toHaveCSS("text-transform", "none");
+  await expect(firstHeaderMath.locator(".katex-html")).not.toContainText("mathrm");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await waitForApp(page, "/learn?tab=atlas");
+  await expect(page.getByRole("heading", { name: /horizont není stín/ })).toBeVisible();
+  const formulas = page.locator(".math-formula--display .katex-mathml");
+  await expect(formulas).toHaveCount(3);
+  await page.getByText("Příklad: kolikrát je stín větší než horizont?").click();
+  await expect(page.getByText(/Skutečný jasný prstenec/)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("math: transit depth explanation renders its formula", async ({ page }) => {
+  await waitForApp(page, "/");
+  await page.getByText("Jak ze světelné křivky odhadneme poloměr planety?").click();
+  const formula = page.getByRole("region", { name: "Tranzitní hloubka a poměr poloměrů" });
+  await expect(formula.locator(".katex-mathml")).toBeAttached();
+  await expect(formula.locator(".katex-error")).toHaveCount(0);
+  await expect(formula.locator("annotation")).toContainText(String.raw`\frac{F_{\rm in}}`);
+});
+
+test("observatory: reading-lead heading and atlas link navigate to the atlas tab", async ({ page }) => {
+  await waitForApp(page, "/");
+  await expect(page.getByRole("heading", { name: "V katalogovém čase tranzit nevidíme." })).toBeVisible();
+  // Label/text only for the epoch-scan figure — no pixel-content assertion.
+  await expect(page.getByRole("heading", { name: "Sken epochy tranzitu" })).toBeVisible();
+
+  const atlasLink = page.getByRole("link", { name: /Otevřít vědecký atlas/ });
+  await expect(atlasLink).toHaveAttribute("href", "/learn?tab=atlas");
+  await atlasLink.click();
+  await expect(page).toHaveURL(/\/learn\?tab=atlas$/);
+  await expect(page.getByRole("heading", { name: /horizont není stín/ })).toBeVisible();
+});
+
 test("math: learn revealed formula card renders KaTeX HTML and MathML", async ({ page }) => {
   await waitForApp(page, "/learn");
   await page.getByRole("button", { name: /^Žebříček/ }).click();
@@ -281,7 +321,7 @@ async function auditLayout(page: import("@playwright/test").Page) {
         const overflowX = getComputedStyle(ancestor).overflowX;
         if (["auto", "scroll", "hidden", "clip"].includes(overflowX)) {
           if (fixedOutOfFlow) return false;
-          const approved = ancestor.matches('[data-local-scroll], .math-formula--display, .ap-table-scroll, .ap-charts');
+          const approved = ancestor.matches('[data-local-scroll], [role="tablist"], .math-formula--display, .ap-table-scroll, .ap-charts');
           const rect = ancestor.getBoundingClientRect();
           return approved
             && (overflowX === "auto" || overflowX === "scroll")
