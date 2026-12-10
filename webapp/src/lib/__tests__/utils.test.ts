@@ -1,6 +1,8 @@
 import { format } from 'date-fns'
+import { cs, enGB } from 'date-fns/locale'
 import { describe, it, expect } from 'vitest'
-import { clamp, isOverdue, percent, pluralWord, safeWebUrl } from '../utils'
+import { clamp, dateLocaleFor, isOverdue, localeTagFor, percent, pluralWord, safeWebUrl } from '../utils'
+import * as utilsModule from '../utils'
 
 describe('utils', () => {
   it('clamp works', () => {
@@ -59,5 +61,20 @@ describe('utils', () => {
     expect(safeWebUrl(undefined)).toBeNull()
     expect(safeWebUrl(null)).toBeNull()
     expect(safeWebUrl('')).toBeNull()
+  })
+
+  it('locale helpers map cs/en and default to cs; formatCzechDate is gone', () => {
+    expect(localeTagFor('cs')).toBe('cs-CZ')
+    expect(localeTagFor('en')).toBe('en-GB')
+    expect(localeTagFor('de')).toBe('cs-CZ')
+    expect(dateLocaleFor('cs')).toBe(cs)
+    expect(dateLocaleFor('en')).toBe(enGB)
+    expect(dateLocaleFor('de')).toBe(cs)
+    const enNum = new Intl.NumberFormat(localeTagFor('en'), { maximumFractionDigits: 1 }).format(1234.5)
+    const csNum = new Intl.NumberFormat(localeTagFor('cs'), { maximumFractionDigits: 1 }).format(1234.5)
+    expect(enNum).toBe('1,234.5')
+    expect(csNum).toContain(',5')
+    expect(csNum).not.toContain('.')
+    expect((utilsModule as Record<string, unknown>).formatCzechDate).toBeUndefined()
   })
 })

@@ -19,12 +19,14 @@ import {
 } from "@/lib/sync/syncStore";
 import { ApiError, NetworkError } from "@/lib/sync/client";
 import { backupBeforeRestore } from "@/store";
+import { useI18n } from "@/lib/i18n";
 
 type Mode = "login" | "register";
 
 type PendingOverwrite = { kind: "push" } | { kind: "restore"; version: number } | null;
 
 function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,10 +53,10 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
       if (!isCurrent()) return;
       setBusy(false);
       onConnected(user);
-      toast.success(mode === "login" ? "Připojeno." : "Účet vytvořen.");
+      toast.success(mode === "login" ? t("Připojeno.") : t("Účet vytvořen."));
     } catch (err) {
       if (!isCurrent()) return;
-      setError(err instanceof Error ? err.message : "Operace se nezdařila.");
+      setError(err instanceof Error ? err.message : t("Operace se nezdařila."));
     } finally {
       if (isCurrent()) setBusy(false);
     }
@@ -65,35 +67,34 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
       <div className="flex items-center gap-3">
         <UserCircle size={28} weight="light" className="text-[var(--nm-accent)]" aria-hidden />
         <div>
-          <div className="text-sm font-semibold text-[var(--nm-text)]">Účet AstroLab</div>
+          <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Účet AstroLab")}</div>
           <div className="text-xs text-[var(--nm-muted)]">
-            Volitelné — aplikace funguje bez serveru. Připojení umožní ruční ukládání
-            a obnovu dat mezi zařízeními.
+            {t("Volitelné — aplikace funguje bez serveru. Připojení umožní ruční ukládání a obnovu dat mezi zařízeními.")}
           </div>
         </div>
       </div>
       <NeuInput
-        label="E-mail"
+        label={t("E-mail")}
         type="email"
         value={email}
         onChange={setEmail}
-        placeholder="jmeno@example.com"
+        placeholder={t("jmeno@example.com")}
         name="email"
         disabled={busy}
       />
       <NeuInput
-        label="Heslo"
+        label={t("Heslo")}
         type="password"
         value={password}
         onChange={setPassword}
         error={error ?? undefined}
-        hint={mode === "register" ? "Nejméně 8 znaků." : undefined}
+        hint={mode === "register" ? t("Nejméně 8 znaků.") : undefined}
         name="password"
         disabled={busy}
       />
       <div className="flex items-center gap-3">
         <NeuButton type="submit" size="sm" disabled={busy || !email || !password}>
-          {mode === "login" ? "Přihlásit se" : "Vytvořit účet"}
+          {mode === "login" ? t("Přihlásit se") : t("Vytvořit účet")}
         </NeuButton>
         <button
           type="button"
@@ -103,7 +104,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
           }}
           className="text-xs font-medium text-[var(--nm-accent)] hover:opacity-80"
         >
-          {mode === "login" ? "Nemám účet — zaregistrovat" : "Mám účet — přihlásit"}
+          {mode === "login" ? t("Nemám účet — zaregistrovat") : t("Mám účet — přihlásit")}
         </button>
       </div>
     </form>
@@ -121,6 +122,7 @@ export function AccountSection({
   onUserChange: (user: SessionUser | null) => void;
   onConnect: () => void;
 }) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [pendingOverwrite, setPendingOverwrite] = useState<PendingOverwrite>(null);
@@ -165,19 +167,19 @@ export function AccountSection({
       setBusy(false);
       resetSyncState();
       onUserChange(null);
-      toast.info("Odhlášeno — data zůstávají v prohlížeči.");
+      toast.info(t("Odhlášeno — data zůstávají v prohlížeči."));
     } catch (err) {
       if (!isCurrent(myGeneration)) return;
       if (err instanceof ApiError && err.status === 401) {
         setBusy(false);
         onUserChange(null);
-        toast.info("Odhlášeno — data zůstávají v prohlížeči.");
+        toast.info(t("Odhlášeno — data zůstávají v prohlížeči."));
         return;
       }
       setStatus(
         err instanceof NetworkError
-          ? "Server je nedostupný — zůstáváte přihlášeni."
-          : "Odhlášení se nezdařilo — zůstáváte přihlášeni.",
+          ? t("Server je nedostupný — zůstáváte přihlášeni.")
+          : t("Odhlášení se nezdařilo — zůstáváte přihlášeni."),
       );
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
@@ -193,7 +195,7 @@ export function AccountSection({
       const result = await pushSnapshot();
       if (!isCurrent(myGeneration)) return;
       if (result.ok) {
-        setStatus(`Data uložena na server (verze ${result.version}).`);
+        setStatus(t("Data uložena na server (verze {version}).", { version: String(result.version) }));
       } else if (result.reason === "conflict") {
         setPendingOverwrite(
           result.currentVersion === null
@@ -202,18 +204,18 @@ export function AccountSection({
         );
         setStatus(
           result.currentVersion === null
-            ? "Na serveru zatím nejsou pro tento účet uložená žádná data. Uložením se lokální data nahrají na server."
-            : `Konflikt verzí — server má novější data (verze ${result.currentVersion}).`,
+            ? t("Na serveru zatím nejsou pro tento účet uložená žádná data. Uložením se lokální data nahrají na server.")
+            : t("Konflikt verzí — server má novější data (verze {version}).", { version: String(result.currentVersion) }),
         );
       } else if (result.reason === "too-large") {
-        setStatus("Data přesahují limit 512 kB pro synchronizaci. Použijte export do souboru.");
+        setStatus(t("Data přesahují limit 512 kB pro synchronizaci. Použijte export do souboru."));
       } else if (result.reason === "network") {
-        setStatus("Server je nedostupný. Lokální data zůstávají beze změny.");
+        setStatus(t("Server je nedostupný. Lokální data zůstávají beze změny."));
       } else if (result.reason === "unauthorized") {
         onUserChange(null);
-        setStatus("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají.");
+        setStatus(t("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají."));
       } else if (result.reason === "error") {
-        setStatus(result.message || "Uložení na server se nezdařilo.");
+        setStatus(result.status !== undefined ? t("Chyba {status}", { status: String(result.status) }) : t(result.message || "Uložení na server se nezdařilo."));
       }
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
@@ -222,10 +224,10 @@ export function AccountSection({
 
   const handlePull = async () => {
     const myGeneration = getSyncGeneration();
-    const confirmed = window.confirm("Obnovit data ze serveru? Všechna lokální data budou přepsána.");
+    const confirmed = window.confirm(`${t("Obnovit data ze serveru?")} ${t("Všechna lokální data budou přepsána.")}`);
     if (!isCurrent(myGeneration)) return;
     if (!confirmed) {
-      setStatus("Obnova zrušena — lokální data zůstávají beze změny.");
+      setStatus(t("Obnova zrušena — lokální data zůstávají beze změny."));
       return;
     }
     setBusy(true);
@@ -235,17 +237,17 @@ export function AccountSection({
       if (result.ok) {
         if (result.applied) {
           setPendingOverwrite(null);
-          setStatus(`Data obnovena ze serveru (verze ${result.version}).`);
+          setStatus(t("Data obnovena ze serveru (verze {version}).", { version: String(result.version) }));
         } else {
-          setStatus("Na serveru zatím nejsou žádná data.");
+          setStatus(t("Na serveru zatím nejsou žádná data."));
         }
       } else if (result.reason === "network") {
-        setStatus("Server je nedostupný. Lokální data zůstávají beze změny.");
+        setStatus(t("Server je nedostupný. Lokální data zůstávají beze změny."));
       } else if (result.reason === "unauthorized") {
         onUserChange(null);
-        setStatus("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají.");
+        setStatus(t("Přihlášení vypršelo — přihlas se znovu. Lokální data zůstávají."));
       } else if (result.reason === "error") {
-        setStatus(result.message || "Stažení ze serveru se nezdařilo.");
+        setStatus(result.status !== undefined ? t("Chyba {status}", { status: String(result.status) }) : t(result.message || "Stažení ze serveru se nezdařilo."));
       }
     } finally {
       if (isCurrent(myGeneration)) setBusy(false);
@@ -257,17 +259,17 @@ export function AccountSection({
     const myGeneration = getSyncGeneration();
     const message =
       pendingOverwrite.kind === "restore"
-        ? `Přepsat verzi ${pendingOverwrite.version} na serveru lokálními daty?`
-        : "Přepsat data na serveru lokálními?";
+        ? t("Přepsat verzi {version} na serveru lokálními daty?", { version: String(pendingOverwrite.version) })
+        : t("Přepsat data na serveru lokálními?");
     const confirmed = window.confirm(message);
     if (!isCurrent(myGeneration)) return;
     setPendingOverwrite(null);
     if (!confirmed) {
-      setStatus("Přepsání zrušeno — lokální i serverová data zůstávají.");
+      setStatus(t("Přepsání zrušeno — lokální i serverová data zůstávají."));
       return;
     }
     if (!backupBeforeRestore()) {
-      setStatus("Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno.");
+      setStatus(t("Zálohu místních dat před přepsáním serveru se nepodařilo uložit; přepsání serveru bylo zrušeno."));
       return;
     }
     if (pendingOverwrite.kind === "push") {
@@ -301,15 +303,14 @@ export function AccountSection({
             <div className="flex items-center gap-3">
               <UserCircle size={28} weight="light" className="text-[var(--nm-accent)]" aria-hidden />
               <div>
-                <div className="text-sm font-semibold text-[var(--nm-text)]">Účet AstroLab</div>
+                <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Účet AstroLab")}</div>
                 <div className="text-xs text-[var(--nm-muted)]">
-                  Volitelné — aplikace funguje offline. Připojení umožní ruční ukládání
-                  a obnovu dat mezi zařízeními.
+                  {t("Volitelné — aplikace funguje offline. Připojení umožní ruční ukládání a obnovu dat mezi zařízeními.")}
                 </div>
               </div>
             </div>
             <NeuButton size="sm" onClick={onConnect}>
-              Připojit k serveru
+              {t("Připojit k serveru")}
             </NeuButton>
           </div>
         ) : (
@@ -326,27 +327,27 @@ export function AccountSection({
           <UserCircle size={28} weight="light" className="text-[var(--nm-accent)]" aria-hidden />
           <div>
             <div className="text-sm font-semibold text-[var(--nm-text)]">{user.email}</div>
-            <div className="text-xs text-[var(--nm-muted)]">Připojeno k serveru</div>
+            <div className="text-xs text-[var(--nm-muted)]">{t("Připojeno k serveru")}</div>
           </div>
         </div>
         <NeuButton size="sm" variant="danger" onClick={() => void handleDisconnect()} disabled={busy}>
-          Odhlásit
+          {t("Odhlásit")}
         </NeuButton>
       </div>
       {statusNotice}
       <div className="flex flex-wrap gap-2">
         <NeuButton size="sm" icon={CloudArrowUp} onClick={() => void handlePush()} disabled={busy}>
-          Uložit na server
+          {t("Uložit na server")}
         </NeuButton>
         <NeuButton size="sm" icon={CloudArrowDown} onClick={() => void handlePull()} disabled={busy}>
-          Obnovit ze serveru
+          {t("Obnovit ze serveru")}
         </NeuButton>
       </div>
       {pendingOverwrite !== null && (
         <NeuButton size="sm" variant="danger" onClick={() => void handleOverwrite()} disabled={busy}>
           {pendingOverwrite.kind === "restore"
-            ? `Přepsat server verzi ${pendingOverwrite.version} lokálními daty`
-            : "Přepsat serverová data lokálními"}
+            ? t("Přepsat server verzi {version} lokálními daty", { version: String(pendingOverwrite.version) })
+            : t("Přepsat serverová data lokálními")}
         </NeuButton>
       )}
     </NeuCard>

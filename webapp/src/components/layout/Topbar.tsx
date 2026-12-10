@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, DotsThree, MagnifyingGlass, Planet } from "@/lib/icons";
 import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
 
 export function pageTitleFromPath(path: string): string {
   switch (path) {
@@ -31,6 +32,7 @@ function openPalette() {
 }
 
 export default function Topbar({ title }: TopbarProps) {
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLUListElement>(null);
@@ -64,19 +66,19 @@ export default function Topbar({ title }: TopbarProps) {
             <Planet size={20} weight="bold" className="text-[var(--nm-accent)]" />
           </span>
           <span className="ap-truncate display text-lg font-bold leading-none">AstroPhysics</span>
-          <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] md:block">study lab</span>
+          <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] md:block">{t("study lab")}</span>
         </div>
         <div className="display hidden shrink-0 text-sm font-semibold text-[var(--nm-muted)] lg:block">{title}</div>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <NeuTooltip content="Hledat (Ctrl+K)">
-            <button type="button" onClick={openPalette} title="Hledat" aria-label="Hledat" className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
+          <NeuTooltip content={t("Hledat (Ctrl+K)")}>
+            <button type="button" onClick={openPalette} title={t("Hledat")} aria-label={t("Hledat")} className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
               <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
             </button>
           </NeuTooltip>
           {/* Desktop: notifikace + motiv primo */}
           <span className="hidden shrink-0 items-center gap-2 sm:contents">
-            <NeuTooltip content="Notifikace">
-              <button type="button" title="Notifikace" aria-label="Notifikace" className="nm-btn relative min-h-[44px] min-w-[44px] p-2.5">
+            <NeuTooltip content={t("Notifikace")}>
+              <button type="button" title={t("Notifikace")} aria-label={t("Notifikace")} className="nm-btn relative min-h-[44px] min-w-[44px] p-2.5">
                 <Bell size={18} weight="bold" aria-hidden="true" />
                 <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
               </button>
@@ -93,7 +95,7 @@ export default function Topbar({ title }: TopbarProps) {
               ref={triggerRef}
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Další akce"
+              aria-label={t("Další akce")}
               aria-expanded={menuOpen}
               aria-controls="topbar-overflow-menu"
               className="nm-btn min-h-[44px] min-w-[44px] p-2.5"
@@ -104,7 +106,7 @@ export default function Topbar({ title }: TopbarProps) {
               <ul
                 ref={panelRef}
                 id="topbar-overflow-menu"
-                aria-label="Další akce"
+                aria-label={t("Další akce")}
                 className="nm-raised absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
               >
                 <li>
@@ -114,13 +116,13 @@ export default function Topbar({ title }: TopbarProps) {
                     className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
                   >
                     <Bell size={17} aria-hidden="true" />
-                    Notifikace
+                    {t("Notifikace")}
                     <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--nm-accent)]" aria-hidden="true" />
                   </button>
                 </li>
                 <li className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold">
                   <ThemeToggle />
-                  Motiv
+                  {t("Motiv")}
                 </li>
               </ul>
             )}

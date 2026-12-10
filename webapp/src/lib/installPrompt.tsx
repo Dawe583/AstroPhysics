@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { BeforeInstallPromptEvent } from "@/lib/install";
+import { useI18n } from "@/lib/i18n";
 
 interface InstallPromptState {
   deferredPrompt: BeforeInstallPromptEvent | null;
@@ -25,6 +26,7 @@ if (typeof window !== "undefined") {
 }
 
 export function InstallPromptProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const promptRef = useRef<BeforeInstallPromptEvent | null>(capturedPrompt);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(capturedPrompt);
   const [installed, setInstalled] = useState(capturedInstalled);
@@ -66,11 +68,11 @@ export function InstallPromptProvider({ children }: { children: React.ReactNode 
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice?.catch(() => null);
-      setPromptResult(choice?.outcome === "accepted" ? "Instalace byla potvrzena." : "Instalace zůstala na později.");
+      setPromptResult(choice?.outcome === "accepted" ? t("Instalace byla potvrzena.") : t("Instalace zůstala na později."));
     } catch {
-      setPromptResult("Instalaci se nepodařilo spustit. Zkus načíst stránku znovu.");
+      setPromptResult(t("Instalaci se nepodařilo spustit. Zkus načíst stránku znovu."));
     }
-  }, []);
+  }, [t]);
 
   return (
     <InstallPromptContext.Provider value={{ deferredPrompt, installed, promptResult, runPrompt }}>

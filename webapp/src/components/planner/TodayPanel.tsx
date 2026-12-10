@@ -1,7 +1,8 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { cs } from "date-fns/locale";
+import { useI18n } from "@/lib/i18n/store";
+import { dateLocaleFor } from "@/lib/utils";
 import { useDashboard } from "@/store";
 import { NeuCard } from "@/components/ui";
 import { quoteOfDay } from "@/lib/planner/quotes";
@@ -12,10 +13,11 @@ function TodayPanelInner() {
   const tasks = useDashboard((s) => s.tasks);
   const toggleTask = useDashboard((s) => s.toggleTask);
   const openCount = useDashboard((s) => s.tasks.filter((t) => !t.done).length);
+  const language = useI18n((s) => s.language);
   const today = format(new Date(), "yyyy-MM-dd");
   const todayTasks = tasks.filter((t) => !t.done && (!t.due || t.due <= today)).slice(0, 5);
   const overdue = tasks.filter((t) => t.due && !t.done && t.due < today);
-  const dateStr = format(new Date(), "EEEE d. MMMM", { locale: cs });
+  const dateStr = format(new Date(), "EEEE d. MMMM", { locale: dateLocaleFor(language) });
   const quote = quoteOfDay();
 
   return (

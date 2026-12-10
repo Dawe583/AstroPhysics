@@ -94,10 +94,10 @@ function NotificationsSection() {
         setSubscribed(false);
       }
       if (on && !(await getExistingSubscription().then(Boolean).catch(() => false))) {
-        setStatus("Notifikace se nepodařilo zapnout. Zkus to prosím znovu.");
+        setStatus(t("Notifikace se nepodařilo zapnout. Zkus to prosím znovu."));
       }
     } catch {
-      setStatus("Notifikace se nepodařilo změnit. Zkus to prosím znovu.");
+      setStatus(t("Notifikace se nepodařilo změnit. Zkus to prosím znovu."));
       setSubscribed(await getExistingSubscription().then(Boolean).catch(() => false));
     } finally {
       setBusy(false);
@@ -117,12 +117,12 @@ function NotificationsSection() {
           </div>
           <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
             {!supported
-              ? "Push notifikace nejsou v tomto prohlížeči podporovány."
+              ? t("Push notifikace nejsou v tomto prohlížeči podporovány.")
               : denied
-                ? "Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče."
+                ? t("Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče.")
                 : !configured
-                  ? "Push notifikace zatím nejsou nastavené na serveru, takže nemohou chodit."
-                  : "Dostávejte upozornění na nové úlohy a události."}
+                  ? t("Push notifikace zatím nejsou nastavené na serveru, takže nemohou chodit.")
+                  : t("Dostávejte upozornění na nové úlohy a události.")}
           </div>
         </div>
         <NeuToggle
@@ -174,21 +174,21 @@ export function SettingsBody() {
     reader.onload = () => {
       const result = importState(String(reader.result));
       if (result.ok && result.dropped?.length) {
-        setImportStatus(`Import proběhl, ale část dat byla přeskočena: ${result.dropped.join(", ")}.`);
+        setImportStatus(t("Import proběhl, ale část dat byla přeskočena: {dropped}.", { dropped: result.dropped.join(", ") }));
       } else if (result.ok) {
-        setImportStatus("Import proběhl v pořádku.");
+        setImportStatus(t("Import proběhl v pořádku."));
       } else {
-        setImportStatus(result.error ?? "Import se nezdařil.");
+        setImportStatus(t(result.error ?? "Import se nezdařil."));
       }
     };
-    reader.onerror = () => setImportStatus("Import se nezdařil.");
+    reader.onerror = () => setImportStatus(t("Import se nezdařil."));
     reader.readAsText(file);
   };
 
   const handleReset = () => {
     if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
     const result = resetAll();
-    setResetStatus(result.ok ? null : (result.error ?? "Reset se nezdařil."));
+    setResetStatus(result.ok ? null : t(result.error ?? "Reset se nezdařil."));
     setRestoreAvailable(hasRestoreBackup());
   };
 
@@ -196,11 +196,11 @@ export function SettingsBody() {
     if (!window.confirm(t("Opravdu obnovit data ze zálohy? Aktuální stav bude nejdřív zálohován."))) return;
     const result = restoreBackup();
     if (result.ok && result.dropped?.length) {
-      setRestoreStatus(`Data byla obnovena, ale část dat byla přeskočena: ${result.dropped.join(", ")}.`);
+      setRestoreStatus(t("Data byla obnovena, ale část dat byla přeskočena: {dropped}.", { dropped: result.dropped.join(", ") }));
     } else if (result.ok) {
-      setRestoreStatus("Data byla obnovena ze zálohy.");
+      setRestoreStatus(t("Data byla obnovena ze zálohy."));
     } else {
-      setRestoreStatus(result.error ?? "Obnovení se nezdařilo.");
+      setRestoreStatus(t(result.error ?? "Obnovení se nezdařilo."));
     }
     setRestoreAvailable(hasRestoreBackup());
   };
@@ -210,7 +210,7 @@ export function SettingsBody() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          Vzhled
+          {t("Vzhled")}
         </div>
         <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="min-w-0">
@@ -236,7 +236,7 @@ export function SettingsBody() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Planet className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          Účet
+          {t("Účet")}
         </div>
         <AccountSection
           user={user}
@@ -249,19 +249,19 @@ export function SettingsBody() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
           <Database className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          Data
+          {t("Data")}
         </div>
         <NeuCard className="space-y-5 px-5 py-5">
           <ActionRow
             icon={DownloadSimple}
             title={t("Exportovat data")}
-            description="Stáhne soubor JSON se všemi daty dashboardu"
+            description={t("Stáhne soubor JSON se všemi daty dashboardu")}
             onClick={handleExport}
           />
           <ActionRow
             icon={UploadSimple}
             title={t("Importovat data")}
-            description="Nahraje data z předchozího exportu"
+            description={t("Nahraje data z předchozího exportu")}
             onClick={() => fileRef.current?.click()}
           />
           {importStatus && <p role="status" className="text-sm text-[var(--nm-muted)]">{importStatus}</p>}
@@ -288,7 +288,7 @@ export function SettingsBody() {
             <ActionRow
               icon={Clock}
               title={t("Obnovit ze zálohy")}
-              description="Vrátí data ze zálohy vytvořené před posledním importem nebo resetem"
+              description={t("Vrátí data ze zálohy vytvořené před posledním importem nebo resetem")}
               onClick={handleRestore}
             />
           )}
@@ -304,8 +304,7 @@ export function SettingsBody() {
         <NeuCard className="space-y-4 px-5 py-5">
           <div className="flex items-center justify-between gap-4">
             <div className="text-sm text-[var(--nm-text)]">
-              Offline-first astrofyzikální dashboard. Data jsou uložena lokálně
-              (localStorage); volitelná synchronizace účtu používá server.
+              {t("Offline-first astrofyzikální dashboard. Data jsou uložena lokálně (localStorage); volitelná synchronizace účtu používá server.")}
             </div>
           </div>
         </NeuCard>

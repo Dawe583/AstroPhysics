@@ -4,6 +4,7 @@ import { Drawer } from "vaul";
 import { X } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { ALL_SECTIONS, recordDockUsage } from "./DockBar";
+import { useI18n } from "@/lib/i18n";
 
 interface MenuSheetProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface MenuSheetProps {
 
 /** Native-feeling mobile drawer. Vaul owns drag, focus trapping and dismissal. */
 export default function MenuSheet({ open, onClose }: MenuSheetProps) {
+  const { t } = useI18n();
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
         <Drawer.Content
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
-          aria-label="Menu"
+          aria-label={t("Menu")}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             document.querySelector<HTMLElement>('[aria-controls="mobile-menu-sheet"]')?.focus();
@@ -41,18 +43,18 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
             <span className="h-1.5 w-12 rounded-full bg-[var(--nm-muted)] opacity-35" />
           </div>
           <div className="mb-4 flex items-center justify-between">
-            <Drawer.Title className="display text-xl font-bold">Menu</Drawer.Title>
+            <Drawer.Title className="display text-xl font-bold">{t("Menu")}</Drawer.Title>
             <Drawer.Close asChild>
               <button
                 type="button"
-                aria-label="Zavřít menu"
+                aria-label={t("Zavřít menu")}
                 className="nm-btn nm-btn-ghost flex size-12 items-center justify-center rounded-full text-[var(--nm-muted)]"
               >
                 <X size={22} weight="bold" aria-hidden="true" />
               </button>
             </Drawer.Close>
           </div>
-          <nav aria-label="Všechny sekce" className="min-h-0 overflow-y-auto">
+          <nav aria-label={t("Všechny sekce")} className="min-h-0 overflow-y-auto">
             <ul className="grid grid-cols-3 gap-2 pb-1">
               {ALL_SECTIONS.map((item) => {
                 const active = pathname === item.to;
@@ -62,7 +64,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
                     <NavLink
                       to={item.to}
                       onClick={onClose}
-                      aria-label={item.label}
+                      aria-label={t(item.label)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-[88px] min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-2 py-3 text-xs font-semibold leading-tight transition-[color,background-color,box-shadow,transform] duration-150",
@@ -70,7 +72,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
                       )}
                     >
                       <Icon size={28} weight={active ? "bold" : "regular"} aria-hidden="true" />
-                      <span className="text-center">{item.label}</span>
+                      <span className="text-center">{t(item.label)}</span>
                       <span aria-hidden="true" className={cn("h-1 w-1 rounded-full bg-[var(--nm-accent)]", active ? "opacity-100" : "opacity-0")} />
                     </NavLink>
                   </li>

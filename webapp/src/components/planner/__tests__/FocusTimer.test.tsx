@@ -6,6 +6,7 @@ const FOCUS_KEY = "astrophysics-focus-timer-v1";
 
 describe("FocusTimer permission rejection", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     localStorage.removeItem(FOCUS_KEY);
@@ -102,6 +103,43 @@ describe("FocusTimer permission rejection", () => {
     } finally {
       window.removeEventListener("unhandledrejection", onUnhandled);
       process.removeListener("unhandledRejection", onProcessUnhandled);
+    }
+  });
+
+  it("throttles running persists to 1x/10s and persists immediately on pause", () => {
+    // F7: pre-change behavior wrote localStorage on every 1s tick (3 ticks
+    // = 3+ writes). Now running ticks within 10s of the last persisted
+    // snapshot write nothing; the pause transition writes immediately.
+    localStorage.removeItem(FOCUS_KEY);
+    vi.useFakeTimers();
+    const setItemSpy = vi.spyOn(localStorage, "setItem");
+    const writes = () => setItemSpy.mock.calls.filter(([key]) => key === FOCUS_KEY).length;
+
+    try {
+      render(<FocusTimer />);
+      fireEvent.click(screen.getByRole("button", { name: /Spustit/ }));
+      const afterStart = writes();
+
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(screen.getByText("24:57")).toBeInTheDocument();
+      expect(writes()).toBe(afterStart);
+
+      fireEvent.click(screen.getByRole("button", { name: "Pozastavit" }));
+      expect(writes()).toBe(afterStart + 1);
+      const saved = JSON.parse(localStorage.getItem(FOCUS_KEY) ?? "{}") as { running: boolean; left: number };
+      expect(saved).toMatchObject({ running: false, left: 1497 });
+
+      // Restart is itself a transition write; 3s more ticks write nothing,
+      // the tick crossing 10s since that snapshot writes exactly once.
+      fireEvent.click(screen.getByRole("button", { name: /Spustit/ }));
+      const afterRestart = writes();
+      expect(afterRestart).toBe(afterStart + 2);
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(writes()).toBe(afterRestart);
+      act(() => { vi.advanceTimersByTime(7_000); });
+      expect(writes()).toBe(afterRestart + 1);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

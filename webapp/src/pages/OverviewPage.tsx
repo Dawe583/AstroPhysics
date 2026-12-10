@@ -32,8 +32,10 @@ import { TodayPanel } from "@/components/planner";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
+import { useI18n } from "@/lib/i18n/store";
 
 export function OverviewPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const weeks = useDashboard((s) => s.weeks);
   const notes = useDashboard((s) => s.notes);
@@ -150,7 +152,7 @@ export function OverviewPage() {
       {/* GRAFY */}
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-12">
         <SectionHeader
-          title="Přehled pokroku"
+          title={t("Přehled pokroku")}
           sub="Dokončené týdny a stav projektů"
         />
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
@@ -161,7 +163,7 @@ export function OverviewPage() {
       {/* POKROK + MILNIKY + AKCE */}
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-12">
         <SectionHeader
-          title="Týdenní plán"
+          title={t("Týdenní plán")}
           sub="Pokrok prvního bloku, příští milníky a rychlé akce"
         />
         <div className="ap-charts grid gap-8 lg:grid-cols-3">

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountSection } from "../AccountSection";
+import { useI18n } from "@/lib/i18n/store";
 
 // Hoisted mocks — syncStore generation is modelled explicitly so the
 // component's isCurrent() checks behave exactly like the real module.
@@ -97,6 +98,7 @@ describe("AccountSection handleOverwrite guard", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    useI18n.setState({ language: "cs" });
   });
 
   it("A1 backup-fail: status shown, no seeding, no second push, overwrite button gone", async () => {
@@ -154,5 +156,58 @@ describe("AccountSection handleOverwrite guard", () => {
     expect(mockRestoreRemoteAfterConflict).toHaveBeenCalledWith(3);
     expect(mockPushSnapshot).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("button", { name: OVERWRITE_BUTTON })).not.toBeInTheDocument();
+  });
+});
+
+describe("AccountSection sync error status rendering", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    generation.value = 0;
+    mockBackupBeforeRestore.mockReturnValue(true);
+    mockRestoreRemoteAfterConflict.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useI18n.setState({ language: "cs" });
+  });
+
+  const renderAuthed = () =>
+    render(
+      <AccountSection
+        user={{ email: "astro@example.com" }}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+
+  it("push failure with status renders EN 'Error 500', not the CS message", async () => {
+    useI18n.setState({ language: "en" });
+    mockPushSnapshot.mockResolvedValue({ ok: false, reason: "error", message: "Chyba 500", status: 500 });
+    renderAuthed();
+    fireEvent.click(screen.getByRole("button", { name: "Save to server" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Error 500"));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Chyba 500");
+  });
+
+  it("pull failure with status renders EN 'Error 500', not the CS message", async () => {
+    useI18n.setState({ language: "en" });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    mockPullLatest.mockResolvedValue({ ok: false, reason: "error", message: "Chyba 500", status: 500 });
+    renderAuthed();
+    fireEvent.click(screen.getByRole("button", { name: "Restore from server" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Error 500"));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Chyba 500");
+  });
+
+  it("push failure with status renders CS 'Chyba 500' byte-identical", async () => {
+    useI18n.setState({ language: "cs" });
+    mockPushSnapshot.mockResolvedValue({ ok: false, reason: "error", message: "Chyba 500", status: 500 });
+    renderAuthed();
+    fireEvent.click(screen.getByRole("button", { name: "Uložit na server" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Chyba 500"),
+    );
   });
 });

@@ -11,6 +11,8 @@ import {
   Legend,
 } from "recharts";
 import { NeuCard } from "@/components/ui";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 interface Props {
   areaData: { name: string; hodnota: number }[];
@@ -18,9 +20,9 @@ interface Props {
   total: number;
 }
 
-const nfPct = new Intl.NumberFormat("cs-CZ", { style: "percent", maximumFractionDigits: 1 });
-
 function OverviewChartsInner({ areaData, pieData, total }: Props) {
+  const language = useI18n((s) => s.language);
+  const nfPct = new Intl.NumberFormat(localeTagFor(language), { style: "percent", maximumFractionDigits: 1 });
   const tooltipStyle = {
     background: "#edf0f6",
     border: "1px solid rgba(163,177,198,0.4)",

@@ -9,6 +9,7 @@ import {
 } from "@/lib/icons";
 import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
@@ -117,6 +118,7 @@ interface DockBarProps {
 }
 
 export default function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
@@ -145,9 +147,9 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
       <NavLink
         key={item.to}
         to={item.to}
-        aria-label={item.label}
+        aria-label={t(item.label)}
         aria-current={active ? "page" : undefined}
-        title={item.label}
+        title={t(item.label)}
         className={cn(
           "relative flex h-12 w-12 min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
           active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "text-[var(--nm-muted)]"
@@ -167,7 +169,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
 
   return (
     <nav
-      aria-label="Mobilní navigace"
+      aria-label={t("Mobilní navigace")}
       data-testid="dock-bar"
       className="nm-glass nm-liquid-nav fixed bottom-[calc(var(--sp-3)+var(--sab))] left-1/2 flex w-[max-content] max-w-[calc(100vw-var(--sp-4)-var(--sal)-var(--sar))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
       style={{ zIndex: "var(--z-dock)", boxShadow: "var(--shadow-l3), var(--nm-glow-soft)" }}
@@ -178,7 +180,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        aria-label={open ? "Zavřít menu" : "Otevřít menu"}
+        aria-label={open ? t("Zavřít menu") : t("Otevřít menu")}
         aria-controls="mobile-menu-sheet"
         data-testid="dock-opener"
         className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full"

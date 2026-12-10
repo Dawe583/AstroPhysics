@@ -14,6 +14,7 @@ let subscribeServiceWorkerStatus: SubscribeFn;
 
 const SNOOZE_KEY = "astrophysics-pwa-update-snoozed";
 
+// Module-reset heavy hook: budget raised for loaded full-suite runs (isolated passes at default).
 beforeEach(async () => {
   vi.resetModules();
   localStorage.clear();
@@ -26,7 +27,7 @@ beforeEach(async () => {
     getServiceWorkerStatus: StatusFn;
     subscribeServiceWorkerStatus: SubscribeFn;
   });
-});
+}, 30_000);
 
 const loadListeners: Array<[EventListenerOrEventListenerObject, AddEventListenerOptions | boolean | undefined]> = [];
 const nativeAddEventListener = window.addEventListener.bind(window);

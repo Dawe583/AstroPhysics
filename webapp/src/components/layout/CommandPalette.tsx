@@ -26,6 +26,7 @@ import {
 } from "@/lib/icons";
 import { itemVariants, transitionOpen, useStagger } from "@/lib/motion";
 import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
+import { useI18n } from "@/lib/i18n";
 
 type PaletteAction = () => void;
 
@@ -54,6 +55,7 @@ function fold(value: string): string {
 }
 
 function CommandPalette() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -142,8 +144,8 @@ function CommandPalette() {
   const filtered = useMemo(() => {
     const q = fold(query.trim());
     if (!q) return items;
-    return items.filter((i) => fold(i.label).includes(q));
-  }, [items, query]);
+    return items.filter((i) => fold(i.label).includes(q) || fold(t(i.label)).includes(q));
+  }, [items, query, t]);
 
   const groups = useMemo(() => {
     return GROUP_ORDER.map((group) => ({
@@ -278,7 +280,7 @@ function CommandPalette() {
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label="Hledat"
+            aria-label={t("Hledat")}
             data-command-palette=""
             initial={{ y: -18, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -292,7 +294,7 @@ function CommandPalette() {
               <input
                 ref={inputRef}
                 role="combobox"
-                aria-label="Hledat akce, stránky a zdroje"
+                aria-label={t("Hledat akce, stránky a zdroje")}
                 aria-expanded={filtered.length > 0}
                 aria-controls="cmdk-listbox"
                 aria-activedescendant={activeId}
@@ -304,7 +306,7 @@ function CommandPalette() {
                   setActiveIndex(0);
                 }}
                 onKeyDown={onKeyDown}
-                placeholder="Hledat akce, stránky, zdroje…"
+                placeholder={t("Hledat akce, stránky, zdroje…")}
                 className="bg-transparent outline-none flex-1 text-[15px]"
               />
               <kbd className="nm-inset-sm rounded-lg px-2 py-0.5 text-[10px] mono text-[var(--nm-muted)]">
@@ -315,7 +317,7 @@ function CommandPalette() {
               role="listbox"
               id="cmdk-listbox"
               tabIndex={-1}
-              aria-label="Výsledky hledání"
+              aria-label={t("Výsledky hledání")}
               initial="hidden"
               animate="show"
               variants={stagger}
@@ -324,9 +326,9 @@ function CommandPalette() {
               {groups.map(({ group, items: groupItems }, groupIdx) => {
                 const baseIdx = groupOffsets[groupIdx] ?? 0;
                 return (
-                <div key={group} role="group" aria-label={group} className="mb-2 last:mb-0">
+                <div key={group} role="group" aria-label={t(group)} className="mb-2 last:mb-0">
                   <div className="px-3 py-1.5 mono text-[10px] uppercase tracking-[0.18em] text-[var(--nm-muted)]">
-                    {group}
+                    {t(group)}
                   </div>
                   {groupItems.map((item, itemIdx) => {
                     const idx = baseIdx + itemIdx;
@@ -354,7 +356,7 @@ function CommandPalette() {
                             active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
                           )}
                         />
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{t(item.label)}</span>
                         {item.external && (
                           <ArrowSquareOut size={13} className="text-[var(--nm-muted)]" />
                         )}
@@ -366,7 +368,7 @@ function CommandPalette() {
               })}
               {filtered.length === 0 && (
                 <div className="px-3 py-6 text-center text-sm text-[var(--nm-muted)]">
-                  Nic nenalezeno
+                  {t("Nic nenalezeno")}
                 </div>
               )}
             </motion.div>

@@ -4,7 +4,10 @@ import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components
 import { FloppyDisk, Trash, Crosshair } from "@/lib/icons";
 import type { ObsResult } from "@/lib/research/types";
 import { format, parseISO } from "date-fns";
-import { cs } from "date-fns/locale";
+import { useI18n } from "@/lib/i18n/store";
+import { dateLocaleFor } from "@/lib/utils";
+
+type DateLocale = ReturnType<typeof dateLocaleFor>;
 
 const results: ObsResult[] = ["úspěch", "částečně", "neúspěch"];
 const tone: Record<ObsResult, "green" | "orange" | "red"> = { "úspěch": "green", "částečně": "orange", "neúspěch": "red" };
@@ -17,6 +20,8 @@ function ObsLogPanelInner() {
   const obs = useDashboard((s) => s.observations);
   const addObs = useDashboard((s) => s.addObservation);
   const deleteObs = useDashboard((s) => s.deleteObservation);
+  const language = useI18n((s) => s.language);
+  const dateLocale = dateLocaleFor(language);
 
   const [date, setDate] = useState(todayStr());
   const [object, setObject] = useState("");
@@ -73,7 +78,7 @@ function ObsLogPanelInner() {
             <NeuCard key={o.id} variant="raised" className="p-5 flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <NeuBadge tone={tone[o.result]}>{o.result}</NeuBadge>
-                <span className="text-xs text-[var(--nm-muted)]">{safeFmt(o.date)}</span>
+                <span className="text-xs text-[var(--nm-muted)]">{safeFmt(o.date, dateLocale)}</span>
                 <button type="button" title="Smazat" aria-label={`Smazat záznam pozorování ${o.object}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteObs(o.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
@@ -88,8 +93,8 @@ function ObsLogPanelInner() {
   );
 }
 
-function safeFmt(iso: string): string {
-  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale: cs }); }
+function safeFmt(iso: string, locale: DateLocale): string {
+  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale }); }
   catch { return iso; }
 
 }

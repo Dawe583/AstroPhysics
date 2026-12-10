@@ -11,7 +11,7 @@ export type SyncFailure =
   | { ok: false; reason: "too-large" }
   | { ok: false; reason: "network" }
   | { ok: false; reason: "unauthorized" }
-  | { ok: false; reason: "error"; message: string };
+  | { ok: false; reason: "error"; message: string; status?: number };
 
 export type PushResult = { ok: true; version: number } | SyncFailure;
 export type PullResult =
@@ -42,7 +42,7 @@ function failureOf(err: unknown, fallback: string): SyncFailure {
   if (err instanceof NetworkError) return { ok: false, reason: "network" };
   if (err instanceof ApiError) {
     if (err.status === 401) return { ok: false, reason: "unauthorized" };
-    return { ok: false, reason: "error", message: `Chyba ${err.status}` };
+    return { ok: false, reason: "error", message: `Chyba ${err.status}`, status: err.status };
   }
   return { ok: false, reason: "error", message: fallback };
 }

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui";
 import type { Resource } from "@/lib/types";
 import { easeOutExpo, fade200 } from "@/lib/motion";
+import { useI18n } from "@/lib/i18n/store";
 
 type KindFilter = "all" | Resource["kind"];
 type BadgeTone = "neutral" | "indigo" | "green" | "blue" | "orange" | "red";
@@ -65,6 +66,7 @@ function ResourcesPage() {
   const resources = useDashboard((s) => s.resources);
   const addResource = useDashboard((s) => s.addResource);
   const deleteResource = useDashboard((s) => s.deleteResource);
+  const { t } = useI18n();
 
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
@@ -120,7 +122,7 @@ function ResourcesPage() {
     <div>
       <SectionHeader level={1}
         eyebrow="KNIHOVNA"
-        title="Zdroje a literatura"
+        title={t("Zdroje a literatura")}
         sub="Knihy, datasety, kurzy a nástroje pro každý projekt"
         icon={BookIcon}
       />

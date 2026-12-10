@@ -199,8 +199,8 @@ function QuizTab() {
             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
             <span className="tnum">zbývá {total}</span>
           </div>
-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang} tabIndex={-1}><MathText text={current.front} lang={current.lang} /></h3>
-          <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang} /></>}</span>
+          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
+          <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
           <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
           {!revealed ? (
             <>
@@ -213,8 +213,8 @@ function QuizTab() {
             </>
           ) : (
             <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" lang={current.lang}>
-                <MathText text={current.back} lang={current.lang} />
+              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" lang={current.lang ?? "cs"}>
+                <MathText text={current.back} lang={current.lang ?? "cs"} />
               </p>
               {current.equation && (
                 <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
@@ -461,8 +461,8 @@ function ConceptsTab() {
       <div className="grid gap-3 sm:grid-cols-2">
         {concepts.map((c) => (
           <NeuCard key={c.id} className="p-4">
-            <h3 className="text-sm font-semibold text-[var(--nm-text)]"><MathText text={c.front} /></h3>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]"><MathText text={c.back} /></p>
+            <h3 className="text-sm font-semibold text-[var(--nm-text)]" lang="cs"><MathText text={c.front} /></h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang="cs"><MathText text={c.back} /></p>
             {c.equation && (
               <MathFormula tex={c.equation} display className="mt-2 text-sm" label={`Vzorec: ${c.front}`} />
             )}
@@ -480,6 +480,7 @@ function ConceptsTab() {
 // ---------- Stránka ----------
 
 export default function LearnPage() {
+  const { t } = useI18n();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "quiz";
   const setTab = (id: string): void => { setParams((p) => { p.set("tab", id); return p; }, { replace: true }); };
@@ -497,7 +498,7 @@ export default function LearnPage() {
       <SectionHeader
         level={1}
         eyebrow="Výuka"
-        title="Učení"
+        title={t("Učení")}
         subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · SRS lokálně.`}
         icon={GraduationCapIcon}
       />

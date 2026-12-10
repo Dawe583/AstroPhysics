@@ -20,7 +20,7 @@ AstroPhysics Study Lab je offline-first studijní dashboard pro astrofyziku v el
 - **Laboratoř (Lab)** — fyzikální kalkulačky (Kepler, úniková rychlost, rudý posuv, modul vzdálenosti, Eddington, Roche, Wien), převodník jednotek, tabulka konstant, Planckův graf černého tělesa a **Workbench** (tab s pokročilými pracovními výpočty)
 - **Viz lab** — interaktivní vizualizace: orbitální simulátor (canvas N-těles), H-R diagram, analyzátor tranzitní křivky, explorer spektra, graf expanze vesmíru a **Studio** (tab s presety černá díra / exoplaneta / galaxie + grafy)
 - **Žebříček vzdáleností (Ladder)** — 5 příček od paralaxy přes cefeidy, SNe Ia a Tully-Fisher až k Hubbleovu toku, živé kalkulačky, Planck vs SH0ES karta, 11 kontrol `runLadderChecks()` a citované zdroje
-- **Učení (Learn)** — kvízy s SRS opakováním (155 karet: definice, vzorce, koncepty), glosář EN+CS (82 pojmů), zoo částic (PDG 2024), osa času (55 milníků) a koncepty s prolinky na žebříček a laboratoř
+- **Učení (Learn)** — kvízy s SRS opakováním (208 karet: definice, vzorce, koncepty), glosář EN+CS (117 pojmů), zoo částic (PDG 2024), osa času (78 milníků) a koncepty s prolinky na žebříček a laboratoř
 - **Výzkumné prostředí** — deník s náladou/focusem, knihovna s BibTeX exportem, externí zdroje (arXiv/ADS), log pozorování
 - **Plánování** — kanban úkolů, měsíční cíle, habit tracker, focus timer, streak heatmapa
 - **Dlouhodobá roadmapa s timelinem** — fáze studia na měsíce a roky dopředu
@@ -88,7 +88,7 @@ webapp/
 │   ├── store/           zustand useDashboard (perzistence klíč v3, migrace z v2)
 │   ├── lib/
 │   │   ├── astro/       konstanty, jednotky, orbital, kosmologie, fotometrie, spektra, ladder
-│   │   ├── learn/       glosář, quizbank (155 karet), SRS, částice, timeline
+│   │   ├── learn/       glosář, quizbank (208 karet), SRS, částice, timeline
 │   │   ├── viz/         výpočetní funkce pro vizualizace
 │   │   ├── planner/     aktivita, citáty
 │   │   └── research/    markdown-lite, citace, BibTeX, hubStore-shim

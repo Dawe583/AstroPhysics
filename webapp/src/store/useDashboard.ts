@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/store";
 import { safeWebUrl } from "@/lib/utils";
 import type {
   Week,
@@ -832,9 +833,9 @@ const rotateRawBackup = (key: string, raw: string): boolean => {
     localStorage.setItem(backupKey(key), raw);
     return localStorage.getItem(backupKey(key)) === raw;
   } catch {
-    toast.error("Záloha poškozených dat se nezdařila", {
+    toast.error(useI18n.getState().t("Záloha poškozených dat se nezdařila"), {
       id: "backup-failed",
-      description: "Data v úložišti jsou poškozená a nemusí se podařit obnovit. Exportuj si data v Nastavení.",
+      description: useI18n.getState().t("Data v úložišti jsou poškozená a nemusí se podařit obnovit. Exportuj si data v Nastavení."),
     });
     return false;
   }
@@ -1032,9 +1033,9 @@ const persistNow = (state: DashboardState): boolean => {
     try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* ignore */ }
     return true;
   } catch {
-    toast.error("Změny se nepodařilo uložit", {
+    toast.error(useI18n.getState().t("Změny se nepodařilo uložit"), {
       id: "persist-failed",
-      description: "Úložiště je plné nebo zakázané. Exportuj si data v Nastavení.",
+      description: useI18n.getState().t("Úložiště je plné nebo zakázané. Exportuj si data v Nastavení."),
     });
     return false;
   }

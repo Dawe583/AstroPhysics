@@ -42,6 +42,22 @@ for (const width of [320, 390]) {
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(43.9);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
+
+  test(`prehled fits at ${width}px settled (reduced motion)`, async ({ isolatedBrowser: browser }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      reducedMotion: "reduce",
+      serviceWorkers: "block",
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("/prehled", { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { name: "AstroPhysics Study Lab" })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    } finally {
+      await context.close();
+    }
+  });
 }
 
 test("resources delete action is visible to keyboard users on desktop", async ({ page }) => {

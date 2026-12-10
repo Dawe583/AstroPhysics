@@ -1,10 +1,10 @@
 import { memo, useMemo, useState } from "react";
 import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 const TABLE_MAX = 60;
-const nfInt = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
-const nfSig = new Intl.NumberFormat("cs-CZ", { maximumSignificantDigits: 3 });
 const chartImg = {
   role: "img",
   "aria-label":
@@ -12,6 +12,10 @@ const chartImg = {
 };
 
 function HrDiagramInner() {
+  const language = useI18n((s) => s.language);
+  const localeTag = localeTagFor(language);
+  const nfInt = new Intl.NumberFormat(localeTag, { maximumFractionDigits: 0 });
+  const nfSig = new Intl.NumberFormat(localeTag, { maximumSignificantDigits: 3 });
   const [filter, setFilter] = useState<string>("all");
   const [showSynth, setShowSynth] = useState(true);
   const data = useMemo(() => {

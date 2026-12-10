@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Developer guides (Setup, Webapp, Python Packages, Swift, CI/CD)
 - Architecture diagrams (System Map, Component Tree, Data Flows, Database Schema)
 - Python package documentation (astrophysics_lab, astrophysics_week01)
+- UI chrome is wired to the CS/EN translation dictionary (252 keys per locale), so English mode translates shell and panel chrome instead of leaving it in Czech
+- Server workspace sync enforces a per-user cap of 100 slots when creating a new slot; saves to existing slots and slot deletes are not blocked by the cap
+- Screenshot spec 05 now asserts baselines with toHaveScreenshot (44 PNG baselines in the spec snapshot directory) instead of only capturing screens
+- Server tests cover concurrent workspace PUTs with the same base version: exactly one write wins and the other receives a version conflict
+- TRAPPIST-1 worktree copies were updated at their HEAD baselines and the MAST probe note was recorded in the exoplanets copy; the live MAST probe then succeeded (Sector 70 offers 20 s and 120 s SPOC products; the 120 s product obsid 191170044 was downloaded and fold-verified in the worktree copy)
 
 ### Changed
 - Updated docs/api/index.md with examples links
@@ -24,10 +29,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unhandled promise rejections fixed across shell, planner, lab and sync code (notification permission, audio context close, file reads, radar fetch timeout via a shared timeout signal)
 - Accessibility gaps closed on the refreshed UI surfaces: chart text alternatives, live regions for GW selection and converter results, 44px summary targets, touch-visible note and resource actions
 - GW250114 catalog note corrected to the GWTC-5.0 abstract scope (highest network SNR, 76.9); the unverified Hawking area-theorem clause was removed and supabase/seed.sql was regenerated to match
+- PWA install precache is split to a 15-file core shell (priority files plus entry JS/CSS assets from dist/index.html) and lazy assets are runtime-cached on first fetch; the service worker clones responses synchronously before returning them, fixing a runtime-cache path that failed on an already-used body
+- Markdown preview no longer statically imports KaTeX; it renders asynchronously through the single lazy KaTeX loader shared with MathFormula
+- FocusTimer persists at most once per 10 seconds while running, with immediate writes on pause, mode, or finish transitions and a flush on pagehide or unmount
+- Dates and numbers follow the selected UI language through locale-aware date formatting and Intl.NumberFormat instead of always using Czech formatting
+- Educational subtrees that remain in Czech are marked with lang="cs" so assistive technology does not read them as English in English mode
+- Removed three unused webapp dependencies: @radix-ui/react-tooltip, @tanstack/react-query, and react-day-picker
+- Server origin guard covers unsafe methods, including the session-cookie case when neither Origin nor Referer is present
+- Workspace history returns version, payload size, and timestamp without loading payload blobs
+- Unhandled server errors return a generic 500 response without internal detail
 
 ### Errata (historical entries corrected)
 - Test counts in the 0.2.0 entry ("106 Playwright tests") are stale. The current docs gate number is 176 executed Playwright tests, and all gated docs must agree on it. Sourced declaration counts at scout time were 119 tracked / 126 including untracked for E2E and 260 sourced unit declarations in 22 files (snapshot). Sourced counts are declarations, not run results; re-measure at release.
-- The timeline claim in the 0.2.0 entry ("1910-2020, 4 tracks") was already wrong at its tag. At v0.2.0-beta.1 the timeline (`webapp/src/lib/learn/timeline.ts`) spans 1900-2022 with 8 tracks and 28 entries; current HEAD spans 1900-2026 with 8 tracks and 51 entries.
+- The timeline claim in the 0.2.0 entry ("1910-2020, 4 tracks") was already wrong at its tag. At v0.2.0-beta.1 the timeline (`webapp/src/lib/learn/timeline.ts`) spans 1900-2022 with 8 tracks and 28 entries; current HEAD spans 1900-2026 with 8 tracks and 78 entries.
 - Release dates in the historical headers do not match the git tags. Verified with `git for-each-ref`: v0.2.0-beta.1 creatordate 2026-09-16 (header says 2026-01-15) and v0.1.0-beta.1 creatordate 2026-09-15 (header says 2025-12-01). The v0.2.0-beta.1 commit is contained in `remotes/gitlab/main` only; it is not an ancestor of the pwa-ipad HEAD.
 - Version fields are placeholders, unchanged at both tags and at HEAD: `webapp/package.json` is 0.0.0 and `pyproject.toml` is 0.1.0. Release identity lives in the git tags, not in these files.
 

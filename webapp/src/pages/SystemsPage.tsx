@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import systems from "@/data/target-systems.json";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
 
 const MassRadiusPanel = lazy(() => import("@/components/viz/MassRadiusPanel"));
 const TessLightCurvePanel = lazy(() => import("@/components/viz/TessLightCurvePanel"));
@@ -56,11 +57,12 @@ const kpi = [
 ];
 
 export default function SystemsPage() {
+  const { t } = useI18n();
   return (
     <div className="obs-page">
       <SectionHeader level={1}
         eyebrow="KATALOG · LOKÁLNÍ ARCHIV"
-        title="Systémy"
+        title={t("Systémy")}
         sub="Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem"
       />
 
@@ -80,7 +82,7 @@ export default function SystemsPage() {
       </div>
 
       <div className="obs-panel" style={{ padding: 20 }}>
-        <h2 className="obs-h2">Parametry planet</h2>
+        <h2 className="obs-h2">{t("Parametry planet")}</h2>
         <div className="ap-table-scroll" tabIndex={0} role="region" aria-label="Parametry planet">
           <table className="obs-table">
             <caption className="sr-only">Reálné katalogové parametry vybraných exoplanet</caption>
@@ -132,7 +134,7 @@ export default function SystemsPage() {
       </Suspense>
 
       <div className="obs-panel" style={{ padding: 20 }}>
-        <h2 className="obs-h2">Poloměry planet</h2>
+        <h2 className="obs-h2">{t("Poloměry planet")}</h2>
         <ul className="obs-bars" aria-label="Srovnání poloměrů planet v jednotkách R⊕">
           {rows.map((r) => (
             <li key={r.id} className="obs-bar-row">

@@ -11,7 +11,7 @@ function vendorChunk(id: string): string | undefined {
   if (id.includes('/react-dom/') || id.includes('/node_modules/react/') || id.includes('/scheduler/') || id.includes('/react-router')) return 'vendor-react';
   if (id.includes('recharts') || id.includes('d3-')) return 'vendor-recharts';
   if (id.includes('framer-motion')) return 'vendor-motion';
-  if (id.includes('@tanstack')  || id.includes('zustand') || id.includes('clsx')) return 'vendor-data';
+  if (id.includes('zustand') || id.includes('clsx')) return 'vendor-data';
   return undefined;
 }
 

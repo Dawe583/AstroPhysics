@@ -15,6 +15,7 @@ import { useInstallPrompt } from "@/lib/installPrompt";
 import { getServiceWorkerStatus, subscribeServiceWorkerStatus } from "@/lib/pwaUpdate";
 import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n/store";
 
 const VERSION = `AstroLab ${ASTROLAB_RELEASE_VERSION}`;
 
@@ -68,6 +69,7 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
 }
 
 function InstallPage() {
+  const { t } = useI18n();
   const environment = useInstallEnvironment();
   const { deferredPrompt, installed, promptResult, runPrompt } = useInstallPrompt();
   const serviceWorkerStatus = useSyncExternalStore(subscribeServiceWorkerStatus, getServiceWorkerStatus);
@@ -91,7 +93,7 @@ function InstallPage() {
               </span>
               <h1 className="display flex items-center gap-2.5 text-3xl font-black leading-tight text-[var(--nm-text)] sm:text-4xl">
                 <RocketLaunch size={28} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />
-                Instalace AstroLab
+                {t("Instalace AstroLab")}
               </h1>
               <p className="max-w-3xl text-sm leading-7 text-[var(--nm-muted)] sm:text-base">
                 Trvalé instalační centrum pro Safari PWA, desktopovou webovou instalaci a macOS DMG.
@@ -113,19 +115,19 @@ function InstallPage() {
       </NeuCard>
 
       {standalone ? (
-        <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
+        <Panel title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Běžíš v režimu samostatné aplikace. Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
           </p>
         </Panel>
       ) : installed ? (
-        <Panel title="AstroLab je nainstalovaný" icon={CheckCircle}>
+        <Panel title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.
           </p>
         </Panel>
       ) : deferredPrompt ? (
-        <Panel title="Instalace v Chromium prohlížeči" icon={Browser}>
+        <Panel title={t("Instalace v Chromium prohlížeči")} icon={Browser}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Prohlížeč oznámil podporu webové instalace. Použij systémový dialog a potvrď AstroLab jako aplikaci.
           </p>
@@ -134,7 +136,7 @@ function InstallPage() {
           </div>
         </Panel>
       ) : environment.ios ? (
-        <Panel title="iPhone a iPad: permanentní Safari PWA" icon={DeviceMobile}>
+        <Panel title={t("iPhone a iPad: permanentní Safari PWA")} icon={DeviceMobile}>
           <ol className="space-y-3">
             <Step n={1}>Otevři tuto stránku v Safari.</Step>
             <Step n={2}>Klepni na tlačítko Sdílet v panelu Safari (iPhone: dole, iPad: nahoře v liště adresy).</Step>
@@ -143,7 +145,7 @@ function InstallPage() {
           </ol>
         </Panel>
       ) : environment.macos && environment.safari ? (
-        <Panel title="macOS Safari: Přidat do Docku" icon={AppleLogo}>
+        <Panel title={t("macOS Safari: Přidat do Docku")} icon={AppleLogo}>
           <ol className="space-y-3">
             <Step n={1}>V Safari otevři menu Soubor.</Step>
             <Step n={2}>Vyber Přidat do Docku.</Step>
@@ -151,7 +153,7 @@ function InstallPage() {
           </ol>
         </Panel>
       ) : (
-        <Panel title="Webová instalace v prohlížeči" icon={Browser}>
+        <Panel title={t("Webová instalace v prohlížeči")} icon={Browser}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             Pokud prohlížeč nabídne instalaci, použij ikonu v adresním řádku nebo položku v menu prohlížeče. Když nabídku nevidíš, ponech si tuto stránku jako záložku a použij webovou verzi.
           </p>
@@ -198,7 +200,7 @@ function InstallPage() {
           </p>
         </Panel>
 
-        <Panel title="Stav platformy" icon={Info}>
+        <Panel title={t("Stav platformy")} icon={Info}>
           <dl className="grid min-w-0 grid-cols-2 gap-3 text-sm">
             {[
               ["iOS / iPadOS", environment.ios],

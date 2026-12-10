@@ -21,6 +21,7 @@ function level(count: number): string {
 
 export function StreakHeatmap({ weeks, onToggle }: Props) {
   const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
   const [activity, setActivity] = useState(() => ({ days: lastNDays(84), streak: currentStreak() }));
   const { days, streak } = activity;
   const totalActivity = days.reduce((sum, d) => sum + d.count, 0);
@@ -33,7 +34,7 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
       <NeuCard variant="raised" className="p-6">
         <div className="mb-3 flex items-center gap-2">
           <Flame size={18} className="text-orange-500" weight="fill" />
-          <h2 className="font-semibold">Streak a aktivita</h2>
+          <h2 className="font-semibold">{t("Streak a aktivita")}</h2>
           <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {pluralWord(language, streak, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" })} {language === "en" ? "in a row" : "v řadě"}</span>
         </div>
         <div className="grid grid-cols-12 gap-1" title="Posledních 84 dní" role="img" aria-label={heatmapLabel}>
@@ -47,7 +48,7 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
         </NeuButton>
       </NeuCard>
       <NeuCard variant="raised" className="p-6">
-        <h2 className="mb-3 font-semibold">Týdny (rozšířená heatmapa)</h2>
+        <h2 className="mb-3 font-semibold">{t("Týdny (rozšířená heatmapa)")}</h2>
         <StudyHeatmap weeks={weeks} onToggle={onToggle} />
       </NeuCard>
     </div>

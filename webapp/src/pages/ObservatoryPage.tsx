@@ -4,7 +4,7 @@ import { MathFormula } from "@/components/ui/MathFormula";
 import fold from "@/data/trappist1-b-fold.json";
 import recent from "@/data/recent-results.json";
 import { NeuCard, SectionHeader } from "@/components/ui";
-import { pluralWord } from "@/lib/utils";
+import { localeTagFor, pluralWord } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/store";
 
 type Provenance = "quoted" | "derived" | "cross-check" | "numeric";
@@ -168,6 +168,8 @@ function EpochScanChart() {
 }
 
 export default function ObservatoryPage() {
+  const language = useI18n((s) => s.language);
+  const localeTag = localeTagFor(language);
   const c = fold.conclusion;
   return (
     <div className="obs-page">
@@ -179,7 +181,7 @@ export default function ObservatoryPage() {
 
       <EpochScanChart />
 
-      <div className="obs-kpi-grid">
+      <div className="obs-kpi-grid" lang="cs">
         <ObsKpi label="Publikovaná hloubka" value={c.published_depth_pct.toFixed(4)} unit="%" provenance="quoted" note="NASA Exoplanet Archive" />
         <ObsKpi label="Rekonstruovaná hloubka" value={c.recovered_depth_pct.toFixed(6)} unit="%" provenance="derived" note={`± ${c.recovered_depth_err_pct.toFixed(6)}`} />
         <ObsKpi label="Významnost" value={c.significance_after_trials.toFixed(3)} unit="σ" provenance="derived" note={`po ${fold.epoch_scan.n_trials} zkoušených posunech`} />
@@ -188,28 +190,28 @@ export default function ObservatoryPage() {
         <ObsKpi label="Rozdíl vůči publikované" value={`+${c.difference_sigma.toFixed(3)}`} unit="σ" provenance="derived" note="není shoda v čistém šumu" />
       </div>
 
-      <details className="obs-method">
+      <details className="obs-method" lang="cs">
         <summary>Jak ze světelné křivky odhadneme poloměr planety?</summary>
         <p>Porovnáme tok hvězdy během přechodu planety před diskem s tokem mimo tranzit. Pro neprůhlednou planetu plně před rovnoměrně zářícím diskem je relativní úbytek světla roven poměru zakrytých ploch:</p>
         <MathFormula display tex={String.raw`\delta = 1-\frac{F_{\rm in}}{F_{\rm out}} \simeq \left(\frac{R_p}{R_\star}\right)^2`} label="Tranzitní hloubka a poměr poloměrů" />
-        <p>V grafu znamená pokles zápornou změnu toku, v této rovnici je hloubka kladná. Publikovaných {c.published_depth_pct} % dává v tomto modelu poměr poloměrů přibližně {Math.sqrt(c.published_depth_pct / 100).toLocaleString("cs-CZ", { maximumFractionDigits: 3 })}. Není to nové měření. Při okrajovém přechodu, ztemnění okraje hvězdy nebo příměsi světla další hvězdy samotný poměr ploch nestačí.</p>
+        <p>V grafu znamená pokles zápornou změnu toku, v této rovnici je hloubka kladná. Publikovaných {c.published_depth_pct} % dává v tomto modelu poměr poloměrů přibližně {Math.sqrt(c.published_depth_pct / 100).toLocaleString(localeTag, { maximumFractionDigits: 3 })}. Není to nové měření. Při okrajovém přechodu, ztemnění okraje hvězdy nebo příměsi světla další hvězdy samotný poměr ploch nestačí.</p>
         <a className="obs-link" href="https://doi.org/10.3847/PSJ/abd022">Agol a kol. (2021): parametry systému TRAPPIST-1</a>
       </details>
 
       <div className="obs-columns">
         <NeuCard className="obs-panel">
-          <h2 className="obs-h2">Co víme</h2>
-          <ul className="obs-list">
+          <h2 className="obs-h2" lang="cs">Co víme</h2>
+          <ul className="obs-list" lang="cs">
             <li>Perioda {fold.ephemeris.period_d} d, <MathFormula tex="T_0" /> {fold.ephemeris.t0_bjd} BJD — <ObsBadge kind="quoted" /></li>
             <li>Délka tranzitu {fold.ephemeris.duration_h} h (= {(fold.ephemeris.duration_h * 60).toFixed(1)} min) — <ObsBadge kind="quoted" /></li>
-            <li>Geometrický odhad z poměru poloměrů je přibližně 0,737 %, v katalogu {c.published_depth_pct.toLocaleString("cs-CZ", { maximumFractionDigits: 4 })} % — <ObsBadge kind="derived" /> <ObsBadge kind="cross-check" /></li>
+            <li>Geometrický odhad z poměru poloměrů je přibližně 0,737 %, v katalogu {c.published_depth_pct.toLocaleString(localeTag, { maximumFractionDigits: 4 })} % — <ObsBadge kind="derived" /> <ObsBadge kind="cross-check" /></li>
             <li>{fold.quality.n_usable} použitelných kadencí z {fold.quality.n_cadences} — <ObsBadge kind="derived" /></li>
             <li>BLS nezávisle nachází periodu {fold.bls.near_catalog.best.period_d} d — <ObsBadge kind="cross-check" /></li>
           </ul>
         </NeuCard>
         <NeuCard className="obs-panel">
-          <h2 className="obs-h2">Co nevíme</h2>
-          <ul className="obs-list">
+          <h2 className="obs-h2" lang="cs">Co nevíme</h2>
+          <ul className="obs-list" lang="cs">
             <li>Jeden sektor nestačí oddělit posun epochy od korekce periody ({c.period_correction_implied_s.toFixed(3)} s).</li>
             <li>Korelovaný šum {c.correlated_noise_factor_at_transit_scale.toFixed(3)}× zvětšuje chybu; odhad je v jeho rámci.</li>
             <li>Žádný de-trending ani kalibrace kontaminace; zdrojová data jsou SPOC PDCSAP.</li>
@@ -229,10 +231,10 @@ export default function ObservatoryPage() {
       <p className="obs-source">Zdroj: {fold.source} · SHA-256: {fold.sha256}</p>
 
       <section className="obs-page" aria-labelledby="recent-heading">
-        <h2 id="recent-heading" className="obs-h2">Nedávné výsledky astrofyziky</h2>
+        <h2 id="recent-heading" className="obs-h2" lang="cs">Nedávné výsledky astrofyziky</h2>
         <div className="obs-results-grid">
           {recent.map((item) => (
-            <article key={item.id} className="obs-kpi">
+            <article key={item.id} className="obs-kpi" lang="cs">
               <div className="obs-kpi-label">{item.status}</div>
               <h3 className="obs-recent-title">{item.title}</h3>
               <p className="obs-recent-numbers">{item.numbers}</p>

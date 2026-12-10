@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import data from "@/data/exo-mass-radius.json";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 const planets = (data.planets as unknown as [string, number, number, string][]).map((p) => ({
   name: p[0],
@@ -29,10 +31,10 @@ const median = (xs: number[]): number => {
   return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
 };
 
-const cs = (v: number, d = 2): string =>
-  new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: d }).format(v);
-
 export default function MassRadiusPanel() {
+  const language = useI18n((s) => s.language);
+  const fmtNum = (v: number, d = 2): string =>
+    new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
   const [showAll, setShowAll] = useState(false);
 
   const { plotted, counts, xMin, xMax, yMin, yMax, step, inRangeCount, outCount, transit, medR, medM, tableRows } = useMemo(() => {
@@ -77,7 +79,7 @@ export default function MassRadiusPanel() {
         Metoda objevu je tranzit u {transit.length} planet ({pct} %); u ostatních ({nonTransit}) soubor neurčuje původ hodnot poloměru. Metoda objevu sama neříká, jak byla jednotlivá hodnota určena.
         Graf ukazuje vztah katalogové hmotnosti a poloměru, nikoli náhodný ani reprezentativní vzorek všech exoplanet.
         Po výběru rozsahu os zobrazuje {plotted.length} z {inRangeCount} planet: každý {step}. záznam v pořadí zdrojového souboru; krok je vypočten z celkového počtu {planets.length} záznamů, {outCount} leží mimo rozsah os.
-        Mediány ze všech tranzitních záznamů v souboru, včetně těch mimo rozsah grafu: poloměr {cs(medR)} poloměrů Země, hmotnost {cs(medM)} hmotností Země (u sudého počtu průměr dvou prostředních hodnot).
+        Mediány ze všech tranzitních záznamů v souboru, včetně těch mimo rozsah grafu: poloměr {fmtNum(medR)} poloměrů Země, hmotnost {fmtNum(medM)} hmotností Země (u sudého počtu průměr dvou prostředních hodnot).
       </p>
       <figure className="m-0">
         <figcaption className="obs-caption">Vodorovná osa: poloměr v jednotkách Země; svislá osa: hmotnost v jednotkách Země. Obě osy jsou logaritmické. <MathFormula tex={String.raw`R/R_\oplus,\quad M/M_\oplus`} label="Poloměr a hmotnost v jednotkách Země" /></figcaption>
@@ -133,8 +135,8 @@ export default function MassRadiusPanel() {
               {tableRows.map((p) => (
                 <tr key={p.name}>
                   <th scope="row">{p.name}</th>
-                  <td>{cs(p.mass, 3)}</td>
-                  <td>{cs(p.radius, 3)}</td>
+                  <td>{fmtNum(p.mass, 3)}</td>
+                  <td>{fmtNum(p.radius, 3)}</td>
                   <td>{p.method}</td>
                 </tr>
               ))}

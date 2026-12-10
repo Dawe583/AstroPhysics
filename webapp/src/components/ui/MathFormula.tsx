@@ -1,25 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
-
-type KatexRenderer = typeof import("katex")["renderToString"];
-
-let katexPromise: Promise<KatexRenderer> | null = null;
-let katexRenderer: KatexRenderer | null = null;
-
-function loadKatex(): Promise<KatexRenderer> {
-  if (!katexPromise) {
-    katexPromise = Promise.all([import("katex"), import("katex/dist/katex.min.css")])
-      .then(([katex]) => {
-        katexRenderer = katex.renderToString;
-        return katexRenderer;
-      })
-      .catch((error: unknown) => {
-        katexPromise = null;
-        throw error;
-      });
-  }
-  return katexPromise;
-}
+import { getKatexRenderer, loadKatex, type KatexRenderer } from "@/lib/viz/katexLoader";
 
 interface MathFormulaProps {
   tex: string;
@@ -29,7 +10,7 @@ interface MathFormulaProps {
 }
 
 function MathFormulaInner({ tex, display = false, className, label }: MathFormulaProps) {
-  const [renderer, setRenderer] = useState<KatexRenderer | null | false>(() => katexRenderer);
+  const [renderer, setRenderer] = useState<KatexRenderer | null | false>(() => getKatexRenderer());
 
   useEffect(() => {
     if (renderer !== null) return;

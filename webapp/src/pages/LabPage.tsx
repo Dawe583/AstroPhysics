@@ -16,6 +16,7 @@ const LightcurveLab = lazy(() => import("@/components/surge/LightcurveLab").then
 import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc, KeplerEquationCalc, PlanckSynodicCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n/store";
 
 type Tab = "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "pozorovani" | "analyza" | "spektrum";
 
@@ -30,6 +31,7 @@ const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
 ];
 
 export default function LabPage() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("kalkulacky");
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
@@ -46,7 +48,7 @@ export default function LabPage() {
   return (
     <div className="page-stack">
       <SectionHeader level={1}
-        title="Laboratoř"
+        title={t("Laboratoř")}
         sub="Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon."
       />
       <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Sekce laboratoře">

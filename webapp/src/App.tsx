@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Toaster } from "sonner";
 import { InstallPromptProvider } from "@/lib/installPrompt";
+import { useI18n } from "@/lib/i18n";
 
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const ObservatoryPage = lazy(() => import("@/pages/ObservatoryPage"));
@@ -28,8 +29,9 @@ const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 initStore();
 
 function PageFallback() {
+  const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-3 p-6" role="status" aria-label="Načítání stránky">
+    <div className="flex flex-col gap-3 p-6" role="status" aria-label={t("Načítání stránky")}>
       <Skeleton className="h-8 w-1/3" />
       <Skeleton className="h-4 w-2/3" />
       <Skeleton className="h-64 w-full" />

@@ -243,7 +243,7 @@ describe('syncStore', () => {
 
       const result = await pullLatest()
 
-      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 500' })
+      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 500', status: 500 })
     })
   })
 
@@ -393,7 +393,7 @@ describe('syncStore', () => {
 
       const result = await pushSnapshot()
 
-      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 500' })
+      expect(result).toEqual({ ok: false, reason: 'error', message: 'Chyba 500', status: 500 })
     })
 
     it('returns error when generation changes during push', async () => {

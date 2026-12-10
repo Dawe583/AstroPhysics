@@ -1,6 +1,4 @@
 import { test, expect, type Page } from "./fixtures";
-import fs from "node:fs";
-import path from "node:path";
 
 const ROUTES = [
   { route: "/", name: "home" },
@@ -16,7 +14,8 @@ const MATRIX = [
   { width: 1440, height: 1000 },
 ] as const;
 const THEMES = ["light", "dark"] as const;
-const OUTPUT_DIR = path.join("test-results", "visual-matrix");
+// No page.clock freeze here: it also freezes framer-motion animations. A future
+// /prehled visual test would need a Date-only freeze, not a full clock freeze.
 const SETTLE_MS = 400; // Longer than the design system's longest declared 300 ms transition.
 const SCREENSHOT_OPTIONS = { animations: "disabled", caret: "hide" } as const;
 
@@ -68,10 +67,8 @@ for (const theme of THEMES) {
           await waitForStablePage(page);
         }
 
-        fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-        await page.screenshot({
+        await expect(page).toHaveScreenshot(`${name}-${viewport.width}x${viewport.height}-${theme}.png`, {
           ...SCREENSHOT_OPTIONS,
-          path: path.join(OUTPUT_DIR, `${name}-${viewport.width}x${viewport.height}-${theme}.png`),
           fullPage: true,
         });
         await context.close();
@@ -81,7 +78,8 @@ for (const theme of THEMES) {
 }
 
 test("visual states: table, focus, pressed control, install guidance and mobile safe area", async ({ page }) => {
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  // 4 sequential screenshot assertions; each matcher may retry up to its 30s timeout.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installStableState(page, "light");
 
@@ -93,7 +91,7 @@ test("visual states: table, focus, pressed control, install guidance and mobile 
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.locator("td[data-label]").first()).toBeVisible();
   await waitForStablePage(page);
-  await page.screenshot({ ...SCREENSHOT_OPTIONS, path: path.join(OUTPUT_DIR, "state-table-mobile.png"), fullPage: true });
+  await expect(page).toHaveScreenshot("state-table-mobile.png", { ...SCREENSHOT_OPTIONS, fullPage: true });
 
   await page.goto("/install", { waitUntil: "domcontentloaded" });
   await setExplicitTheme(page, "light");
@@ -106,7 +104,7 @@ test("visual states: table, focus, pressed control, install guidance and mobile 
   expect(dockBox).not.toBeNull();
   expect(740 - dockBox!.y - dockBox!.height).toBeCloseTo(36, 1);
   await page.waitForTimeout(SETTLE_MS);
-  await page.screenshot({ ...SCREENSHOT_OPTIONS, path: path.join(OUTPUT_DIR, "state-install-safe-area.png") });
+  await expect(page).toHaveScreenshot("state-install-safe-area.png", { ...SCREENSHOT_OPTIONS });
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/e2e/fixtures/neu-button.html", { waitUntil: "domcontentloaded" });
@@ -120,7 +118,7 @@ test("visual states: table, focus, pressed control, install guidance and mobile 
     boxShadow: getComputedStyle(element).boxShadow,
     transform: getComputedStyle(element).transform,
   }));
-  await page.screenshot({ ...SCREENSHOT_OPTIONS, path: path.join(OUTPUT_DIR, "state-button-focus.png") });
+  await expect(page).toHaveScreenshot("state-button-focus.png", { ...SCREENSHOT_OPTIONS });
 
   const box = await button.boundingBox();
   expect(box).not.toBeNull();
@@ -133,6 +131,6 @@ test("visual states: table, focus, pressed control, install guidance and mobile 
   }));
   expect(pressed.boxShadow).not.toBe(resting.boxShadow);
   expect(pressed.transform).not.toBe(resting.transform);
-  await page.screenshot({ ...SCREENSHOT_OPTIONS, path: path.join(OUTPUT_DIR, "state-button-pressed.png") });
+  await expect(page).toHaveScreenshot("state-button-pressed.png", { ...SCREENSHOT_OPTIONS });
   await page.mouse.up();
 });

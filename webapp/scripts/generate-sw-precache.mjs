@@ -1,4 +1,11 @@
-// Naplni dist/sw.js kompletnim precache seznamem (vsechny build assety) — offline PWA bez VitePWA pluginu.
+// Naplni dist/sw.js CORE precache seznamem (jen shell pro install) — offline PWA bez VitePWA pluginu.
+// CORE (install eager): priority shell + entry JS/CSS assety z dist/index.html.
+// DEFERRED (mimo SHELL): zbytek buildu — lazy route/panel chunky (vc. KaTeX JS/CSS
+// a JSON dat v nich bundlovanych), vendor chunky dosazitelne jen pres lazy routy
+// a woff2 fonty. Ty cachuje az runtime cache-first handler ve sw.js pri prvnim
+// fetche — runtime cache drzi az 120 zaznamu mimo shell (plny tour merene
+// ~65-90 zaznamu se vejde; nad 120 plati FIFO evikce) — a po prvni navsteve
+// obslouzi offline.
 import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'fs';
 import { createHash } from 'crypto';
 import { join } from 'path';
@@ -13,9 +20,13 @@ const walk = (dir, base='') => {
 };
 walk(dist);
 files.sort();
-// index.html + offline.html + manifest + ikony vzdy prvni
+// index.html + offline.html + manifest + PNG ikony vzdy prvni
 const priority = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
-const rest = files.filter(f => !priority.includes(f) && f !== '/sw.js');
+// Entry JS/CSS programove z dist/index.html (script src + modulepreload + stylesheet
+// href, vc. statickych vendor chunk entryho) — zadne hashe natvrdo; sorted + dedup.
+const entryAssets = [...new Set([...readFileSync(join(dist, 'index.html'), 'utf8').matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(m => m[1]))].sort();
+if (!entryAssets.some(f => f.endsWith('.js'))) { console.error('SW precache: no entry .js asset in dist/index.html (script tag missing or format drift) — refusing to generate a shell without the entry script'); process.exit(1); }
+const rest = entryAssets.filter(f => files.includes(f) && !priority.includes(f));
 const shell = [...priority.filter(f => f === '/' || existsSync(join(dist, f.slice(1)))), ...rest];
 let sw = readFileSync(join(dist, process.argv.includes('--check') ? '../public/sw.js' : 'sw.js'), 'utf8');
 const needle = "self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html']";

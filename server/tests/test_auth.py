@@ -2,10 +2,13 @@ import datetime as dt
 import threading
 
 import pytest
+from fastapi.testclient import TestClient
 
 from server import auth
+from server.app import create_app
 from server.db import make_session_factory
 from server.models import SessionToken
+from server.settings import Settings
 from server.tests.conftest import make_client
 
 
@@ -79,6 +82,23 @@ def test_logout_requires_session(client):
     assert response.status_code == 401
 
 
+def test_logout_clears_session_cookie(client):
+    registered = client.post(
+        "/api/auth/register",
+        json={"email": "logout-cookie@example.com", "password": "longenough1"},
+    )
+    assert registered.status_code == 201, registered.text
+    logged_out = client.post("/api/auth/logout")
+    assert logged_out.status_code == 204, logged_out.text
+    set_cookie = logged_out.headers["set-cookie"]
+    assert 'astrolab_session=""' in set_cookie
+    assert "Max-Age=0" in set_cookie
+    assert "Path=/" in set_cookie
+    assert "HttpOnly" in set_cookie
+    assert "SameSite=lax" in set_cookie
+    assert client.get("/api/auth/me").status_code == 401
+
+
 def test_me_requires_session(client):
     response = client.get("/api/auth/me")
     assert response.status_code == 401
@@ -127,6 +147,52 @@ def test_session_cookie_attributes():
     assert "Path=/" in set_cookie
     assert "SameSite=lax" in set_cookie
     assert "Secure" not in set_cookie  # COOKIE_SECURE=false in tests
+
+
+def test_session_cookie_secure_by_default():
+    # conftest.make_client forces COOKIE_SECURE=false (httpx will not resend
+    # a Secure cookie over http), so build the app with the Settings default.
+    # Only response headers are asserted: the jar cannot replay a Secure
+    # cookie over the http test transport.
+    settings = Settings.from_env(
+        {
+            "DATABASE_URL": "sqlite:///:memory:",
+            "REGISTRATION_ENABLED": "true",
+        }
+    )
+    assert settings.cookie_secure is True
+    with TestClient(
+        create_app(settings), headers={"Origin": "http://testserver"}
+    ) as secure_client:
+        registered = secure_client.post(
+            "/api/auth/register",
+            json={"email": "secure-default@example.com", "password": "longenough1"},
+        )
+        login = secure_client.post(
+            "/api/auth/login",
+            json={"email": "secure-default@example.com", "password": "longenough1"},
+        )
+        # The jar will not resend a Secure cookie over http, so present the
+        # login token explicitly; assertions below are on raw headers.
+        raw_token = login.cookies["astrolab_session"]
+        logged_out = secure_client.post(
+            "/api/auth/logout",
+            headers={"Cookie": f"astrolab_session={raw_token}"},
+        )
+    assert registered.status_code == 201, registered.text
+    assert login.status_code == 200, login.text
+    assert logged_out.status_code == 204, logged_out.text
+    for response in (registered, login):
+        set_cookie = response.headers["set-cookie"]
+        assert "Secure" in set_cookie
+        assert "HttpOnly" in set_cookie
+        assert "SameSite=lax" in set_cookie
+    logout_cookie = logged_out.headers["set-cookie"]
+    assert 'astrolab_session=""' in logout_cookie
+    assert "Secure" in logout_cookie
+    assert "HttpOnly" in logout_cookie
+    assert "SameSite=lax" in logout_cookie
+    assert "Max-Age=0" in logout_cookie
 
 
 def test_password_hashing_roundtrip():

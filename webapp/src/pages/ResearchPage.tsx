@@ -30,7 +30,8 @@ import {
 } from "@/components/ui";
 import type { Note, Resource } from "@/lib/types";
 import { format, parseISO } from "date-fns";
-import { cs } from "date-fns/locale";
+import { useI18n } from "@/lib/i18n/store";
+import { dateLocaleFor, localeTagFor } from "@/lib/utils";
 
 const NotesTools = lazy(() => import("@/components/research/NotesTools"));
 const DiaryPanel = lazy(() => import("@/components/research/DiaryPanel"));
@@ -89,6 +90,8 @@ export default function ResearchPage() {
   const updateNote = useDashboard((s) => s.updateNote);
   const deleteNote = useDashboard((s) => s.deleteNote);
   const togglePin = useDashboard((s) => s.togglePin);
+  const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -125,14 +128,14 @@ export default function ResearchPage() {
       );
     });
     return [...filtered].sort((a, b) => {
-      if (sortMode === "alpha") return a.title.localeCompare(b.title, "cs");
+      if (sortMode === "alpha") return a.title.localeCompare(b.title, localeTagFor(language));
       if (sortMode === "pinned") {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         return b.date.localeCompare(a.date);
       }
       return b.date.localeCompare(a.date);
     });
-  }, [notes, query, tagFilter, sortMode]);
+  }, [notes, query, tagFilter, sortMode, language]);
 
   const handleSave = () => {
     if (!title.trim()) return alert("Vyplň název poznámky");
@@ -160,7 +163,7 @@ export default function ResearchPage() {
       <SectionHeader
         level={1}
         eyebrow="LABORATOŘ POZNÁMEK"
-        title="Výzkum"
+        title={t("Výzkum")}
         sub="Poznámky, myšlenky a zdroje na jednom místě"
         icon={NotePencilIcon}
       />
@@ -371,7 +374,7 @@ export default function ResearchPage() {
                           {note.content}
                         </p>
                         <p className="text-[10px] text-[var(--nm-muted)]">
-                          {format(parseISO(note.date), "d. MMMM yyyy", { locale: cs })}
+                          {format(parseISO(note.date), "d. MMMM yyyy", { locale: dateLocaleFor(language) })}
                         </p>
                         {note.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1">
@@ -418,7 +421,7 @@ export default function ResearchPage() {
       <NeuCard variant="raised-lg" className="mt-8 p-6">
         <div className="flex items-center gap-2 mb-1">
           <Sparkle size={16} className="text-[var(--nm-accent)]" weight="fill" />
-          <h2 className="font-semibold">Odkazovaná literatura a zdroje</h2>
+          <h2 className="font-semibold">{t("Odkazovaná literatura a zdroje")}</h2>
         </div>
         <p className="text-xs text-[var(--nm-muted)] mb-4">
           Rychlý přístup ke klíčovým publikacím a datasetům

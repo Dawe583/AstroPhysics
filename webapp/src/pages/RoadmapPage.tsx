@@ -14,12 +14,14 @@ import { NeuCard, NeuButton, SectionHeader } from "@/components/ui";
 import { MonthlyGoals } from "@/components/planner/MonthlyGoals";
 import { Flag } from "@/lib/icons";
 import RoadmapRadar from "@/components/viz/RoadmapRadar";
+import { useI18n } from "@/lib/i18n/store";
 
 export default function RoadmapPage() {
   const roadmap = useDashboard((s) => s.roadmap);
   const weeks = useDashboard((s) => s.weeks);
   const projects = useDashboard((s) => s.projects);
   const toggleStage = useDashboard((s) => s.toggleStage);
+  const { t } = useI18n();
 
   const weeksDone = weeks.filter((w) => w.status === "done").length;
   const weeksPct = weeks.length > 0 ? Math.round((weeksDone / weeks.length) * 100) : 0;
@@ -84,7 +86,7 @@ export default function RoadmapPage() {
     <div className="flex flex-col gap-8">
       <SectionHeader level={1}
         eyebrow="DLUUHODOBÁ CESTA"
-        title="Roadmapa"
+        title={t("Roadmapa")}
         sub="Od bakalářských základů po vlastní frontier výzkum"
         icon={Spiral}
       />
@@ -184,7 +186,7 @@ export default function RoadmapPage() {
       <div className="flex flex-col gap-6">
         <SectionHeader
           eyebrow="KAM DÁL"
-          title="Čemu se věnovat dál"
+          title={t("Čemu se věnovat dál")}
           sub="Konkrétní kroky a přehled pokroku podle fyzikálních oblastí"
           icon={Planet}
         />
@@ -224,7 +226,7 @@ export default function RoadmapPage() {
       <div className="flex flex-col gap-4">
         <SectionHeader
           eyebrow="CÍLE A NÁVYKY"
-          title="Měsíční cíle a habit tracker"
+          title={t("Měsíční cíle a habit tracker")}
           sub="Denní check-in — malé konzistentní kroky"
           icon={Flag}
         />

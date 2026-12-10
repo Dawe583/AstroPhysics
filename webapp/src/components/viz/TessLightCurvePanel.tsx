@@ -1,7 +1,6 @@
 import artifact from "@/data/l98-59-s2.json";
-
-const cs = (v: number, d = 2): string =>
-  new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: d }).format(v);
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 const W = 720;
 const H = 280;
@@ -40,6 +39,9 @@ for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
 const tableRows = points.filter((_, i) => i % 10 === 0);
 
 export default function TessLightCurvePanel() {
+  const language = useI18n((s) => s.language);
+  const fmtNum = (v: number, d = 2): string =>
+    new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
   const x = xAt;
   const y = yAt;
 
@@ -49,28 +51,28 @@ export default function TessLightCurvePanel() {
 
   const productRows: [string, string][] = [
     ["MAST produkt", product.mast_product],
-    ["Soubor FITS", `${product.fits_file} (${cs(product.fits_bytes, 0)} B)`],
+    ["Soubor FITS", `${product.fits_file} (${fmtNum(product.fits_bytes, 0)} B)`],
     ["SHA-256", product.sha256],
     ["TIC", product.tic],
-    ["Sektor", cs(product.sector, 0)],
+    ["Sektor", fmtNum(product.sector, 0)],
     ["Mise", product.mission],
     ["Autor zpracování", product.author],
     ["Původ toku", product.flux_origin],
-    ["Kadence", `${cs(product.cadence_s, 0)} s`],
+    ["Kadence", `${fmtNum(product.cadence_s, 0)} s`],
     ["Časový formát", product.time_format],
-    ["Hlavička FITS", `${product.header.ORIGIN} · BJDREFI ${cs(product.header.BJDREFI, 0)} · ${product.header.TIMESYS}`],
+    ["Hlavička FITS", `${product.header.ORIGIN} · BJDREFI ${fmtNum(product.header.BJDREFI, 0)} · ${product.header.TIMESYS}`],
   ];
   const statsRows: [string, string][] = [
-    ["Řádků v archivu", cs(stats.n_rows_archive, 0)],
-    ["Bodů s příznakem kvality", cs(stats.n_quality_flagged, 0)],
-    ["Konečných bodů (použitých)", cs(stats.n_points_finite, 0)],
-    ["Medián toku", `${cs(stats.median_flux_e_s, 2)} e/s`],
-    ["Robustní rozptyl", `${cs(stats.robust_scatter_ppm, 1)} ppm`],
-    ["Rozsah BTJD", `${cs(stats.btjd_min, 2)} – ${cs(stats.btjd_max, 2)}`],
-    ["Rozpětí", `${cs(stats.span_days, 2)} d`],
-    ["Podíl použitelných dat", cs(stats.usable_fraction, 4)],
-    ["Segmenty (mezera > 10 kadencí)", cs(stats.segments, 0)],
-    ["Největší mezera v datech", `${cs(stats.max_gap_days, 2)} d`],
+    ["Řádků v archivu", fmtNum(stats.n_rows_archive, 0)],
+    ["Bodů s příznakem kvality", fmtNum(stats.n_quality_flagged, 0)],
+    ["Konečných bodů (použitých)", fmtNum(stats.n_points_finite, 0)],
+    ["Medián toku", `${fmtNum(stats.median_flux_e_s, 2)} e/s`],
+    ["Robustní rozptyl", `${fmtNum(stats.robust_scatter_ppm, 1)} ppm`],
+    ["Rozsah BTJD", `${fmtNum(stats.btjd_min, 2)} – ${fmtNum(stats.btjd_max, 2)}`],
+    ["Rozpětí", `${fmtNum(stats.span_days, 2)} d`],
+    ["Podíl použitelných dat", fmtNum(stats.usable_fraction, 4)],
+    ["Segmenty (mezera > 10 kadencí)", fmtNum(stats.segments, 0)],
+    ["Největší mezera v datech", `${fmtNum(stats.max_gap_days, 2)} d`],
   ];
 
   const ariaLabel = `Světelná křivka L 98-59, TESS sektor 2: ${series.n_bins} binů po ${series.bin_minutes} minutách (medián), osa x BTJD ${stats.btjd_min} až ${stats.btjd_max}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech ${stats.max_gap_days} d`;
@@ -104,8 +106,8 @@ export default function TessLightCurvePanel() {
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="obs-chart-svg" style={{ width: "100%", height: "auto" }}>
           <line x1={PAD_L} y1={PAD_T + PLOT_H} x2={W - PAD_R} y2={PAD_T + PLOT_H} stroke="var(--nm-glass-border)" />
           <path d={path} fill="none" stroke="var(--nm-accent)" strokeWidth={1} />
-          <text x={PAD_L - 6} y={y(yMin) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{cs(yMin, 4)}</text>
-          <text x={PAD_L - 6} y={y(yMax) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{cs(yMax, 4)}</text>
+          <text x={PAD_L - 6} y={y(yMin) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{fmtNum(yMin, 4)}</text>
+          <text x={PAD_L - 6} y={y(yMax) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{fmtNum(yMax, 4)}</text>
           {ticks.map((t) => (
             <text key={t} x={x(t)} y={PAD_T + PLOT_H + 18} textAnchor="middle" fontSize={10} fill="var(--nm-muted)">{t}</text>
           ))}
@@ -114,7 +116,7 @@ export default function TessLightCurvePanel() {
       </figure>
       <p className="obs-caption">
         Křivka je odvozená: relativní tok PDCSAP dělený mediánem v mediánových binech po {series.bin_minutes} minutách
-        z {cs(series.n_bins, 0)} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.
+        z {fmtNum(series.n_bins, 0)} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.
         {badge("derived")}
       </p>
 
@@ -141,13 +143,13 @@ export default function TessLightCurvePanel() {
               <tr key={fold.pl_name}>
                 <th scope="row">
                   {fold.pl_name}
-                  <div>{`P ${cs(fold.period_d, 4)} d · dur ${cs(fold.dur_h, 2)} h`}</div>
+                  <div>{`P ${fmtNum(fold.period_d, 4)} d · dur ${fmtNum(fold.dur_h, 2)} h`}</div>
                 </th>
-                <td className="mono">{cs(fold.hloubka.catalog_ppm, 0)}</td>
-                <td className="mono">{`${cs(fold.hloubka.depth_ppm, 1)} ± ${cs(fold.hloubka.err_ppm, 1)}`}</td>
-                <td className="mono">{cs(fold.hloubka.delta_ppm, 1)}</td>
-                <td className="mono">{cs(fold.hloubka.n_in, 0)}</td>
-                <td className="mono">{cs(fold.hloubka.n_out, 0)}</td>
+                <td className="mono">{fmtNum(fold.hloubka.catalog_ppm, 0)}</td>
+                <td className="mono">{`${fmtNum(fold.hloubka.depth_ppm, 1)} ± ${fmtNum(fold.hloubka.err_ppm, 1)}`}</td>
+                <td className="mono">{fmtNum(fold.hloubka.delta_ppm, 1)}</td>
+                <td className="mono">{fmtNum(fold.hloubka.n_in, 0)}</td>
+                <td className="mono">{fmtNum(fold.hloubka.n_out, 0)}</td>
               </tr>
             ))}
           </tbody>
@@ -181,8 +183,8 @@ export default function TessLightCurvePanel() {
             <tbody>
               {tableRows.map((p) => (
                 <tr key={p[0]}>
-                  <td className="mono">{cs(p[0], 4)}</td>
-                  <td className="mono">{cs(p[1], 6)}</td>
+                  <td className="mono">{fmtNum(p[0], 4)}</td>
+                  <td className="mono">{fmtNum(p[1], 6)}</td>
                 </tr>
               ))}
             </tbody>

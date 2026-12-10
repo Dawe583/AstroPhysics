@@ -64,13 +64,14 @@ function ActiveDot({ visible }: { visible: boolean }) {
 
 function FloatingNavDesktop() {
   const { pathname } = useLocation();
+  const { t } = useI18n();
   return (
-    <nav aria-label="Hlavní navigace" data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-[calc(1.5rem+var(--sal))] top-1/2 hidden w-[68px] max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={t("Hlavní navigace")} data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-[calc(1.5rem+var(--sal))] top-1/2 hidden w-[68px] max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.to;
         const Icon = item.icon;
         return (
-          <NavLink key={item.to} to={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11 flex-col")}>
+          <NavLink key={item.to} to={item.to} title={t(item.label)} aria-label={t(item.label)} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11 flex-col")}>
             <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
             <ActiveDot visible={active} />
           </NavLink>
@@ -85,7 +86,7 @@ export default function Shell() {
   const dark = useDashboard((s) => s.dark);
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
-  const pageTitle = pageTitleFromPath(pathname);
+  const pageTitle = t(pageTitleFromPath(pathname));
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -159,7 +160,7 @@ export default function Shell() {
 
   return (
     <div className="min-h-[100dvh] min-w-0">
-      <a href="#main-content" className="skip-link">Přeskočit na obsah</a>
+      <a href="#main-content" className="skip-link">{t("Přeskočit na obsah")}</a>
       <div className="nm-stars" aria-hidden="true" />
       <Starfield />
       <Topbar title={pageTitle} />

@@ -3,7 +3,10 @@ import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, Calendar, Star } from "@/lib/icons";
 import { format, parseISO } from "date-fns";
-import { cs } from "date-fns/locale";
+import { useI18n } from "@/lib/i18n/store";
+import { dateLocaleFor } from "@/lib/utils";
+
+type DateLocale = ReturnType<typeof dateLocaleFor>;
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
@@ -13,6 +16,8 @@ function DiaryPanelInner() {
   const diary = useDashboard((s) => s.diary);
   const addDiary = useDashboard((s) => s.addDiary);
   const deleteDiary = useDashboard((s) => s.deleteDiary);
+  const language = useI18n((s) => s.language);
+  const dateLocale = dateLocaleFor(language);
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
 
@@ -90,11 +95,11 @@ function DiaryPanelInner() {
           {sorted.map((d) => (
             <NeuCard key={d.id} variant="raised" className="p-5 flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <NeuBadge tone="green">{safeFmt(d.date)}</NeuBadge>
+                <NeuBadge tone="green">{safeFmt(d.date, dateLocale)}</NeuBadge>
                 <span className="text-xs text-[var(--nm-muted)] flex items-center gap-1">
                   <Star size={12} weight="fill" className="text-[var(--nm-tone-orange)]" /> nálada {d.mood} · focus {d.focus}
                 </span>
-                <button type="button" title="Smazat" aria-label={`Smazat deníkový záznam ${safeFmt(d.date)}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteDiary(d.id); }}
+                <button type="button" title="Smazat" aria-label={`Smazat deníkový záznam ${safeFmt(d.date, dateLocale)}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteDiary(d.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
               <p className="text-sm whitespace-pre-wrap">{d.text}</p>
@@ -110,8 +115,8 @@ function DiaryPanelInner() {
   );
 }
 
-function safeFmt(iso: string): string {
-  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale: cs }); }
+function safeFmt(iso: string, locale: DateLocale): string {
+  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale }); }
   catch { return iso; }
 
 }

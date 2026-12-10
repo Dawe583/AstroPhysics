@@ -4,7 +4,7 @@ const CACHE_PREFIX = 'astrolab-';
 const SHELL = self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html'];
 
 const isHtml = (r) => ((r.headers.get('content-type') || '').includes('text/html'));
-const RUNTIME_MAX = 60;
+const RUNTIME_MAX = 120;
 const CACHEABLE = new Set(['script', 'style', 'image', 'font', 'manifest']);
 const SHELL_PATHS = new Set(SHELL.map((u) => new URL(u, self.location.origin).pathname));
 const putBounded = (c, request, response) => c.put(request, response)
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (e) => {
   // Navigace: network-first -> cache -> SPA shell -> offline
   if (request.mode === 'navigate') {
     e.respondWith(fetch(request).then((r) => {
-      if (r.ok && r.status !== 206) e.waitUntil(caches.open(CACHE).then((c) => putBounded(c, request, r.clone())));
+      if (r.ok && r.status !== 206) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => putBounded(c, request, copy))); }
       return r;
     }).catch(async () => {
       const cache = await caches.open(CACHE);
@@ -81,8 +81,11 @@ self.addEventListener('fetch', (e) => {
     if (isHtml(r) && request.destination !== 'document' && url.origin === self.location.origin) {
       return new Response('', { status: 503, statusText: 'Not found' });
     }
+    // Deferred lazy assety (JS/CSS/fonty): cachuje se pri prvnim fetche; /api je uz vyse preskocena.
     if (r.ok && r.status !== 206 && url.origin === self.location.origin && CACHEABLE.has(request.destination)) {
-      e.waitUntil(caches.open(CACHE).then((c) => putBounded(c, request, r.clone())));
+      // clone synchronne hned po fetch (pred return r) — v async caches.open callback uz je body pouzite a clone by selhal.
+      const copy = r.clone();
+      e.waitUntil(caches.open(CACHE).then((c) => putBounded(c, request, copy)));
     }
     return r;
   }).catch(() => new Response('', { status: 503, statusText: 'Offline' }))));

@@ -1,5 +1,13 @@
 import { format, parseISO } from "date-fns";
-import { cs } from "date-fns/locale";
+import { cs, enGB } from "date-fns/locale";
+
+export function localeTagFor(language: string): string {
+  return language === "en" ? "en-GB" : "cs-CZ";
+}
+
+export function dateLocaleFor(language: string) {
+  return language === "en" ? enGB : cs;
+}
 
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(Math.max(n, min), max);
@@ -15,14 +23,6 @@ export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other
 export function pluralWord(language: string, count: number, forms: PluralForms): string {
   const rule = new Intl.PluralRules(language).select(count);
   return forms[rule] ?? forms.other;
-}
-
-export function formatCzechDate(iso: string): string {
-  try {
-    return format(parseISO(iso), "d. MMMM yyyy", { locale: cs });
-  } catch {
-    return iso;
-  }
 }
 
 export function isOverdue(iso?: string): boolean {

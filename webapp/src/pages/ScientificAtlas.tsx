@@ -3,7 +3,7 @@ import { MathText } from "@/components/ui/MathText";
 
 export function ScientificAtlas() {
   return (
-    <div className="space-y-5 text-sm leading-relaxed text-[var(--nm-text)]">
+    <div className="space-y-5 text-sm leading-relaxed text-[var(--nm-text)]" lang="cs">
       <p className="text-[var(--nm-muted)]">Tři lekce propojují modely s pozorováním. Otevři otázku a nejprve zkus odpovědět sám.</p>
       <article className="obs-panel space-y-3 rounded-xl p-4 sm:p-5">
         <h3 className="text-lg font-semibold">Černá díra: horizont není stín</h3>

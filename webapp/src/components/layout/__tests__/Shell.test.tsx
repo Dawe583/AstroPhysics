@@ -1,4 +1,4 @@
-import { act, render, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import Shell from "../Shell";
@@ -37,5 +37,20 @@ describe("Shell document metadata", () => {
     render(<MemoryRouter><Shell /></MemoryRouter>);
     await waitFor(() => expect(document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content)
       .toBe("AstroLab — real TESS photometry, exoplanets and calculations in one offline-first application."));
+  });
+
+  it("switches chrome and document title to English after a language change", async () => {
+    useI18n.setState({ language: "cs" });
+    render(<MemoryRouter><Shell /></MemoryRouter>);
+    expect(screen.getByText("Přeskočit na obsah")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Hlavní navigace" })).toBeInTheDocument();
+
+    act(() => useI18n.setState({ language: "en" }));
+
+    await waitFor(() => expect(document.title).toBe("Observations · AstroLab"));
+    expect(screen.getByText("Skip to content")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeInTheDocument();
   });
 });

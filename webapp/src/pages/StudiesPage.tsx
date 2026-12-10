@@ -20,6 +20,7 @@ import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/store";
 
 const filters: { value: "all" | WeekStatus; label: string }[] = [
   { value: "all", label: "Vše" },
@@ -55,6 +56,7 @@ export default function StudiesPage() {
   const moveWeek = useDashboard((s) => s.moveWeek);
   const weekProgress = useDashboard(selectWeekProgress);
   const toggleTask = useDashboard((s) => s.toggleTask);
+  const { t } = useI18n();
   useKeyboardShortcut("alt+arrowright", () => {
     const cur = weeks.find((w) => w.status === "in-progress") ?? weeks.find((w) => w.status === "todo");
     if (cur) moveWeek(cur.id, 1);
@@ -76,7 +78,7 @@ export default function StudiesPage() {
     <div>
       <SectionHeader level={1}
         eyebrow="PRVNÍ BLOK"
-        title="12týdenní plán"
+        title={t("12týdenní plán")}
         sub="Bakalářské základy: matematika, fyzika a první astrodata"
         icon={GraduationCapIcon}
         className="mb-6"
@@ -103,7 +105,7 @@ export default function StudiesPage() {
         </NeuCard>
         <FocusTimer />
         <NeuCard variant="raised" className="p-6">
-          <h2 className="mb-1 font-semibold">Drag-free posun stavu</h2>
+          <h2 className="mb-1 font-semibold">{t("Drag-free posun stavu")}</h2>
           <p className="mb-3 text-xs text-[var(--nm-muted)]">Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.</p>
           <p className="text-xs text-[var(--nm-muted)]">Dokončení týdne zapíše aktivitu do streaku.</p>
         </NeuCard>
@@ -241,7 +243,7 @@ export default function StudiesPage() {
       )}
 
       <NeuCard variant="raised-lg" className="mt-8 p-8">
-        <h2 className="mb-4 font-semibold">Jak pracovat</h2>
+        <h2 className="mb-4 font-semibold">{t("Jak pracovat")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
             <div key={rule} className="flex gap-3">

@@ -1,33 +1,65 @@
 import { describe, it, expect } from 'vitest'
-import { renderMarkdownLite, notesToMarkdown, markdownToNotes } from '../markdown'
+import { renderMarkdownLite } from '../markdown'
+import { markdownToNotes, notesToMarkdown } from '../noteFile'
 
 describe('renderMarkdownLite', () => {
-  it('MD1 code span inside link href cannot inject markup', () => {
-    const html = renderMarkdownLite('[x](https://e.com/`b`)')
+  it('MD1 code span inside link href cannot inject markup', async () => {
+    const html = await renderMarkdownLite('[x](https://e.com/`b`)')
     expect(html).not.toContain('<code')
     expect(html).toContain('href="https://e.com/b"')
   })
 
-  it('MD2 literal NUL sentinel text survives rendering', () => {
-    expect(renderMarkdownLite('a\u0000KHC0\u0000b')).toContain('a\u0000KHC0\u0000b')
+  it('MD2 literal NUL sentinel text survives rendering', async () => {
+    expect(await renderMarkdownLite('a\u0000KHC0\u0000b')).toContain('a\u0000KHC0\u0000b')
   })
 
-  it('MD3 linkify does not run inside KaTeX MathML annotation', () => {
-    const html = renderMarkdownLite('$[a](https://example.com)$')
+  it('MD3 linkify does not run inside KaTeX MathML annotation', async () => {
+    const html = await renderMarkdownLite('$[a](https://example.com)$')
     expect(html).toContain('class="katex"')
     expect(html).not.toContain('kh-link')
   })
 
-  it('MD6 apostrophe is escaped', () => {
-    expect(renderMarkdownLite("it's")).toBe('<p class="kh-p">it&#39;s</p>')
+  it('MD6 apostrophe is escaped', async () => {
+    expect(await renderMarkdownLite("it's")).toBe('<p class="kh-p">it&#39;s</p>')
   })
 
-  it('keeps a dollar sign inside a link href', () => {
-    expect(renderMarkdownLite('[x](https://e.com/a$b)')).toContain('href="https://e.com/a$b"')
+  it('keeps a dollar sign inside a link href', async () => {
+    expect(await renderMarkdownLite('[x](https://e.com/a$b)')).toContain('href="https://e.com/a$b"')
   })
 
-  it('renders a code span inside a link label', () => {
-    expect(renderMarkdownLite('[`c`](https://e.com)')).toContain('<code class="kh-code">c</code>')
+  it('renders a code span inside a link label', async () => {
+    expect(await renderMarkdownLite('[`c`](https://e.com)')).toContain('<code class="kh-code">c</code>')
+  })
+
+  it('MD7 renders multiple formulas in order, repeated formula included', async () => {
+    const html = await renderMarkdownLite('první $x^2$ mezi $y^3$ a opakování $x^2$ konec')
+    // Three KaTeX blocks, no leftover internal placeholders.
+    expect(html.match(/class="katex"/g)).toHaveLength(3)
+    expect(html).not.toContain('\u0000KH')
+    // Order preserved: prose and formula annotations appear left to right,
+    // and the repeated $x^2$ is rendered again at its own position.
+    const first = html.indexOf('x^2</annotation>')
+    const second = html.indexOf('y^3</annotation>')
+    const third = html.indexOf('x^2</annotation>', first + 1)
+    expect(first).toBeGreaterThan(-1)
+    expect(second).toBeGreaterThan(first)
+    expect(third).toBeGreaterThan(second)
+    expect(html.indexOf('první')).toBeLessThan(first)
+    expect(html.indexOf('mezi')).toBeGreaterThan(first)
+    expect(html.indexOf('mezi')).toBeLessThan(second)
+    expect(html.indexOf('opakování')).toBeGreaterThan(second)
+    expect(html.indexOf('opakování')).toBeLessThan(third)
+    expect(html.indexOf('konec')).toBeGreaterThan(third)
+  })
+
+  it('MD8 invalid TeX falls back to kh-tex-fallback span, prose intact, no throw', async () => {
+    const html = await renderMarkdownLite('před $\\frac{1}$ za')
+    expect(html).toContain('class="kh-tex-fallback"')
+    expect(html).toContain('$\\frac{1}$')
+    expect(html).toContain('před')
+    expect(html).toContain('za')
+    expect(html.indexOf('před')).toBeLessThan(html.indexOf('kh-tex-fallback'))
+    expect(html.indexOf('kh-tex-fallback')).toBeLessThan(html.indexOf('za'))
   })
 })
 
@@ -54,51 +86,51 @@ describe('renderMarkdownLite XSS negative battery', () => {
     expect(() => expectNoExecutableSink('<a href="javascript:alert(1)">x</a>')).toThrow()
   })
 
-  it('XSS1 raw script tag stays inert', () => {
-    expectNoExecutableSink(renderMarkdownLite('<script>alert(1)</script>'))
+  it('XSS1 raw script tag stays inert', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('<script>alert(1)</script>'))
   })
 
-  it('XSS2 img onerror stays inert', () => {
-    expectNoExecutableSink(renderMarkdownLite('<img src=x onerror=alert(1)>'))
+  it('XSS2 img onerror stays inert', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('<img src=x onerror=alert(1)>'))
   })
 
-  it('XSS3 javascript: markdown link is not linkified', () => {
-    expectNoExecutableSink(renderMarkdownLite('[x](javascript:alert(1))'))
+  it('XSS3 javascript: markdown link is not linkified', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](javascript:alert(1))'))
   })
 
-  it('XSS4 data: markdown link is not linkified', () => {
-    expectNoExecutableSink(renderMarkdownLite('[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)'))
+  it('XSS4 data: markdown link is not linkified', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)'))
   })
 
-  it('XSS5 mixed-case schemes are not linkified', () => {
-    expectNoExecutableSink(renderMarkdownLite('[x](JaVaScRiPt:alert(1))'))
-    expectNoExecutableSink(renderMarkdownLite('[x](DATA:text/html,<script>alert(1)</script>)'))
+  it('XSS5 mixed-case schemes are not linkified', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](JaVaScRiPt:alert(1))'))
+    expectNoExecutableSink(await renderMarkdownLite('[x](DATA:text/html,<script>alert(1)</script>)'))
   })
 
-  it('XSS6 svg onload stays inert', () => {
-    expectNoExecutableSink(renderMarkdownLite('<svg onload=alert(1)>'))
+  it('XSS6 svg onload stays inert', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('<svg onload=alert(1)>'))
   })
 
-  it('XSS7 quotes cannot break out of href or label attributes', () => {
-    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/"onmouseover="alert(1))'))
-    expectNoExecutableSink(renderMarkdownLite('[x" onerror="alert(1)](https://e.com)'))
+  it('XSS7 quotes cannot break out of href or label attributes', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](https://e.com/"onmouseover="alert(1))'))
+    expectNoExecutableSink(await renderMarkdownLite('[x" onerror="alert(1)](https://e.com)'))
   })
 
-  it('XSS8 html entities stay inert', () => {
-    expectNoExecutableSink(renderMarkdownLite('&#60;script&#62;alert(1)&#60;/script&#62;'))
-    expectNoExecutableSink(renderMarkdownLite('[x](&#106;avascript:alert(1))'))
-    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/&#34;onerror=&#34;alert(1))'))
+  it('XSS8 html entities stay inert', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('&#60;script&#62;alert(1)&#60;/script&#62;'))
+    expectNoExecutableSink(await renderMarkdownLite('[x](&#106;avascript:alert(1))'))
+    expectNoExecutableSink(await renderMarkdownLite('[x](https://e.com/&#34;onerror=&#34;alert(1))'))
   })
 
-  it('XSS9 nested backticks and code spans stay inert', () => {
-    expectNoExecutableSink(renderMarkdownLite('``<script>alert(1)</script>``'))
-    expectNoExecutableSink(renderMarkdownLite('[x](https://e.com/`" onerror="`)'))
+  it('XSS9 nested backticks and code spans stay inert', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('``<script>alert(1)</script>``'))
+    expectNoExecutableSink(await renderMarkdownLite('[x](https://e.com/`" onerror="`)'))
   })
 
-  it('XSS10 katex trust:false blocks href and url commands', () => {
-    expectNoExecutableSink(renderMarkdownLite('$\\href{javascript:alert(1)}{x}$'))
-    expectNoExecutableSink(renderMarkdownLite('$\\url{javascript:alert(1)}$'))
-    expectNoExecutableSink(renderMarkdownLite('$$\\href{javascript:alert(1)}{x}$$'))
+  it('XSS10 katex trust:false blocks href and url commands', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('$\\href{javascript:alert(1)}{x}$'))
+    expectNoExecutableSink(await renderMarkdownLite('$\\url{javascript:alert(1)}$'))
+    expectNoExecutableSink(await renderMarkdownLite('$$\\href{javascript:alert(1)}{x}$$'))
   })
 })
 

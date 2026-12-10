@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowSquareOut, ArrowClockwise, Sparkle } from "@/lib/icons";
 import { EmptyState, NeuBadge, NeuButton, NeuCard } from "@/components/ui";
-import { safeWebUrl } from "@/lib/utils";
+import { localeTagFor, safeWebUrl } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/store";
 import { createTimeoutSignal } from "@/lib/sync/client";
 
 type RadarItem = {
@@ -19,13 +20,14 @@ type RadarItem = {
 
 type RadarResponse = { run?: { finishedAt?: string }; items?: RadarItem[]; error?: string };
 
-function dateLabel(value?: string) {
+function dateLabel(value: string | undefined, language: string) {
   if (!value) return "Datum neuvedeno";
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "Datum neuvedeno" : new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium" }).format(date);
+  return Number.isNaN(date.valueOf()) ? "Datum neuvedeno" : new Intl.DateTimeFormat(localeTagFor(language), { dateStyle: "medium" }).format(date);
 }
 
 export default function ResearchRadarPanel() {
+  const language = useI18n((s) => s.language);
   const [data, setData] = useState<RadarResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,7 +62,7 @@ export default function ResearchRadarPanel() {
           <div>
             <div className="flex items-center gap-2 mb-1"><Sparkle size={16} className="text-[var(--nm-accent)]" /><h2 className="font-semibold">Astro Research Radar</h2></div>
             <p className="text-xs text-[var(--nm-muted)]">Denní přehled nových vědeckých publikací a zpráv z primárních zdrojů.</p>
-            <p className="mt-2 text-[11px] text-[var(--nm-muted)]">Poslední běh: {dateLabel(data?.run?.finishedAt)} · výstup z Apify Datasetu</p>
+            <p className="mt-2 text-[11px] text-[var(--nm-muted)]">Poslední běh: {dateLabel(data?.run?.finishedAt, language)} · výstup z Apify Datasetu</p>
           </div>
           <NeuButton size="sm" icon={ArrowClockwise} onClick={() => void refresh()} disabled={loading}>
             {loading ? "Načítám…" : "Obnovit"}
@@ -78,7 +80,7 @@ export default function ResearchRadarPanel() {
             <div className="flex flex-wrap items-center gap-2">
               <NeuBadge tone={item.kind === "science_news" ? "green" : "blue"}>{item.source || "Vědecký zdroj"}</NeuBadge>
               {item.topic && <NeuBadge tone="neutral">{item.topic}</NeuBadge>}
-              <span className="ml-auto text-[11px] text-[var(--nm-muted)]">{dateLabel(item.publishedAt)}</span>
+              <span className="ml-auto text-[11px] text-[var(--nm-muted)]">{dateLabel(item.publishedAt, language)}</span>
             </div>
             <h3 className="text-sm font-semibold">{item.title || "Bez názvu"}</h3>
             {item.authors?.length ? <p className="text-xs text-[var(--nm-muted)]">{item.authors.join(", ")}</p> : null}

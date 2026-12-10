@@ -24,6 +24,7 @@ _MAX_PAYLOAD_BYTES = 512 * 1024
 _DEFAULT_HISTORY_LIMIT = 20
 _MAX_HISTORY_LIMIT = 100
 _MAX_SNAPSHOTS_PER_SLOT = 100
+_MAX_SLOTS_PER_USER = 100
 
 
 class SnapshotSaveRequest(BaseModel):
@@ -131,6 +132,19 @@ def save_snapshot(
                 status_code=status.HTTP_409_CONFLICT,
                 content={"detail": "Slot does not exist", "current_version": None},
             )
+        # Abuse bound, not a strict invariant: uniqueness is per
+        # user+slot+version, not per slot, so concurrent creates can both
+        # pass this count. Overshoot is bounded by the number of concurrent
+        # in-flight creates for distinct slots; same-slot creates still
+        # collide via the unique constraint (-> 409). Existing slots are
+        # never blocked here.
+        slot_count = db.scalar(
+            select(func.count(func.distinct(WorkspaceSnapshot.slot))).where(
+                WorkspaceSnapshot.user_id == user.id
+            )
+        )
+        if slot_count is not None and slot_count >= _MAX_SLOTS_PER_USER:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Too many slots")
         version = 1
     else:
         if body.base_version != current.version:

@@ -23,6 +23,8 @@ import {
   NeuInput,
 } from "@/components/ui";
 import type { ProjectStatus } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 type FilterValue = "all" | ProjectStatus;
 type SortKey = "number" | "progress" | "name";
@@ -54,6 +56,8 @@ const priorityDot: Record<string, { cls: string; title: string }> = {
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
 function ProjectsPage() {
+  const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
   const projects = useDashboard((s) => s.projects);
   const setProjectStatus = useDashboard((s) => s.setProjectStatus);
   const setProjectProgress = useDashboard((s) => s.setProjectProgress);
@@ -79,7 +83,7 @@ function ProjectsPage() {
     : byFilter;
   const visibleProjects = [...byQuery].sort((a, b) => {
     if (sort === "progress") return b.progress - a.progress;
-    if (sort === "name") return a.name.localeCompare(b.name, "cs");
+    if (sort === "name") return a.name.localeCompare(b.name, localeTagFor(language));
     return a.number.localeCompare(b.number, undefined, { numeric: true });
   });
 
@@ -87,7 +91,7 @@ function ProjectsPage() {
     <div>
       <SectionHeader level={1}
         eyebrow="VÝZKUMNÉ FRONTY"
-        title="Projekty"
+        title={t("Projekty")}
         sub="Od numerických základů po kosmologii — každý projekt má kód, data a reflexi"
         icon={FolderIcon}
       />

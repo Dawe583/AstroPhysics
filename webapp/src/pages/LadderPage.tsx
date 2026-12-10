@@ -26,16 +26,8 @@ import {
   gaiaTenPercentHorizonParsec,
   runLadderChecks,
 } from "@/lib/astro/ladder";
-
-function fmt(v: number, digits = 3): string {
-  if (!Number.isFinite(v)) return "—";
-  if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3)) {
-    const e = Math.floor(Math.log10(Math.abs(v)));
-    const m = v / Math.pow(10, e);
-    return `${m.toFixed(2)}×10${sup(e)}`;
-  }
-  return v.toLocaleString("cs-CZ", { maximumFractionDigits: digits });
-}
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 function sup(e: number): string {
   const map: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
@@ -96,6 +88,18 @@ function ResultLine({ label, value, check }: { label: string; value: string; che
 }
 
 export default function LadderPage() {
+  const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
+  const localeTag = localeTagFor(language);
+  const fmt = (v: number, digits = 3): string => {
+    if (!Number.isFinite(v)) return "—";
+    if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3)) {
+      const e = Math.floor(Math.log10(Math.abs(v)));
+      const m = v / Math.pow(10, e);
+      return `${m.toFixed(2)}×10${sup(e)}`;
+    }
+    return v.toLocaleString(localeTag, { maximumFractionDigits: digits });
+  };
   const [parMas, setParMas] = useState("100");
   const [cepP, setCepP] = useState("10");
   const [snMu, setSnMu] = useState("35");
@@ -120,7 +124,7 @@ export default function LadderPage() {
     <div className="mx-auto w-full max-w-3xl space-y-6 pb-24">
       <SectionHeader level={1}
         eyebrow="Kosmologie"
-        title="Žebříček vzdáleností"
+        title={t("Žebříček vzdáleností")}
         subtitle="Pět příček od paralaxy k Hubbleovu toku — každá kalibrovaná tou předchozí."
         icon={ListChecks}
       />

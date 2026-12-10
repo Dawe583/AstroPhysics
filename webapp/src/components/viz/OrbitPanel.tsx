@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { elementsOf, sampleConic, speedAtRadius, type Elements2D, type Vec2 } from "@/lib/astro/kepler2d";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 const MU_EARTH = 3.986004418e14;
 const R_EARTH_KM = 6378.137;
@@ -8,8 +10,8 @@ const W = 640;
 const H = 400;
 const PAD = 40;
 
-const cs = (v: number, digits = 1): string =>
-  new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: digits }).format(v);
+const formatNum = (language: string, v: number, digits = 1): string =>
+  new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: digits }).format(v);
 
 interface Scene {
   path: string;
@@ -22,7 +24,7 @@ interface Scene {
   clipped: boolean;
 }
 
-function buildScene(el: Elements2D, rMax: number, tableRows = 12): Scene {
+function buildScene(el: Elements2D, rMax: number, language: string, tableRows = 12): Scene {
   const sampled = sampleConic(el, rMax, 361);
   const xs = sampled.map((p) => p.x);
   const ys = sampled.map((p) => p.y);
@@ -44,7 +46,7 @@ function buildScene(el: Elements2D, rMax: number, tableRows = 12): Scene {
     .join(" ");
   const rings = [el.rp, el.ra]
     .filter((r) => Number.isFinite(r) && r > 0)
-    .map((r) => ({ rPx: r * scale, rKm: r / 1000, label: `${cs(r / 1000, 0)} km` }));
+    .map((r) => ({ rPx: r * scale, rKm: r / 1000, label: `${formatNum(language, r / 1000, 0)} km` }));
   const table = Array.from({ length: tableRows }, (_, i) => {
     const nu = -Math.PI + (2 * Math.PI * i) / tableRows;
     const rr = el.p / (1 + el.e * Math.cos(nu));
@@ -70,6 +72,8 @@ const KIND_LABEL: Record<Elements2D["kind"], string> = {
 };
 
 export default function OrbitPanel() {
+  const language = useI18n((s) => s.language);
+  const fmt = (v: number, digits = 1): string => formatNum(language, v, digits);
   const [r0Km, setR0Km] = useState(6778);
   const [vFactor, setVFactor] = useState(1.15);
 
@@ -80,17 +84,17 @@ export default function OrbitPanel() {
   }, [r0Km, vFactor]);
 
   const rMax = Math.max(el.rp * 8, el.r * 1.5);
-  const scene = useMemo(() => buildScene(el, rMax), [el, rMax]);
+  const scene = useMemo(() => buildScene(el, rMax, language), [el, rMax, language]);
 
-  const periodText = el.periodS === null ? "—" : el.periodS >= 3600 ? `${cs(el.periodS / 3600, 2)} h` : `${cs(el.periodS / 60)} min`;
+  const periodText = el.periodS === null ? "—" : el.periodS >= 3600 ? `${fmt(el.periodS / 3600, 2)} h` : `${fmt(el.periodS / 60)} min`;
 
   const chips = [
-    { label: "a", tex: el.a < 0 ? "|a|" : "a", value: !Number.isFinite(el.a) ? "∞" : `${cs(Math.abs(el.a) / 1000, 0)} km${el.a < 0 ? " (hyperbola)" : ""}` },
-    { label: "e", tex: "e", value: cs(el.e, 3) },
+    { label: "a", tex: el.a < 0 ? "|a|" : "a", value: !Number.isFinite(el.a) ? "∞" : `${fmt(Math.abs(el.a) / 1000, 0)} km${el.a < 0 ? " (hyperbola)" : ""}` },
+    { label: "e", tex: "e", value: fmt(el.e, 3) },
     { label: "T", tex: "T", value: periodText },
-    { label: "r_p", tex: "r_p", value: `${cs(el.rp / 1000, 0)} km` },
-    { label: "r_a", tex: "r_a", value: Number.isFinite(el.ra) ? `${cs(el.ra / 1000, 0)} km` : "∞" },
-    { label: "v", tex: "v", value: `${cs(speedAtRadius(el.mu, el.a, el.r) / 1000, 3)} km/s` },
+    { label: "r_p", tex: "r_p", value: `${fmt(el.rp / 1000, 0)} km` },
+    { label: "r_a", tex: "r_a", value: Number.isFinite(el.ra) ? `${fmt(el.ra / 1000, 0)} km` : "∞" },
+    { label: "v", tex: "v", value: `${fmt(speedAtRadius(el.mu, el.a, el.r) / 1000, 3)} km/s` },
   ];
 
   return (
@@ -99,16 +103,16 @@ export default function OrbitPanel() {
         <label className="flex flex-col gap-1 text-xs font-medium">
           <span className="flex items-center justify-between text-[var(--nm-muted)]">
             <span>Počáteční vzdálenost r₀</span>
-            <span className="font-semibold text-[var(--nm-text)]">{cs(r0Km, 0)} km</span>
+            <span className="font-semibold text-[var(--nm-text)]">{fmt(r0Km, 0)} km</span>
           </span>
-          <input type="range" min={R_EARTH_KM + 200} max={50000} step={1} value={r0Km} onChange={(e) => setR0Km(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={`${cs(r0Km, 0)} kilometrů`} />
+          <input type="range" min={R_EARTH_KM + 200} max={50000} step={1} value={r0Km} onChange={(e) => setR0Km(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={`${fmt(r0Km, 0)} kilometrů`} />
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium">
           <span className="flex items-center justify-between text-[var(--nm-muted)]">
             <span>Rychlost / kruhová</span>
-            <span className="font-semibold text-[var(--nm-text)]">{cs(vFactor, 2)}×</span>
+            <span className="font-semibold text-[var(--nm-text)]">{fmt(vFactor, 2)}×</span>
           </span>
-          <input type="range" min={0.4} max={1.6} step={0.01} value={vFactor} onChange={(e) => setVFactor(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={`${cs(vFactor, 2)} násobek kruhové rychlosti`} />
+          <input type="range" min={0.4} max={1.6} step={0.01} value={vFactor} onChange={(e) => setVFactor(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={`${fmt(vFactor, 2)} násobek kruhové rychlosti`} />
         </label>
       </div>
 
@@ -117,11 +121,11 @@ export default function OrbitPanel() {
           <p>Vzorky dráhy ({KIND_LABEL[el.kind]}) kolem Země:</p>
           <ul>
             {scene.table.map((row) => (
-              <li key={row.nuDeg}>ν {cs(row.nuDeg, 0)}°: r {cs(row.rKm, 0)} km, v {cs(row.vKmS, 3)} km/s</li>
+              <li key={row.nuDeg}>ν {fmt(row.nuDeg, 0)}°: r {fmt(row.rKm, 0)} km, v {fmt(row.vKmS, 3)} km/s</li>
             ))}
           </ul>
         </figcaption>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${KIND_LABEL[el.kind]}: e = ${cs(el.e, 2)}, ${el.a < 0 ? `|a| = ${cs(-el.a / 1000, 0)} km (hyperbola)` : `a = ${Number.isFinite(el.a) ? `${cs(el.a / 1000, 0)} km` : "∞"}`}, perioda ${periodText}; Země v ohnisku`} className="obs-chart-svg">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${KIND_LABEL[el.kind]}: e = ${fmt(el.e, 2)}, ${el.a < 0 ? `|a| = ${fmt(-el.a / 1000, 0)} km (hyperbola)` : `a = ${Number.isFinite(el.a) ? `${fmt(el.a / 1000, 0)} km` : "∞"}`}, perioda ${periodText}; Země v ohnisku`} className="obs-chart-svg">
           {scene.rings.map((ring) => (
             <g key={ring.rKm}>
               <circle cx={scene.focus.x} cy={scene.focus.y} r={ring.rPx} fill="none" stroke="var(--nm-glass-border)" strokeDasharray="3 5" />
@@ -158,7 +162,7 @@ export default function OrbitPanel() {
             </thead>
             <tbody>
               {scene.table.map((row) => (
-                <tr key={row.nuDeg}><th scope="row">{cs(row.nuDeg, 0)}</th><td>{cs(row.rKm, 0)}</td><td>{cs(row.vKmS, 3)}</td></tr>
+                <tr key={row.nuDeg}><th scope="row">{fmt(row.nuDeg, 0)}</th><td>{fmt(row.rKm, 0)}</td><td>{fmt(row.vKmS, 3)}</td></tr>
               ))}
             </tbody>
           </table>

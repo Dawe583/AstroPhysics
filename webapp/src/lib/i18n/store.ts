@@ -36,7 +36,7 @@ export const useI18n = create<I18nState>((set, get) => ({
     let value = dict[key] || key;
     if (params) {
       Object.entries(params).forEach(([k, v]) => {
-        value = value.replace(new RegExp(`{${k}}`, "g"), v);
+        value = value.replace(new RegExp(`{${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}}`, "g"), () => String(v));
       });
     }
     return value;

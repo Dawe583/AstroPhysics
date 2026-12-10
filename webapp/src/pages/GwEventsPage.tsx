@@ -3,6 +3,8 @@ import raw from "@/data/gw-events.json";
 import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
+import { localeTagFor } from "@/lib/utils";
 
 const intervalFields = [
   { key: "m1", symbol: "m_1", name: "Primární hmotnost", unit: "M_\\odot" },
@@ -17,8 +19,6 @@ function intervalTex(value: number, lower: number, upper: number): string {
 }
 
 const events = (raw as GwEvent[]).map(deriveGw);
-
-const cs = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 });
 
 type SortKey = "id" | "m1" | "m2" | "totalMass" | "snr" | "dl" | "z";
 
@@ -39,17 +39,21 @@ function value(row: DerivedGw, key: SortKey): number | string {
 export default function GwEventsPage() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "id", dir: 1 });
   const [selectedId, setSelectedId] = useState(events[0].id);
+  const language = useI18n((s) => s.language);
+  const t = useI18n((s) => s.t);
+  const localeTag = localeTagFor(language);
+  const nf = new Intl.NumberFormat(localeTag, { maximumFractionDigits: 2 });
 
   const rows = useMemo(() => {
     const copy = [...events];
     copy.sort((a, b) => {
       const va = value(a, sort.key);
       const vb = value(b, sort.key);
-      if (typeof va === "string" || typeof vb === "string") return String(va).localeCompare(String(vb), "cs") * sort.dir;
+      if (typeof va === "string" || typeof vb === "string") return String(va).localeCompare(String(vb), localeTag) * sort.dir;
       return (va - vb) * sort.dir;
     });
     return copy;
-  }, [sort]);
+  }, [sort, localeTag]);
 
   const selected = events.find((e) => e.id === selectedId) ?? events[0];
 
@@ -62,7 +66,7 @@ export default function GwEventsPage() {
       <SectionHeader
         level={1}
         eyebrow="Katalog kompaktních objektů · GWTC"
-        title="Gravitační vlny"
+        title={t("Gravitační vlny")}
         sub={`U ${events.length} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.`}
       />
 
@@ -107,15 +111,15 @@ export default function GwEventsPage() {
                     {row.id}
                   </button>
                 </th>
-                <td>{cs.format(row.m1)}</td>
-                <td>{cs.format(row.m2)}</td>
-                <td>{cs.format(row.totalMass)}</td>
-                <td>{cs.format(row.snr)}</td>
-                <td>{cs.format(row.dl)}</td>
-                <td>{cs.format(row.z)}</td>
-                <td>{cs.format(row.mc)}</td>
-                <td>{cs.format(row.chirpCalculated)}</td>
-                <td>{cs.format(row.chirpDeviationPct)} %</td>
+                <td>{nf.format(row.m1)}</td>
+                <td>{nf.format(row.m2)}</td>
+                <td>{nf.format(row.totalMass)}</td>
+                <td>{nf.format(row.snr)}</td>
+                <td>{nf.format(row.dl)}</td>
+                <td>{nf.format(row.z)}</td>
+                <td>{nf.format(row.mc)}</td>
+                <td>{nf.format(row.chirpCalculated)}</td>
+                <td>{nf.format(row.chirpDeviationPct)} %</td>
                 <td>{row.gwClass}{row.class_src === "ambiguous" && <span className="obs-muted"> (nejistá)</span>}</td>
               </tr>
             ))}
@@ -128,22 +132,22 @@ export default function GwEventsPage() {
         <div className="obs-kpi-grid">
           <div className="obs-kpi">
             <div className="obs-kpi-label">Chirp mass (katalog)</div>
-            <div className="obs-kpi-value">{cs.format(selected.mc)} <span className="obs-kpi-unit">M☉</span></div>
+            <div className="obs-kpi-value">{nf.format(selected.mc)} <span className="obs-kpi-unit">M☉</span></div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--quoted">quoted</span></div>
           </div>
           <div className="obs-kpi">
             <div className="obs-kpi-label">Chirp mass (vypočteno)</div>
-            <div className="obs-kpi-value">{cs.format(selected.chirpCalculated)} <span className="obs-kpi-unit">M☉</span></div>
+            <div className="obs-kpi-value">{nf.format(selected.chirpCalculated)} <span className="obs-kpi-unit">M☉</span></div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
             <div className="obs-kpi-label">Poměr hmot <MathFormula tex="q=m_2/m_1" /></div>
-            <div className="obs-kpi-value">{cs.format(selected.massRatio)}</div>
+            <div className="obs-kpi-value">{nf.format(selected.massRatio)}</div>
             <div className="obs-kpi-foot"><span className="obs-badge obs-badge--derived">derived</span></div>
           </div>
           <div className="obs-kpi">
             <div className="obs-kpi-label">Zbytek po srážce</div>
-            <div className="obs-kpi-value">{selected.remnantMass == null ? "nevydáno" : `${cs.format(selected.remnantMass)} M☉`}</div>
+            <div className="obs-kpi-value">{selected.remnantMass == null ? "nevydáno" : `${nf.format(selected.remnantMass)} M☉`}</div>
             <div className="obs-kpi-foot">{selected.remnantMass != null && <span className="obs-badge obs-badge--quoted">quoted</span>}</div>
           </div>
         </div>
@@ -171,13 +175,13 @@ export default function GwEventsPage() {
         )}
         {selected.remnantExceedsTotal && (
           <p className="obs-caption">
-            Katalogové <MathFormula tex="m_f" /> ({cs.format(selected.remnantMass ?? 0)} M☉) převyšuje součet <MathFormula tex="m_1+m_2" /> ({cs.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
+            Katalogové <MathFormula tex="m_f" /> ({nf.format(selected.remnantMass ?? 0)} M☉) převyšuje součet <MathFormula tex="m_1+m_2" /> ({nf.format(selected.totalMass)} M☉), proto se vyzářená hmotnost nepočítá.
             {selected.gwClass === "BNS" && " U této události se dvěma neutronovými hvězdami nejde o hmotnost černé díry po srážce."}
           </p>
         )}
         <p className="obs-caption">
-          Četnost falešných poplachů (FAR): {selected.far == null ? "nevydáno" : <>{selected.far.toExponential(2)} <MathFormula tex="\mathrm{yr}^{-1}" label="za rok" /></>} · <MathFormula tex="p_{\mathrm{astro}}" />: {selected.pastro == null ? "nevydáno" : cs.format(selected.pastro)}
-          {selected.radiatedMass != null && ` · vyzářeno ${cs.format(selected.radiatedMass)} M☉`}
+          Četnost falešných poplachů (FAR): {selected.far == null ? "nevydáno" : <>{selected.far.toExponential(2)} <MathFormula tex="\mathrm{yr}^{-1}" label="za rok" /></>} · <MathFormula tex="p_{\mathrm{astro}}" />: {selected.pastro == null ? "nevydáno" : nf.format(selected.pastro)}
+          {selected.radiatedMass != null && ` · vyzářeno ${nf.format(selected.radiatedMass)} M☉`}
         </p>
       </section>
 

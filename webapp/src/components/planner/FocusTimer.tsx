@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Timer, Play, Pause, ArrowClockwise } from "@/lib/icons";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { logStudyActivity } from "@/lib/planner/activity";
+import { useI18n } from "@/lib/i18n";
 
 const FOCUS_KEY = "astrophysics-focus-timer-v1";
 const FOCUS_LEN = 25 * 60;
 const BREAK_LEN = 5 * 60;
+const PERSIST_MIN_MS = 10_000;
 
 interface Persisted { mode: "focus" | "break"; left: number; running: boolean; savedAt: number; doneToday: number }
 
@@ -18,6 +20,7 @@ function load(): Persisted | null {
 }
 
 export function FocusTimer({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
   const [initial] = useState(() => {
     const p = load();
     if (!p) return { mode: "focus" as const, left: FOCUS_LEN, running: false, doneToday: 0 };
@@ -37,12 +40,38 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
     return () => window.removeEventListener("planner-focus-start", onRemoteStart);
   }, []);
 
-  useEffect(() => {
+  // F7: while running, persist at most 1x/10s instead of every 1s tick.
+  // Pause/mode-change/finish transitions (running/mode/doneToday changed
+  // vs the last persisted snapshot, or any state while not running)
+  // persist immediately; pagehide/unmount flush the latest snapshot
+  // (same pagehide pattern as useDashboard initStore). Restore math is
+  // unchanged: the lazy initializer recomputes elapsed from savedAt, so
+  // a snapshot stale by <=10s bounds reload error to <=10s of elapsed.
+  const lastPersistRef = useRef<{ at: number; mode: "focus" | "break"; running: boolean; doneToday: number } | null>(null);
+  const latestRef = useRef<Omit<Persisted, "savedAt">>({ mode: initial.mode, left: initial.left, running: initial.running, doneToday: initial.doneToday });
+
+  const persistNow = useCallback(() => {
     try {
-      const payload: Persisted = { mode, left, running, savedAt: Date.now(), doneToday };
+      const latest = latestRef.current;
+      const payload: Persisted = { mode: latest.mode, left: latest.left, running: latest.running, savedAt: Date.now(), doneToday: latest.doneToday };
       localStorage.setItem(FOCUS_KEY, JSON.stringify(payload));
+      lastPersistRef.current = { at: payload.savedAt, mode: latest.mode, running: latest.running, doneToday: latest.doneToday };
     } catch { /* noop */ }
-  }, [mode, left, running, doneToday]);
+  }, []);
+
+  useEffect(() => {
+    latestRef.current = { mode, left, running, doneToday };
+    const last = lastPersistRef.current;
+    const transition = !last || last.mode !== mode || last.running !== running || last.doneToday !== doneToday;
+    if (running && !transition && last && Date.now() - last.at < PERSIST_MIN_MS) return;
+    persistNow();
+  }, [mode, left, running, doneToday, persistNow]);
+
+  useEffect(() => {
+    const flush = () => persistNow();
+    window.addEventListener("pagehide", flush);
+    return () => { window.removeEventListener("pagehide", flush); flush(); };
+  }, [persistNow]);
 
   useEffect(() => {
     if (!running) { if (iv.current) window.clearInterval(iv.current); iv.current = null; return; }
@@ -56,9 +85,9 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
             logStudyActivity(1);
             try { void new AudioContext().close().catch(() => {}); } catch { /* noop */ }
             if ("Notification" in window && Notification.permission === "granted") {
-              try { new Notification("Fokus hotov!", { body: "Dej si 5 minut pauzu." }); } catch { /* noop */ }
+              try { new Notification(t("Fokus hotov!"), { body: t("Dej si 5 minut pauzu.") }); } catch { /* noop */ }
             } else {
-              window.alert("Fokus 25 min hotov! Dej si pauzu.");
+              window.alert(t("Fokus 25 min hotov! Dej si pauzu."));
             }
             setMode("break"); return BREAK_LEN;
           }
@@ -68,7 +97,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
       });
     }, 1000);
     return () => { if (iv.current) window.clearInterval(iv.current); };
-  }, [running, mode]);
+  }, [running, mode, t]);
 
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
@@ -77,8 +106,8 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
     <>
       <div className="flex items-center gap-2">
         <Timer size={18} className="text-[var(--nm-accent)]" weight="bold" />
-        <span className="text-sm font-bold">{mode === "focus" ? "Fokus 25" : "Pauza 5"}</span>
-        <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">dnes {doneToday}×</span>
+        <span className="text-sm font-bold">{mode === "focus" ? t("Fokus 25") : t("Pauza 5")}</span>
+        <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">{t("dnes {count}×", { count: String(doneToday) })}</span>
       </div>
       <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
       <div className="flex flex-wrap justify-center gap-2">
@@ -89,13 +118,13 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
           }
           setRunning((r) => !r);
         }}>
-          {running ? "Pozastavit" : "Spustit"}
+          {running ? t("Pozastavit") : t("Spustit")}
         </NeuButton>
         <NeuButton size="sm" icon={ArrowClockwise} onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
-          Vynulovat
+          {t("Vynulovat")}
         </NeuButton>
         <NeuButton size="sm" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
-          {mode === "focus" ? "Pauza" : "Fokus"}
+          {mode === "focus" ? t("Pauza") : t("Fokus")}
         </NeuButton>
       </div>
     </>

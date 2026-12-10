@@ -2,6 +2,7 @@ import { Suspense, lazy, useMemo, useState, type KeyboardEvent as ReactKeyboardE
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio/presets";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n/store";
 
 const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
 const OrbitPanel = lazy(() => import("@/components/viz/OrbitPanel"));
@@ -33,6 +34,7 @@ function ChartFallback() {
 }
 
 export default function VizPage() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<TabId>("orbits");
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
@@ -49,7 +51,7 @@ export default function VizPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="display text-2xl font-bold">Vizualizační laboratoř</h1>
+        <h1 className="display text-2xl font-bold">{t("Vizualizační laboratoř")}</h1>
         <p className="text-sm text-[var(--nm-muted)]">Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.</p>
       </div>
       <div className="flex gap-2 flex-wrap" role="tablist" aria-label="Vizualizace">

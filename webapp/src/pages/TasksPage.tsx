@@ -30,6 +30,7 @@ import { download } from "@/lib/utils";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { Task, Priority } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/store";
 
 type FilterValue = "all" | "open" | "done" | "overdue";
 
@@ -60,6 +61,7 @@ const priorityBadge: Record<Priority, { tone: "neutral" | "orange"; label: strin
 };
 
 export default function TasksPage() {
+  const { t } = useI18n();
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
   const projects = useDashboard((s) => s.projects);
@@ -161,7 +163,7 @@ export default function TasksPage() {
     <div>
       <SectionHeader level={1}
         eyebrow="PRODUCTIVITY"
-        title="Úkoly"
+        title={t("Úkoly")}
         sub="Malé kroky každý den — velké skoky každý týden"
         icon={CrosshairIcon}
       />
@@ -409,7 +411,7 @@ export default function TasksPage() {
       ))}
 
       <NeuCard variant="raised" className="mt-6 p-6">
-        <h2 className="mb-3 font-semibold">Průběh dneška</h2>
+        <h2 className="mb-3 font-semibold">{t("Průběh dneška")}</h2>
         <NeuProgress value={percent} showLabel ariaLabel="Průběh dneška" />
         <p className="mt-1 text-xs text-[var(--nm-muted)]">
           {`${doneCount} z ${total} úkolů splněno`}
