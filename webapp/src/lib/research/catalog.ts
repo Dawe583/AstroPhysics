@@ -10,6 +10,8 @@ export interface PaperCatalogEntry {
   primaryCategory: string | null;
   topics: string[];
   annotation: string;
+  /** Optional typeset version; annotation remains the plain-text search source. */
+  annotationTex?: string;
   url: string | null;
   contested?: boolean;
 }

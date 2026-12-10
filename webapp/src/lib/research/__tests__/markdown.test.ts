@@ -61,6 +61,32 @@ describe('renderMarkdownLite', () => {
     expect(html.indexOf('před')).toBeLessThan(html.indexOf('kh-tex-fallback'))
     expect(html.indexOf('kh-tex-fallback')).toBeLessThan(html.indexOf('za'))
   })
+
+  it('renders inline, display and escaped currency LaTeX', () => {
+    const html = renderMarkdownLite(String.raw`Hubbleův zákon \(v = H_0d\).
+$$
+E = mc^2
+$$
+Cena \$5.`)
+    expect(html).toContain('class="katex"')
+    expect(html).toContain('class="kh-tex-block"')
+    expect(html).toContain('Cena $5')
+    expect(html).not.toContain('<p class="kh-p"><div class="kh-tex-block"')
+  })
+
+  it('keeps a block formula between both halves of a paragraph', () => {
+    const html = renderMarkdownLite('Před vzorcem $$E = mc^2$$ po vzorci.')
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const paragraph = doc.querySelector('.kh-p')
+    expect(paragraph?.querySelector('.kh-tex-block math')).not.toBeNull()
+    expect(paragraph?.textContent).toMatch(/^Před vzorcem .* po vzorci\.$/)
+  })
+
+  it('keeps invalid or untrusted LaTeX inert and visible', () => {
+    const html = renderMarkdownLite(String.raw`\(\href{javascript:alert(1)}{x} + \unknownmacro\)`)
+    expect(html).toContain('kh-tex-fallback')
+    expectNoExecutableSink(html)
+  })
 })
 
 function expectNoExecutableSink(html: string) {

@@ -177,6 +177,7 @@
    "scaling relations"
   ],
   "annotation": "Hmotnosti supermasivních černých děr téměř dokonale korelují s rychlostní disperzí jejich hostitelských bulge, M(BH) ~ sigma^α s α = 4,8 ± 0,5. Relace je mnohem těsnější než vztah mezi M(BH) a luminozitou bulge a její těsnost implikuje silné spojení mezi vznikem černých děr a vlastnostmi hvězdného bulge.",
+  "annotationTex": "Hmotnosti supermasivních černých děr téměř dokonale korelují s rychlostní disperzí jejich hostitelských bulge, \\(M_{\\mathrm{BH}}\\sim\\sigma^\\alpha\\) s \\(\\alpha=4{,}8\\pm0{,}5\\). Relace je mnohem těsnější než vztah mezi \\(M_{\\mathrm{BH}}\\) a luminozitou bulge a její těsnost implikuje silné spojení mezi vznikem černých děr a vlastnostmi hvězdného bulge.",
   "url": "https://arxiv.org/abs/astro-ph/0006053"
  },
  {
@@ -273,6 +274,7 @@
    "galaxy clustering"
   ],
   "annotation": "Detekce baryonového akustického píku v korelační funkci 46 748 jasných červených galaxií SDSS na separaci 100 h⁻¹ Mpc: potvrzuje lineární růst struktury gravitační nestabilitou a poskytuje standardní pravítko, které měří poměr vzdáleností k z=0,35 a z=1089 s 4% přesností.",
+  "annotationTex": "Detekce baryonového akustického píku v korelační funkci 46 748 jasných červených galaxií SDSS na separaci \\(100\\,h^{-1}\\,\\mathrm{Mpc}\\): potvrzuje lineární růst struktury gravitační nestabilitou a poskytuje standardní pravítko, které měří poměr vzdáleností k \\(z=0{,}35\\) a \\(z=1089\\) s 4% přesností.",
   "url": "https://arxiv.org/abs/astro-ph/0501171"
  },
  {
@@ -405,6 +407,7 @@
    "cosmology"
   ],
   "annotation": "Analýza 42 supernov typu Ia ze Supernova Cosmology Project dává pro plochou kosmologii Ωm = 0.28 (+0.09/−0.08). Data jsou silně nekonzistentní s plochým modelem bez kosmologické konstanty a naznačují Λ > 0 s pravděpodobností 99 %.",
+  "annotationTex": "Analýza 42 supernov typu Ia ze Supernova Cosmology Project dává pro plochou kosmologii \\(\\Omega_m=0.28^{+0.09}_{-0.08}\\). Data jsou silně nekonzistentní s plochým modelem bez kosmologické konstanty a naznačují \\(\\Lambda>0\\) s pravděpodobností 99 %.",
   "url": "https://arxiv.org/abs/astro-ph/9812133"
  },
  {
@@ -466,6 +469,7 @@
    "cosmology"
   ],
   "annotation": "Analýza 16 vzdálených a 34 blízkých supernov typu Ia podporuje věčně expandující modely s kladnou kosmologickou konstantou a současným zrychlením rozpínání (q0 < 0). Pro plochý vesmír vyžadují data ΩΛ > 0 na 7–9σ.",
+  "annotationTex": "Analýza 16 vzdálených a 34 blízkých supernov typu Ia podporuje věčně expandující modely s kladnou kosmologickou konstantou a současným zrychlením rozpínání (\\(q_0<0\\)). Pro plochý vesmír vyžadují data \\(\\Omega_\\Lambda>0\\) na \\(7\\text{–}9\\,\\sigma\\).",
   "url": "https://arxiv.org/abs/astro-ph/9805201"
  },
  {
@@ -586,6 +590,7 @@
    "demographics"
   ],
   "annotation": "Dynamické modely 36 blízkých galaxií s fotometrií HST a pozemskou kinematikou, které předpokládají axisymetrický tvar, dvouintegrální rozdělovací funkci a centrální hmotný tmavý objekt (MDO) libovolné hmotnosti M_bh. Modely přijatelně sedí pro 32 galaxií a pro všechny kromě šesti vyžadují na 95% hladině spolehlivosti MDO s hmotností M_bh ~ 0,006 M_bulge.",
+  "annotationTex": "Dynamické modely 36 blízkých galaxií s fotometrií HST a pozemskou kinematikou, které předpokládají axisymetrický tvar, dvouintegrální rozdělovací funkci a centrální hmotný tmavý objekt (MDO) libovolné hmotnosti \\(M_{\\mathrm{BH}}\\). Modely přijatelně sedí pro 32 galaxií a pro všechny kromě šesti vyžadují na 95% hladině spolehlivosti MDO s hmotností \\(M_{\\mathrm{BH}}\\sim0{,}006\\,M_{\\mathrm{bulge}}\\).",
   "url": "https://arxiv.org/abs/astro-ph/9708072"
  },
  {
@@ -724,6 +729,7 @@
    "expansion"
   ],
   "annotation": "Lokální hodnota Hubbleovy konstanty snížená z 3,3 % na 2,4 % díky novým infračerveným pozorováním cefeid WFC3/HST v 11 nových hostitelích supernov Ia: nejlepší odhad je H0 = 73,24 ± 1,74 km/s/Mpc včetně systematik, o 3,4σ výše než predikce ΛCDM z dat Planck.",
+  "annotationTex": "Lokální hodnota Hubbleovy konstanty snížená z 3,3 % na 2,4 % díky novým infračerveným pozorováním cefeid WFC3/HST v 11 nových hostitelích supernov Ia: nejlepší odhad je \\(H_0=73{,}24\\pm1{,}74\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) včetně systematik, o \\(3{,}4\\,\\sigma\\) výše než predikce \\(\\Lambda\\mathrm{CDM}\\) z dat Planck.",
   "url": "https://arxiv.org/abs/1604.01424"
  },
  {
@@ -745,6 +751,7 @@
    "Hubble constant"
   ],
   "annotation": "Měření Hubbleovy konstanty pomocí standardní sirény GW170817: vzdálenost odvozená z gravitačního signálu zkombinovaná s rudým posuvem z elektromagnetických dat dala H_0 = 70,0^{+12,0}_{-8,0} km s^-1 Mpc^-1 (maximum posterioru a 68% kreditní interval) bez jakéhokoli kosmického žebříku vzdáleností. Výsledek je konzistentní s dosavadními měřeními, na nichž je však zcela nezávislý.",
+  "annotationTex": "Měření Hubbleovy konstanty pomocí standardní sirény GW170817: vzdálenost odvozená z gravitačního signálu zkombinovaná s rudým posuvem z elektromagnetických dat dala \\(H_0=70{,}0^{+12{,}0}_{-8{,}0}\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) (maximum posterioru a 68% kreditní interval) bez jakéhokoli kosmického žebříku vzdáleností. Výsledek je konzistentní s dosavadními měřeními, na nichž je však zcela nezávislý.",
   "url": "https://arxiv.org/abs/1710.05835"
  },
  {
@@ -865,6 +872,7 @@
    "dark energy"
   ],
   "annotation": "Kosmologické výsledky DES Y3 z kombinace tří dvoubodových korelací (kosmické střihové čočky, klasterování galaxií a jejich vzájemné korelace) na 5000 deg²: v ΛCDM vychází S8 = 0,776 ± 0,017 a Ωm = 0,339 (+0,032/−0,031), konzistentně s predikcí Planck 2018.",
+  "annotationTex": "Kosmologické výsledky DES Y3 z kombinace tří dvoubodových korelací (kosmické střihové čočky, klasterování galaxií a jejich vzájemné korelace) na \\(5000\\,\\mathrm{deg}^2\\): v \\(\\Lambda\\mathrm{CDM}\\) vychází \\(S_8=0{,}776\\pm0{,}017\\) a \\(\\Omega_m=0{,}339^{+0{,}032}_{-0{,}031}\\), konzistentně s predikcí Planck 2018.",
   "url": "https://arxiv.org/abs/2105.13549"
  },
  {
@@ -886,6 +894,7 @@
    "cosmology"
   ],
   "annotation": "Baryonové akustické oscilace z prvního roku DESI dávají v plochém ΛCDM Ωm = 0.295 ± 0.015; s BBN priorem a úhlovým měřítkem z CMB vyžadují H0 = 68.52 ± 0.62 km/s/Mpc. Pro konstantní rovnici stavu temné energie vychází w = −0.99 (+0.15/−0.13) a časově proměnná temná energie je pro DESI+CMB preferována na 2.6σ před ΛCDM.",
+  "annotationTex": "Baryonové akustické oscilace z prvního roku DESI dávají v plochém \\(\\Lambda\\mathrm{CDM}\\) \\(\\Omega_m=0.295\\pm0.015\\); s BBN priorem a úhlovým měřítkem z CMB vyžadují \\(H_0=68.52\\pm0.62\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\). Pro konstantní rovnici stavu temné energie vychází \\(w=-0.99^{+0.15}_{-0.13}\\) a časově proměnná temná energie je pro DESI+CMB preferována na \\(2.6\\,\\sigma\\) před \\(\\Lambda\\mathrm{CDM}\\).",
   "url": "https://arxiv.org/abs/2404.03002"
  },
  {
@@ -907,6 +916,7 @@
    "dark energy"
   ],
   "annotation": "Společná kosmologická analýza slabého gravitačního čočkování KiDS-1000 se spektroskopickým klasterováním BOSS a galaxy-galaxy lensing: parametr růstu S8 = σ8√(Ωm/0,3) = 0,766 (+0,020/−0,014), o 8,3 ± 2,6 % nižší amplituda než z Planck; rozdíl v S8 odpovídá ~3σ.",
+  "annotationTex": "Společná kosmologická analýza slabého gravitačního čočkování KiDS-1000 se spektroskopickým klasterováním BOSS a galaxy-galaxy lensing: parametr růstu \\(S_8=\\sigma_8\\sqrt{\\Omega_m/0{,}3}=0{,}766^{+0{,}020}_{-0{,}014}\\), o \\(8{,}3\\pm2{,}6\\,\\%\\) nižší amplituda než z Planck; rozdíl v \\(S_8\\) odpovídá \\(\\sim3\\,\\sigma\\).",
   "url": "https://arxiv.org/abs/2007.15632"
  },
  {
@@ -928,6 +938,7 @@
    "expansion"
   ],
   "annotation": "Cefeidy v Magellanově oblaku kalibrované geometrickou vzdáleností ze zákrytových dvojhvězd poskytují 1% základ žebříku vzdáleností: nejlepší odhad H0 = 74,03 ± 1,42 km/s/Mpc (1,91 % včetně systematik) a rozdíl oproti hodnotě z Planck CMB+ΛCDM činí 6,6 ± 1,5 km/s/Mpc (4,4σ).",
+  "annotationTex": "Cefeidy v Magellanově oblaku kalibrované geometrickou vzdáleností ze zákrytových dvojhvězd poskytují 1% základ žebříku vzdáleností: nejlepší odhad \\(H_0=74{,}03\\pm1{,}42\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) (1,91 % včetně systematik) a rozdíl oproti hodnotě z Planck CMB+\\(\\Lambda\\mathrm{CDM}\\) činí \\(6{,}6\\pm1{,}5\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) (\\(4{,}4\\,\\sigma\\)).",
   "url": "https://arxiv.org/abs/1903.07603"
  },
  {
@@ -1052,6 +1063,7 @@
    "planck"
   ],
   "annotation": "Závěrečné kosmologické parametry z mise Planck: data CMB anizotropií dobře odpovídají plochému šestiparametrovému ΛCDM modelu s H0 = 67,4 ± 0,5 km/s/Mpc, Ωm = 0,315 ± 0,007 a σ8 = 0,811 ± 0,006; abstrakt uvádí, že neexistuje přesvědčivý důkaz pro rozšíření základního modelu.",
+  "annotationTex": "Závěrečné kosmologické parametry z mise Planck: data CMB anizotropií dobře odpovídají plochému šestiparametrovému \\(\\Lambda\\mathrm{CDM}\\) modelu s \\(H_0=67{,}4\\pm0{,}5\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\), \\(\\Omega_m=0{,}315\\pm0{,}007\\) a \\(\\sigma_8=0{,}811\\pm0{,}006\\); abstrakt uvádí, že neexistuje přesvědčivý důkaz pro rozšíření základního modelu.",
   "url": "https://arxiv.org/abs/1807.06209"
  },
  {
@@ -1936,6 +1948,7 @@
    "M87"
   ],
   "annotation": "První výsledky sítě Event Horizon Telescope zobrazily centrální kompaktní rádiový zdroj v M87 jako asymetrický jasný emisní prstenec o průměru 42 ± 3 μas, jenž obklopuje centrální pokles jasu v poměru zhruba 10:1. Obraz je v souladu s očekávaným stínem Kerrovy černé díry, asymetrii lze vysvětlit relativistickým beamováním emise z plazmatu obíhajícího kolem černé díry téměř rychlostí světla a porovnání s knihovnou obecně relativistických magnetohydrodynamických simulací dává hmotnost (6,5 ± 0,7) × 10^9 hmotnosti Slunce.",
+  "annotationTex": "První výsledky sítě Event Horizon Telescope zobrazily centrální kompaktní rádiový zdroj v M87 jako asymetrický jasný emisní prstenec o průměru \\(42\\pm3\\,\\mu\\mathrm{as}\\), jenž obklopuje centrální pokles jasu v poměru zhruba \\(10:1\\). Obraz je v souladu s očekávaným stínem Kerrovy černé díry, asymetrii lze vysvětlit relativistickým beamováním emise z plazmatu obíhajícího kolem černé díry téměř rychlostí světla a porovnání s knihovnou obecně relativistických magnetohydrodynamických simulací dává hmotnost \\((6{,}5\\pm0{,}7)\\times10^9\\,M_\\odot\\).",
   "url": "https://arxiv.org/abs/1906.11238"
  },
  {
@@ -3729,6 +3742,7 @@
    "multi-messenger"
   ],
   "annotation": "První pozorování inspirály dvojice neutronových hvězd (GW170817, 17. srpna 2017) detektory Advanced LIGO a Advanced Virgo: kombinované SNR 32,4 při falešné poplašné míře menší než jedna za 8,0 × 10^4 let, lokalizace do 28 čtverečních stupňů (90% pravděpodobnost) a vzdálenost 40^{+8}_{-14} Mpc. Gama záblesk GRB 170817A detekovaný o 1,7 s po srážce a následné elektromagnetické protějšky poskytly první přímý důkaz spojení těchto srážek s krátkými gama záblesky.",
+  "annotationTex": "První pozorování inspirály dvojice neutronových hvězd (GW170817, 17. srpna 2017) detektory Advanced LIGO a Advanced Virgo: kombinované SNR 32,4 při falešné poplašné míře menší než jedna za \\(8{,}0\\times10^4\\) let, lokalizace do 28 čtverečních stupňů (90% pravděpodobnost) a vzdálenost \\(40^{+8}_{-14}\\,\\mathrm{Mpc}\\). Gama záblesk GRB 170817A detekovaný o 1,7 s po srážce a následné elektromagnetické protějšky poskytly první přímý důkaz spojení těchto srážek s krátkými gama záblesky.",
   "url": "https://arxiv.org/abs/1710.05832"
  },
  {
@@ -4593,6 +4607,7 @@
    "Hubble constant"
   ],
   "annotation": "SH0ES 2022: lokální žebřík H0 = 73,04 ± 1,04 km/s/Mpc včetně systematik, v ~5σ napětí vůči Planck+ΛCDM (67,4 ± 0,5). Chybějící článek Hubbleho napětí v katalogu — kód appky (ladder.ts) už hodnotu používá odvozeně.",
+  "annotationTex": "SH0ES 2022: lokální žebřík \\(H_0=73{,}04\\pm1{,}04\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) včetně systematik, v \\(\\sim5\\,\\sigma\\) napětí vůči Planck+\\(\\Lambda\\mathrm{CDM}\\) (\\(67{,}4\\pm0{,}5\\)). Chybějící článek Hubbleho napětí v katalogu — kód appky (ladder.ts) už hodnotu používá odvozeně.",
   "url": "https://arxiv.org/abs/2112.04510"
  },
  {
@@ -4610,6 +4625,7 @@
    "cosmology"
   ],
   "annotation": "DESI DR2: BAO z více než 14 milionů galaxií a kvasarů za tři roky favorizují w0 > −1, wa < 0; dynamický model je preferován před ΛCDM na 3,1σ (DESI+CMB) a 2,8–4,2σ po přidání supernov (rozsah podle SN vzorku), podmíněno uzavřenými systematikami. Centrální hodnoty w0/wa abstrakt neuvádí. Jediný zdroj O6-02.",
+  "annotationTex": "DESI DR2: BAO z více než 14 milionů galaxií a kvasarů za tři roky favorizují \\(w_0>-1\\), \\(w_a<0\\); dynamický model je preferován před \\(\\Lambda\\mathrm{CDM}\\) na \\(3{,}1\\,\\sigma\\) (DESI+CMB) a \\(2{,}8\\text{–}4{,}2\\,\\sigma\\) po přidání supernov (rozsah podle SN vzorku), podmíněno uzavřenými systematikami. Centrální hodnoty \\(w_0/w_a\\) abstrakt neuvádí. Jediný zdroj O6-02.",
   "url": "https://arxiv.org/abs/2503.14738"
  },
  {

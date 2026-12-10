@@ -17,7 +17,7 @@ async function renderTex(source: string, tex: string, display: boolean): Promise
     const renderToString = await loadKatex();
     const rendered = renderToString(unescapeHtml(tex), { displayMode: display, output: "htmlAndMathml", throwOnError: true, strict: "warn", trust: false });
     return display
-      ? `<div class="kh-tex-block" role="region" tabindex="0" aria-label="Posouvatelný matematický vzorec">${rendered}</div>`
+      ? `<span class="kh-tex-block" role="region" tabindex="0" aria-label="Posouvatelný matematický vzorec">${rendered}</span>`
       : rendered;
   } catch {
     return `<span class="kh-tex-fallback">${source}</span>`;
@@ -43,7 +43,9 @@ async function inlineMd(s: string): Promise<string> {
     return `${mark}KHM${maths.length - 1}${mark}`;
   };
   s = s.replace(/\$\$([^$]+)\$\$/g, (source, tex) => maskMath(source, tex, true));
-  s = s.replace(/\$([^$\n]+)\$/g, (source, tex) => maskMath(source, tex, false));
+  s = s.replace(/\\\[([\s\S]+?)\\\]/g, (source, tex) => maskMath(source, tex, true));
+  s = s.replace(/\\\(([^\n]+?)\\\)/g, (source, tex) => maskMath(source, tex, false));
+  s = s.replace(/(?<!\\)\$([^$\n]+)(?<!\\)\$/g, (source, tex) => /[\\_^=<>+*/−×≈≤≥∝∫√ΔΣΩΛρμλσπγθδ]/.test(tex) ? maskMath(source, tex, false) : source);
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
@@ -53,6 +55,7 @@ async function inlineMd(s: string): Promise<string> {
   s = s.replace(new RegExp(`${mark}KHC(\\d+)${mark}`, "g"), (_m, i) => codes[Number(i)] ?? "");
   const renderedMaths = await Promise.all(maths);
   s = s.replace(new RegExp(`${mark}KHM(\\d+)${mark}`, "g"), (_m, i) => renderedMaths[Number(i)] ?? "");
+  s = s.replace(/\\\$/g, "$");
   return s;
 }
 
@@ -60,8 +63,40 @@ export async function renderMarkdownLite(md: string): Promise<string> {
   const lines = escapeHtml(md).split("\n");
   let html = "";
   let inList = false;
-  for (const line of lines) {
+  for (let lineIndex = 0; lineIndex < lines.length;) {
+    const line = lines[lineIndex];
     const t = line.trim();
+    const openDelimiter = t === "$$" ? "$$" : t === "\\[" ? "\\[" : null;
+    if (openDelimiter) {
+      const closeDelimiter = openDelimiter === "$$" ? "$$" : "\\]";
+      const body: string[] = [];
+      let endIndex = lineIndex + 1;
+      while (endIndex < lines.length && lines[endIndex].trim() !== closeDelimiter) {
+        body.push(lines[endIndex]);
+        endIndex++;
+      }
+      if (endIndex < lines.length) {
+        if (inList) { html += "</ul>"; inList = false; }
+        const tex = body.join("\n");
+        html += await renderTex(openDelimiter + tex + closeDelimiter, tex, true);
+        lineIndex = endIndex + 1;
+        continue;
+      }
+    }
+    if (t.startsWith("$$") && t.endsWith("$$") && t.length > 4) {
+      if (inList) { html += "</ul>"; inList = false; }
+      const tex = t.slice(2, -2).trim();
+      html += await renderTex(t, tex, true);
+      lineIndex++;
+      continue;
+    }
+    if (t.startsWith("\\[") && t.endsWith("\\]")) {
+      if (inList) { html += "</ul>"; inList = false; }
+      const tex = t.slice(2, -2).trim();
+      html += await renderTex(t, tex, true);
+      lineIndex++;
+      continue;
+    }
     if (/^#{1,3}\s/.test(t)) {
       if (inList) { html += "</ul>"; inList = false; }
       const level = t.startsWith("### ") ? 3 : t.startsWith("## ") ? 2 : 1;
@@ -77,6 +112,7 @@ export async function renderMarkdownLite(md: string): Promise<string> {
       if (inList) { html += "</ul>"; inList = false; }
       html += `<p class="kh-p">${await inlineMd(line)}</p>`;
     }
+    lineIndex++;
   }
   if (inList) html += "</ul>";
   return html || '<p class="kh-p">—</p>';

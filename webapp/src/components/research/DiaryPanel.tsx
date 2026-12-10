@@ -5,6 +5,7 @@ import { FloppyDisk, Trash, Calendar, Star } from "@/lib/icons";
 import { format, parseISO } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor } from "@/lib/utils";
+import { MathText } from "@/components/ui/MathText";
 
 type DateLocale = ReturnType<typeof dateLocaleFor>;
 
@@ -102,7 +103,7 @@ function DiaryPanelInner() {
                 <button type="button" title={t("Smazat")} aria-label={t("Smazat deníkový záznam {date}", { date: safeFmt(d.date, dateLocale) })} onClick={() => { if (window.confirm(t("Smazat záznam?"))) deleteDiary(d.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{d.text}</p>
+              <div className="text-sm whitespace-pre-wrap"><MathText text={d.text} /></div>
               <div className="flex flex-wrap gap-1.5">
                 {d.taskIds.map((id) => taskById(id) && <NeuBadge key={id} tone="blue">{taskById(id)?.done ? "✓ " : ""}{taskById(id)?.title}</NeuBadge>)}
                 {d.weekIds.map((id) => weekById(id) && <NeuBadge key={id} tone="indigo">W{weekById(id)?.number} {weekById(id)?.title}</NeuBadge>)}
