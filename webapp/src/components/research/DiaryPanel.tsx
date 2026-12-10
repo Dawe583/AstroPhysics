@@ -4,6 +4,7 @@ import { NeuCard, NeuButton, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, Calendar, Star } from "@/lib/icons";
 import { format, parseISO } from "date-fns";
 import { cs } from "date-fns/locale";
+import { MathText } from "@/components/ui/MathText";
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
@@ -97,7 +98,7 @@ function DiaryPanelInner() {
                 <button type="button" title="Smazat" aria-label={`Smazat deníkový záznam ${safeFmt(d.date)}`} onClick={() => { if (window.confirm("Smazat záznam?")) deleteDiary(d.id); }}
                   className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{d.text}</p>
+              <div className="text-sm whitespace-pre-wrap"><MathText text={d.text} /></div>
               <div className="flex flex-wrap gap-1.5">
                 {d.taskIds.map((id) => taskById(id) && <NeuBadge key={id} tone="blue">{taskById(id)?.done ? "✓ " : ""}{taskById(id)?.title}</NeuBadge>)}
                 {d.weekIds.map((id) => weekById(id) && <NeuBadge key={id} tone="indigo">W{weekById(id)?.number} {weekById(id)?.title}</NeuBadge>)}

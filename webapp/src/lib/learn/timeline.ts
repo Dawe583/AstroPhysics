@@ -269,7 +269,7 @@ export const TIMELINE: TimelineEntry[] = [
     "decade": 2020,
     "track": "cosmology",
     "title": "Planck final parameters",
-    "text": "Planck Collaboration: H0 = 67.36 ± 0.54, Omega_m = 0.3153, t0 = 13.80 Gyr — the numbers this app integrates. Under base ΛCDM this sits ~4.9σ below the local SH0ES 2022 ladder value (73.04 ± 1.04): the Hubble tension.",
+    "text": "Planck Collaboration: \\(H_0 = 67{,}36 \\pm 0{,}54\\), \\(\\Omega_m = 0{,}3153\\), \\(t_0 = 13{,}80\\,\\mathrm{Gyr}\\) — the numbers this app integrates. Under base ΛCDM this sits \\(\\sim 4{,}9\\sigma\\) below the local SH0ES 2022 ladder value (\\(73{,}04 \\pm 1{,}04\\)): the Hubble tension.",
     "link": "galaxies"
   },
   {
@@ -322,7 +322,7 @@ export const TIMELINE: TimelineEntry[] = [
   { id: "penrose-1965", year: 1965, decade: 1960, track: "bh", title: "Singularities are generic",
     text: "Roger Penrose: Gravitational collapse generically produces a singularity under reasonable energy conditions, with no symmetry assumptions needed; black holes become a theorem, not a curiosity." },
   { id: "gaia-bh3-2024", year: 2024, decade: 2020, track: "bh", title: "Gaia BH3: a dormant 33-solar-mass black hole",
-    text: "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of 32.70 ± 0.82 solar masses (period 11.6 years, 590 pc) — the most massive stellar-origin black hole known in the Galaxy.", link: "bh" },
+    text: "Gaia Collaboration: A metal-poor halo giant wobbles around a dark companion of \\(32{,}70 \\pm 0{,}82\\) solar masses (period \\(11{,}6\\,\\mathrm{yr}\\), \\(590\\,\\mathrm{pc}\\)) — the most massive stellar-origin black hole known in the Galaxy.", link: "bh" },
   { id: "numrel-2005", year: 2005, decade: 2000, track: "gw", title: "Binary black holes finally simulated",
     text: "Frans Pretorius: A stable numerical evolution of two orbiting black holes through merger, the breakthrough that made binary-black-hole waveforms a computational tool." },
   { id: "nanograv-2023", year: 2023, decade: 2020, track: "gw", title: "Nanohertz gravitational-wave background",
@@ -350,7 +350,7 @@ export const TIMELINE: TimelineEntry[] = [
   {"id": "fulton-2017", "year": 2017, "decade": 2010, "track": "astro", "title": "The radius valley", "text": "Fulton et al.: Kepler planet radii cluster at ~1.4 and ~2.4 Earth radii with a gap between — a valley no single formation story yet explains.", "link": "exoplanets"},
   {"id": "gw190521-2020", "year": 2020, "decade": 2020, "track": "gw", "title": "A black hole in the forbidden gap", "text": "LIGO/Virgo: GW190521 merges black holes of about 85 and 66 solar masses — the heavier sits inside the predicted pair-instability gap; how it got there is still argued.", "link": "gw"},
   {"id": "frb-20200428-2020", "year": 2020, "decade": 2020, "track": "astro", "title": "A Galactic FRB from a magnetar", "text": "Zhang (Nature 2020): FRB 20200428 from SGR J1935+2154 has a confirmed X-ray counterpart — magnetars proven for at least one FRB; whether they power all, and by which emission mechanism, is open.", "link": "ns"},
-  {"id": "sh0es-2022", "year": 2022, "decade": 2020, "track": "cosmology", "title": "The local H0 stands firm", "text": "SH0ES (Riess et al.): H0 = 73.04 ± 1.04 km/s/Mpc from the distance ladder, a 5-sigma clash with Planck+ΛCDM's 67.4 ± 0.5 — the source of the Hubble tension is unknown.", "link": "galaxies"},
+  {"id": "sh0es-2022", "year": 2022, "decade": 2020, "track": "cosmology", "title": "The local H0 stands firm", "text": "SH0ES (Riess et al.): \\(H_0 = 73{,}04 \\pm 1{,}04\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) from the distance ladder, a 5-sigma clash with Planck+\\(\\Lambda\\mathrm{CDM}\\)'s \\(67{,}4 \\pm 0{,}5\\) — the source of the Hubble tension is unknown.", "link": "galaxies"},
   {"id": "eht-sgra-2022", "year": 2022, "decade": 2020, "track": "bh", "title": "Second shadow: Sagittarius A*", "text": "Event Horizon Telescope: The Milky Way's own central black hole — about four million solar masses, 27,000 light-years away — casts a shadow of almost the same angular size as M87*'s, though the hole is far lighter and far nearer.", "link": "bh"},
   {"id": "uhz1-2023", "year": 2023, "decade": 2020, "track": "bh", "title": "UHZ1: a heavy seed, contested", "text": "Bogdan et al. (CfA/Chandra): UHZ1 at z = 10.1 hosts a black hole of 10–100 million solar masses estimated from X-ray brightness; a 2026 reassessment of the full 2.2 Ms Chandra data finds only 2.0–2.9σ and no compelling AGN evidence.", "link": "bh"},
   {"id": "trappist-c-2023", "year": 2023, "decade": 2020, "track": "astro", "title": "TRAPPIST-1 c looks like bare rock", "text": "Zieba et al.: JWST/MIRI dayside temperature of TRAPPIST-1 c (380 ± 31 K) disfavours a thick CO₂ atmosphere — thinner air or bare rock remain possible.", "link": "exoplanets"},

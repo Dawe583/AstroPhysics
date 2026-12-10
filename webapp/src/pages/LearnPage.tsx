@@ -191,7 +191,7 @@ function QuizTab() {
             <span><NeuBadge tone="neutral">{KIND_LABEL[current.kind]}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
             <span className="tnum">zbývá {total}</span>
           </div>
-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang} tabIndex={-1}><MathText text={current.front} lang={current.lang} /></h3>
+          <div role="heading" aria-level={3} className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang} tabIndex={-1}><MathText text={current.front} lang={current.lang} /></div>
           <span className="sr-only" role="status" aria-atomic="true">{revealed ? `Odpověď: ${current.back}` : ""}</span>
           <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
           {!revealed ? (
@@ -287,7 +287,7 @@ function GlossaryTab() {
           {list.map((t) => (
             <NeuCard key={t.id} className="p-4">
               <h3 className="text-sm font-semibold text-[var(--nm-text)]" lang={cs ? "cs" : "en"}>{cs ? t.termCS : t.termEN}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang={cs ? "cs" : "en"}><MathText text={cs ? t.definitionCS : t.definitionEN} /></p>
+              <div className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]" lang={cs ? "cs" : "en"}><MathText text={cs ? t.definitionCS : t.definitionEN} /></div>
             </NeuCard>
           ))}
         </div>
@@ -381,7 +381,7 @@ function ZooTab() {
                 </>
               )}
             </dl>
-            <p className="border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-2 text-sm leading-relaxed text-[var(--nm-muted)]" lang="en"><MathText text={open.blurb} lang="en" /></p>
+            <div className="border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-2 text-sm leading-relaxed text-[var(--nm-muted)]" lang="en"><MathText text={open.blurb} lang="en" /></div>
           </div>
         )}
       </NeuModal>
@@ -421,7 +421,7 @@ function TimelineTab() {
                   <NeuBadge tone="neutral">{TRACK_LABELS[e.track] ?? e.track}</NeuBadge>
                 </div>
                 <h4 className="mt-1 text-sm font-semibold text-[var(--nm-text)]" lang="en">{e.title}</h4>
-                <p className="mt-0.5 text-sm text-[var(--nm-muted)]" lang="en"><MathText text={e.text} lang="en" /></p>
+                <div className="mt-0.5 text-sm text-[var(--nm-muted)]" lang="en"><MathText text={e.text} lang="en" /></div>
                 {e.equation && (
                   <MathFormula tex={e.equation} display className="mt-2 text-sm" label={`Rovnice časové osy: ${e.title}`} />
                 )}
@@ -447,8 +447,8 @@ function ConceptsTab() {
       <div className="grid gap-3 sm:grid-cols-2">
         {concepts.map((c) => (
           <NeuCard key={c.id} className="p-4">
-            <h3 className="text-sm font-semibold text-[var(--nm-text)]"><MathText text={c.front} /></h3>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]"><MathText text={c.back} /></p>
+            <div role="heading" aria-level={3} className="text-sm font-semibold text-[var(--nm-text)]"><MathText text={c.front} /></div>
+            <div className="mt-1 text-sm leading-relaxed text-[var(--nm-muted)]"><MathText text={c.back} /></div>
             {c.equation && (
               <MathFormula tex={c.equation} display className="mt-2 text-sm" label={`Vzorec: ${c.front}`} />
             )}

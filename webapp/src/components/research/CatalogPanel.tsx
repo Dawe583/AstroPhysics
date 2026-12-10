@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuBadge } from "@/components/ui";
+import { MathText } from "@/components/ui/MathText";
 import { MagnifyingGlass, ArrowSquareOut } from "@/lib/icons";
 import {
   PAPER_CATALOG,
@@ -63,13 +64,15 @@ function CatalogPanelInner() {
             const key = catalogEntryKey(entry);
             const added = inLibrary.has(key);
             return (
-              <li key={key}>
+              <li key={key} className="min-w-0">
                 <NeuCard variant="raised-lg" className="flex h-full flex-col gap-2 p-4">
                   <h3 className="text-sm font-semibold leading-snug text-[var(--nm-text)]">{entry.title}</h3>
                   <p className="text-xs text-[var(--nm-muted)]">
                     {entry.authors.join(", ")} · {entry.year}
                   </p>
-                  <p className="text-sm leading-relaxed text-[var(--nm-muted)]">{entry.annotation}</p>
+                  <div className="text-sm leading-relaxed text-[var(--nm-muted)]">
+                    {entry.annotationTex ? <MathText text={entry.annotationTex} /> : entry.annotation}
+                  </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                     {entry.contested && <NeuBadge tone="orange">sporné</NeuBadge>}
                     {entry.arxiv && <NeuBadge tone="neutral">{entry.arxiv}</NeuBadge>}

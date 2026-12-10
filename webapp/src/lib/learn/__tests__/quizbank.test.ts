@@ -60,9 +60,9 @@ describe("buildDeck invariants (F24)", () => {
   });
 
   it("carries F13-corrected concept numbers", () => {
-    expect(plain(quizCard("kb.transit")?.back ?? "")).toContain("7 400 ppm");
+    expect(plain(quizCard("kb.transit")?.back ?? "")).toContain(String.raw`7\,400\,\mathrm{ppm}`);
     expect(plain(quizCard("kb.lcdm")?.back ?? "")).toContain("42,5 %");
-    expect(plain(quizCard("kb.casimir")?.back ?? "")).toContain("~1,3 atm");
+    expect(plain(quizCard("kb.casimir")?.back ?? "")).toContain(String.raw`\sim 1{,}3\,\mathrm{atm}`);
   });
 
   it("does not carry pre-F13 wrong numbers in concept summaries", () => {
