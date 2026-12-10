@@ -20,6 +20,7 @@ import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import type { WeekStatus } from "@/lib/types";
+import { StudyOrbitExercise } from "@/components/planner/StudyOrbitExercise";
 
 const filters: { value: "all" | WeekStatus; label: string }[] = [
   { value: "all", label: "Vše" },
@@ -230,6 +231,7 @@ export default function StudiesPage() {
                         </div>
                       )}
                     </div>
+                    {week.id === 8 && <StudyOrbitExercise />}
                   </NeuCard>
                 </motion.div>
               );
