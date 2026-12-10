@@ -1,0 +1,74 @@
+diff --git a/panel-out.html b/panel-out.html
+index ffed987..9415683 100644
+--- a/panel-out.html
++++ b/panel-out.html
+@@ -4,7 +4,7 @@
+     <div class="grid2" style="margin-top:18px">
+       <div class="stat accent"><div class="k">In this table</div><div class="val">17 of 391</div>
+         <div class="note">A curated subset. GWOSC's cumulative GWTC listed 391 confident events on 31 August 2026; these 17 are the ones whose parameters this panel can state exactly.</div></div>
+-      <div class="stat"><div class="k">Loudest heard</div><div class="val">&rho; = 78.6</div>
++      <div class="stat"><div class="k">Loudest heard</div><div class="val">&rho; = 76.9</div>
+         <div class="note">GW250114 at 405 Mpc. The quietest row here is &rho; = 9.3, and it is the same physics.</div></div>
+       <div class="stat"><div class="k">Distance span</div><div class="val">40 &rarr; 3310 Mpc</div>
+         <div class="note">GW170817 (130 million ly) out to GW190521 (10.80 billion ly). A factor of 83.</div></div>
+@@ -264,7 +264,7 @@
+       <td class="n" title="computed here from m1 and m2; +0.06 % against the published median">28.73</td>
+       <td class="n" title="published median, 90% CI −0.51 / +0.50">28.71</td>
+       <td class="n" title="90% credible interval −73 / +84 Mpc">405</td>
+-      <td class="n">78.6</td>
++      <td class="n">76.9</td>
+       <td class="n">62.9</td>
+     </tr></tbody>
+     </table></div>
+diff --git a/ui/index.html b/ui/index.html
+index 1226eae..b468f02 100644
+--- a/ui/index.html
++++ b/ui/index.html
+@@ -38766,7 +38766,7 @@ function buildSpectraPanel(){
+     {"id": "GW230529_181500", "date": "2023-05-29", "cat": "GWTC-4.1", "m1": 3.66, "m1lo": -1.21, "m1hi": 0.82, "m2": 1.42, "m2lo": -0.22, "m2hi": 0.6, "mc": 1.94, "mclo": -0.04, "mchi": 0.04, "dl": 203.0, "dllo": -98.0, "dlhi": 103.0, "z": 0.04, "snr": 11.8, "mf": null, "far": 0.00022, "pastro": 0.99, "note": "The primary lands in the 3-5 solar-mass window that neither neutron stars nor black holes were expected to populate."},
+     {"id": "GW230814_230901", "date": "2023-08-14", "cat": "GWTC-4.1", "m1": 33.7, "m1lo": -2.2, "m1hi": 2.9, "m2": 28.2, "m2lo": -3.1, "m2hi": 2.2, "mc": 26.78, "mclo": -1.03, "mchi": 0.88, "dl": 290.0, "dllo": -130.0, "dlhi": 180.0, "z": 0.06, "snr": 43.0, "mf": 59.0, "far": 1e-05, "pastro": 0.99, "note": "Close and loud: signal-to-noise 43 from a merger only 290 Mpc away."},
+     {"id": "GW231123_135430", "date": "2023-11-23", "cat": "GWTC-4.1", "m1": 137.0, "m1lo": -18.0, "m1hi": 23.0, "m2": 101.0, "m2lo": -50.0, "m2hi": 22.0, "mc": 101.0, "mclo": -30.0, "mchi": 13.0, "dl": 2200.0, "dllo": -1500.0, "dlhi": 1900.0, "z": 0.4, "snr": 21.8, "mf": 222.0, "far": 1e-05, "pastro": 0.99, "note": "The heaviest binary observed, and the heaviest remnant: over 200 solar masses."},
+-    {"id": "GW250114_082203", "date": "2025-01-14", "cat": "GWTC-5.0", "m1": 33.76, "m1lo": -0.9, "m1hi": 1.28, "m2": 32.26, "m2lo": -1.47, "m2hi": 0.95, "mc": 28.71, "mclo": -0.51, "mchi": 0.5, "dl": 405.0, "dllo": -73.0, "dlhi": 84.0, "z": 0.09, "snr": 78.6, "mf": 62.9, "far": 1e-05, "pastro": 0.99, "note": "The loudest signal recorded to date, and the one used to test Hawking's black-hole area theorem."}
++    {"id": "GW250114_082203", "date": "2025-01-14", "cat": "GWTC-5.0", "m1": 33.76, "m1lo": -0.9, "m1hi": 1.28, "m2": 32.26, "m2lo": -1.47, "m2hi": 0.95, "mc": 28.71, "mclo": -0.51, "mchi": 0.5, "dl": 405.0, "dllo": -73.0, "dlhi": 84.0, "z": 0.09, "snr": 76.9, "mf": 62.9, "far": 1e-05, "pastro": 0.99, "note": "Highest network SNR to date (76.9) among GWTC-5.0 binary-black-hole signals."}
+   ];
+   /* GW-EVENTS-DATA-END */
+ 
+diff --git a/ui/src/theories/observatory/panels/gw-events.js b/ui/src/theories/observatory/panels/gw-events.js
+index c0a76ba..c7004fa 100644
+--- a/ui/src/theories/observatory/panels/gw-events.js
++++ b/ui/src/theories/observatory/panels/gw-events.js
+@@ -99,7 +99,7 @@
+     {"id": "GW230529_181500", "date": "2023-05-29", "cat": "GWTC-4.1", "m1": 3.66, "m1lo": -1.21, "m1hi": 0.82, "m2": 1.42, "m2lo": -0.22, "m2hi": 0.6, "mc": 1.94, "mclo": -0.04, "mchi": 0.04, "dl": 203.0, "dllo": -98.0, "dlhi": 103.0, "z": 0.04, "snr": 11.8, "mf": null, "far": 0.00022, "pastro": 0.99, "note": "The primary lands in the 3-5 solar-mass window that neither neutron stars nor black holes were expected to populate."},
+     {"id": "GW230814_230901", "date": "2023-08-14", "cat": "GWTC-4.1", "m1": 33.7, "m1lo": -2.2, "m1hi": 2.9, "m2": 28.2, "m2lo": -3.1, "m2hi": 2.2, "mc": 26.78, "mclo": -1.03, "mchi": 0.88, "dl": 290.0, "dllo": -130.0, "dlhi": 180.0, "z": 0.06, "snr": 43.0, "mf": 59.0, "far": 1e-05, "pastro": 0.99, "note": "Close and loud: signal-to-noise 43 from a merger only 290 Mpc away."},
+     {"id": "GW231123_135430", "date": "2023-11-23", "cat": "GWTC-4.1", "m1": 137.0, "m1lo": -18.0, "m1hi": 23.0, "m2": 101.0, "m2lo": -50.0, "m2hi": 22.0, "mc": 101.0, "mclo": -30.0, "mchi": 13.0, "dl": 2200.0, "dllo": -1500.0, "dlhi": 1900.0, "z": 0.4, "snr": 21.8, "mf": 222.0, "far": 1e-05, "pastro": 0.99, "note": "The heaviest binary observed, and the heaviest remnant: over 200 solar masses."},
+-    {"id": "GW250114_082203", "date": "2025-01-14", "cat": "GWTC-5.0", "m1": 33.76, "m1lo": -0.9, "m1hi": 1.28, "m2": 32.26, "m2lo": -1.47, "m2hi": 0.95, "mc": 28.71, "mclo": -0.51, "mchi": 0.5, "dl": 405.0, "dllo": -73.0, "dlhi": 84.0, "z": 0.09, "snr": 78.6, "mf": 62.9, "far": 1e-05, "pastro": 0.99, "note": "The loudest signal recorded to date, and the one used to test Hawking's black-hole area theorem."}
++    {"id": "GW250114_082203", "date": "2025-01-14", "cat": "GWTC-5.0", "m1": 33.76, "m1lo": -0.9, "m1hi": 1.28, "m2": 32.26, "m2lo": -1.47, "m2hi": 0.95, "mc": 28.71, "mclo": -0.51, "mchi": 0.5, "dl": 405.0, "dllo": -73.0, "dlhi": 84.0, "z": 0.09, "snr": 76.9, "mf": 62.9, "far": 1e-05, "pastro": 0.99, "note": "Highest network SNR to date (76.9) among GWTC-5.0 binary-black-hole signals."}
+   ];
+   /* GW-EVENTS-DATA-END */
+ 
+diff --git a/web/assets/app.js b/web/assets/app.js
+index cc0dd2a..c6cbbc7 100644
+--- a/web/assets/app.js
++++ b/web/assets/app.js
+@@ -17905,7 +17905,7 @@ function buildSpectraPanel() {
+     { id: "GW230529_181500", date: "2023-05-29", cat: "GWTC-4.1", m1: 3.66, m1lo: -1.21, m1hi: 0.82, m2: 1.42, m2lo: -0.22, m2hi: 0.6, mc: 1.94, mclo: -0.04, mchi: 0.04, dl: 203, dllo: -98, dlhi: 103, z: 0.04, snr: 11.8, mf: null, far: 22e-5, pastro: 0.99, note: "The primary lands in the 3-5 solar-mass window that neither neutron stars nor black holes were expected to populate." },
+     { id: "GW230814_230901", date: "2023-08-14", cat: "GWTC-4.1", m1: 33.7, m1lo: -2.2, m1hi: 2.9, m2: 28.2, m2lo: -3.1, m2hi: 2.2, mc: 26.78, mclo: -1.03, mchi: 0.88, dl: 290, dllo: -130, dlhi: 180, z: 0.06, snr: 43, mf: 59, far: 1e-5, pastro: 0.99, note: "Close and loud: signal-to-noise 43 from a merger only 290 Mpc away." },
+     { id: "GW231123_135430", date: "2023-11-23", cat: "GWTC-4.1", m1: 137, m1lo: -18, m1hi: 23, m2: 101, m2lo: -50, m2hi: 22, mc: 101, mclo: -30, mchi: 13, dl: 2200, dllo: -1500, dlhi: 1900, z: 0.4, snr: 21.8, mf: 222, far: 1e-5, pastro: 0.99, note: "The heaviest binary observed, and the heaviest remnant: over 200 solar masses." },
+-    { id: "GW250114_082203", date: "2025-01-14", cat: "GWTC-5.0", m1: 33.76, m1lo: -0.9, m1hi: 1.28, m2: 32.26, m2lo: -1.47, m2hi: 0.95, mc: 28.71, mclo: -0.51, mchi: 0.5, dl: 405, dllo: -73, dlhi: 84, z: 0.09, snr: 78.6, mf: 62.9, far: 1e-5, pastro: 0.99, note: "The loudest signal recorded to date, and the one used to test Hawking's black-hole area theorem." }
++    { id: "GW250114_082203", date: "2025-01-14", cat: "GWTC-5.0", m1: 33.76, m1lo: -0.9, m1hi: 1.28, m2: 32.26, m2lo: -1.47, m2hi: 0.95, mc: 28.71, mclo: -0.51, mchi: 0.5, dl: 405, dllo: -73, dlhi: 84, z: 0.09, snr: 76.9, mf: 62.9, far: 1e-5, pastro: 0.99, note: "Highest network SNR to date (76.9) among GWTC-5.0 binary-black-hole signals." }
+   ], REQUIRED = [
+     "id",
+     "date",
+diff --git a/web/sw.js b/web/sw.js
+index 0c8437b..b0d25e2 100644
+--- a/web/sw.js
++++ b/web/sw.js
+@@ -8,7 +8,7 @@
+  * deploy replaces the old cache rather than serving a mix of the two. The old
+  * one is deleted on activate.
+  */
+-const CACHE = "string-lab-06fa7d07f67d";
++const CACHE = "string-lab-51c7e3091c00";
+ const ASSETS = [
+   "/",
+   "/assets/app.css",
