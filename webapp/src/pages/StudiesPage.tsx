@@ -23,6 +23,8 @@ import { MonteCarloPiLab } from "@/components/planner/MonteCarloPiLab";
 import { WeeklyReflection } from "@/components/planner/WeeklyReflection";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { NeuModal } from "@/components/ui/NeuModal";
+import { ElectricFieldLab } from "@/components/studies/ElectricFieldLab";
 import type { WeekStatus } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/store";
 import { StudyOrbitExercise } from "@/components/planner/StudyOrbitExercise";
@@ -81,6 +83,7 @@ export default function StudiesPage() {
     if (cur) moveWeek(cur.id, -1);
   });
   const [filter, setFilter] = useState<"all" | WeekStatus>("all");
+  const [electricLabOpen, setElectricLabOpen] = useState(false);
 
   const doneCount = weeks.filter((w) => w.status === "done").length;
   const activeCount = weeks.filter((w) => w.status === "in-progress").length;
@@ -187,6 +190,12 @@ export default function StudiesPage() {
                     <p className="text-sm text-[var(--nm-muted)]">{t("Cíl: {goal}", { goal: week.goal })}</p>
                     {week.id === 5 && <StudyOdeExercise />}
 
+                    {week.id === 9 && (
+                      <NeuButton size="sm" variant="primary" onClick={() => setElectricLabOpen(true)} className="w-full justify-center">
+                        Otevřít laboratoř elektrického pole
+                      </NeuButton>
+                    )}
+
                     {weekTasks.length > 0 && (
                       <div className="flex flex-col">
                         {weekTasks.map((task) => (
@@ -283,6 +292,10 @@ export default function StudiesPage() {
           ))}
         </div>
       </NeuCard>
+
+      <NeuModal open={electricLabOpen} onClose={() => setElectricLabOpen(false)} title="Elektrické pole a superpozice" wide className="max-w-5xl">
+        <ElectricFieldLab />
+      </NeuModal>
     </div>
   );
 }
