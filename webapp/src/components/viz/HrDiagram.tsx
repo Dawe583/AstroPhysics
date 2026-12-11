@@ -1,12 +1,18 @@
 import { memo, useMemo, useState } from "react";
-import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { useReducedMotion } from "framer-motion";
+import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid, matchByDataKey } from "recharts";
 import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
+import { easeOutExpo } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n/store";
 import { localeTagFor } from "@/lib/utils";
 
 const TABLE_MAX = 60;
+const MORPH_DURATION = 350;
+const MORPH_EASING: `cubic-bezier(${number},${number},${number},${number})` = `cubic-bezier(${easeOutExpo[0]},${easeOutExpo[1]},${easeOutExpo[2]},${easeOutExpo[3]})`;
+const matchByName = matchByDataKey("name");
 function HrDiagramInner() {
   const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
   const language = useI18n((s) => s.language);
   const localeTag = localeTagFor(language);
   const nfInt = new Intl.NumberFormat(localeTag, { maximumFractionDigits: 0 });
@@ -45,7 +51,7 @@ function HrDiagramInner() {
               labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as StarDatum & { named?: boolean }).name) : "")}
             />
             {(["main", "giant", "dwarf"] as const).map((c) => (
-              <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} isAnimationActive={false} />
+              <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} isAnimationActive={!reduceMotion} animationDuration={MORPH_DURATION} animationEasing={MORPH_EASING} animationMatchBy={matchByName} />
             ))}
           </ScatterChart>
         </ResponsiveContainer>
