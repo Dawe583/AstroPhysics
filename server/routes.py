@@ -53,6 +53,10 @@ class LoginRequest(BaseModel):
     _validate_email = field_validator("email")(_normalize_email)
 
 
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
 class UserResponse(BaseModel):
     email: str
 
@@ -182,3 +186,29 @@ def logout(
 @auth_router.get("/me")
 def me(user: User = Depends(get_current_user)) -> UserResponse:
     return UserResponse(email=user.email)
+
+
+@auth_router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    body: DeleteAccountRequest,
+    request: Request,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: OrmSession = Depends(get_db),
+) -> None:
+    try:
+        password_ok = auth.verify_password(body.password, user.password_hash)
+    except auth.Argon2Busy:
+        raise _too_many_attempts(1) from None
+    if not password_ok:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+    db.delete(user)
+    db.commit()
+    settings: Settings = request.app.state.settings
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
