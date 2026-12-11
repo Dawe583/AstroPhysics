@@ -2,6 +2,52 @@ import { test, expect } from "./fixtures";
 
 test.use({ serviceWorkers: "block" });
 
+test("reported orbit uncertainty is keyboard-readable on mobile and preserves asymmetric source values", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+
+  const panel = page.locator('section[aria-labelledby="reported-uncertainty-title"]');
+  await expect(panel.getByRole("heading", { name: "Prozkoumat publikovanou nejistotu" })).toBeVisible();
+  const picker = panel.getByRole("combobox", { name: "Planeta k interpretaci" });
+  await picker.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(picker).toHaveValue("Proxima Cen b");
+
+  const period = panel.getByRole("region", { name: "Perioda a její publikovaná nejistota" });
+  const epoch = panel.getByRole("region", { name: "Epocha tranzitu a její publikovaná nejistota" });
+  await expect(period.locator(".katex-mathml annotation")).toContainText("P = 11.18465");
+  await expect(period.locator(".katex-mathml annotation")).toContainText("\\Delta P=\\pm 0.00053\\,\\mathrm{d}");
+  await expect(epoch.locator(".katex-mathml annotation")).toContainText("T_0 = 2457897.9");
+  await expect(epoch.locator(".katex-mathml annotation")).toContainText("\\Delta T_0^{+}=+0.3\\,\\mathrm{d}");
+  await expect(epoch.locator(".katex-mathml annotation")).toContainText("\\Delta T_0^{-}=-0.2\\,\\mathrm{d}");
+  await expect(panel.getByText(/exoplanets_pscomp\.ecsv:4994.*target_citation_ephemeris\.ecsv:48/)).toBeVisible();
+  await expect(panel.getByText(/Asymetrická chyba/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("missing source errors stay unreported and English copy is available", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+
+  const panel = page.locator('section[aria-labelledby="reported-uncertainty-title"]');
+  await expect(panel.getByRole("heading", { name: "Explore reported uncertainty" })).toBeVisible();
+  const picker = panel.getByRole("combobox", { name: "Planet to inspect" });
+  await picker.selectOption("GJ 887 b");
+  await expect(panel.getByText("The period error is not reported in this local record.")).toBeVisible();
+  await expect(panel.getByText("The epoch error is not reported in this local record.")).toBeVisible();
+  const period = panel.getByRole("region", { name: "Period and reported uncertainty" });
+  await expect(period.locator(".katex-mathml annotation")).toContainText("P = 9.2619");
+  await expect(period.locator(".katex-mathml annotation")).not.toContainText("\\pm 0");
+  await expect(panel.getByText("exoplanets_pscomp.ecsv:1880", { exact: false })).toBeVisible();
+  await picker.selectOption("L 98-59 b");
+  await expect(period.locator(".katex-mathml annotation")).toContainText("\\Delta P=\\pm 0.0000004\\,\\mathrm{d}");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+});
+
 test("/systems renders the real catalog rows with typed unavailable values", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Systémy" })).toBeVisible();
