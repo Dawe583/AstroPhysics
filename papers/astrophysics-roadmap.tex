@@ -44,10 +44,10 @@
 \end{itemize}
 
 \section{Open user decisions}
-No node may decide these. Q-DEL: account-deletion policy. Q-COPY and Q-COPY1--Q-COPY6: copy/licensing and wording policy. Q-VERCEL: production URL and deployment configuration. Q-PUSH: server-push endpoint. Q-PENTAD, scope of systems, was decided on 2026-12-09 and is listed in the Decision log. Other unknowns require evidence, not invention. Supabase provisioning and credentials are deferred; not a blocker for local verified work. Stock shared-browser Playwright launch has failed in this agent session; isolated single-process per-file runs are the fallback, not a claim that full shared-browser e2e passed.
+No node may decide these. Q-DEL: account-deletion policy. Q-COPY, copy/licensing and wording policy, was adopted on 2026-12-11 and is listed in the Decision log. Q-VERCEL: production URL and deployment configuration. Q-PUSH: server-push endpoint. Q-PENTAD, scope of systems, was decided on 2026-12-09 and is listed in the Decision log. Other unknowns require evidence, not invention. Supabase provisioning and credentials are deferred; not a blocker for local verified work. Stock shared-browser Playwright launch has failed in this agent session; isolated single-process per-file runs are the fallback, not a claim that full shared-browser e2e passed.
 
-\section{Decision log (2026-12-09)}
-User decisions recorded on 2026-12-09; nodes obey them and do not re-decide them.
+\section{Decision log}
+User decisions recorded on 2026-12-09 and 2026-12-11; nodes obey them and do not re-decide them.
 
 \begin{itemize}
   \item Q-DEL, option (c): a verified-backup gate before any destructive reset; the restore UI comes later. Consequence: no destructive replacement without a proven backup.
@@ -70,6 +70,12 @@ Further delegated decisions (2026-12-09):
   \item Q-RET-2, restore UI: implemented. Consequence: backups become restorable from the UI; the verified-backup gate before a destructive reset is unchanged.
   \item Q-MD-SANITIZER, keep: the home-grown markdown renderer stays, guarded by adversarial tests. Consequence: no third-party sanitizer dependency is added.
   \item Q-N05-1, optional source: glossary terms accept an optional source field. Consequence: the 117 existing terms stay valid unchanged.
+\end{itemize}
+
+Further user decisions (2026-12-11):
+\begin{itemize}
+  \item Q-COPY, policy adopted: the copy, licensing and wording policy is recorded as named rules (a)--(x) in \texttt{docs/guides/copy-policy.md}; rule (c) keeps the 2026-12-09 decision (minimal change, verified facts win over wording). Rule index: (a) Czech is the UI language; (b) content keeps its language and is marked with \texttt{lang}; (c) minimal change; (d) scientific qualifiers survive; (e) never invent numbers; (f) numbers, units and Czech typography; (g) errors state what failed and what is safe, never server internals; (h) aria-only strings are user copy; (i) gated states are named as gates; (j) contested items are labelled; (k) hypothetical constructs name model, observation status and required physics; (l) tense follows evidence status; (m) source status is preserved; (n) provenance labels only what the data supports; (o) no hype or invented confidence; (p) Czech plurals; (q) counts state what and scope; (r) empty and no-match states are distinct and actionable; (s) shortening never drops qualifiers; (t) terminology is established or explained; (u) table units and sort names; (v) dates use calendar-day semantics; (w) accessible names are unique and match visible labels; (x) licensing and source reuse. Consequence: a copy fix cites the rule it satisfies; a specific string still passes normal test and review.
+  \item Q-COPY1--Q-COPY6, numbering retired: no source ever defined the six-way mapping (only the range endpoints occur as tokens), so any mapping would be invention; the named rules and the node sub-IDs (\texttt{Q-COPY-HEADING}, \texttt{Q-COPY-ANNOTATION}, \dots) replace it.
 \end{itemize}
 Visual and rendered items (motion, typography, font subsetting, sheet caps) remain deferred until a rendered check exists; Supabase go-live remains last.
 
