@@ -29,6 +29,7 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { TodayPanel } from "@/components/planner";
+import { continueStudyHref } from "@/lib/planner/studyNavigation";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
@@ -92,7 +93,7 @@ export function OverviewPage() {
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
-            to="/studies"
+            to={continueStudyHref(weeks)}
             className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-nm-full px-7 py-3.5 text-sm font-semibold"
           >
             {t("Pokračovat ve studiu")}
