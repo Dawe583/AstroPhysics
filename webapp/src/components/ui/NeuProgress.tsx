@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { transitionSmooth } from "@/lib/motion";
+import { easeOutExpo } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/store";
 
@@ -19,6 +19,37 @@ const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
   blue: "linear-gradient(90deg, var(--nm-blue), var(--nm-accent))",
   orange: "linear-gradient(90deg, var(--nm-orange), var(--nm-red))",
 };
+
+const fillTransition = { duration: 0.35, ease: easeOutExpo };
+
+interface DigitRevealProps {
+  value: number;
+  suffix?: string;
+}
+
+export function DigitReveal({ value, suffix = "" }: DigitRevealProps) {
+  const reduceMotion = useReducedMotion();
+  const text = `${Math.round(value)}${suffix}`;
+  return (
+    <span className="inline-flex">
+      {Array.from(text).map((char, index) => (
+        <motion.span
+          key={`${index}-${char}`}
+          className="inline-block"
+          initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.82 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.2, delay: index * 0.017, ease: easeOutExpo }
+          }
+        >
+          {char}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
 
 function NeuProgressInner({
   value,
@@ -45,21 +76,20 @@ function NeuProgressInner({
         )}
       >
         <motion.div
-          className="h-full rounded-nm-full"
+          className="h-full origin-left rounded-nm-full"
           style={{ background: toneGradient[tone] }}
-          initial={reduceMotion ? false : { width: 0 }}
-          animate={{ width: `${clamped}%` }}
-          transition={reduceMotion ? { duration: 0 } : transitionSmooth}
+          initial={reduceMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: clamped / 100 }}
+          transition={reduceMotion ? { duration: 0 } : fillTransition}
         />
       </div>
       {showLabel && (
         <span className="tnum mono shrink-0 text-[11px] font-medium text-[var(--nm-muted)]">
-          {Math.round(clamped)}&nbsp;%
+          <DigitReveal value={clamped} suffix={"\u00a0%"} />
         </span>
       )}
     </div>
   );
-
 }
 
 export const NeuProgress = memo(NeuProgressInner);
