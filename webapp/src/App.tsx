@@ -75,7 +75,7 @@ export default function App() {
         theme={dark ? "dark" : "light"}
         closeButton
         richColors
-        toastOptions={{ className: "font-[var(--font-ui)]" }}
+        toastOptions={{ className: "font-[var(--font-ui)]", duration: 5000 }}
       />
     </ErrorBoundary>
   );

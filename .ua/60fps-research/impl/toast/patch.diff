@@ -1,0 +1,62 @@
+diff --git a/webapp/src/App.tsx b/webapp/src/App.tsx
+index e850266..b0d1d5b 100644
+--- a/webapp/src/App.tsx
++++ b/webapp/src/App.tsx
+@@ -75,7 +75,7 @@ export default function App() {
+         theme={dark ? "dark" : "light"}
+         closeButton
+         richColors
+-        toastOptions={{ className: "font-[var(--font-ui)]" }}
++        toastOptions={{ className: "font-[var(--font-ui)]", duration: 5000 }}
+       />
+     </ErrorBoundary>
+   );
+diff --git a/webapp/src/index.css b/webapp/src/index.css
+index b1ebe8a..3d7ec6f 100644
+--- a/webapp/src/index.css
++++ b/webapp/src/index.css
+@@ -214,6 +214,44 @@ pre { overflow-x: auto; }
+ .ap-z-toast { z-index: var(--z-toast); }
+ .ap-z-modal { z-index: var(--z-modal); }
+ 
++[data-sonner-toaster] {
++  --toast-rise: 200ms;
++  --toast-fall: 230ms;
++  --toast-expand: 170ms;
++  --toast-exit: 170ms;
++  --toast-text: 70ms;
++}
++[data-sonner-toaster] [data-sonner-toast] {
++  transition:
++    transform var(--toast-rise) var(--ease-out-expo),
++    opacity var(--toast-rise) var(--ease-out-expo),
++    height var(--toast-expand) var(--ease-out-expo),
++    box-shadow var(--dur-200) var(--ease-out-expo);
++}
++[data-sonner-toaster] [data-sonner-toast] > * {
++  transition: opacity var(--toast-text) var(--ease-out-expo);
++}
++[data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
++  transition:
++    transform var(--toast-exit) var(--ease-out-expo),
++    opacity var(--toast-exit) var(--ease-out-expo),
++    height var(--toast-expand) var(--ease-out-expo);
++}
++[data-sonner-toaster] [data-sonner-toast][data-removed="true"][data-front="false"][data-expanded="false"] {
++  transition:
++    transform var(--toast-fall) var(--ease-out-expo),
++    opacity var(--toast-exit) var(--ease-out-expo);
++}
++@media (prefers-reduced-motion: reduce) {
++  [data-sonner-toaster] [data-sonner-toast],
++  [data-sonner-toaster] [data-sonner-toast] > * {
++    transition: opacity 120ms linear !important;
++  }
++  [data-sonner-toaster] [data-sonner-toast][data-swipe-out="true"] {
++    animation: none !important;
++  }
++}
++
+ /* ===== PERF: 60 FPS (kap.5) ===== */
+ /* Glass JEN Topbar/dock/sheet — nikdy karty v seznamu. */
+ .nm-glass { contain: layout style; }
