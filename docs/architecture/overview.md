@@ -96,7 +96,7 @@ Reference hodnoty:
 
 ## Deployment
 
-- **Webapp:** Vercel (`vercel.json` — framework vite, outputDirectory dist, rewrite to index.html).
+- **Webapp:** Vercel (`webapp/vercel.json` — framework vite, outputDirectory dist, rewrite to index.html s výjimkou `/api/` a `/assets/`; jediný config v repu).
 - **GitHub Pages:** download page (`download/index.html`).
 - **PWA:** service worker (`sw.js`), manifest, icons.
 - **macOS DMG:** `scripts/build-macos-dmg.sh` — AppKit + WKWebView shell.

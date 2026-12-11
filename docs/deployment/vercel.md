@@ -2,7 +2,9 @@
 
 Produkční URL Vercelu je sporná: repozitář obsahuje dvě různé adresy (`webapp-six-mocha-98.vercel.app` v tomto souboru a `astro-physics.vercel.app` v download/index.html a user-guide.md). Správnou doménu musí potvrdit vlastník projektu v dashboardu Vercelu; do té doby se žádná z nich nedeklaruje jako produkční.
 
-## webapp/vercel.json
+## Jediná konfigurace: webapp/vercel.json
+
+Repozitář obsahuje právě jeden `vercel.json` — `webapp/vercel.json`. Kořenový duplikát byl odstraněn: Vercel čte `vercel.json` jen z projektového rootu a lokální propojení `webapp/.vercel/project.json` (projekt `webapp`) ukazuje root na `webapp/`. Serverless funkce `/api/research-radar` navíc žije v `webapp/api/research-radar.js`, tedy relativně ke stejnému rootu; z kořene repozitáře by se neuplatnila.
 
 ```json
 {
@@ -25,12 +27,14 @@ Produkční URL Vercelu je sporná: repozitář obsahuje dvě různé adresy (`w
 
 1. Push do `main` → Vercel spustí build.
 2. Build kroky: `tsc -b && vite build && node scripts/strip-font-fallbacks.mjs && node scripts/generate-sw-precache.mjs` (celý skript `npm run build`).
-3. Vite output: `webapp/dist/`.
-4. Vercel servíruje statické assety + SPA fallback na `/index.html`.
+3. Vite output: `webapp/dist/` v repu, tj. `dist/` v projektovém rootu.
+4. Vercel servíruje statické assety + SPA fallback na `/index.html`; rewrite vyjímá `/api/` a `/assets/`, takže `/api/research-radar` zůstává funkcí.
 
-## Kořenový vercel.json
+## Co musí potvrdit vlastník v dashboardu
 
-V kořeni repozitáře existuje druhý config `vercel.json` (build `cd webapp && npm install && npm run build`, output `webapp/dist`, rewrite `/(.*)` → `/index.html`). Na rozdíl od `webapp/vercel.json` výše nemá headers, functions ani výjimku pro `/api/` — rewrite `/(.*)` by spolkl i `/api/research-radar`. Který config se skutečně nasazuje, je rozhodnutí vlastníka projektu (viz sporná URL výše).
+- Root Directory projektu = `webapp` (jinak se `webapp/vercel.json` ani `/api/research-radar` neuplatní).
+- Produkční doména (viz sporná URL výše).
+- Že z kořene repozitáře nenasazuje druhý Vercel projekt se starým kořenovým buildem.
 
 ## Environment Variables (Vercel Dashboard)
 
