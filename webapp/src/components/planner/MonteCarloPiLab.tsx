@@ -159,7 +159,7 @@ export function MonteCarloPiLab() {
               <p className="font-semibold">Výpočet a nejistota</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <MathFormula tex="\hat{\pi}_N = 4\,\frac{K}{N}" label="Odhad pí se rovná čtyřem krát K lomeno N" />
-                <MathFormula tex={`\sigma_{\hat{\pi}} \approx \frac{${sigmaCoefficient}}{\sqrt{N}}`} label="Standardní chyba odhadu, klesá s odmocninou z počtu vzorků" />
+                <MathFormula tex={String.raw`\sigma_{\hat{\pi}} \approx \frac{${sigmaCoefficient}}{\sqrt{N}}`} label="Standardní chyba odhadu, klesá s odmocninou z počtu vzorků" />
               </div>
               <p className="mt-2 text-xs text-[var(--nm-muted)]">Predikovaná směrodatná chyba: ±{short(sigma, 5)}. Modelový limit: {short(modelLimit, 5)}. Při nezaujatém vzorkování platí p = π/4; směrodatná chyba klesá jako 1/√N.</p>
               {biased && <p className="mt-2 text-xs font-semibold text-[var(--nm-tone-red)]">Záměrná systematická chyba: počítáme body jen do poloměru 0,95, ale odhad stále předpokládá poloměr 1. Více vzorků zmenší náhodnou chybu, tento posun neodstraní.</p>}

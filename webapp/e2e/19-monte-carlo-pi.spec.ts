@@ -14,6 +14,7 @@ test.describe("week-six Monte Carlo lab", () => {
       await expect(lab.getByRole("button", { name: "Spustit simulaci" })).toBeDisabled();
       await expect(lab.getByRole("button", { name: "Přidat 100 bodů" })).toBeEnabled();
       await expect(lab.locator(".katex").first()).toBeVisible();
+      await expect(lab.locator('.katex annotation[encoding="application/x-tex"]').filter({ hasText: /\\sigma/ })).toHaveCount(1);
       await expect(lab.getByTestId("mc-status")).toContainText("Omezený pohyb je zapnutý");
 
       const manualBatch = lab.getByRole("button", { name: "Přidat 100 bodů" });
