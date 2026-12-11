@@ -398,7 +398,7 @@ describe("AccountSection auth error mapping (never renders server detail)", () =
     expect(document.body.textContent).not.toContain("Registration is disabled");
   });
 
-  it("422 multi-error: password error wins over email error regardless of order", async () => {
+  it("422 multi-error maps each message to its own field", async () => {
     mockSignIn.mockRejectedValue(new ApiError(422, {
       detail: [
         { loc: ["body", "email"], msg: "SECRET_MULTI_EMAIL", type: "value_error" },
@@ -406,7 +406,11 @@ describe("AccountSection auth error mapping (never renders server detail)", () =
       ],
     }));
     await submitLogin();
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Nejméně 8 znaků."));
+    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
+    expect(screen.getByLabelText("E-mail")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Heslo")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Zkontrolujte zadaný e-mail.")).toBeInTheDocument();
+    expect(screen.getByText("Nejméně 8 znaků.")).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("SECRET_MULTI_EMAIL");
     expect(document.body.textContent).not.toContain("SECRET_MULTI_PW");
   });
@@ -423,5 +427,105 @@ describe("AccountSection auth error mapping (never renders server detail)", () =
     );
     expect(mockSignIn).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).not.toContain("SECRET_SWITCH_DETAIL");
+  });
+});
+
+describe("AccountSection auth form contract (Q-FORM-1/2/4)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    generation.value = 0;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useI18n.setState({ language: "cs" });
+  });
+
+  const renderAuth = () =>
+    render(
+      <AccountSection
+        user={null}
+        sessionChecked
+        onUserChange={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+
+  const submitLogin = async () => {
+    renderAuth();
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Heslo"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Přihlásit se|Sign in/ }));
+  };
+
+  it("submits through the form submit event (the Enter path) with both fields filled", async () => {
+    mockSignIn.mockResolvedValue({ email: "astro@example.com" });
+    const { container } = renderAuth();
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "astro@example.com" } });
+    fireEvent.change(screen.getByLabelText("Heslo"), { target: { value: "password123" } });
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith("astro@example.com", "password123"));
+  });
+
+  it("exposes the required contract on both fields", () => {
+    renderAuth();
+    for (const label of ["E-mail", "Heslo"]) {
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveAttribute("required");
+      expect(input).toHaveAttribute("aria-required", "true");
+    }
+  });
+
+  it("empty submit shows one message per field and focuses the first invalid field", async () => {
+    renderAuth();
+    fireEvent.click(screen.getByRole("button", { name: "Přihlásit se" }));
+    await waitFor(() => expect(screen.getByLabelText("E-mail")).toHaveFocus());
+    expect(screen.getByText("Zkontrolujte zadaný e-mail.")).toBeInTheDocument();
+    expect(screen.getByText("Nejméně 8 znaků.")).toBeInTheDocument();
+    expect(mockSignIn).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "astro@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Přihlásit se" }));
+    await waitFor(() => expect(screen.getByLabelText("Heslo")).toHaveFocus());
+    expect(screen.queryByText("Zkontrolujte zadaný e-mail.")).not.toBeInTheDocument();
+    expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  it("maps a 422 email detail to the email field only", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(422, { detail: [{ loc: ["body", "email"], msg: "SECRET_E", type: "value_error" }] }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByLabelText("E-mail")).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByLabelText("Heslo")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByRole("alert").textContent).toBe("Zkontrolujte zadaný e-mail.");
+    expect(document.body.textContent).not.toContain("SECRET_E");
+  });
+
+  it("maps a 422 password detail to the password field only", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(422, { detail: [{ loc: ["body", "password"], msg: "SECRET_P", type: "string_too_long" }] }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByLabelText("Heslo")).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByLabelText("E-mail")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByRole("alert").textContent).toBe("Heslo je příliš dlouhé.");
+    expect(document.body.textContent).not.toContain("SECRET_P");
+  });
+
+  it("keeps the generic fallback for a 422 without a recognized field loc", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(422, { detail: [{ loc: [], msg: "SECRET_JSON", type: "json_invalid" }] }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Chyba 422"));
+    expect(screen.getByLabelText("E-mail")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText("Heslo")).not.toHaveAttribute("aria-invalid");
+    expect(document.body.textContent).not.toContain("SECRET_JSON");
+  });
+
+  it("moves focus to the first field named by a 422 response", async () => {
+    mockSignIn.mockRejectedValue(new ApiError(422, {
+      detail: [
+        { loc: ["body", "password"], msg: "SECRET_P", type: "string_too_short" },
+        { loc: ["body", "email"], msg: "SECRET_E", type: "value_error" },
+      ],
+    }));
+    await submitLogin();
+    await waitFor(() => expect(screen.getByLabelText("E-mail")).toHaveFocus());
   });
 });

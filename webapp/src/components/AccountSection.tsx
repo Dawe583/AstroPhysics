@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { toast } from "sonner";
-import { NeuButton, NeuCard, NeuInput } from "@/components/ui";
+import { NeuButton, NeuCard } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { CloudArrowDown, CloudArrowUp, UserCircle } from "@/lib/icons";
 import {
   createAccount,
@@ -52,53 +54,115 @@ function locHas(loc: unknown, needle: string): boolean {
   return typeof loc === "string" && loc.toLowerCase().includes(needle);
 }
 
-/** Maps auth failures to fixed localized messages; never renders err.message or server detail. */
-function authErrorMessage(err: unknown, mode: Mode): StatusMsg {
+type FormErrors = {
+  email?: StatusMsg;
+  password?: StatusMsg;
+  form?: StatusMsg;
+};
+
+const GENERIC_422: StatusMsg = { key: "Chyba {status}", params: { status: "422" } };
+
+function passwordMessage(type: unknown): StatusMsg {
+  if (type === "string_too_long") return { key: "Heslo je příliš dlouhé." };
+  if (type === "string_too_short") return { key: "Nejméně 8 znaků." };
+  return GENERIC_422;
+}
+
+function mapAuthError(err: unknown, mode: Mode): FormErrors {
   if (err instanceof NetworkError) {
-    return { key: "Server je nedostupný — aplikace funguje bez připojení." };
+    return { form: { key: "Server je nedostupný — aplikace funguje bez připojení." } };
   }
   if (err instanceof ApiError) {
+    if (err.status === 422) {
+      const items = detailItems(err.body) ?? [];
+      const passwordTypes = items.filter((item) => locHas(item.loc, "password")).map((item) => item.type);
+      const errors: FormErrors = {};
+      if (passwordTypes.length > 0) {
+        errors.password = passwordTypes.includes("string_too_long")
+          ? passwordMessage("string_too_long")
+          : passwordTypes.includes("string_too_short")
+            ? passwordMessage("string_too_short")
+            : GENERIC_422;
+      }
+      if (items.some((item) => locHas(item.loc, "email"))) {
+        errors.email = { key: "Zkontrolujte zadaný e-mail." };
+      }
+      if (errors.email || errors.password) return errors;
+      return { form: GENERIC_422 };
+    }
     switch (err.status) {
       case 401:
-        return { key: "Přihlášení se nezdařilo — zkontrolujte e-mail a heslo." };
+        return { form: { key: "Přihlášení se nezdařilo — zkontrolujte e-mail a heslo." } };
       case 403:
-        // Only the register-disabled detail (register mode) means registration is off;
-        // any other 403 (e.g. the guard's "Forbidden origin") is a generic error.
         return mode === "register" && detailString(err.body) === "Registration is disabled"
-          ? { key: "Registrace je momentálně zakázaná." }
-          : { key: "Chyba {status}", params: { status: String(err.status) } };
+          ? { form: { key: "Registrace je momentálně zakázaná." } }
+          : { form: { key: "Chyba {status}", params: { status: String(err.status) } } };
       case 409:
-        return { key: "Účet s tímto e-mailem už existuje." };
+        return { form: { key: "Účet s tímto e-mailem už existuje." } };
       case 429:
-        return { key: "Příliš mnoho pokusů — počkejte chvíli a zkuste to znovu." };
-      case 422: {
-        const items = detailItems(err.body);
-        if (!items || items.length === 0 || !items.some((item) => item.loc !== undefined)) {
-          return { key: "Chyba {status}", params: { status: String(err.status) } };
-        }
-        // Password-first priority: any password-loc item decides the branch (the two
-        // length types get their specific message, any other type the generic error),
-        // winning over any email error in the array.
-        const passwordItems = items.filter((item) => locHas(item.loc, "password"));
-        if (passwordItems.length > 0) {
-          if (passwordItems.some((item) => item.type === "string_too_long")) {
-            return { key: "Heslo je příliš dlouhé." };
-          }
-          if (passwordItems.some((item) => item.type === "string_too_short")) {
-            return { key: "Nejméně 8 znaků." };
-          }
-          return { key: "Chyba {status}", params: { status: String(err.status) } };
-        }
-        if (items.some((item) => locHas(item.loc, "email"))) {
-          return { key: "Zkontrolujte zadaný e-mail." };
-        }
-        return { key: "Chyba {status}", params: { status: String(err.status) } };
-      }
+        return { form: { key: "Příliš mnoho pokusů — počkejte chvíli a zkuste to znovu." } };
       default:
-        return { key: "Chyba {status}", params: { status: String(err.status) } };
+        return { form: { key: "Chyba {status}", params: { status: String(err.status) } } };
     }
   }
-  return { key: "Operace se nezdařila." };
+  return { form: { key: "Operace se nezdařila." } };
+}
+
+type AuthInputProps = {
+  id: string;
+  name: string;
+  label: string;
+  type: "email" | "password";
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoComplete: string;
+  autoCapitalize?: string;
+  autoCorrect?: string;
+  spellCheck?: boolean;
+  error?: string;
+  hint?: string;
+  disabled?: boolean;
+  inputRef?: RefObject<HTMLInputElement | null>;
+};
+
+function AuthInput({
+  id, name, label, type, value, onChange, placeholder, autoComplete,
+  autoCapitalize, autoCorrect, spellCheck, error, hint, disabled, inputRef,
+}: AuthInputProps) {
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className="w-full" data-depth={0}>
+      <label htmlFor={id} className="mb-2 block text-[13px] font-semibold text-[var(--nm-text)]">
+        {label}
+      </label>
+      <div className={cn("nm-input relative flex items-center gap-2 pl-4", error && "nm-input-error", disabled && "opacity-60")}>
+        <input
+          ref={inputRef}
+          id={id}
+          name={name}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          spellCheck={spellCheck}
+          required
+          aria-required="true"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+          aria-errormessage={errorId}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          className="min-h-[46px] w-full bg-transparent py-3 pr-4 text-[16px] text-[var(--nm-text)] outline-none placeholder:text-[var(--nm-muted)] sm:text-sm"
+        />
+      </div>
+      {hint && <p id={hintId} className="mt-2 text-xs text-[var(--nm-muted)]">{hint}</p>}
+      {error && <p id={errorId} role="alert" className="mt-2 text-xs font-medium text-[var(--nm-red)]">{error}</p>}
+    </div>
+  );
 }
 
 function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void }) {
@@ -107,20 +171,35 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<StatusMsg | null>(null);
+  const [errors, setErrors] = useState<FormErrors>({});
   const generationRef = useRef(0);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => () => {
     generationRef.current += 1;
   }, []);
 
+  useEffect(() => {
+    if (busy) return;
+    if (errors.email) emailRef.current?.focus();
+    else if (errors.password) passwordRef.current?.focus();
+  }, [busy, errors]);
+
   const submit = async () => {
-    if (busy || !email || !password) return;
+    if (busy) return;
+    const invalid: FormErrors = {};
+    if (!email.trim()) invalid.email = { key: "Zkontrolujte zadaný e-mail." };
+    if (!password) invalid.password = { key: "Nejméně 8 znaků." };
+    if (invalid.email || invalid.password) {
+      setErrors(invalid);
+      return;
+    }
     const myGeneration = ++generationRef.current;
     const syncGeneration = getSyncGeneration();
     const isCurrent = () => myGeneration === generationRef.current && isGenerationCurrent(syncGeneration);
     setBusy(true);
-    setError(null);
+    setErrors({});
     try {
       const user =
         mode === "login"
@@ -132,7 +211,7 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
       toast.success(mode === "login" ? t("Připojeno.") : t("Účet vytvořen."));
     } catch (err) {
       if (!isCurrent()) return;
-      setError(authErrorMessage(err, mode));
+      setErrors(mapAuthError(err, mode));
     } finally {
       if (isCurrent()) setBusy(false);
     }
@@ -149,34 +228,49 @@ function AuthSection({ onConnected }: { onConnected: (user: SessionUser) => void
           </div>
         </div>
       </div>
-      <NeuInput
+      <AuthInput
+        id="auth-email"
+        name="email"
         label={t("E-mail")}
         type="email"
         value={email}
         onChange={setEmail}
         placeholder={t("jmeno@example.com")}
-        name="email"
+        autoComplete="email"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        error={errors.email ? t(errors.email.key, errors.email.params) : undefined}
         disabled={busy}
+        inputRef={emailRef}
       />
-      <NeuInput
+      <AuthInput
+        id="auth-password"
+        name="password"
         label={t("Heslo")}
         type="password"
         value={password}
         onChange={setPassword}
-        error={error && error.key ? t(error.key, error.params) : undefined}
+        autoComplete={mode === "register" ? "new-password" : "current-password"}
+        error={errors.password ? t(errors.password.key, errors.password.params) : undefined}
         hint={mode === "register" ? t("Nejméně 8 znaků.") : undefined}
-        name="password"
         disabled={busy}
+        inputRef={passwordRef}
       />
+      {errors.form && (
+        <p role="alert" className="text-xs font-medium text-[var(--nm-red)]">
+          {t(errors.form.key, errors.form.params)}
+        </p>
+      )}
       <div className="flex items-center gap-3">
-        <NeuButton type="submit" size="sm" disabled={busy || !email || !password}>
+        <NeuButton type="submit" size="sm" disabled={busy}>
           {mode === "login" ? t("Přihlásit se") : t("Vytvořit účet")}
         </NeuButton>
         <button
           type="button"
           onClick={() => {
             setMode(mode === "login" ? "register" : "login");
-            setError(null);
+            setErrors({});
           }}
           className="text-xs font-medium text-[var(--nm-accent)] hover:opacity-80"
         >
