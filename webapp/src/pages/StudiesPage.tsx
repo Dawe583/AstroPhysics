@@ -1,3 +1,4 @@
+import { StudyDerivativeExercise } from "@/components/planner/StudyDerivativeExercise";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -207,6 +208,8 @@ export default function StudiesPage() {
                         ))}
                       </div>
                     )}
+
+                    {week.id === 3 && <StudyDerivativeExercise />}
 
                     <div className="mt-auto">
                       {week.status === "todo" && (
