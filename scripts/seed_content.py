@@ -150,9 +150,9 @@ def insert_sql(table: str, pk: str, columns: list[str], value_rows: list[str]) -
     for i in range(0, len(value_rows), 100):
         chunk = value_rows[i : i + 100]
         out.append(
-            f"INSERT INTO public.{table} ({cols}) VALUES (\n"
+            f"INSERT INTO public.{table} ({cols}) VALUES\n"
             + ",\n".join(chunk)
-            + f"\n) ON CONFLICT ({pk}) DO UPDATE SET {updates};"
+            + f"\nON CONFLICT ({pk}) DO UPDATE SET {updates};"
         )
     return "\n".join(out)
 
