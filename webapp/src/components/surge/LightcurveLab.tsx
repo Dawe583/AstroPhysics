@@ -1,5 +1,6 @@
 import { memo, useMemo, useRef, useState } from "react";
-import { NeuCard, NeuButton, MathFormula } from "@/components/ui";
+import { NeuCard, NeuButton } from "@/components/ui";
+import { MathFormula } from "@/components/ui/MathFormula";
 import { downloadTextFile, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "@/lib/surge";
 import { useI18n } from "@/lib/i18n";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";

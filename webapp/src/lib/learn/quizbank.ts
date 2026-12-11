@@ -30,7 +30,7 @@ interface FormulaSeed {
 
 // ~20 klicovych rovnic: vztahy zebricku + vybrane polozky FormulaCatalog + zakladni astro vztahy.
 const FORMULA_SEEDS: FormulaSeed[] = [
-  { id: "parallax", title: "Paralaktická vzdálenost", group: "Žebříček", equation: "d\\,[\\mathrm{pc}] = 1 / p\\,[^{\\prime\\prime}]", back: "Definice parsecu: vzdálenost, ze které má 1 AU úhlovou velikost 1″. Gaia DR3 ~0,02 mas ⇒ 10% horizont ~5 kpc." },
+  { id: "parallax", title: "Paralaktická vzdálenost", group: "Žebříček", equation: "d\\,[\\mathrm{pc}] = 1 / p\\,[^{\\prime\\prime}]", back: "Definice parsecu: vzdálenost, ze které má $1\\,\\mathrm{AU}$ úhlovou velikost 1″. Gaia DR3 ~0,02 mas ⇒ 10% horizont ~5 kpc." },
   { id: "distmod", title: "Modul vzdálenosti", group: "Žebříček", equation: "\\mu = 5\\log_{10}(d/\\mathrm{pc}) - 5", back: "Rozdíl zdánlivé a absolutní magnitudy bez extinkce; \\(\\mu(10\\,\\mathrm{pc}) = 0\\) přesně." },
   { id: "leavitt", title: "Leavittův zákon (cefeidy)", group: "Žebříček", equation: "M_V = -2{,}81\\,\\log_{10}(P/\\mathrm{den}) - 1{,}43", back: "Galaktický V-pás vztah Feast & Catchpole (1997), nula z Hipparcosovy paralaxy. P = 10 d ⇒ M = −4,24." },
   { id: "snia", title: "Supernovy Ia po korekci", group: "Žebříček", equation: "M_B = -19{,}3", back: "Fiduciální maximum po Phillipsově korekci tvaru křivky; rozptyl 0,15 mag ⇒ 7 % vzdálenost." },

@@ -62,8 +62,8 @@ describe('renderMarkdownLite', () => {
     expect(html.indexOf('kh-tex-fallback')).toBeLessThan(html.indexOf('za'))
   })
 
-  it('renders inline, display and escaped currency LaTeX', () => {
-    const html = renderMarkdownLite(String.raw`Hubbleův zákon \(v = H_0d\).
+  it('renders inline, display and escaped currency LaTeX', async () => {
+    const html = await renderMarkdownLite(String.raw`Hubbleův zákon \(v = H_0d\).
 $$
 E = mc^2
 $$
@@ -74,16 +74,16 @@ Cena \$5.`)
     expect(html).not.toContain('<p class="kh-p"><div class="kh-tex-block"')
   })
 
-  it('keeps a block formula between both halves of a paragraph', () => {
-    const html = renderMarkdownLite('Před vzorcem $$E = mc^2$$ po vzorci.')
+  it('keeps a block formula between both halves of a paragraph', async () => {
+    const html = await renderMarkdownLite('Před vzorcem $$E = mc^2$$ po vzorci.')
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const paragraph = doc.querySelector('.kh-p')
     expect(paragraph?.querySelector('.kh-tex-block math')).not.toBeNull()
     expect(paragraph?.textContent).toMatch(/^Před vzorcem .* po vzorci\.$/)
   })
 
-  it('keeps invalid or untrusted LaTeX inert and visible', () => {
-    const html = renderMarkdownLite(String.raw`\(\href{javascript:alert(1)}{x} + \unknownmacro\)`)
+  it('keeps invalid or untrusted LaTeX inert and visible', async () => {
+    const html = await renderMarkdownLite(String.raw`\(\href{javascript:alert(1)}{x} + \unknownmacro\)`)
     expect(html).toContain('kh-tex-fallback')
     expectNoExecutableSink(html)
   })
