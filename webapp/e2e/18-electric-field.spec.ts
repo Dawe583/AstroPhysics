@@ -60,6 +60,7 @@ test("electric field lab supports pointer drag and dynamic cancellation at 1440p
   const { dialog } = await openFieldLab(page);
   const chargeX = dialog.getByRole("slider", { name: "Poloha kladný náboj 1, osa x v metrech" });
   const map = dialog.locator("svg[aria-labelledby='field-map-title field-map-description']");
+  await map.scrollIntoViewIfNeeded();
   const box = await map.boundingBox();
   expect(box).not.toBeNull();
   const start = modelPoint(box!, -0.7, 0);
