@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ListChecks, Flask, Eye, Info, CheckCircle, X } from "@/lib/icons";
 import { SectionHeader, NeuCard, NeuInput, NeuButton, NeuBadge } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { MathText } from "@/components/ui/MathText";
 import {
   PLANCK_H0,
   SHOES_H0,
@@ -103,6 +104,7 @@ export default function LadderPage() {
     }
     return v.toLocaleString(localeTag, { maximumFractionDigits: digits });
   };
+  const texNumber = (v: number, digits = 2): string => fmt(v, digits).replace(",", "{,}");
   const [parMas, setParMas] = useState("100");
   const [cepP, setCepP] = useState("10");
   const [snMu, setSnMu] = useState("35");
@@ -121,6 +123,8 @@ export default function LadderPage() {
   const hubV = hubbleRecessionVelocity(Number(hubD), h0);
 
   const tensionPct = ((SHOES_H0 - PLANCK_H0) / PLANCK_H0) * 100;
+  const h0Difference = texNumber(SHOES_H0 - PLANCK_H0);
+  const h0TensionPercent = texNumber(tensionPct, 1);
   const peak = redshiftOfMaximumAngularDiameterDistance();
 
   return (
@@ -204,13 +208,12 @@ export default function LadderPage() {
           <Flask size={18} aria-hidden="true" /> {t("Kosmologie: Planck vs SH0ES")}
         </h3>
         <p className="mb-3 text-[13px] text-[var(--nm-muted)]" lang="cs">
-          Přepínač H₀ výše mění 5. příčku. Rozdíl {fmt(SHOES_H0 - PLANCK_H0, 2)}&nbsp;km/s/Mpc je {fmt(tensionPct, 1)}&nbsp;% —
-          v tom žije celá Hubble tension.
+          <MathText text={`Přepínač \\(H_0\\) výše mění 5. příčku. Rozdíl \\(\\Delta H_0 = ${h0Difference}\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\) je \\(${h0TensionPercent}\\,\\%\\) — v tom žije celá Hubble tension.`} lang="cs" />
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { l: "H₀ (Planck)", v: t("{h0} ± {err}", { h0: String(PLANCK_H0), err: t("0,54") }) },
-            { l: "H₀ (SH0ES)", v: t("{h0} ± {err}", { h0: String(SHOES_H0), err: t("1,04") }) },
+            { l: "H₀ (Planck)", v: <MathFormula tex={`H_0^{\\mathrm{Planck}} = ${texNumber(PLANCK_H0)} \\pm ${texNumber(0.54)}\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}`} label={`H₀ (Planck): ${fmt(PLANCK_H0, 2)} ± ${fmt(0.54, 2)} km/s/Mpc`} /> },
+            { l: "H₀ (SH0ES)", v: <MathFormula tex={`H_0^{\\mathrm{SH0ES}} = ${texNumber(SHOES_H0)} \\pm ${texNumber(1.04)}\\,\\mathrm{km\\,s^{-1}\\,Mpc^{-1}}`} label={`H₀ (SH0ES): ${fmt(SHOES_H0, 2)} ± ${fmt(1.04, 2)} km/s/Mpc`} /> },
             { l: t("Hubbleova délka"), v: `${fmt(hubbleDistanceHorizonMpc(h0), 0)}\u00A0Mpc` },
             { l: t("Hubbleův čas"), v: `${fmt(hubbleTimeGyr(h0), 2)}\u00A0Gyr` },
           ].map((s) => (
