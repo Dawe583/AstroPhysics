@@ -1,4 +1,5 @@
 import raw from "@/data/paper-catalog.json";
+import { safeWebUrl } from "@/lib/utils";
 import type { LibraryItem } from "./types";
 
 export interface PaperCatalogEntry {
@@ -16,7 +17,10 @@ export interface PaperCatalogEntry {
   contested?: boolean;
 }
 
-export const PAPER_CATALOG: PaperCatalogEntry[] = raw as PaperCatalogEntry[];
+export const PAPER_CATALOG: PaperCatalogEntry[] = (raw as PaperCatalogEntry[]).map((entry) => ({
+  ...entry,
+  url: safeWebUrl(entry.url),
+}));
 
 const topicCounts = new Map<string, number>();
 for (const entry of PAPER_CATALOG) {
@@ -68,7 +72,7 @@ export function toLibraryItem(entry: PaperCatalogEntry): LibraryItem {
     kind: "paper",
     doi: entry.doi ?? undefined,
     arxiv: entry.arxiv ?? undefined,
-    url: entry.url ?? undefined,
+    url: safeWebUrl(entry.url) ?? undefined,
     contested: entry.contested ?? undefined,
     status: "to-read",
     rating: 0,

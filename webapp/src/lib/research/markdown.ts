@@ -55,7 +55,7 @@ async function inlineMd(s: string): Promise<string> {
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
-  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
+  s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
   s = s.replace(new RegExp(`${mark}KHD${mark}`, "g"), "$");
   s = s.replace(/href="([^"]*)"/g, (_m, href) =>
     `href="${href.replace(new RegExp(`${mark}KHC(\\d+)${mark}`, "g"), (_t: string, i: string) => codeTexts[Number(i)] ?? _t)}"`);

@@ -168,6 +168,42 @@ describe('renderMarkdownLite XSS negative battery', () => {
     expectNoExecutableSink(await renderMarkdownLite('$\\url{javascript:alert(1)}$'))
     expectNoExecutableSink(await renderMarkdownLite('$$\\href{javascript:alert(1)}{x}$$'))
   })
+
+  it('XSS11 vbscript: markdown link is not linkified', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](vbscript:msgbox(1))'))
+  })
+
+  it('XSS12 markdown image syntax never renders an img, data URI or not', async () => {
+    const dataUri = await renderMarkdownLite('![x](data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+)')
+    expect(dataUri).not.toContain('<img')
+    expect(dataUri).not.toContain('kh-link')
+    expectNoExecutableSink(dataUri)
+    const httpsImg = await renderMarkdownLite('![x](https://e.com/a.png)')
+    expect(httpsImg).not.toContain('<img')
+    expect(httpsImg).not.toContain('src=')
+  })
+
+  it('XSS13 tab and newline obfuscated schemes are not linkified', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('[x](java\tscript:alert(1))'))
+    expectNoExecutableSink(await renderMarkdownLite('[x](java\nscript:alert(1))'))
+  })
+
+  it('XSS14 raw attribute payloads stay escaped text', async () => {
+    expectNoExecutableSink(await renderMarkdownLite('<a href="data:text/html,<script>alert(1)</script>">x</a>'))
+    expectNoExecutableSink(await renderMarkdownLite('<iframe src="javascript:alert(1)"></iframe>'))
+    expectNoExecutableSink(await renderMarkdownLite('<math><mtext><script>alert(1)</script></mtext></math>'))
+  })
+
+  it('XSS15 raw tags and attributes are escaped before any renderer tag is inserted', async () => {
+    expect(await renderMarkdownLite('<b onclick="x">hi</b>')).toBe('<p class="kh-p">&lt;b onclick=&quot;x&quot;&gt;hi&lt;/b&gt;</p>')
+  })
+})
+
+describe('renderMarkdownLite link scheme allowlist', () => {
+  it('linkifies https only', async () => {
+    expect(await renderMarkdownLite('[x](https://e.com/a)')).toContain('<a href="https://e.com/a" target="_blank" rel="noopener noreferrer" class="kh-link">x</a>')
+    expect(await renderMarkdownLite('[x](http://e.com/a)')).toBe('<p class="kh-p">[x](http://e.com/a)</p>')
+  })
 })
 
 describe('notes round-trip', () => {

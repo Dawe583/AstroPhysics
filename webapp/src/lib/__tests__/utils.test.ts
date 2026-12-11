@@ -63,6 +63,24 @@ describe('utils', () => {
     expect(safeWebUrl('')).toBeNull()
   })
 
+  it('safeWebUrl is https-only and rejects every other parsed scheme', () => {
+    expect(safeWebUrl('HTTPS://EXAMPLE.COM')).toBe('https://example.com/')
+    expect(safeWebUrl(' http://example.com ')).toBeNull()
+    expect(safeWebUrl('HTTP://EXAMPLE.COM')).toBeNull()
+    expect(safeWebUrl('http:example.com')).toBeNull()
+    expect(safeWebUrl('ftp://example.com/x')).toBeNull()
+    expect(safeWebUrl('mailto:a@b.c')).toBeNull()
+    expect(safeWebUrl('vbscript:msgbox(1)')).toBeNull()
+    expect(safeWebUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull()
+    expect(safeWebUrl('blob:https://example.com/uuid')).toBeNull()
+    expect(safeWebUrl('file:///etc/passwd')).toBeNull()
+    expect(safeWebUrl('java\tscript:alert(1)')).toBeNull()
+    expect(safeWebUrl('java\nscript:alert(1)')).toBeNull()
+    expect(safeWebUrl('\u0001javascript:alert(1)')).toBeNull()
+    expect(safeWebUrl('/path?q=1#h')).toBe('/path?q=1#h')
+    expect(safeWebUrl('///evil.example')).toBeNull()
+  })
+
   it('locale helpers map cs/en and default to cs; formatCzechDate is gone', () => {
     expect(localeTagFor('cs')).toBe('cs-CZ')
     expect(localeTagFor('en')).toBe('en-GB')

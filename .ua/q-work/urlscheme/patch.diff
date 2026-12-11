@@ -1,0 +1,156 @@
+diff --git a/webapp/src/lib/__tests__/utils.test.ts b/webapp/src/lib/__tests__/utils.test.ts
+index 90de700..f84a612 100644
+--- a/webapp/src/lib/__tests__/utils.test.ts
++++ b/webapp/src/lib/__tests__/utils.test.ts
+@@ -63,6 +63,24 @@ describe('utils', () => {
+     expect(safeWebUrl('')).toBeNull()
+   })
+ 
++  it('safeWebUrl is https-only and rejects every other parsed scheme', () => {
++    expect(safeWebUrl('HTTPS://EXAMPLE.COM')).toBe('https://example.com/')
++    expect(safeWebUrl(' http://example.com ')).toBeNull()
++    expect(safeWebUrl('HTTP://EXAMPLE.COM')).toBeNull()
++    expect(safeWebUrl('http:example.com')).toBeNull()
++    expect(safeWebUrl('ftp://example.com/x')).toBeNull()
++    expect(safeWebUrl('mailto:a@b.c')).toBeNull()
++    expect(safeWebUrl('vbscript:msgbox(1)')).toBeNull()
++    expect(safeWebUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull()
++    expect(safeWebUrl('blob:https://example.com/uuid')).toBeNull()
++    expect(safeWebUrl('file:///etc/passwd')).toBeNull()
++    expect(safeWebUrl('java\tscript:alert(1)')).toBeNull()
++    expect(safeWebUrl('java\nscript:alert(1)')).toBeNull()
++    expect(safeWebUrl('\u0001javascript:alert(1)')).toBeNull()
++    expect(safeWebUrl('/path?q=1#h')).toBe('/path?q=1#h')
++    expect(safeWebUrl('///evil.example')).toBeNull()
++  })
++
+   it('locale helpers map cs/en and default to cs; formatCzechDate is gone', () => {
+     expect(localeTagFor('cs')).toBe('cs-CZ')
+     expect(localeTagFor('en')).toBe('en-GB')
+diff --git a/webapp/src/lib/research/__tests__/catalogUrl.test.ts b/webapp/src/lib/research/__tests__/catalogUrl.test.ts
+new file mode 100644
+index 0000000..740070a
+--- /dev/null
++++ b/webapp/src/lib/research/__tests__/catalogUrl.test.ts
+@@ -0,0 +1,30 @@
++import { describe, expect, it } from "vitest";
++import type { PaperCatalogEntry } from "../catalog";
++import { PAPER_CATALOG, toLibraryItem } from "../catalog";
++
++const entry: PaperCatalogEntry = {
++  arxiv: null,
++  doi: null,
++  title: "Testovací publikace",
++  authors: [],
++  year: 2026,
++  primaryCategory: null,
++  topics: [],
++  annotation: "",
++  url: "https://example.com/paper",
++};
++
++describe("catalog url allowlist", () => {
++  it("exposes only https or null urls", () => {
++    expect(PAPER_CATALOG.length).toBeGreaterThan(0);
++    for (const item of PAPER_CATALOG) {
++      expect(item.url === null || item.url.startsWith("https://"), item.title).toBe(true);
++    }
++  });
++
++  it("drops non-https urls when converting to a library item", () => {
++    expect(toLibraryItem({ ...entry, url: "http://evil.example/x" }).url).toBeUndefined();
++    expect(toLibraryItem({ ...entry, url: "javascript:alert(1)" }).url).toBeUndefined();
++    expect(toLibraryItem({ ...entry, url: "https://example.com/x" }).url).toBe("https://example.com/x");
++  });
++});
+diff --git a/webapp/src/lib/research/__tests__/markdown.test.ts b/webapp/src/lib/research/__tests__/markdown.test.ts
+index 82f0201..eff76e6 100644
+--- a/webapp/src/lib/research/__tests__/markdown.test.ts
++++ b/webapp/src/lib/research/__tests__/markdown.test.ts
+@@ -168,6 +168,42 @@ describe('renderMarkdownLite XSS negative battery', () => {
+     expectNoExecutableSink(await renderMarkdownLite('$\\url{javascript:alert(1)}$'))
+     expectNoExecutableSink(await renderMarkdownLite('$$\\href{javascript:alert(1)}{x}$$'))
+   })
++
++  it('XSS11 vbscript: markdown link is not linkified', async () => {
++    expectNoExecutableSink(await renderMarkdownLite('[x](vbscript:msgbox(1))'))
++  })
++
++  it('XSS12 markdown image syntax never renders an img, data URI or not', async () => {
++    const dataUri = await renderMarkdownLite('![x](data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+)')
++    expect(dataUri).not.toContain('<img')
++    expect(dataUri).not.toContain('kh-link')
++    expectNoExecutableSink(dataUri)
++    const httpsImg = await renderMarkdownLite('![x](https://e.com/a.png)')
++    expect(httpsImg).not.toContain('<img')
++    expect(httpsImg).not.toContain('src=')
++  })
++
++  it('XSS13 tab and newline obfuscated schemes are not linkified', async () => {
++    expectNoExecutableSink(await renderMarkdownLite('[x](java\tscript:alert(1))'))
++    expectNoExecutableSink(await renderMarkdownLite('[x](java\nscript:alert(1))'))
++  })
++
++  it('XSS14 raw attribute payloads stay escaped text', async () => {
++    expectNoExecutableSink(await renderMarkdownLite('<a href="data:text/html,<script>alert(1)</script>">x</a>'))
++    expectNoExecutableSink(await renderMarkdownLite('<iframe src="javascript:alert(1)"></iframe>'))
++    expectNoExecutableSink(await renderMarkdownLite('<math><mtext><script>alert(1)</script></mtext></math>'))
++  })
++
++  it('XSS15 raw tags and attributes are escaped before any renderer tag is inserted', async () => {
++    expect(await renderMarkdownLite('<b onclick="x">hi</b>')).toBe('<p class="kh-p">&lt;b onclick=&quot;x&quot;&gt;hi&lt;/b&gt;</p>')
++  })
++})
++
++describe('renderMarkdownLite link scheme allowlist', () => {
++  it('linkifies https only', async () => {
++    expect(await renderMarkdownLite('[x](https://e.com/a)')).toContain('<a href="https://e.com/a" target="_blank" rel="noopener noreferrer" class="kh-link">x</a>')
++    expect(await renderMarkdownLite('[x](http://e.com/a)')).toBe('<p class="kh-p">[x](http://e.com/a)</p>')
++  })
+ })
+ 
+ describe('notes round-trip', () => {
+diff --git a/webapp/src/lib/research/catalog.ts b/webapp/src/lib/research/catalog.ts
+index 9bbd91d..7755696 100644
+--- a/webapp/src/lib/research/catalog.ts
++++ b/webapp/src/lib/research/catalog.ts
+@@ -1,4 +1,5 @@
+ import raw from "@/data/paper-catalog.json";
++import { safeWebUrl } from "@/lib/utils";
+ import type { LibraryItem } from "./types";
+ 
+ export interface PaperCatalogEntry {
+@@ -16,7 +17,10 @@ export interface PaperCatalogEntry {
+   contested?: boolean;
+ }
+ 
+-export const PAPER_CATALOG: PaperCatalogEntry[] = raw as PaperCatalogEntry[];
++export const PAPER_CATALOG: PaperCatalogEntry[] = (raw as PaperCatalogEntry[]).map((entry) => ({
++  ...entry,
++  url: safeWebUrl(entry.url),
++}));
+ 
+ const topicCounts = new Map<string, number>();
+ for (const entry of PAPER_CATALOG) {
+@@ -68,7 +72,7 @@ export function toLibraryItem(entry: PaperCatalogEntry): LibraryItem {
+     kind: "paper",
+     doi: entry.doi ?? undefined,
+     arxiv: entry.arxiv ?? undefined,
+-    url: entry.url ?? undefined,
++    url: safeWebUrl(entry.url) ?? undefined,
+     contested: entry.contested ?? undefined,
+     status: "to-read",
+     rating: 0,
+diff --git a/webapp/src/lib/research/markdown.ts b/webapp/src/lib/research/markdown.ts
+index 2dbf34a..546753c 100644
+--- a/webapp/src/lib/research/markdown.ts
++++ b/webapp/src/lib/research/markdown.ts
+@@ -55,7 +55,7 @@ async function inlineMd(s: string): Promise<string> {
+   });
+   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
+-  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
++  s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
+   s = s.replace(new RegExp(`${mark}KHD${mark}`, "g"), "$");
+   s = s.replace(/href="([^"]*)"/g, (_m, href) =>
+     `href="${href.replace(new RegExp(`${mark}KHC(\\d+)${mark}`, "g"), (_t: string, i: string) => codeTexts[Number(i)] ?? _t)}"`);
