@@ -18,8 +18,8 @@ function OrbitSimulatorInner() {
   );
   const [playing, setPlaying] = useState(!prefersReduced);
   const [bodies, setBodies] = useState<BodyState[]>(() => presetSolar(0.2));
-  const [energy, setEnergy] = useState(0);
-  const [angMom, setAngMom] = useState(0);
+  const [energy, setEnergy] = useState(() => totalEnergy(presetSolar(0.2)));
+  const [angMom, setAngMom] = useState(() => totalAngularMomentum(presetSolar(0.2)));
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trailsRef = useRef<Map<string, { x: number; y: number }[]>>(new Map());
   const bodiesRef = useRef(bodies);
@@ -30,6 +30,8 @@ function OrbitSimulatorInner() {
   // Preset / excentricita: bez side-effectu v renderu, pres useEffect.
   useEffect(() => {
     bodiesRef.current = preset === "solar" ? presetSolar(ecc) : presetCustom(ecc);
+    setEnergy(totalEnergy(bodiesRef.current));
+    setAngMom(totalAngularMomentum(bodiesRef.current));
     trailsRef.current.clear();
     setBodies([...bodiesRef.current]);
   }, [preset, ecc]);
