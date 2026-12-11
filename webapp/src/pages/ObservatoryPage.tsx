@@ -248,7 +248,13 @@ export default function ObservatoryPage() {
               <p className="obs-recent-uncertain"><strong>Nejisté:</strong> {item.uncertainty}</p>
               <div className="obs-kpi-foot">
                 <ObsBadge kind="quoted" />
-                <a className="obs-link" href={item.url} target="_blank" rel="noopener noreferrer">{item.source} ↗</a>
+                <a className="obs-link" href={item.url} target="_blank" rel="noopener noreferrer">
+                  {item.source}
+                  <svg className="obs-external-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M6 3H3.75A.75.75 0 0 0 3 3.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75V10" />
+                    <path d="M9 2.75h4.25V7M13 3 7.5 8.5" />
+                  </svg>
+                </a>
               </div>
             </article>
           ))}
