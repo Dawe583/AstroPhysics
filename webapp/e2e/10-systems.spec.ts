@@ -28,6 +28,7 @@ test("non-transit radii carry the (odhad) marker in table and bars", async ({ pa
 
 test("mass-radius caption reports transit-only medians and drawn count", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("mass-radius-deferred").scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
   await expect(page.locator(".obs-caption").filter({ hasText: "zobrazuje 1067 z 6397" })).toBeVisible();
   await expect(page.locator(".obs-caption").filter({ hasText: "2,45" })).toBeVisible();
@@ -130,4 +131,59 @@ test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 3
   if (!wrapperBox || !lastHeaderBox) throw new Error("tabulka nemá měřitelnou geometrii");
   expect(lastHeaderBox.x + lastHeaderBox.width, "poslední sloupec musí být po odscrollování vidět").toBeLessThanOrEqual(wrapperBox.x + wrapperBox.width + 2);
   await page.locator("#tab-start").evaluate((el) => el.remove());
+});
+
+test("mass-radius catalog loads near the viewport and remains keyboard readable on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const dataRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/exo-mass-radius-.*\.js/.test(request.url())) dataRequests.push(request.url());
+  });
+
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Systémy" })).toBeVisible();
+  const deferred = page.getByTestId("mass-radius-deferred");
+  await expect(deferred.getByRole("status", { name: "Načítání diagramu" })).toBeAttached();
+  await page.waitForTimeout(200);
+  expect(dataRequests).toHaveLength(0);
+
+  await deferred.scrollIntoViewIfNeeded();
+  await expect(deferred.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
+  await expect.poll(() => dataRequests.length).toBe(1);
+  await expect(deferred.getByRole("img", { name: /Diagram hmotnost–poloměr/ })).toBeVisible();
+  const formula = deferred.getByRole("img", { name: "Poloměr a hmotnost v jednotkách Země" });
+  await expect(formula).toBeVisible();
+  await expect(formula.locator(".katex-mathml")).toBeAttached();
+
+  const summary = deferred.getByText("Vybrané řádky (textová alternativa)");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  const table = deferred.locator("table.obs-table");
+  await expect(table).toBeVisible();
+  expect(await table.locator("tbody tr").count()).toBeGreaterThan(10);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("mass-radius catalog is deferred on desktop until the panel is approached", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const dataRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/exo-mass-radius-.*\.js/.test(request.url())) dataRequests.push(request.url());
+  });
+
+  await page.goto("/systems", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Systémy" })).toBeVisible();
+  const deferred = page.getByTestId("mass-radius-deferred");
+  await expect(deferred.getByRole("status", { name: "Načítání diagramu" })).toBeAttached();
+  await page.waitForTimeout(200);
+  expect(dataRequests).toHaveLength(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+
+  await deferred.scrollIntoViewIfNeeded();
+  await expect(deferred.getByRole("heading", { name: "Diagram hmotnost–poloměr" })).toBeVisible();
+  await expect.poll(() => dataRequests.length).toBe(1);
+  await expect(deferred.locator("svg[aria-label*='Diagram hmotnost']")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
