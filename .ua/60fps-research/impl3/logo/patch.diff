@@ -1,0 +1,87 @@
+diff --git a/webapp/src/components/surge/OnboardingTour.tsx b/webapp/src/components/surge/OnboardingTour.tsx
+index 1441da6..0a981be 100644
+--- a/webapp/src/components/surge/OnboardingTour.tsx
++++ b/webapp/src/components/surge/OnboardingTour.tsx
+@@ -1,10 +1,30 @@
+ import { memo, useEffect, useState } from "react";
+ import { Link } from "react-router-dom";
++import { motion, useReducedMotion } from "framer-motion";
+ import { NeuCard, NeuButton } from "@/components/ui";
++import { Planet } from "@/lib/icons";
++import { easeOutExpo } from "@/lib/motion";
+ import { TOUR_STEPS, SHORTCUTS, isTourDone, markTourDone, pwaReadiness } from "@/lib/surge";
+ import type { PwaCheck } from "@/lib/surge";
+ import { useI18n } from "@/lib/i18n";
+ 
++function LogoFlip({ replayKey }: { replayKey: number }) {
++  const reduceMotion = useReducedMotion();
++  return (
++    <motion.span
++      key={replayKey}
++      aria-hidden="true"
++      className="nm-glow-card flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
++      style={{ transformStyle: "preserve-3d" }}
++      initial={{ rotateY: 0 }}
++      animate={{ rotateY: reduceMotion ? 0 : 360 }}
++      transition={{ duration: 0.6, ease: easeOutExpo }}
++    >
++      <Planet size={22} weight="bold" className="text-[var(--nm-accent)]" />
++    </motion.span>
++  );
++}
++
+ function OnboardingTourInner() {
+   const { t } = useI18n();
+   const [open, setOpen] = useState(false);
+@@ -14,7 +34,10 @@ function OnboardingTourInner() {
+   const s = TOUR_STEPS[step];
+   return (
+     <NeuCard className="p-6">
+-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
++      <div className="flex items-center gap-3" style={{ perspective: 600 }}>
++        <LogoFlip replayKey={step} />
++        <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
++      </div>
+       <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
+       <p className="mt-1 text-sm">{s.text}</p>
+       <div className="mt-3 flex flex-wrap gap-2">
+diff --git a/webapp/src/pages/SettingsPage.tsx b/webapp/src/pages/SettingsPage.tsx
+index 3dba703..70347ff 100644
+--- a/webapp/src/pages/SettingsPage.tsx
++++ b/webapp/src/pages/SettingsPage.tsx
+@@ -1,13 +1,33 @@
+-import { GearIcon } from "@/lib/icons";
++import { motion, useReducedMotion } from "framer-motion";
++import { GearIcon, Planet } from "@/lib/icons";
++import { easeOutExpo } from "@/lib/motion";
+ import { SectionHeader } from "@/components/ui";
+ import { SettingsBody } from "@/components/SettingsModal";
+ import { useI18n } from "@/lib/i18n/store";
+ 
++function SettingsMark() {
++  const reduceMotion = useReducedMotion();
++  return (
++    <div style={{ perspective: 600 }}>
++      <motion.span
++        aria-hidden="true"
++        className="nm-glow-card flex h-11 w-11 items-center justify-center rounded-full"
++        style={{ transformStyle: "preserve-3d" }}
++        initial={{ rotateY: 0 }}
++        animate={{ rotateY: reduceMotion ? 0 : 360 }}
++        transition={{ duration: 0.6, ease: easeOutExpo }}
++      >
++        <Planet size={22} weight="bold" className="text-[var(--nm-accent)]" />
++      </motion.span>
++    </div>
++  );
++}
++
+ function SettingsPage() {
+   const { t } = useI18n();
+   return (
+     <div className="settings-page mx-auto w-full min-w-0 max-w-3xl space-y-8">
+-      <SectionHeader level={1} eyebrow="KONFIGURACE" title={t("Nastavení")} icon={GearIcon} />
++      <SectionHeader level={1} eyebrow="KONFIGURACE" title={t("Nastavení")} icon={GearIcon} right={<SettingsMark />} />
+       <SettingsBody />
+     </div>
+   );

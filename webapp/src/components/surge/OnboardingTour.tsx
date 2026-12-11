@@ -1,9 +1,29 @@
 import { memo, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { NeuCard, NeuButton } from "@/components/ui";
+import { Planet } from "@/lib/icons";
+import { easeOutExpo } from "@/lib/motion";
 import { TOUR_STEPS, SHORTCUTS, isTourDone, markTourDone, pwaReadiness } from "@/lib/surge";
 import type { PwaCheck } from "@/lib/surge";
 import { useI18n } from "@/lib/i18n";
+
+function LogoFlip({ replayKey }: { replayKey: number }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.span
+      key={replayKey}
+      aria-hidden="true"
+      className="nm-glow-card flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+      style={{ transformStyle: "preserve-3d" }}
+      initial={{ rotateY: 0 }}
+      animate={{ rotateY: reduceMotion ? 0 : 360 }}
+      transition={{ duration: 0.6, ease: easeOutExpo }}
+    >
+      <Planet size={22} weight="bold" className="text-[var(--nm-accent)]" />
+    </motion.span>
+  );
+}
 
 function OnboardingTourInner() {
   const { t } = useI18n();
@@ -14,7 +34,10 @@ function OnboardingTourInner() {
   const s = TOUR_STEPS[step];
   return (
     <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
+      <div className="flex items-center gap-3" style={{ perspective: 600 }}>
+        <LogoFlip replayKey={step} />
+        <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
+      </div>
       <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
       <p className="mt-1 text-sm">{s.text}</p>
       <div className="mt-3 flex flex-wrap gap-2">
