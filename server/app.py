@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Awaitable, Callable
 from urllib.parse import urlsplit
 
@@ -23,9 +24,73 @@ from .routes import auth_router, health_router
 from .settings import Settings
 from .workspace import workspace_router
 
+_logger = logging.getLogger(__name__)
+
 _MAX_BODY_BYTES = 1024 * 1024
 _MAX_JSON_DEPTH = 32
 _UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+_CSP_REPORT_PATH = "/api/csp-report"
+_CSP_SCRIPT_HASH = "'sha256-SZMTzv0ydx4279zJ9bnY9/FcYbpBgS71HeN6vMDigao='"
+_CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; "
+    f"script-src 'self' {_CSP_SCRIPT_HASH}; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self'; "
+    "font-src 'self'; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
+    "object-src 'none'; "
+    f"report-uri {_CSP_REPORT_PATH}"
+)
+_CSP_FIELD_ALIASES = {
+    "document-uri": ("document-uri", "documentURL"),
+    "blocked-uri": ("blocked-uri", "blockedURL"),
+    "effective-directive": ("effective-directive", "effectiveDirective"),
+    "source-file": ("source-file", "sourceFile"),
+    "line-number": ("line-number", "lineNumber"),
+    "disposition": ("disposition",),
+}
+
+
+def _sanitize_csp_value(value: object, limit: int = 120) -> str:
+    if not isinstance(value, (str, int)):
+        return ""
+    text = str(value)
+    for separator in ("#", "?"):
+        text = text.split(separator, 1)[0]
+    return "".join(ch for ch in text if ch.isprintable())[:limit]
+
+
+def _csp_report_bodies(payload: object) -> list[dict[str, object]]:
+    if isinstance(payload, dict):
+        legacy = payload.get("csp-report")
+        return [legacy] if isinstance(legacy, dict) else []
+    if isinstance(payload, list):
+        return [
+            item["body"]
+            for item in payload
+            if isinstance(item, dict)
+            and item.get("type") == "csp-violation"
+            and isinstance(item.get("body"), dict)
+        ]
+    return []
+
+
+def _log_csp_reports(body: bytes) -> None:
+    try:
+        payload = json.loads(body)
+    except (UnicodeDecodeError, ValueError):
+        _logger.warning("csp-report unparseable bytes=%d", len(body))
+        return
+    for report in _csp_report_bodies(payload):
+        fields = []
+        for name, aliases in _CSP_FIELD_ALIASES.items():
+            value = next((report[key] for key in aliases if key in report), None)
+            if sanitized := _sanitize_csp_value(value):
+                fields.append(f"{name}={sanitized!r}")
+        _logger.warning("csp-report %s", " ".join(fields))
 
 
 def _normalize_origin(value: str) -> str | None:
@@ -239,7 +304,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Permissions-Policy"] = (
             "camera=(), microphone=(), geolocation=()"
         )
+        response.headers["Content-Security-Policy-Report-Only"] = (
+            _CONTENT_SECURITY_POLICY
+        )
         return response
+
+    @app.post(
+        _CSP_REPORT_PATH,
+        status_code=status.HTTP_204_NO_CONTENT,
+        include_in_schema=False,
+    )
+    async def csp_report(request: Request) -> Response:
+        _log_csp_reports(await request.body())
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     app.include_router(health_router)
     app.include_router(auth_router)

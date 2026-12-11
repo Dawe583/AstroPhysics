@@ -1,0 +1,262 @@
+diff --git a/server/app.py b/server/app.py
+index df3963e..985f4af 100644
+--- a/server/app.py
++++ b/server/app.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import json
++import logging
+ from collections.abc import Awaitable, Callable
+ from urllib.parse import urlsplit
+ 
+@@ -23,9 +24,73 @@ from .routes import auth_router, health_router
+ from .settings import Settings
+ from .workspace import workspace_router
+ 
++_logger = logging.getLogger(__name__)
++
+ _MAX_BODY_BYTES = 1024 * 1024
+ _MAX_JSON_DEPTH = 32
+ _UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
++_CSP_REPORT_PATH = "/api/csp-report"
++_CSP_SCRIPT_HASH = "'sha256-SZMTzv0ydx4279zJ9bnY9/FcYbpBgS71HeN6vMDigao='"
++_CONTENT_SECURITY_POLICY = (
++    "default-src 'self'; "
++    f"script-src 'self' {_CSP_SCRIPT_HASH}; "
++    "style-src 'self' 'unsafe-inline'; "
++    "img-src 'self'; "
++    "font-src 'self'; "
++    "connect-src 'self'; "
++    "frame-ancestors 'none'; "
++    "base-uri 'self'; "
++    "form-action 'self'; "
++    "object-src 'none'; "
++    f"report-uri {_CSP_REPORT_PATH}"
++)
++_CSP_FIELD_ALIASES = {
++    "document-uri": ("document-uri", "documentURL"),
++    "blocked-uri": ("blocked-uri", "blockedURL"),
++    "effective-directive": ("effective-directive", "effectiveDirective"),
++    "source-file": ("source-file", "sourceFile"),
++    "line-number": ("line-number", "lineNumber"),
++    "disposition": ("disposition",),
++}
++
++
++def _sanitize_csp_value(value: object, limit: int = 120) -> str:
++    if not isinstance(value, (str, int)):
++        return ""
++    text = str(value)
++    for separator in ("#", "?"):
++        text = text.split(separator, 1)[0]
++    return "".join(ch for ch in text if ch.isprintable())[:limit]
++
++
++def _csp_report_bodies(payload: object) -> list[dict[str, object]]:
++    if isinstance(payload, dict):
++        legacy = payload.get("csp-report")
++        return [legacy] if isinstance(legacy, dict) else []
++    if isinstance(payload, list):
++        return [
++            item["body"]
++            for item in payload
++            if isinstance(item, dict)
++            and item.get("type") == "csp-violation"
++            and isinstance(item.get("body"), dict)
++        ]
++    return []
++
++
++def _log_csp_reports(body: bytes) -> None:
++    try:
++        payload = json.loads(body)
++    except (UnicodeDecodeError, ValueError):
++        _logger.warning("csp-report unparseable bytes=%d", len(body))
++        return
++    for report in _csp_report_bodies(payload):
++        fields = []
++        for name, aliases in _CSP_FIELD_ALIASES.items():
++            value = next((report[key] for key in aliases if key in report), None)
++            if sanitized := _sanitize_csp_value(value):
++                fields.append(f"{name}={sanitized!r}")
++        _logger.warning("csp-report %s", " ".join(fields))
+ 
+ 
+ def _normalize_origin(value: str) -> str | None:
+@@ -239,8 +304,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
+         response.headers["Permissions-Policy"] = (
+             "camera=(), microphone=(), geolocation=()"
+         )
++        response.headers["Content-Security-Policy-Report-Only"] = (
++            _CONTENT_SECURITY_POLICY
++        )
+         return response
+ 
++    @app.post(
++        _CSP_REPORT_PATH,
++        status_code=status.HTTP_204_NO_CONTENT,
++        include_in_schema=False,
++    )
++    async def csp_report(request: Request) -> Response:
++        _log_csp_reports(await request.body())
++        return Response(status_code=status.HTTP_204_NO_CONTENT)
++
+     app.include_router(health_router)
+     app.include_router(auth_router)
+     app.include_router(workspace_router)
+diff --git a/server/tests/test_app.py b/server/tests/test_app.py
+index c925210..470e608 100644
+--- a/server/tests/test_app.py
++++ b/server/tests/test_app.py
+@@ -1,3 +1,10 @@
++import base64
++import hashlib
++import json
++import logging
++from pathlib import Path
++
++import pytest
+ from fastapi.testclient import TestClient
+ 
+ from server import workspace
+@@ -11,6 +18,24 @@ _SECURITY_HEADERS = {
+     "cross-origin-opener-policy": "same-origin",
+     "permissions-policy": "camera=(), microphone=(), geolocation=()",
+ }
++_CSP_HEADER = "content-security-policy-report-only"
++_INDEX_HTML = Path(__file__).resolve().parents[2] / "webapp" / "index.html"
++
++
++def _parse_policy(value: str) -> dict[str, tuple[str, ...]]:
++    directives: dict[str, tuple[str, ...]] = {}
++    for part in value.split(";"):
++        tokens = part.split()
++        if tokens:
++            directives[tokens[0]] = tuple(tokens[1:])
++    return directives
++
++
++def _csp_policy(client: TestClient) -> dict[str, tuple[str, ...]]:
++    response = client.get("/health")
++    assert response.status_code == 200
++    assert "content-security-policy" not in response.headers
++    return _parse_policy(response.headers[_CSP_HEADER])
+ 
+ 
+ def test_health_ok():
+@@ -97,6 +122,114 @@ def test_unhandled_exception_returns_generic_500_with_security_headers(monkeypat
+         assert response.headers[header] == value, header
+ 
+ 
++def test_csp_report_only_policy():
++    policy = _csp_policy(TestClient(create_app_from_env({})))
++    assert policy["default-src"] == ("'self'",)
++    assert policy["script-src"][0] == "'self'"
++    assert policy["script-src"][1].startswith("'sha256-")
++    assert policy["style-src"] == ("'self'", "'unsafe-inline'")
++    assert policy["img-src"] == ("'self'",)
++    assert policy["font-src"] == ("'self'",)
++    assert policy["connect-src"] == ("'self'",)
++    assert policy["frame-ancestors"] == ("'none'",)
++    assert policy["base-uri"] == ("'self'",)
++    assert policy["form-action"] == ("'self'",)
++    assert policy["object-src"] == ("'none'",)
++    assert policy["report-uri"] == ("/api/csp-report",)
++
++
++def test_csp_report_only_header_on_error_responses():
++    client = TestClient(create_app_from_env({}))
++    responses = [
++        client.get("/missing"),
++        client.post("/health", headers={"Origin": "https://evil.example"}),
++        client.post("/api/auth/login", json={}),
++    ]
++    assert [response.status_code for response in responses] == [404, 403, 422]
++    for response in responses:
++        assert _CSP_HEADER in response.headers
++        assert "content-security-policy" not in response.headers
++
++
++def test_csp_script_hash_matches_inline_bootstrap():
++    if not _INDEX_HTML.is_file():
++        pytest.skip("webapp/index.html not available")
++    html = _INDEX_HTML.read_text(encoding="utf-8")
++    start = html.index("<script>") + len("<script>")
++    inline = html[start : html.index("</script>", start)]
++    digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
++    policy = _csp_policy(TestClient(create_app_from_env({})))
++    assert f"'sha256-{digest}'" in policy["script-src"]
++
++
++def test_csp_report_logs_sanitized_legacy_report(caplog):
++    client = TestClient(create_app_from_env({}))
++    report = {
++        "csp-report": {
++            "document-uri": "https://app.example/notes?email=user@example.com#top",
++            "blocked-uri": "https://tracker.example/pixel.js?token=secret",
++            "effective-directive": "script-src-elem",
++            "source-file": "https://app.example/assets/app.js",
++            "line-number": 42,
++            "disposition": "report",
++            "original-policy": "default-src *",
++            "script-sample": "alert(document.cookie)",
++        }
++    }
++    with caplog.at_level(logging.WARNING):
++        response = client.post(
++            "/api/csp-report",
++            content=json.dumps(report),
++            headers={"Content-Type": "application/csp-report"},
++        )
++    assert response.status_code == 204
++    assert response.content == b""
++    logged = caplog.text
++    assert "document-uri='https://app.example/notes'" in logged
++    assert "effective-directive='script-src-elem'" in logged
++    assert "line-number='42'" in logged
++    assert "user@example.com" not in logged
++    assert "token=secret" not in logged
++    assert "alert(document.cookie)" not in logged
++    assert "original-policy" not in logged
++
++
++def test_csp_report_accepts_report_to_shape(caplog):
++    client = TestClient(create_app_from_env({}))
++    payload = [
++        {
++            "type": "csp-violation",
++            "age": 3,
++            "url": "https://app.example/",
++            "user_agent": "Mozilla/5.0",
++            "body": {
++                "documentURL": "https://app.example/dashboard",
++                "blockedURL": "inline",
++                "effectiveDirective": "style-src-elem",
++                "disposition": "report",
++                "sample": "color: red",
++            },
++        }
++    ]
++    with caplog.at_level(logging.WARNING):
++        response = client.post(
++            "/api/csp-report",
++            content=json.dumps(payload),
++            headers={"Content-Type": "application/reports+json"},
++        )
++    assert response.status_code == 204
++    assert "effective-directive='style-src-elem'" in caplog.text
++    assert "Mozilla/5.0" not in caplog.text
++
++
++def test_csp_report_ignores_malformed_payload(caplog):
++    client = TestClient(create_app_from_env({}))
++    with caplog.at_level(logging.WARNING):
++        response = client.post("/api/csp-report", content=b"{not json")
++    assert response.status_code == 204
++    assert "csp-report unparseable" in caplog.text
++
++
+ def create_app_from_env(env: dict[str, str]):
+     merged = {"DATABASE_URL": "sqlite:///:memory:", "COOKIE_SECURE": "false", **env}
+     return create_app(Settings.from_env(merged))
