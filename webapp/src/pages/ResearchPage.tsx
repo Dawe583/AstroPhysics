@@ -32,6 +32,7 @@ import type { Note, Resource } from "@/lib/types";
 import { format, parseISO } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor, localeTagFor } from "@/lib/utils";
+import { MathText } from "@/components/ui/MathText";
 
 const NotesTools = lazy(() => import("@/components/research/NotesTools"));
 const DiaryPanel = lazy(() => import("@/components/research/DiaryPanel"));
@@ -300,7 +301,7 @@ export default function ResearchPage() {
       {sorted.length === 0 ? (
         <EmptyState icon={NotePencilIcon} text={t("Žádné poznámky nenalezeny")} />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence>
             {sorted.map((note) => {
               const isEditing = editingId === note.id;
@@ -370,9 +371,9 @@ export default function ResearchPage() {
                     ) : (
                       <>
                         <h2 className="break-words text-lg font-semibold leading-snug">{note.title}</h2>
-                        <p className="text-sm leading-6 text-[var(--nm-muted)] break-words">
-                          {note.content}
-                        </p>
+                        <div className="min-w-0 break-words text-sm leading-6 text-[var(--nm-muted)]">
+                          <MathText text={note.content} />
+                        </div>
                         <p className="text-[10px] text-[var(--nm-muted)]">
                           {format(parseISO(note.date), "d. MMMM yyyy", { locale: dateLocaleFor(language) })}
                         </p>
