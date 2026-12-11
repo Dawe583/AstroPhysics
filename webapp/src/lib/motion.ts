@@ -75,3 +75,6 @@ export const springCheck: Transition = { type: "spring", duration: 0.19, bounce:
 
 /** Sequential check stagger: 130 ms initial delay + 100 ms per item (60fps-quoted). */
 export const checkStagger: Transition = { staggerChildren: 0.1, delayChildren: 0.13 };
+
+/** Sheet/modal enter: 320 ms decelerating curve (60fps-derived proposal). */
+export const sheetEnter: Transition = { duration: 0.32, ease: [0.32, 0.72, 0, 1] };
