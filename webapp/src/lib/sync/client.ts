@@ -24,6 +24,22 @@ export class NetworkError extends Error {
 }
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const MAX_ATTEMPTS = 3;
+const RETRY_BASE_MS = 500;
+const RETRY_MAX_MS = 5_000;
+
+class RetryableError extends Error {
+  readonly delayMs: number;
+  readonly cause: unknown;
+
+  constructor(delayMs: number, cause: unknown) {
+    super("Retryable request failure");
+    this.name = "RetryableError";
+    this.delayMs = delayMs;
+    this.cause = cause;
+    Object.setPrototypeOf(this, RetryableError.prototype);
+  }
+}
 
 function isAbortOrTimeout(err: unknown): boolean {
   return (
@@ -42,8 +58,55 @@ export function createTimeoutSignal(): { signal: AbortSignal; cleanup: () => voi
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+function isSafeRead(init?: RequestInit): boolean {
+  return (init?.method ?? "GET").toUpperCase() === "GET";
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function retryAfterMs(response: Response): number | null {
+  const value = response.headers?.get?.("Retry-After");
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+  const timestamp = Date.parse(trimmed);
+  if (Number.isNaN(timestamp)) return null;
+  return Math.max(0, timestamp - Date.now());
+}
+
+function retryDelayMs(attempt: number, retryAfter: number | null): number | null {
+  if (retryAfter !== null) return retryAfter <= RETRY_MAX_MS ? retryAfter : null;
+  const ceiling = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** (attempt - 1));
+  return Math.floor(Math.random() * ceiling);
+}
+
+function sleep(ms: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new NetworkError());
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new NetworkError());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function attemptRequest<T>(
+  path: string,
+  init: RequestInit | undefined,
+  attempt: number,
+): Promise<T> {
   const timeout = init?.signal ? null : createTimeoutSignal();
+  const signal = init?.signal ?? timeout?.signal;
   try {
     let response: Response;
     try {
@@ -51,11 +114,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         credentials: "same-origin",
         cache: "no-store",
         ...init,
-        signal: init?.signal ?? timeout?.signal,
+        signal,
         headers: { ...JSON_HEADERS, ...init?.headers },
       });
     } catch {
-      throw new NetworkError();
+      if (signal?.aborted) throw new NetworkError();
+      throw new RetryableError(retryDelayMs(attempt, null) ?? 0, new NetworkError());
     }
     if (!response.ok) {
       let body: unknown = null;
@@ -64,6 +128,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       } catch (err) {
         if (isAbortOrTimeout(err)) throw new NetworkError();
         body = null;
+      }
+      if (isRetryableStatus(response.status)) {
+        const delay = retryDelayMs(attempt, retryAfterMs(response));
+        if (delay !== null) throw new RetryableError(delay, new ApiError(response.status, body));
       }
       throw new ApiError(response.status, body);
     }
@@ -76,6 +144,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   } finally {
     timeout?.cleanup();
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const maxAttempts = isSafeRead(init) ? MAX_ATTEMPTS : 1;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await attemptRequest<T>(path, init, attempt);
+    } catch (err) {
+      if (!(err instanceof RetryableError)) throw err;
+      if (attempt >= maxAttempts) throw err.cause;
+      await sleep(err.delayMs, init?.signal);
+    }
   }
 }
 

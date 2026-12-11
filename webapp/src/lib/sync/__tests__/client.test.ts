@@ -71,10 +71,88 @@ it('clears the fallback timeout timer after a rejected request', async () => {
     capturedSignal = init?.signal ?? undefined
     throw new Error('network down')
   }))
-  await expect(api.latestSnapshot('main')).rejects.toBeInstanceOf(NetworkError)
+  const pending = api.latestSnapshot('main').catch((err) => err)
+  await vi.advanceTimersByTimeAsync(5_000)
+  await expect(pending).resolves.toBeInstanceOf(NetworkError)
   await vi.advanceTimersByTimeAsync(10_000)
   expect(capturedSignal).toBeInstanceOf(AbortSignal)
   expect(capturedSignal?.aborted).toBe(false)
+})
+
+describe('bounded GET retry', () => {
+  it('retries a transient network failure and succeeds', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce({
+        ok: true, status: 200,
+        json: async () => ({ slot: 'main', version: 3, payload: null, created_at: '' }),
+      })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pending = api.latestSnapshot('main')
+    await vi.advanceTimersByTimeAsync(5_000)
+
+    await expect(pending).resolves.toMatchObject({ version: 3 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('honours Retry-After before retrying a 429 GET', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({
+        ok: false, status: 429,
+        headers: { get: (name: string) => (name === 'Retry-After' ? '2' : null) },
+        json: async () => ({ detail: 'slow down' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true, status: 200,
+        json: async () => ({ slot: 'main', version: 1, payload: null, created_at: '' }),
+      })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pending = api.latestSnapshot('main')
+    await vi.advanceTimersByTimeAsync(1_999)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+
+    await expect(pending).resolves.toMatchObject({ version: 1 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after three attempts on persistent network failure', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async () => { throw new TypeError('offline') })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pending = api.latestSnapshot('main').catch((err) => err)
+    await vi.advanceTimersByTimeAsync(5_000)
+
+    await expect(pending).resolves.toBeInstanceOf(NetworkError)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('never retries a write', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async () => { throw new TypeError('offline') })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(api.saveSnapshot('main', null, { weeks: [] })).rejects.toBeInstanceOf(NetworkError)
+    await vi.advanceTimersByTimeAsync(5_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not retry a non-retryable GET status', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false, status: 401,
+      json: async () => ({ detail: 'unauthorized' }),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(api.me()).resolves.toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('api.quotaExceeded', () => {
