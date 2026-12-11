@@ -23,6 +23,7 @@ import { MonteCarloPiLab } from "@/components/planner/MonteCarloPiLab";
 import { WeeklyReflection } from "@/components/planner/WeeklyReflection";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { TwoStateThermodynamics } from "@/components/studies/TwoStateThermodynamics";
 import { NeuModal } from "@/components/ui/NeuModal";
 import { ElectricFieldLab } from "@/components/studies/ElectricFieldLab";
 import type { WeekStatus } from "@/lib/types";
@@ -144,6 +145,7 @@ export default function StudiesPage() {
 
       <MonteCarloPiLab />
       <WeeklyReflection weeks={weeks} notes={notes} addNote={addNote} updateNote={updateNote} />
+      <TwoStateThermodynamics />
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat týdny podle stavu")}>
         {filters.map((f) => (
