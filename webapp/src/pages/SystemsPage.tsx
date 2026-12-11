@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import systems from "@/data/target-systems.json";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { ReportedOrbitUncertainty } from "@/components/viz/ReportedOrbitUncertainty";
 import { useI18n } from "@/lib/i18n/store";
 
 const MassRadiusPanel = lazy(() => import("@/components/viz/MassRadiusPanel"));
@@ -154,6 +155,8 @@ export default function SystemsPage() {
           „nevydáno“ = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)“ za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)“ je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i“ za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
         </p>
       </div>
+
+      <ReportedOrbitUncertainty rows={rows} />
 
       <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání světelné křivky")} />}>
         <TessLightCurvePanel />
