@@ -84,13 +84,13 @@ export function OverviewPage() {
         <p className="mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-muted)]">
           {t("Studie · Výpočty · Pozorování")}
         </p>
-        <h1 className="display mt-3 max-w-3xl text-[clamp(2rem,4.8vw,3.6rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[var(--nm-text)]">
+        <h1 className="display mt-3 max-w-3xl text-balance text-[clamp(2rem,4.8vw,3.6rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[var(--nm-text)]">
           AstroPhysics <span className="nm-gradient-text">Study Lab</span>
         </h1>
-        <p className="mt-4 max-w-xl text-base leading-7 text-[var(--nm-muted)]">
+        <p className="mt-4 max-w-xl text-pretty text-base leading-7 text-[var(--nm-muted)]">
           {t("Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.")}
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/studies"
             className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-nm-full px-7 py-3.5 text-sm font-semibold"
@@ -115,7 +115,7 @@ export function OverviewPage() {
       )}
 
       {/* METRIKY - hned pod headline */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-12">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label={t("Dokončené týdny")}
@@ -162,7 +162,7 @@ export function OverviewPage() {
       </motion.div>
 
       {/* GRAFY */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-12">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-12 min-w-0">
         <SectionHeader
           title={t("Přehled pokroku")}
           sub={t("Dokončené týdny a stav projektů")}
@@ -173,7 +173,7 @@ export function OverviewPage() {
       </motion.div>
 
       {/* POKROK + MILNIKY + AKCE */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-12">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={4} className="mt-12 min-w-0">
         <SectionHeader
           title={t("Týdenní plán")}
           sub={t("Pokrok prvního bloku, příští milníky a rychlé akce")}
@@ -186,7 +186,7 @@ export function OverviewPage() {
             <p className="mb-4 text-xs text-[var(--nm-muted)]">
               {t("Klikni na týden pro přepnutí stavu")}
             </p>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
               {weeks.map((week) => (
                 <button
                   key={week.id}
@@ -222,7 +222,7 @@ export function OverviewPage() {
             </div>
             <div className="mt-4">
               <NeuProgress value={weekProgress} showLabel ariaLabel={t("Průběh prvního bloku")} />
-              <p className="mt-1 text-xs text-[var(--nm-muted)]">
+              <p className="mt-1 text-xs text-[var(--nm-muted)] tnum">
                 {t("{progress}\u00A0% prvního bloku dokončeno", { progress: String(weekProgress) })}
               </p>
             </div>
@@ -248,7 +248,7 @@ export function OverviewPage() {
                     <p className="truncate text-sm font-semibold text-[var(--nm-text)]">
                       {stage.title}
                     </p>
-                    <p className="text-xs text-[var(--nm-muted)]">{stage.period}</p>
+                    <p className="text-xs text-[var(--nm-muted)] tnum">{stage.period}</p>
                   </div>
                   <CaretRight
                     className="ml-auto size-3.5 shrink-0 text-[var(--nm-muted)]"
@@ -261,7 +261,7 @@ export function OverviewPage() {
 
           <NeuCard variant="raised" className="p-6">
             <h3 className="mb-4 font-semibold text-[var(--nm-text)]">{t("Rychlé akce")}</h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => navigate("/settings")}

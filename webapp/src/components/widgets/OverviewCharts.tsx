@@ -42,10 +42,10 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
   const pieTotal = pieData.reduce((sum, d) => sum + d.value, 0);
   const hasPieData = pieTotal > 0;
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="show" className="mt-8 grid gap-6 lg:grid-cols-2">
-      <motion.div variants={cardVariants}>
+    <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid min-w-0 gap-6 lg:grid-cols-2">
+      <motion.div variants={cardVariants} className="min-w-0">
         <NeuCard variant="raised" className="h-full p-6">
-          <h3 className="font-semibold text-[var(--nm-text)]">{t("Postup studia")}</h3>
+          <h3 className="mb-1 font-semibold text-[var(--nm-text)]">{t("Postup studia")}</h3>
           <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Kumulativní počet dokončených týdnů")}</p>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }}>
@@ -58,6 +58,8 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
               <Area dataKey="hodnota" name={t("Dokončené týdny")} stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
               <XAxis
                 dataKey="name"
+                interval="preserveStartEnd"
+                minTickGap={16}
                 tick={{ fontSize: 10, fill: "#7b8194" }}
                 axisLine={false}
                 tickLine={false}
@@ -104,17 +106,17 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
           </details>
         </NeuCard>
       </motion.div>
-      <motion.div variants={cardVariants}>
+      <motion.div variants={cardVariants} className="min-w-0">
         <NeuCard variant="raised" className="h-full p-6">
-          <h3 className="font-semibold text-[var(--nm-text)]">{t("Stav projektů")}</h3>
+          <h3 className="mb-1 font-semibold text-[var(--nm-text)]">{t("Stav projektů")}</h3>
           <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Rozdělení podle stavu")}</p>
           {hasPieData ? (
             <>
               <div className="relative">
                 <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
-                    <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={60} outerRadius={85} paddingAngle={5} stroke="none" isAnimationActive={false} />
-                    <Legend />
+                    <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="78%" paddingAngle={5} stroke="none" isAnimationActive={false} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
