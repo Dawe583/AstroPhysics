@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import systems from "@/data/target-systems.json";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
@@ -6,6 +6,32 @@ import { useI18n } from "@/lib/i18n/store";
 
 const MassRadiusPanel = lazy(() => import("@/components/viz/MassRadiusPanel"));
 const TessLightCurvePanel = lazy(() => import("@/components/viz/TessLightCurvePanel"));
+
+function DeferredBelowFold({ children, label }: { children: ReactNode; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(
+    () => typeof window === "undefined" || !("IntersectionObserver" in window),
+  );
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || shouldLoad) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "600px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <div ref={ref} data-testid="mass-radius-deferred">
+      {shouldLoad ? children : <div className="nm-raised" style={{ height: 320 }} role="status" aria-label={label} />}
+    </div>
+  );
+}
 
 interface SystemRecord {
   id: string;
@@ -148,9 +174,11 @@ export default function SystemsPage() {
         </ul>
       </div>
 
-      <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání diagramu")} />}>
-        <MassRadiusPanel />
-      </Suspense>
+      <DeferredBelowFold label={t("Načítání diagramu")}>
+        <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání diagramu")} />}>
+          <MassRadiusPanel />
+        </Suspense>
+      </DeferredBelowFold>
 
       <p className="obs-source">
         Katalogová data ze snapshotu exoplanets (PSCompPars / target ephemerides). Hodnoty jsou doslovně z archivu,
