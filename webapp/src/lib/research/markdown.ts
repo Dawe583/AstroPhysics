@@ -45,7 +45,14 @@ async function inlineMd(s: string): Promise<string> {
   s = s.replace(/\$\$([^$]+)\$\$/g, (source, tex) => maskMath(source, tex, true));
   s = s.replace(/\\\[([\s\S]+?)\\\]/g, (source, tex) => maskMath(source, tex, true));
   s = s.replace(/\\\(([^\n]+?)\\\)/g, (source, tex) => maskMath(source, tex, false));
-  s = s.replace(/(?<!\\)\$([^$\n]+)(?<!\\)\$/g, (source, tex) => /[\\_^=<>+*/−×≈≤≥∝∫√ΔΣΩΛρμλσπγθδ]/.test(tex) ? maskMath(source, tex, false) : source);
+  s = s.replace(/(?<!\\)\$([^$\n]+)(?<!\\)\$/g, (source, tex) => {
+    // The source has already been HTML-escaped. Inspect decoded TeX syntax,
+    // while retaining the escaped source for safe rendering below.
+    const decodedTex = unescapeHtml(tex);
+    const hasMathSyntax = /[\\_^=<>+*/−×≈≤≥∝∫√ΔΣΩΛρμλσπγθδ]/.test(decodedTex);
+    const isSingleLatinVariable = /^[A-Za-z]$/.test(decodedTex.trim());
+    return hasMathSyntax || isSingleLatinVariable ? maskMath(source, tex, false) : source;
+  });
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|\W)\*([^\n*]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="kh-link">$1</a>');
