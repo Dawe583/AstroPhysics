@@ -1,0 +1,126 @@
+diff --git a/webapp/src/components/surge/EphemerisPanel.tsx b/webapp/src/components/surge/EphemerisPanel.tsx
+index 42c0fe2..1c59942 100644
+--- a/webapp/src/components/surge/EphemerisPanel.tsx
++++ b/webapp/src/components/surge/EphemerisPanel.tsx
+@@ -19,7 +19,7 @@ function EphemerisPanelInner() {
+     <NeuCard className="p-6">
+       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("EFEMERIDY MINI")}</p>
+       <h2 className="mt-1 text-xl font-extrabold">{t("Východ / západ + planety")}</h2>
+-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
++      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+         <label className="text-sm">{t("Datum")}<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>
+         <NeuInput label={t("Šířka (°)")} value={lat} onChange={(v) => setLat(v)} />
+         <NeuInput label={t("Délka (°E)")} value={lon} onChange={(v) => setLon(v)} />
+diff --git a/webapp/src/components/surge/NightPlannerPanel.tsx b/webapp/src/components/surge/NightPlannerPanel.tsx
+index 39072a0..26edcae 100644
+--- a/webapp/src/components/surge/NightPlannerPanel.tsx
++++ b/webapp/src/components/surge/NightPlannerPanel.tsx
+@@ -18,13 +18,13 @@ function NightPlannerPanelInner() {
+     <NeuCard className="p-6">
+       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("NOČNÍ PLÁNOVAČ")}</p>
+       <h2 className="mt-1 text-xl font-extrabold">{t("Naplánuj pozorovací noc")}</h2>
+-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
++      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+         <label className="text-sm">{t("Datum")}<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>
+         <NeuInput label={t("Zeměpisná šířka (°)")} value={lat} onChange={(v) => setLat(v)} />
+         <NeuInput label={t("Zeměpisná délka (°E)")} value={lon} onChange={setLon} />
+         <div className="flex items-end"><NeuButton onClick={() => { setDateStr(new Date().toISOString().slice(0, 10)); }}>{t("Dnes")}</NeuButton></div>
+       </div>
+-      <div className="mt-4 grid gap-3 md:grid-cols-3">
++      <div className="mt-4 grid gap-3 xl:grid-cols-3">
+         <div className="nm-inset rounded-2xl p-4 text-center">
+           <div className="text-4xl">{moon.emoji}</div>
+           <p className="mt-1 font-bold">{moon.phaseName}</p>
+diff --git a/webapp/src/components/surge/SatellitePanel.tsx b/webapp/src/components/surge/SatellitePanel.tsx
+index 58f9523..cbff2d1 100644
+--- a/webapp/src/components/surge/SatellitePanel.tsx
++++ b/webapp/src/components/surge/SatellitePanel.tsx
+@@ -17,7 +17,7 @@ function SatellitePanelInner() {
+       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("DRUŽICE LITE")}</p>
+       <h2 className="mt-1 text-xl font-extrabold">{t("Družice: model kruhové dráhy")}</h2>
+       <label className="mt-3 block max-w-sm text-sm">{t("Družice")}<select className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={idx} onChange={(e) => setIdx(Number(e.target.value))}>{ALL.map((s, i) => <option key={s.noradId} value={i}>{s.name} (NORAD {s.noradId})</option>)}</select></label>
+-      <div className="mt-3 grid gap-3 sm:grid-cols-4 text-sm">
++      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 text-sm">
+         <div className="nm-inset rounded-2xl p-3"><p className="text-xs text-[var(--nm-muted)]">{t("Doba oběhu")}</p><p className="text-lg font-extrabold">{period.toFixed(1)}&nbsp;min</p></div>
+         <div className="nm-inset rounded-2xl p-3"><p className="text-xs text-[var(--nm-muted)]">{t("Rychlost")}</p><p className="text-lg font-extrabold">{vel.toFixed(2)}&nbsp;km/s</p></div>
+         <div className="nm-inset rounded-2xl p-3"><p className="text-xs text-[var(--nm-muted)]">{t("Oběhů / den")}</p><p className="text-lg font-extrabold">{perDay.toFixed(1)}</p></div>
+diff --git a/webapp/src/components/surge/SnrCalculator.tsx b/webapp/src/components/surge/SnrCalculator.tsx
+index 5affe9a..3e22bdc 100644
+--- a/webapp/src/components/surge/SnrCalculator.tsx
++++ b/webapp/src/components/surge/SnrCalculator.tsx
+@@ -40,14 +40,14 @@ function SnrCalculatorInner() {
+       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("MAGNITUDA / SNR")}</p>
+       <h2 className="mt-1 text-xl font-extrabold">{t("Expoziční kalkulačka")}</h2>
+       <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Idealizovaný model: pouze Poissonův šum zdroje. Nezahrnuje pozadí oblohy, čtecí šum, temný proud ani systematické chyby. M₀ musí odpovídat stejnému modelu a přístroji; nejde o skutečný expoziční plán.")}</p>
+-      <div className="mt-4 grid gap-3 sm:grid-cols-5">
++      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+         <NeuInput className={fieldGrow} label={t("Mag objektu")} value={mag} onChange={(v) => setMag(v)} />
+         <NeuInput className={fieldGrow} label={t("M₀ (1\u00A0s, SNR 5)")} value={m0} onChange={(v) => setM0(v)} />
+         <NeuInput className={fieldGrow} label={t("Expozice (s)")} value={exp} onChange={(v) => setExp(v)} />
+         <NeuInput className={fieldGrow} label={t("Počet snímků")} value={frames} onChange={(v) => setFrames(v)} />
+         <NeuInput className={fieldGrow} label={t("Extinkce (mag)")} value={ext} onChange={(v) => setExt(v)} />
+       </div>
+-      <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
++      <div className="mt-4 grid gap-3 lg:grid-cols-3 text-sm">
+         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR (1 snímek)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.snr, 1)} /></p></div>
+         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR po stacku")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.stackedSnr, 1)} /></p></div>
+         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("Limitní mag stacku (SNR 5)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.limitingMag, 2)} /></p></div>
+diff --git a/webapp/src/pages/LadderPage.tsx b/webapp/src/pages/LadderPage.tsx
+index cc1bd30..d1a1a48 100644
+--- a/webapp/src/pages/LadderPage.tsx
++++ b/webapp/src/pages/LadderPage.tsx
+@@ -47,8 +47,8 @@ function RungShell({ n, title, range, relationTex, children }: { n: number; titl
+   return (
+     <NeuCard className="p-5 sm:p-6">
+       <div className="mb-1 flex items-center gap-3">
+-        <span className="nm-inset flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
+-        <div>
++        <span className="nm-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
++        <div className="min-w-0">
+           <h3 className="text-base font-semibold text-[var(--nm-text)]" lang="cs">{title}</h3>
+           <p className="text-xs text-[var(--nm-muted)]" lang="cs">{range}</p>
+         </div>
+diff --git a/webapp/src/pages/LearnPage.tsx b/webapp/src/pages/LearnPage.tsx
+index 8f059b1..7aa0943 100644
+--- a/webapp/src/pages/LearnPage.tsx
++++ b/webapp/src/pages/LearnPage.tsx
+@@ -312,12 +312,12 @@ function ParticleCell({ p, onOpen }: { p: Particle; onOpen: (p: Particle) => voi
+   return (
+     <button
+       onClick={() => onOpen(p)}
+-      className="obs-panel rounded-xl px-2 py-3 text-center shadow-none"
++      className="obs-panel w-full min-w-0 overflow-hidden rounded-xl px-2 py-3 text-center shadow-none"
+       aria-label={`${p.name}, detail`} lang="en"
+     >
+-      <div className="text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
++      <div className="truncate text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
+       <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]" lang="en">{p.name}</div>
+-      <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
++      <div className="tnum truncate text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
+     </button>
+   );
+ }
+@@ -347,7 +347,7 @@ function ZooTab() {
+               const p: Particle | undefined = k === "upQuark" ? col.upQuark : k === "downQuark" ? col.downQuark : k === "chargedLepton" ? col.chargedLepton : col.neutrino;
+               if (!p) return <div key={k} />;
+               return (
+-                <div key={k}>
++                <div key={k} className="min-w-0">
+                   <div className="mb-1 text-xs uppercase tracking-wide text-[var(--nm-muted)]">{rowNames[ri].label}{rowNames[ri].tex && <> <MathFormula tex={rowNames[ri].tex} label={rowNames[ri].chargeLabel ?? `Náboj ${rowNames[ri].label}`} /></>}</div>
+                   <ParticleCell p={p} onOpen={setOpen} />
+                 </div>
+diff --git a/webapp/src/pages/StudiesPage.tsx b/webapp/src/pages/StudiesPage.tsx
+index 66b3007..19a4380 100644
+--- a/webapp/src/pages/StudiesPage.tsx
++++ b/webapp/src/pages/StudiesPage.tsx
+@@ -182,8 +182,8 @@ export default function StudiesPage() {
+                         {week.number}
+                       </div>
+                       <div className="min-w-0">
+-                        <h2 className="font-semibold">{week.title}</h2>
+-                        <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
++                        <h2 className="font-semibold break-words">{week.title}</h2>
++                        <p className="text-xs text-[var(--nm-muted)] break-words">{week.topic}</p>
+                       </div>
+                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
+                         {t(badge.label)}

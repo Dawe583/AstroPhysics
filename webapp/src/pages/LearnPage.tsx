@@ -312,12 +312,12 @@ function ParticleCell({ p, onOpen }: { p: Particle; onOpen: (p: Particle) => voi
   return (
     <button
       onClick={() => onOpen(p)}
-      className="obs-panel rounded-xl px-2 py-3 text-center shadow-none"
+      className="obs-panel w-full min-w-0 overflow-hidden rounded-xl px-2 py-3 text-center shadow-none"
       aria-label={`${p.name}, detail`} lang="en"
     >
-      <div className="text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
+      <div className="truncate text-xl font-bold text-[var(--nm-accent)]"><MathFormula tex={symbolTex(p)} label={p.name} /></div>
       <div className="mt-0.5 truncate text-xs font-medium text-[var(--nm-text)]" lang="en">{p.name}</div>
-      <div className="tnum text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
+      <div className="tnum truncate text-xs text-[var(--nm-muted)]"><MathFormula tex={massTex(p)} label="hmotnost" />{p.massNote ? ` (${p.massNote})` : ""}</div>
     </button>
   );
 }
@@ -347,7 +347,7 @@ function ZooTab() {
               const p: Particle | undefined = k === "upQuark" ? col.upQuark : k === "downQuark" ? col.downQuark : k === "chargedLepton" ? col.chargedLepton : col.neutrino;
               if (!p) return <div key={k} />;
               return (
-                <div key={k}>
+                <div key={k} className="min-w-0">
                   <div className="mb-1 text-xs uppercase tracking-wide text-[var(--nm-muted)]">{rowNames[ri].label}{rowNames[ri].tex && <> <MathFormula tex={rowNames[ri].tex} label={rowNames[ri].chargeLabel ?? `Náboj ${rowNames[ri].label}`} /></>}</div>
                   <ParticleCell p={p} onOpen={setOpen} />
                 </div>

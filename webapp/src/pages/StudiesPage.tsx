@@ -182,8 +182,8 @@ export default function StudiesPage() {
                         {week.number}
                       </div>
                       <div className="min-w-0">
-                        <h2 className="font-semibold">{week.title}</h2>
-                        <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
+                        <h2 className="font-semibold break-words">{week.title}</h2>
+                        <p className="text-xs text-[var(--nm-muted)] break-words">{week.topic}</p>
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
                         {t(badge.label)}

@@ -18,13 +18,13 @@ function NightPlannerPanelInner() {
     <NeuCard className="p-6">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("NOČNÍ PLÁNOVAČ")}</p>
       <h2 className="mt-1 text-xl font-extrabold">{t("Naplánuj pozorovací noc")}</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-sm">{t("Datum")}<input type="date" className="nm-inset mt-1 w-full rounded-xl px-3 py-2" value={dateStr} onChange={(e) => setDateStr(e.currentTarget.value)} /></label>
         <NeuInput label={t("Zeměpisná šířka (°)")} value={lat} onChange={(v) => setLat(v)} />
         <NeuInput label={t("Zeměpisná délka (°E)")} value={lon} onChange={setLon} />
         <div className="flex items-end"><NeuButton onClick={() => { setDateStr(new Date().toISOString().slice(0, 10)); }}>{t("Dnes")}</NeuButton></div>
       </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-4 grid gap-3 xl:grid-cols-3">
         <div className="nm-inset rounded-2xl p-4 text-center">
           <div className="text-4xl">{moon.emoji}</div>
           <p className="mt-1 font-bold">{moon.phaseName}</p>

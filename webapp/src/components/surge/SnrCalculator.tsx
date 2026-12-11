@@ -40,14 +40,14 @@ function SnrCalculatorInner() {
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("MAGNITUDA / SNR")}</p>
       <h2 className="mt-1 text-xl font-extrabold">{t("Expoziční kalkulačka")}</h2>
       <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Idealizovaný model: pouze Poissonův šum zdroje. Nezahrnuje pozadí oblohy, čtecí šum, temný proud ani systematické chyby. M₀ musí odpovídat stejnému modelu a přístroji; nejde o skutečný expoziční plán.")}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-5">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <NeuInput className={fieldGrow} label={t("Mag objektu")} value={mag} onChange={(v) => setMag(v)} />
         <NeuInput className={fieldGrow} label={t("M₀ (1\u00A0s, SNR 5)")} value={m0} onChange={(v) => setM0(v)} />
         <NeuInput className={fieldGrow} label={t("Expozice (s)")} value={exp} onChange={(v) => setExp(v)} />
         <NeuInput className={fieldGrow} label={t("Počet snímků")} value={frames} onChange={(v) => setFrames(v)} />
         <NeuInput className={fieldGrow} label={t("Extinkce (mag)")} value={ext} onChange={(v) => setExt(v)} />
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+      <div className="mt-4 grid gap-3 lg:grid-cols-3 text-sm">
         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR (1 snímek)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.snr, 1)} /></p></div>
         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR po stacku")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.stackedSnr, 1)} /></p></div>
         <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("Limitní mag stacku (SNR 5)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.limitingMag, 2)} /></p></div>

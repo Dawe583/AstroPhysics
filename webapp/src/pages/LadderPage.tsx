@@ -47,8 +47,8 @@ function RungShell({ n, title, range, relationTex, children }: { n: number; titl
   return (
     <NeuCard className="p-5 sm:p-6">
       <div className="mb-1 flex items-center gap-3">
-        <span className="nm-inset flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
-        <div>
+        <span className="nm-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
+        <div className="min-w-0">
           <h3 className="text-base font-semibold text-[var(--nm-text)]" lang="cs">{title}</h3>
           <p className="text-xs text-[var(--nm-muted)]" lang="cs">{range}</p>
         </div>
