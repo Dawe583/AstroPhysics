@@ -145,6 +145,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 @media (max-width: 640px) {
   .display { letter-spacing: -0.01em; }
+  .pca-plot text { font-size: 26px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
