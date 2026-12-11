@@ -120,3 +120,19 @@ test("Week 6 Monte Carlo result creates the reflection note when it does not exi
   expect(saved[0].content).toContain("Monte Carlo π · seed 42; $N=100$");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("Week 6 Monte Carlo save action and confirmation use the Czech copy", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("astrophysics-language", "cs");
+    localStorage.setItem("astrophysics-dashboard-v3", JSON.stringify({ notes: [] }));
+  });
+  await page.goto("/studies", { waitUntil: "domcontentloaded" });
+
+  const lab = page.getByRole("region", { name: "Odhadni π náhodnými body" });
+  const save = lab.getByRole("button", { name: "Zapsat výsledek do reflexe týdne 6" });
+  await expect(save).toBeDisabled();
+  await lab.getByRole("button", { name: "Přidat 100 bodů" }).click();
+  await save.click();
+  await expect(lab.getByTestId("mc-status")).toContainText("Výsledek byl zapsán do poznámky týdenní reflexe 6.");
+});
