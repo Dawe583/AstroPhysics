@@ -13,7 +13,9 @@ async function preview(page: Page, source: string) {
   await page.getByPlaceholder('Obsah poznámky…').fill(source);
   await page.getByRole('button', { name: 'Uložit poznámku' }).click();
   await page.getByRole('button', { name: 'Náhled Markdown' }).click();
-  return page.locator('.kh-preview');
+  const preview = page.locator('.kh-preview');
+  await expect(preview).toHaveAttribute('aria-busy', 'false');
+  return preview;
 }
 async function navigate(page: Page, path: string) {
   await page.evaluate(path => { history.pushState({}, '', path); dispatchEvent(new PopStateEvent('popstate')); }, path);
@@ -35,6 +37,7 @@ test('research: original TeX characters and escaped malformed/hostile content', 
   const tex = ['x < y', 'x > y', String.raw`\begin{aligned}a&=b\end{aligned}`, String.raw`a\&b`];
   const p = await preview(page, tex.map(t => `$${t}$`).join('\n') + '\n$\\bad{<img src=x onerror=alert(1)>}$\n<img src=x onerror=alert(1)>');
   await expect(p.locator('.katex')).toHaveCount(4);
+  await expect(p.locator('.katex-mathml math')).toHaveCount(4);
   expect(await p.locator('annotation').allTextContents()).toEqual(tex);
   await expect(p.locator('img')).toHaveCount(0);
   await expect(p.locator('.kh-tex-fallback')).toContainText('<img src=x onerror=alert(1)>');
@@ -43,6 +46,8 @@ test('research: math-like URLs stay opaque and placeholder-like text is literal'
   const p = await preview(page, '[link](https://example.com/$x$?a=1&b=2) @@KHMATH0@@ @@KHCODE0@@ $y$ `code` [bad](javascript:alert)');
   await expect(p.getByRole('link', { name: 'link' })).toHaveAttribute('href', 'https://example.com/$x$?a=1&b=2');
   await expect(p.locator('.katex')).toHaveCount(1);
+  await expect(p.locator('.katex-mathml math')).toHaveCount(1);
+  expect(await p.locator('annotation[encoding="application/x-tex"]').allTextContents()).toEqual(['y']);
   await expect(p).toContainText('@@KHMATH0@@ @@KHCODE0@@');
   await expect(p.locator('a')).toHaveCount(1);
 });

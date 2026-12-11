@@ -52,6 +52,16 @@ describe('renderMarkdownLite', () => {
     expect(html.indexOf('konec')).toBeGreaterThan(third)
   })
 
+  it('renders escaped relations and a single explicit inline variable as accessible math', async () => {
+    const html = await renderMarkdownLite('$x < y$\n$x > y$\n$y$')
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    expect(doc.querySelectorAll('.katex')).toHaveLength(3)
+    expect(Array.from(doc.querySelectorAll('annotation[encoding="application/x-tex"]'), el => el.textContent)).toEqual([
+      'x < y', 'x > y', 'y',
+    ])
+    expect(doc.querySelectorAll('.katex-mathml math')).toHaveLength(3)
+  })
+
   it('MD8 invalid TeX falls back to kh-tex-fallback span, prose intact, no throw', async () => {
     const html = await renderMarkdownLite('před $\\frac{1}$ za')
     expect(html).toContain('class="kh-tex-fallback"')
