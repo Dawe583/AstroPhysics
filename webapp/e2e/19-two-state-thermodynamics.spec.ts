@@ -7,8 +7,8 @@ test("Week 10 two-state lab is keyboard accessible and responsive", async ({ pag
 
   const lab = page.getByRole("region", { name: "A two-state system: where does entropy come from?" });
   await expect(lab).toBeVisible();
-  const gapSlider = page.getByRole("slider", { name: /Energy gap/ });
-  const temperatureSlider = page.getByRole("slider", { name: /Bath temperature/ });
+  const gapSlider = lab.getByRole("slider", { name: /Energy gap/ });
+  const temperatureSlider = lab.getByRole("slider", { name: /Bath temperature/ });
   await expect(gapSlider).toHaveValue("100");
   await gapSlider.focus();
   await page.keyboard.press("End");

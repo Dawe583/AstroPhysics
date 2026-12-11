@@ -8,8 +8,8 @@ test("Week 11 oscillator lab works by keyboard and at mobile and desktop widths"
 
   const lab = page.getByRole("region", { name: "When does an oscillator behave classically?" });
   await expect(lab).toBeVisible();
-  const gap = page.getByRole("slider", { name: /Quantum gap/ });
-  const temperature = page.getByRole("slider", { name: /Bath temperature/ });
+  const gap = lab.getByRole("slider", { name: /Quantum gap/ });
+  const temperature = lab.getByRole("slider", { name: /Bath temperature/ });
   await gap.focus();
   await page.keyboard.press("End");
   await expect(gap).toHaveValue("500");
@@ -20,11 +20,11 @@ test("Week 11 oscillator lab works by keyboard and at mobile and desktop widths"
   await expect(temperature).toHaveValue("1000");
   await page.getByRole("button", { name: "High T · classical limit" }).click();
   await expect(gap).toHaveValue("10");
-  await expect(page.getByText("1.000")).toBeVisible();
+  await expect(lab.locator(".nm-inset").filter({ hasText: "Heat capacity / kB" }).locator('[aria-live="polite"]')).toHaveText("1.000");
   await page.getByRole("button", { name: "Low T · quantum regime" }).click();
   await expect(gap).toHaveValue("100");
   await expect(temperature).toHaveValue("10");
-  await expect(page.getByText("0.500")).toBeVisible();
+  await expect(lab.locator(".nm-inset").filter({ hasText: "Zero-point-inclusive energy / ħω" }).locator('[aria-live="polite"]')).toHaveText("0.500");
   await expect(lab.getByRole("img", { name: /Quantum oscillator heat capacity/ })).toBeVisible();
 
   await page.getByText("Derivation and limits").click();
