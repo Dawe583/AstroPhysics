@@ -1,8 +1,33 @@
 import { test, expect } from "./fixtures";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 
 const DMG_URL = "https://github.com/Dawe583/AstroPhysics/releases/latest/download/AstroLab-macOS.dmg";
+const WEBAPP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+async function openNeuButtonFixture() {
+  const fixtureServer = await createServer({
+    configFile: path.join(WEBAPP_ROOT, "vite.config.ts"),
+    server: {
+      host: "127.0.0.1",
+      port: 0,
+      strictPort: false,
+      fs: { allow: [WEBAPP_ROOT, realpathSync(path.join(WEBAPP_ROOT, "node_modules"))] },
+    },
+  });
+  await fixtureServer.listen();
+  const address = fixtureServer.httpServer?.address();
+  if (!address || typeof address === "string") {
+    await fixtureServer.close();
+    throw new Error("NeuButton test fixture server did not bind to a local port");
+  }
+  return {
+    fixtureServer,
+    fixtureUrl: `http://127.0.0.1:${address.port}/e2e/fixtures/neu-button.html`,
+  };
+}
 
 async function waitForApp(page: import("@playwright/test").Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -403,79 +428,86 @@ test.describe("layout: current 13-route responsive matrix", () => {
 });
 
 test("button: shared nm-btn proves normal, reduced, disabled and loading behavior", async ({ page }) => {
-  await page.goto("/e2e/fixtures/neu-button.html", { waitUntil: "domcontentloaded" });
-  const normal = page.getByRole("button", { name: "Normal action" });
-  await expect(normal).toBeVisible();
+  const { fixtureServer, fixtureUrl } = await openNeuButtonFixture();
+  try {
+    // This test-only source fixture is served by an ephemeral Vite server;
+    // it stays out of production assets while rendering the real NeuButton.
+    await page.goto(fixtureUrl, { waitUntil: "domcontentloaded" });
+    const normal = page.getByRole("button", { name: "Normal action" });
+    await expect(normal).toBeVisible();
 
-  const resting = await normal.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { boxShadow: style.boxShadow, transform: style.transform, transitionDuration: style.transitionDuration };
-  });
-  expect(resting.boxShadow).not.toBe("none");
-  expect(Math.max(...resting.transitionDuration.split(",").map((value) => parseFloat(value) || 0))).toBeGreaterThan(0);
+    const resting = await normal.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { boxShadow: style.boxShadow, transform: style.transform, transitionDuration: style.transitionDuration };
+    });
+    expect(resting.boxShadow).not.toBe("none");
+    expect(Math.max(...resting.transitionDuration.split(",").map((value) => parseFloat(value) || 0))).toBeGreaterThan(0);
 
-  await normal.focus();
-  await expect(normal).toBeFocused();
-  const focused = await normal.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
-  });
-  expect(focused.outlineStyle).not.toBe("none");
-  expect(parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
+    await normal.focus();
+    await expect(normal).toBeFocused();
+    const focused = await normal.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    });
+    expect(focused.outlineStyle).not.toBe("none");
+    expect(parseFloat(focused.outlineWidth)).toBeGreaterThan(0);
 
-  const box = await normal.boundingBox();
-  expect(box).not.toBeNull();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(200);
-  const pressed = await normal.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { boxShadow: style.boxShadow, transform: style.transform };
-  });
-  await page.mouse.up();
-  expect(pressed.transform).not.toBe(resting.transform);
-  expect(pressed.boxShadow).not.toBe(resting.boxShadow);
-  await expect(page.getByTestId("normal-count")).toHaveText("1");
+    const box = await normal.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(200);
+    const pressed = await normal.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { boxShadow: style.boxShadow, transform: style.transform };
+    });
+    await page.mouse.up();
+    expect(pressed.transform).not.toBe(resting.transform);
+    expect(pressed.boxShadow).not.toBe(resting.boxShadow);
+    await expect(page.getByTestId("normal-count")).toHaveText("1");
 
-  const disabled = page.getByRole("button", { name: "Disabled action" });
-  await expect(disabled).toBeDisabled();
-  await expect(disabled).toHaveAttribute("aria-disabled", "true");
-  const disabledStyle = await disabled.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
-  expect(disabledStyle.opacity).toBeLessThan(1);
-  expect(disabledStyle.cursor).toBe("not-allowed");
-  await disabled.evaluate((element: HTMLButtonElement) => element.click());
-  await expect(page.getByTestId("disabled-count")).toHaveText("0");
+    const disabled = page.getByRole("button", { name: "Disabled action" });
+    await expect(disabled).toBeDisabled();
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    const disabledStyle = await disabled.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
+    expect(disabledStyle.opacity).toBeLessThan(1);
+    expect(disabledStyle.cursor).toBe("not-allowed");
+    await disabled.evaluate((element: HTMLButtonElement) => element.click());
+    await expect(page.getByTestId("disabled-count")).toHaveText("0");
 
-  const loading = page.getByRole("button", { name: /Loading action/ });
-  await expect(loading).toBeDisabled();
-  await expect(loading).toHaveAttribute("aria-busy", "true");
-  await expect(loading.locator('[aria-hidden="true"]')).toBeVisible();
-  const loadingStyle = await loading.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
-  expect(loadingStyle.opacity).toBeLessThan(1);
-  expect(loadingStyle.cursor).toBe("not-allowed");
-  await loading.evaluate((element: HTMLButtonElement) => element.click());
-  await expect(page.getByTestId("loading-count")).toHaveText("0");
+    const loading = page.getByRole("button", { name: /Loading action/ });
+    await expect(loading).toBeDisabled();
+    await expect(loading).toHaveAttribute("aria-busy", "true");
+    await expect(loading.locator('[aria-hidden="true"]')).toBeVisible();
+    const loadingStyle = await loading.evaluate((element) => ({ opacity: Number(getComputedStyle(element).opacity), cursor: getComputedStyle(element).cursor }));
+    expect(loadingStyle.opacity).toBeLessThan(1);
+    expect(loadingStyle.cursor).toBe("not-allowed");
+    await loading.evaluate((element: HTMLButtonElement) => element.click());
+    await expect(page.getByTestId("loading-count")).toHaveText("0");
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const reducedDuration = await normal.evaluate((element) =>
-    Math.max(...getComputedStyle(element).transitionDuration.split(",").map((value) => parseFloat(value) || 0)),
-  );
-  expect(reducedDuration).toBe(0);
-  const reducedResting = await normal.evaluate((element) => ({
-    boxShadow: getComputedStyle(element).boxShadow,
-    transform: getComputedStyle(element).transform,
-  }));
-  const reducedBox = await normal.boundingBox();
-  expect(reducedBox).not.toBeNull();
-  await page.mouse.move(reducedBox!.x + reducedBox!.width / 2, reducedBox!.y + reducedBox!.height / 2);
-  await page.mouse.down();
-  const reducedPressed = await normal.evaluate((element) => ({
-    boxShadow: getComputedStyle(element).boxShadow,
-    transform: getComputedStyle(element).transform,
-  }));
-  await page.mouse.up();
-  expect(reducedPressed.boxShadow).not.toBe(reducedResting.boxShadow);
-  expect(reducedPressed.transform).not.toBe(reducedResting.transform);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reducedDuration = await normal.evaluate((element) =>
+      Math.max(...getComputedStyle(element).transitionDuration.split(",").map((value) => parseFloat(value) || 0)),
+    );
+    expect(reducedDuration).toBe(0);
+    const reducedResting = await normal.evaluate((element) => ({
+      boxShadow: getComputedStyle(element).boxShadow,
+      transform: getComputedStyle(element).transform,
+    }));
+    const reducedBox = await normal.boundingBox();
+    expect(reducedBox).not.toBeNull();
+    await page.mouse.move(reducedBox!.x + reducedBox!.width / 2, reducedBox!.y + reducedBox!.height / 2);
+    await page.mouse.down();
+    const reducedPressed = await normal.evaluate((element) => ({
+      boxShadow: getComputedStyle(element).boxShadow,
+      transform: getComputedStyle(element).transform,
+    }));
+    await page.mouse.up();
+    expect(reducedPressed.boxShadow).not.toBe(reducedResting.boxShadow);
+    expect(reducedPressed.transform).not.toBe(reducedResting.transform);
+  } finally {
+    await fixtureServer.close();
+  }
 });
 
 test("layout: spectral lines keeps a semantic desktop table and labelled mobile rows", async ({ page }) => {
