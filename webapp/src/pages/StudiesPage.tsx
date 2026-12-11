@@ -24,6 +24,7 @@ import { WeeklyReflection } from "@/components/planner/WeeklyReflection";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { TwoStateThermodynamics } from "@/components/studies/TwoStateThermodynamics";
+import { QuantumClassicalLab } from "@/components/studies/QuantumClassicalLab";
 import { NeuModal } from "@/components/ui/NeuModal";
 import { ElectricFieldLab } from "@/components/studies/ElectricFieldLab";
 import type { WeekStatus } from "@/lib/types";
@@ -295,6 +296,8 @@ export default function StudiesPage() {
           </AnimatePresence>
         </div>
       )}
+
+      <QuantumClassicalLab />
 
       <NeuCard variant="raised-lg" className="mt-8 p-8">
         <h2 className="mb-4 font-semibold">{t("Jak pracovat")}</h2>
