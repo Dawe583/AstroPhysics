@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import data from "@/data/exo-mass-radius.json";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { springTap } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n/store";
 import { localeTagFor } from "@/lib/utils";
 
@@ -34,6 +36,7 @@ const median = (xs: number[]): number => {
 export default function MassRadiusPanel() {
   const { t } = useI18n();
   const language = useI18n((s) => s.language);
+  const reduce = useReducedMotion();
   const fmtNum = (v: number, d = 2): string =>
     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
   const [showAll, setShowAll] = useState(false);
@@ -121,25 +124,27 @@ export default function MassRadiusPanel() {
           ))}
       </div>
       <details className="obs-details" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
-        <summary>{t("Vybrané řádky (textová alternativa)")}</summary>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Vybrané řádky (textová alternativa)")}>
-          <table className="obs-table">
-            <caption>{t("Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci")}</caption>
-            <thead>
-              <tr><th scope="col">{t("Planeta")}</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">{t("Metoda")}</th></tr>
-            </thead>
-            <tbody>
-              {tableRows.map((p) => (
-                <tr key={p.name}>
-                  <th scope="row">{p.name}</th>
-                  <td>{fmtNum(p.mass, 3)}</td>
-                  <td>{fmtNum(p.radius, 3)}</td>
-                  <td>{p.method}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <motion.summary whileTap={reduce ? undefined : { scale: 0.985 }} transition={springTap}>{t("Vybrané řádky (textová alternativa)")}</motion.summary>
+        <motion.div key={showAll ? "open" : "closed"} initial={reduce ? false : { y: -4 }} animate={{ y: 0 }} transition={springTap}>
+          <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Vybrané řádky (textová alternativa)")}>
+            <table className="obs-table">
+              <caption>{t("Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci")}</caption>
+              <thead>
+                <tr><th scope="col">{t("Planeta")}</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">{t("Metoda")}</th></tr>
+              </thead>
+              <tbody>
+                {tableRows.map((p) => (
+                  <tr key={p.name}>
+                    <th scope="row">{p.name}</th>
+                    <td>{fmtNum(p.mass, 3)}</td>
+                    <td>{fmtNum(p.radius, 3)}</td>
+                    <td>{p.method}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
       </details>
       <p className="obs-source">{t("SHA-256 zdroje: {sha}", { sha: String(data.sha256) })}</p>
     </div>

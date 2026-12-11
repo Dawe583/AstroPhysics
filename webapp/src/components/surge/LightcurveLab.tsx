@@ -1,12 +1,30 @@
 import { memo, useId, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { springTap } from "@/lib/motion";
 import { downloadTextFile, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "@/lib/surge";
 import { useI18n } from "@/lib/i18n";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
+function TactileValue({ value }: { value: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      key={value}
+      initial={reduce ? false : { y: 5, scale: 0.97 }}
+      animate={{ y: 0, scale: 1 }}
+      transition={springTap}
+      className="tnum inline-block"
+    >
+      {value}
+    </motion.span>
+  );
+}
+
 function LightcurveLabInner() {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
   const chartId = useId();
   const chartDescription = t("Měřená magnituda v čase; čas používá jednotky vstupních dat. Nižší magnituda znamená jasnější objekt. Šipkami lze procházet body.");
   const upload = useRef<HTMLInputElement>(null);
@@ -72,17 +90,17 @@ function LightcurveLabInner() {
         <div className="nm-inset rounded-2xl p-4 text-sm">
           {stats ? (
             <ul className="space-y-1">
-              <li><b>{t("Bodů")}:</b> {stats.n}</li>
-              <li><b>{t("Průměr")}:</b> {stats.mean.toFixed(3)}&nbsp;mag</li>
-              <li><b>{t("Medián")}:</b> {stats.median.toFixed(3)}&nbsp;mag</li>
-              <li><b><MathFormula tex="\\sigma" />:</b> {stats.std.toFixed(3)}&nbsp;mag</li>
-              <li><b>{t("Min–max")}:</b> {stats.min.toFixed(2)} – {stats.max.toFixed(2)}</li>
-              <li><b>{t("Amplituda")}:</b> {stats.amplitude.toFixed(3)}&nbsp;mag</li>
+              <li><b>{t("Bodů")}:</b> <TactileValue value={String(stats.n)} /></li>
+              <li><b>{t("Průměr")}:</b> <TactileValue value={stats.mean.toFixed(3)} />&nbsp;mag</li>
+              <li><b>{t("Medián")}:</b> <TactileValue value={stats.median.toFixed(3)} />&nbsp;mag</li>
+              <li><b><MathFormula tex="\\sigma" />:</b> <TactileValue value={stats.std.toFixed(3)} />&nbsp;mag</li>
+              <li><b>{t("Min–max")}:</b> <TactileValue value={`${stats.min.toFixed(2)} – ${stats.max.toFixed(2)}`} /></li>
+              <li><b>{t("Amplituda")}:</b> <TactileValue value={stats.amplitude.toFixed(3)} />&nbsp;mag</li>
             </ul>
           ) : <p>{t("Žádná platná data. Formát:")} <code>time,mag</code> {t("na řádek")}.</p>}
         </div>
       </div>
-      <textarea aria-label={t("CSV data světelné křivky")} className="nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs" value={csv} onChange={(event) => updateCsv(event.currentTarget.value)} />
+      <textarea aria-label={t("CSV data světelné křivky")} className={`nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs${reduce ? "" : " transition-transform duration-150 ease-out focus:scale-[1.005]"}`} value={csv} onChange={(event) => updateCsv(event.currentTarget.value)} />
     </NeuCard>
   );
 }

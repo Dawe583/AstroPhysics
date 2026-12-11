@@ -1,0 +1,191 @@
+diff --git a/webapp/src/components/surge/LightcurveLab.tsx b/webapp/src/components/surge/LightcurveLab.tsx
+index 864e140..8ff2146 100644
+--- a/webapp/src/components/surge/LightcurveLab.tsx
++++ b/webapp/src/components/surge/LightcurveLab.tsx
+@@ -1,12 +1,30 @@
+ import { memo, useId, useMemo, useRef, useState } from "react";
++import { motion, useReducedMotion } from "framer-motion";
+ import { NeuCard, NeuButton } from "@/components/ui";
+ import { MathFormula } from "@/components/ui/MathFormula";
++import { springTap } from "@/lib/motion";
+ import { downloadTextFile, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "@/lib/surge";
+ import { useI18n } from "@/lib/i18n";
+ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+ 
++function TactileValue({ value }: { value: string }) {
++  const reduce = useReducedMotion();
++  return (
++    <motion.span
++      key={value}
++      initial={reduce ? false : { y: 5, scale: 0.97 }}
++      animate={{ y: 0, scale: 1 }}
++      transition={springTap}
++      className="tnum inline-block"
++    >
++      {value}
++    </motion.span>
++  );
++}
++
+ function LightcurveLabInner() {
+   const { t } = useI18n();
++  const reduce = useReducedMotion();
+   const chartId = useId();
+   const chartDescription = t("Měřená magnituda v čase; čas používá jednotky vstupních dat. Nižší magnituda znamená jasnější objekt. Šipkami lze procházet body.");
+   const upload = useRef<HTMLInputElement>(null);
+@@ -72,17 +90,17 @@ function LightcurveLabInner() {
+         <div className="nm-inset rounded-2xl p-4 text-sm">
+           {stats ? (
+             <ul className="space-y-1">
+-              <li><b>{t("Bodů")}:</b> {stats.n}</li>
+-              <li><b>{t("Průměr")}:</b> {stats.mean.toFixed(3)}&nbsp;mag</li>
+-              <li><b>{t("Medián")}:</b> {stats.median.toFixed(3)}&nbsp;mag</li>
+-              <li><b><MathFormula tex="\\sigma" />:</b> {stats.std.toFixed(3)}&nbsp;mag</li>
+-              <li><b>{t("Min–max")}:</b> {stats.min.toFixed(2)} – {stats.max.toFixed(2)}</li>
+-              <li><b>{t("Amplituda")}:</b> {stats.amplitude.toFixed(3)}&nbsp;mag</li>
++              <li><b>{t("Bodů")}:</b> <TactileValue value={String(stats.n)} /></li>
++              <li><b>{t("Průměr")}:</b> <TactileValue value={stats.mean.toFixed(3)} />&nbsp;mag</li>
++              <li><b>{t("Medián")}:</b> <TactileValue value={stats.median.toFixed(3)} />&nbsp;mag</li>
++              <li><b><MathFormula tex="\\sigma" />:</b> <TactileValue value={stats.std.toFixed(3)} />&nbsp;mag</li>
++              <li><b>{t("Min–max")}:</b> <TactileValue value={`${stats.min.toFixed(2)} – ${stats.max.toFixed(2)}`} /></li>
++              <li><b>{t("Amplituda")}:</b> <TactileValue value={stats.amplitude.toFixed(3)} />&nbsp;mag</li>
+             </ul>
+           ) : <p>{t("Žádná platná data. Formát:")} <code>time,mag</code> {t("na řádek")}.</p>}
+         </div>
+       </div>
+-      <textarea aria-label={t("CSV data světelné křivky")} className="nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs" value={csv} onChange={(event) => updateCsv(event.currentTarget.value)} />
++      <textarea aria-label={t("CSV data světelné křivky")} className={`nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs${reduce ? "" : " transition-transform duration-150 ease-out focus:scale-[1.005]"}`} value={csv} onChange={(event) => updateCsv(event.currentTarget.value)} />
+     </NeuCard>
+   );
+ }
+diff --git a/webapp/src/components/surge/SnrCalculator.tsx b/webapp/src/components/surge/SnrCalculator.tsx
+index a45e7cf..5affe9a 100644
+--- a/webapp/src/components/surge/SnrCalculator.tsx
++++ b/webapp/src/components/surge/SnrCalculator.tsx
+@@ -1,14 +1,33 @@
+ import { memo } from "react";
+ import { useMemo, useState } from "react";
++import { motion, useReducedMotion } from "framer-motion";
+ import { NeuCard, NeuInput } from "@/components/ui";
++import { springTap } from "@/lib/motion";
+ import { calcSnr, exposureForSnr } from "@/lib/surge";
+ import { useI18n } from "@/lib/i18n";
+ 
+ const parseNumber = (value: string) => value.trim() ? Number(value.replace(",", ".")) : Number.NaN;
+ const formatNumber = (value: number, digits: number) => Number.isFinite(value) ? value.toFixed(digits) : "—";
+ 
++function TactileValue({ value }: { value: string }) {
++  const reduce = useReducedMotion();
++  return (
++    <motion.span
++      key={value}
++      initial={reduce ? false : { y: 5, scale: 0.97 }}
++      animate={{ y: 0, scale: 1 }}
++      transition={springTap}
++      className="tnum inline-block"
++    >
++      {value}
++    </motion.span>
++  );
++}
++
+ function SnrCalculatorInner() {
+   const { t } = useI18n();
++  const reduce = useReducedMotion();
++  const fieldGrow = reduce ? undefined : "transition-transform duration-150 ease-out focus-within:scale-[1.01]";
+   const [mag, setMag] = useState("18");
+   const [m0, setM0] = useState("20");
+   const [exp, setExp] = useState("60");
+@@ -22,16 +41,16 @@ function SnrCalculatorInner() {
+       <h2 className="mt-1 text-xl font-extrabold">{t("Expoziční kalkulačka")}</h2>
+       <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Idealizovaný model: pouze Poissonův šum zdroje. Nezahrnuje pozadí oblohy, čtecí šum, temný proud ani systematické chyby. M₀ musí odpovídat stejnému modelu a přístroji; nejde o skutečný expoziční plán.")}</p>
+       <div className="mt-4 grid gap-3 sm:grid-cols-5">
+-        <NeuInput label={t("Mag objektu")} value={mag} onChange={(v) => setMag(v)} />
+-        <NeuInput label={t("M₀ (1\u00A0s, SNR 5)")} value={m0} onChange={(v) => setM0(v)} />
+-        <NeuInput label={t("Expozice (s)")} value={exp} onChange={(v) => setExp(v)} />
+-        <NeuInput label={t("Počet snímků")} value={frames} onChange={(v) => setFrames(v)} />
+-        <NeuInput label={t("Extinkce (mag)")} value={ext} onChange={(v) => setExt(v)} />
++        <NeuInput className={fieldGrow} label={t("Mag objektu")} value={mag} onChange={(v) => setMag(v)} />
++        <NeuInput className={fieldGrow} label={t("M₀ (1\u00A0s, SNR 5)")} value={m0} onChange={(v) => setM0(v)} />
++        <NeuInput className={fieldGrow} label={t("Expozice (s)")} value={exp} onChange={(v) => setExp(v)} />
++        <NeuInput className={fieldGrow} label={t("Počet snímků")} value={frames} onChange={(v) => setFrames(v)} />
++        <NeuInput className={fieldGrow} label={t("Extinkce (mag)")} value={ext} onChange={(v) => setExt(v)} />
+       </div>
+       <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+-        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR (1 snímek)")}</p><p className="text-2xl font-extrabold">{formatNumber(r.snr, 1)}</p></div>
+-        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR po stacku")}</p><p className="text-2xl font-extrabold">{formatNumber(r.stackedSnr, 1)}</p></div>
+-        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("Limitní mag stacku (SNR 5)")}</p><p className="text-2xl font-extrabold">{formatNumber(r.limitingMag, 2)}</p></div>
++        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR (1 snímek)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.snr, 1)} /></p></div>
++        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("SNR po stacku")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.stackedSnr, 1)} /></p></div>
++        <div className="nm-inset rounded-2xl p-4"><p className="text-xs text-[var(--nm-muted)]">{t("Limitní mag stacku (SNR 5)")}</p><p className="text-2xl font-extrabold"><TactileValue value={formatNumber(r.limitingMag, 2)} /></p></div>
+       </div>
+       <p className="mt-3 text-sm"><b>{r.verdict}</b></p>
+       <p className="mt-1 text-xs text-[var(--nm-muted)]">{t("Modelová expozice pro SNR 10 v jednom snímku: {value}\u00A0s.", { value: Number.isFinite(need) ? need.toPrecision(3) : "—" })}</p>
+diff --git a/webapp/src/components/viz/MassRadiusPanel.tsx b/webapp/src/components/viz/MassRadiusPanel.tsx
+index 9f89a02..06cd038 100644
+--- a/webapp/src/components/viz/MassRadiusPanel.tsx
++++ b/webapp/src/components/viz/MassRadiusPanel.tsx
+@@ -1,6 +1,8 @@
+ import { useMemo, useState } from "react";
++import { motion, useReducedMotion } from "framer-motion";
+ import data from "@/data/exo-mass-radius.json";
+ import { MathFormula } from "@/components/ui/MathFormula";
++import { springTap } from "@/lib/motion";
+ import { useI18n } from "@/lib/i18n/store";
+ import { localeTagFor } from "@/lib/utils";
+ 
+@@ -34,6 +36,7 @@ const median = (xs: number[]): number => {
+ export default function MassRadiusPanel() {
+   const { t } = useI18n();
+   const language = useI18n((s) => s.language);
++  const reduce = useReducedMotion();
+   const fmtNum = (v: number, d = 2): string =>
+     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
+   const [showAll, setShowAll] = useState(false);
+@@ -121,25 +124,27 @@ export default function MassRadiusPanel() {
+           ))}
+       </div>
+       <details className="obs-details" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
+-        <summary>{t("Vybrané řádky (textová alternativa)")}</summary>
+-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Vybrané řádky (textová alternativa)")}>
+-          <table className="obs-table">
+-            <caption>{t("Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci")}</caption>
+-            <thead>
+-              <tr><th scope="col">{t("Planeta")}</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">{t("Metoda")}</th></tr>
+-            </thead>
+-            <tbody>
+-              {tableRows.map((p) => (
+-                <tr key={p.name}>
+-                  <th scope="row">{p.name}</th>
+-                  <td>{fmtNum(p.mass, 3)}</td>
+-                  <td>{fmtNum(p.radius, 3)}</td>
+-                  <td>{p.method}</td>
+-                </tr>
+-              ))}
+-            </tbody>
+-          </table>
+-        </div>
++        <motion.summary whileTap={reduce ? undefined : { scale: 0.985 }} transition={springTap}>{t("Vybrané řádky (textová alternativa)")}</motion.summary>
++        <motion.div key={showAll ? "open" : "closed"} initial={reduce ? false : { y: -4 }} animate={{ y: 0 }} transition={springTap}>
++          <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Vybrané řádky (textová alternativa)")}>
++            <table className="obs-table">
++              <caption>{t("Každý 500. záznam seřazený podle hmotnosti; plná data v aplikaci")}</caption>
++              <thead>
++                <tr><th scope="col">{t("Planeta")}</th><th scope="col">M [M⊕]</th><th scope="col">R [R⊕]</th><th scope="col">{t("Metoda")}</th></tr>
++              </thead>
++              <tbody>
++                {tableRows.map((p) => (
++                  <tr key={p.name}>
++                    <th scope="row">{p.name}</th>
++                    <td>{fmtNum(p.mass, 3)}</td>
++                    <td>{fmtNum(p.radius, 3)}</td>
++                    <td>{p.method}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </motion.div>
+       </details>
+       <p className="obs-source">{t("SHA-256 zdroje: {sha}", { sha: String(data.sha256) })}</p>
+     </div>
