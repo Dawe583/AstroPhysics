@@ -27,32 +27,48 @@ function LogoFlip({ replayKey }: { replayKey: number }) {
 
 function OnboardingTourInner() {
   const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   useEffect(() => { if (!isTourDone()) setOpen(true); }, []);
   if (!open) return <NeuButton size="sm" onClick={() => { setOpen(true); setStep(0); }}>{t("Spustit průvodce")}</NeuButton>;
   const s = TOUR_STEPS[step];
+  const isFinalStep = step === TOUR_STEPS.length - 1;
   return (
-    <NeuCard className="p-6">
-      <div className="flex items-center gap-3" style={{ perspective: 600 }}>
-        <LogoFlip replayKey={step} />
-        <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
-      </div>
-      <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
-      <p className="mt-1 text-sm">{s.text}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {step > 0 && <NeuButton size="sm" onClick={() => setStep(step - 1)}>{t("Zpět")}</NeuButton>}
-        {step < TOUR_STEPS.length - 1 && <NeuButton size="sm" onClick={() => setStep(step + 1)}>{t("Další")}</NeuButton>}
-        <Link to={s.target} className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">{t("Vyzkoušet")}</Link>
-        <NeuButton size="sm" onClick={() => { markTourDone(); setOpen(false); }}>{t("Ukončit")}</NeuButton>
-      </div>
-      <div className="mt-4">
-        <PwaCheckPanel />
-      </div>
-      <div className="mt-4">
-        <ShortcutsHelpSurge />
-      </div>
-    </NeuCard>
+    <div style={{ perspective: 900 }}>
+      <motion.div
+        initial={false}
+        animate={isFinalStep ? "ready" : "idle"}
+        variants={{
+          idle: { opacity: 1, y: 0, rotateX: 0 },
+          ready: reduceMotion
+            ? { opacity: [0, 1], y: 0, rotateX: 0, transition: { duration: 0.15, ease: "easeOut" } }
+            : { opacity: [0, 1], y: [24, 0], rotateX: [12, 0], transition: { duration: 0.55, ease: easeOutExpo } },
+        }}
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        <NeuCard className="p-6">
+          <div className="flex items-center gap-3" style={{ perspective: 600 }}>
+            <LogoFlip replayKey={step} />
+            <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
+          </div>
+          <h2 className="mt-1 text-lg font-extrabold">{s.title}</h2>
+          <p className="mt-1 text-sm">{s.text}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {step > 0 && <NeuButton size="sm" onClick={() => setStep(step - 1)}>{t("Zpět")}</NeuButton>}
+            {step < TOUR_STEPS.length - 1 && <NeuButton size="sm" onClick={() => setStep(step + 1)}>{t("Další")}</NeuButton>}
+            <Link to={s.target} className="nm-btn inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-medium">{t("Vyzkoušet")}</Link>
+            <NeuButton size="sm" onClick={() => { markTourDone(); setOpen(false); }}>{t("Ukončit")}</NeuButton>
+          </div>
+          <div className="mt-4">
+            <PwaCheckPanel />
+          </div>
+          <div className="mt-4">
+            <ShortcutsHelpSurge />
+          </div>
+        </NeuCard>
+      </motion.div>
+    </div>
   );
 }
 

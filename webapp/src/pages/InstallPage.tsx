@@ -1,4 +1,5 @@
 import {memo, useCallback, useEffect, useState, useSyncExternalStore} from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AppleLogo,
   Browser,
@@ -12,6 +13,7 @@ import {
 import type { InstallEnvironment } from "@/lib/install";
 import { ASTROLAB_DMG_PUBLISHED, ASTROLAB_DMG_URL, ASTROLAB_RELEASE_VERSION, getInstallEnvironment } from "@/lib/install";
 import { useInstallPrompt } from "@/lib/installPrompt";
+import { easeOutExpo } from "@/lib/motion";
 import { getServiceWorkerStatus, subscribeServiceWorkerStatus } from "@/lib/pwaUpdate";
 import { NeuButton, NeuCard } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -54,8 +56,9 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
-function Panel({ title, icon: Icon, children }: { title: string; icon: typeof RocketLaunch; children: React.ReactNode }) {
-  return (
+function Panel({ title, icon: Icon, children, reveal = false }: { title: string; icon: typeof RocketLaunch; children: React.ReactNode; reveal?: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const card = (
     <NeuCard className="min-w-0 space-y-4 p-5 sm:p-6">
       <div className="flex min-w-0 items-center gap-3">
         <span className="nm-inset flex size-11 shrink-0 items-center justify-center rounded-2xl text-[var(--nm-accent)]">
@@ -65,6 +68,19 @@ function Panel({ title, icon: Icon, children }: { title: string; icon: typeof Ro
       </div>
       {children}
     </NeuCard>
+  );
+  if (!reveal) return card;
+  return (
+    <div style={{ perspective: 900 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 24, rotateX: 12 }}
+        animate={{ opacity: 1, y: 0, rotateX: 0 }}
+        transition={reduceMotion ? { duration: 0.15, ease: "easeOut" } : { duration: 0.55, ease: easeOutExpo }}
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        {card}
+      </motion.div>
+    </div>
   );
 }
 
@@ -115,13 +131,13 @@ function InstallPage() {
       </NeuCard>
 
       {standalone ? (
-        <Panel title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
+        <Panel reveal title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             {t("Běžíš v režimu samostatné aplikace. Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.")}
           </p>
         </Panel>
       ) : installed ? (
-        <Panel title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
+        <Panel reveal title={t("AstroLab je nainstalovaný")} icon={CheckCircle}>
           <p className="text-sm leading-7 text-[var(--nm-muted)]">
             {t("Data zůstávají lokálně v prohlížeči a offline režim se obnoví po první načtené návštěvě.")}
           </p>
