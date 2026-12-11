@@ -1,0 +1,73 @@
+diff --git a/webapp/src/components/ui/ErrorBoundary.tsx b/webapp/src/components/ui/ErrorBoundary.tsx
+index 550b86d..f797c11 100644
+--- a/webapp/src/components/ui/ErrorBoundary.tsx
++++ b/webapp/src/components/ui/ErrorBoundary.tsx
+@@ -1,14 +1,30 @@
+-import { Component, type ReactNode } from "react";
++import { Component, Fragment, type ReactNode } from "react";
++import { motion, useReducedMotion } from "framer-motion";
++import { fade200 } from "@/lib/motion";
+ import { useI18n } from "@/lib/i18n/store";
+ 
+ const CHUNK_LOAD_ERROR =
+   /Failed to fetch dynamically imported module|ChunkLoadError|error loading dynamically imported module|Importing a module script failed/i;
+ 
++function ErrorFallback({ children }: { children: ReactNode }) {
++  const reduceMotion = useReducedMotion();
++  return (
++    <motion.main
++      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
++      animate={{ opacity: 1, y: 0 }}
++      transition={fade200}
++      className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 p-6 text-[var(--nm-text)]"
++    >
++      {children}
++    </motion.main>
++  );
++}
++
+ export class ErrorBoundary extends Component<
+   { children: ReactNode },
+-  { hasError: boolean; errorMessage: string | null; chunkError: boolean }
++  { hasError: boolean; errorMessage: string | null; chunkError: boolean; retryKey: number }
+ > {
+-  state = { hasError: false, errorMessage: null as string | null, chunkError: false };
++  state = { hasError: false, errorMessage: null as string | null, chunkError: false, retryKey: 0 };
+ 
+   static getDerivedStateFromError(error: unknown) {
+     const parts: string[] = [];
+@@ -38,15 +54,22 @@ export class ErrorBoundary extends Component<
+       window.location.reload();
+       return;
+     }
+-    this.setState({ hasError: false, errorMessage: null, chunkError: false });
++    this.setState((state) => ({
++      hasError: false,
++      errorMessage: null,
++      chunkError: false,
++      retryKey: state.retryKey + 1,
++    }));
+   };
+ 
+   render() {
+-    if (!this.state.hasError) return this.props.children;
++    if (!this.state.hasError) {
++      return <Fragment key={this.state.retryKey}>{this.props.children}</Fragment>;
++    }
+ 
+     const t = useI18n.getState().t;
+     return (
+-      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 p-6 text-[var(--nm-text)]">
++      <ErrorFallback>
+         <div role="alert">
+           <h1 className="text-2xl font-semibold">{t("Stránku se nepodařilo zobrazit")}</h1>
+           <p className="mt-3">
+@@ -69,7 +92,7 @@ export class ErrorBoundary extends Component<
+             {t("Obnovit stránku")}
+           </button>
+         </div>
+-      </main>
++      </ErrorFallback>
+     );
+   }
+ }
