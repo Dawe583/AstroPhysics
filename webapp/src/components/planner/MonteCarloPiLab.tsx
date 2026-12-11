@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { useI18n } from "@/lib/i18n/store";
+import { useDashboard } from "@/store";
 import { biasedPiExpectation, createSeededRandom, estimatePi, piStandardError } from "@/lib/study/monteCarlo";
+import { upsertMonteCarloReflection, WEEK_SIX_REFLECTION_ID } from "@/lib/study/monteCarloReflection";
 
 type Point = { x: number; y: number; hit: boolean };
 const PLOT_ORIGIN = 20;
@@ -19,6 +22,11 @@ function short(value: number | null, digits = 4): string {
 }
 
 export function MonteCarloPiLab() {
+  const { t } = useI18n();
+  const notes = useDashboard((state) => state.notes);
+  const weeks = useDashboard((state) => state.weeks);
+  const addNote = useDashboard((state) => state.addNote);
+  const updateNote = useDashboard((state) => state.updateNote);
   const [seedText, setSeedText] = useState("42");
   const parsedSeed = Number(seedText);
   const seedIsValid = Number.isInteger(parsedSeed) && parsedSeed >= 0 && parsedSeed <= 4_294_967_295;
@@ -28,6 +36,7 @@ export function MonteCarloPiLab() {
   const [hits, setHits] = useState(0);
   const [points, setPoints] = useState<Point[]>([]);
   const [running, setRunning] = useState(false);
+  const [reflectionStatus, setReflectionStatus] = useState("");
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -44,6 +53,7 @@ export function MonteCarloPiLab() {
 
   const reset = useCallback(() => {
     random.current = createSeededRandom(seedIsValid ? parsedSeed : 42);
+    setReflectionStatus("");
     setSamples(0);
     setHits(0);
     setPoints([]);
@@ -56,6 +66,7 @@ export function MonteCarloPiLab() {
       setRunning(false);
       return;
     }
+    setReflectionStatus("");
 
     const radius = biased ? SYSTEMATIC_RADIUS : 1;
     let batchHits = 0;
@@ -94,15 +105,37 @@ export function MonteCarloPiLab() {
   const sigmaCoefficient = (4 * Math.sqrt(probability * (1 - probability))).toFixed(3);
   const modelLimit = biased ? biasedPiExpectation(SYSTEMATIC_RADIUS) : Math.PI;
   const observedError = piEstimate === null ? null : Math.abs(piEstimate - Math.PI);
+  const weekSix = weeks.find((week) => week.id === 6);
+  const savedReflection = notes.find((note) => note.id === WEEK_SIX_REFLECTION_ID);
   const onRun = () => {
     if (reducedMotion || !seedIsValid) return;
     if (samples >= target) reset();
+    setReflectionStatus("");
     setRunning(true);
   };
 
   const onBiasChange = (checked: boolean) => {
     setBiased(checked);
     reset();
+  };
+
+  const addResultToReflection = () => {
+    if (!seedIsValid || !weekSix || piEstimate === null || sigma === null || observedError === null) return;
+    const snapshot = [
+      `seed ${parsedSeed}`,
+      `$N=${samples.toLocaleString("en-US")}$`,
+      `$K=${hits.toLocaleString("en-US")}$`,
+      `$\\hat{\\pi}=${piEstimate.toFixed(4)}$`,
+      `$\\sigma_{\\hat{\\pi}}=${sigma.toFixed(5)}$`,
+      `$|\\hat{\\pi}-\\pi|=${observedError.toFixed(5)}$`,
+      `$E[\\hat{\\pi}]=${modelLimit.toFixed(5)}$`,
+      biased ? `biased model ($r=${SYSTEMATIC_RADIUS}$)` : "unbiased model ($r=1$)",
+    ].join("; ");
+    const nextNote = upsertMonteCarloReflection(savedReflection, weekSix, snapshot);
+    if (!nextNote) return;
+    if (savedReflection) updateNote(savedReflection.id, nextNote);
+    else addNote(nextNote);
+    setReflectionStatus(t("Výsledek byl zapsán do poznámky týdenní reflexe 6. Ostatní odpovědi zůstaly zachovány."));
   };
 
   return (
@@ -171,7 +204,7 @@ export function MonteCarloPiLab() {
                 <span className="font-semibold">Počet vzorků</span>
                 <select
                   value={target}
-                  onChange={(event) => { setTarget(Number(event.target.value)); reset(); }}
+                  onChange={(event) => { setTarget(Number(event.target.value)); setReflectionStatus(""); reset(); }}
                   className="nm-input min-h-11 px-3 py-2"
                 >
                   {SAMPLE_TARGETS.map((count) => <option key={count} value={count}>{count.toLocaleString("cs-CZ")}</option>)}
@@ -188,6 +221,7 @@ export function MonteCarloPiLab() {
                   onChange={(event) => {
                     const value = event.target.value;
                     const nextSeed = Number(value);
+                    setReflectionStatus("");
                     setSeedText(value);
                     setRunning(false);
                     setSamples(0);
@@ -215,8 +249,16 @@ export function MonteCarloPiLab() {
               <button type="button" onClick={() => addSamples(100)} disabled={running || samples >= target || !seedIsValid} className="nm-btn min-h-11 rounded-full px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">Přidat 100 bodů</button>
               <button type="button" onClick={reset} disabled={!seedIsValid} className="nm-btn min-h-11 rounded-full px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">Restart se seedem</button>
             </div>
+            <button
+              type="button"
+              onClick={addResultToReflection}
+              disabled={!weekSix || !seedIsValid || piEstimate === null}
+              className="nm-btn min-h-11 self-start rounded-full px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {t("Zapsat výsledek do reflexe týdne 6")}
+            </button>
             <p role="status" aria-live="polite" data-testid="mc-status" className="text-sm text-[var(--nm-muted)]">
-              {reducedMotion ? "Omezený pohyb je zapnutý. Automatický běh je vypnutý; použij ruční krok nebo dávku 100 bodů." : running ? "Simulace běží. Pozastav ji kdykoli a pokračuj ručně." : "Simulace čeká. Můžeš ji spustit, nebo přidávat body ručně."}
+              {reflectionStatus || (reducedMotion ? "Omezený pohyb je zapnutý. Automatický běh je vypnutý; použij ruční krok nebo dávku 100 bodů." : running ? "Simulace běží. Pozastav ji kdykoli a pokračuj ručně." : "Simulace čeká. Můžeš ji spustit, nebo přidávat body ručně.")}
             </p>
             {!seedIsValid && <p className="text-sm text-[var(--nm-tone-red)]">Zadej celé číslo od 0 do 4 294 967 295.</p>}
           </div>
