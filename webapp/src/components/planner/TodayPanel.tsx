@@ -6,10 +6,12 @@ import { dateLocaleFor } from "@/lib/utils";
 import { useDashboard } from "@/store";
 import { NeuCard } from "@/components/ui";
 import { quoteOfDay } from "@/lib/planner/quotes";
+import { continueStudyHref } from "@/lib/planner/studyNavigation";
 import { FocusTimer } from "./FocusTimer";
 import { PlayCircle, CrosshairIcon, ArrowRight } from "@/lib/icons";
 
 function TodayPanelInner() {
+  const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
   const toggleTask = useDashboard((s) => s.toggleTask);
   const openCount = useDashboard((s) => s.tasks.filter((t) => !t.done).length);
@@ -55,7 +57,7 @@ function TodayPanelInner() {
         </div>
         <div className="flex flex-col gap-3">
           <blockquote className="nm-inset-sm rounded-xl p-4 text-sm italic text-[var(--nm-text)]">„{quote}“<div className="mt-1 text-[10px] not-italic text-[var(--nm-muted)]">{t("myšlenka dne")}</div></blockquote>
-          <Link to="/studies" className="nm-btn nm-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 text-[13px] font-semibold"><PlayCircle size={17} weight="bold" aria-hidden="true" />{t("Rychlý start: pokračovat ve studiu")}</Link>
+          <Link to={continueStudyHref(weeks)} className="nm-btn nm-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 text-[13px] font-semibold"><PlayCircle size={17} weight="bold" aria-hidden="true" />{t("Rychlý start: pokračovat ve studiu")}</Link>
         </div>
       </div>
     </NeuCard>

@@ -1,5 +1,6 @@
 import { StudyDerivativeExercise } from "@/components/planner/StudyDerivativeExercise";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   GraduationCapIcon,
@@ -59,6 +60,7 @@ const rules = [
 ];
 
 export default function StudiesPage() {
+  const location = useLocation();
   const weeks = useDashboard((s) => s.weeks);
   const tasks = useDashboard((s) => s.tasks);
   const projects = useDashboard((s) => s.projects);
@@ -87,6 +89,18 @@ export default function StudiesPage() {
   const [filter, setFilter] = useState<"all" | WeekStatus>("all");
   const [electricLabOpen, setElectricLabOpen] = useState(false);
   const [pcaOpen, setPcaOpen] = useState(false);
+  const targetWeekId = Number(new URLSearchParams(location.search).get("week"));
+
+  useEffect(() => {
+    if (!Number.isInteger(targetWeekId) || !weeks.some((week) => week.id === targetWeekId)) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(`study-week-${targetWeekId}`);
+      if (!target) return;
+      target.scrollIntoView({ block: "start", behavior: "auto" });
+      target.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, targetWeekId, weeks]);
 
   const doneCount = weeks.filter((w) => w.status === "done").length;
   const activeCount = weeks.filter((w) => w.status === "in-progress").length;
@@ -142,7 +156,9 @@ export default function StudiesPage() {
         <StreakHeatmap weeks={weeks} onToggle={(id) => moveWeek(id, 1)} />
       </div>
 
-      <MonteCarloPiLab />
+      <div id="study-week-6" tabIndex={-1} role="group" aria-labelledby="monte-carlo-title" className="mb-6 scroll-mt-24">
+        <MonteCarloPiLab />
+      </div>
       <WeeklyReflection weeks={weeks} notes={notes} addNote={addNote} updateNote={updateNote} />
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat týdny podle stavu")}>
@@ -182,7 +198,7 @@ export default function StudiesPage() {
                         {week.number}
                       </div>
                       <div className="min-w-0">
-                        <h2 className="font-semibold">{week.title}</h2>
+                        <h2 id={week.id === 6 ? undefined : `study-week-${week.id}`} tabIndex={-1} className="scroll-mt-24 font-semibold">{week.title}</h2>
                         <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
                       </div>
                       <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
