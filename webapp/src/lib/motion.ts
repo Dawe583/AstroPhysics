@@ -66,3 +66,12 @@ export function useCanHover(): boolean {
 export const dockMorph: Transition = { type: "spring", stiffness: 380, damping: 30, mass: 0.8 };
 export const dockMorphClosed: TargetAndTransition = { rotate: 0, scale: 1 };
 export const dockMorphOpen: TargetAndTransition = { rotate: 90, scale: 0.92 };
+
+/** Segmented pill / active-tab morph between sibling controls. */
+export const springPill: Transition = { type: "spring", stiffness: 420, damping: 34 };
+
+/** Checkmark draw: 60fps-quoted spring (duration 0.19 s, bounce 0.15). */
+export const springCheck: Transition = { type: "spring", duration: 0.19, bounce: 0.15 };
+
+/** Sequential check stagger: 130 ms initial delay + 100 ms per item (60fps-quoted). */
+export const checkStagger: Transition = { staggerChildren: 0.1, delayChildren: 0.13 };
