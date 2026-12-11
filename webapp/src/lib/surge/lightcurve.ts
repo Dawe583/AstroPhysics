@@ -71,3 +71,44 @@ export const SAMPLE_CSV = `time,mag
 0.8,12.47
 0.9,12.58
 1.0,12.62`;
+
+/** Exportuje stejné body a statistiky, které používá graf. */
+export function lightcurveReadme(pts: LightPoint[], stats: LightStats, matchesSample: boolean): string {
+  const source = matchesSample ? "Vestavěná vzorová data." : "CSV z editoru světelné křivky.";
+  const rows = pts.map(({ t, mag }) => `${t},${mag}`);
+
+  return [
+    "# Světelná křivka · podklady k reprodukci",
+    "",
+    `Zdroj: ${source} Čas je v jednotkách zdrojových dat, magnituda v mag.`,
+    "CSV obsahuje zpracované body seřazené podle času.",
+    "",
+    "## Postup",
+    "",
+    "1. Otevři Laboratoř → Analýza dat → CSV → graf + statistika.",
+    "2. Vlož obsah níže uvedeného bloku CSV do pole „CSV data světelné křivky“.",
+    "3. Porovnej graf a hodnoty v tabulce. Nižší magnituda znamená jasnější objekt.",
+    "",
+    "## Výsledky",
+    "",
+    "| Veličina | Hodnota |",
+    "| --- | ---: |",
+    `| Počet bodů | ${stats.n} |`,
+    `| Průměr | ${stats.mean.toFixed(3)} mag |`,
+    `| Medián | ${stats.median.toFixed(3)} mag |`,
+    `| Směrodatná odchylka | ${stats.std.toFixed(3)} mag |`,
+    `| Minimum | ${stats.min.toFixed(2)} mag |`,
+    `| Maximum | ${stats.max.toFixed(2)} mag |`,
+    `| Amplituda | ${stats.amplitude.toFixed(3)} mag |`,
+    "",
+    String.raw`Směrodatná odchylka je populační: $\sigma=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(m_i-\bar{m})^2}$.`,
+    "",
+    "## CSV",
+    "",
+    "```csv",
+    "time,mag",
+    ...rows,
+    "```",
+    "",
+  ].join("\n");
+}
