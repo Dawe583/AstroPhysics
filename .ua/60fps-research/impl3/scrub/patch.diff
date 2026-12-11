@@ -1,0 +1,84 @@
+diff --git a/webapp/src/components/planner/FocusTimer.tsx b/webapp/src/components/planner/FocusTimer.tsx
+index 6ebf9f0..b07de7b 100644
+--- a/webapp/src/components/planner/FocusTimer.tsx
++++ b/webapp/src/components/planner/FocusTimer.tsx
+@@ -126,22 +126,24 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
+         <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
+         <SuccessBurst active={celebrate} className="right-0 top-1/2 -translate-y-1/2" />
+       </div>
+-      <div className="flex flex-wrap justify-center gap-2">
+-        <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
+-          if ("Notification" in window && Notification.permission === "default") {
+-            // Rejection ignored: the finish-time alert fallback remains.
+-            try { void Notification.requestPermission().catch(() => {}); } catch { /* noop */ }
+-          }
+-          setRunning((r) => !r);
+-        }}>
+-          {running ? t("Pozastavit") : t("Spustit")}
+-        </NeuButton>
+-        <NeuButton size="sm" icon={ArrowClockwise} onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
+-          {t("Vynulovat")}
+-        </NeuButton>
+-        <NeuButton size="sm" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
+-          {mode === "focus" ? t("Pauza") : t("Fokus")}
+-        </NeuButton>
++      <div className="flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain pb-1 motion-safe:scroll-smooth">
++        <div className="mx-auto flex w-max flex-none gap-2">
++          <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} className="snap-start" onClick={() => {
++            if ("Notification" in window && Notification.permission === "default") {
++              // Rejection ignored: the finish-time alert fallback remains.
++              try { void Notification.requestPermission().catch(() => {}); } catch { /* noop */ }
++            }
++            setRunning((r) => !r);
++          }}>
++            {running ? t("Pozastavit") : t("Spustit")}
++          </NeuButton>
++          <NeuButton size="sm" icon={ArrowClockwise} className="snap-start" onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
++            {t("Vynulovat")}
++          </NeuButton>
++          <NeuButton size="sm" className="snap-start" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
++            {mode === "focus" ? t("Pauza") : t("Fokus")}
++          </NeuButton>
++        </div>
+       </div>
+     </>
+   );
+diff --git a/webapp/src/components/widgets/StudyHeatmap.tsx b/webapp/src/components/widgets/StudyHeatmap.tsx
+index dafd55a..98ae843 100644
+--- a/webapp/src/components/widgets/StudyHeatmap.tsx
++++ b/webapp/src/components/widgets/StudyHeatmap.tsx
+@@ -1,4 +1,4 @@
+-import { motion } from "framer-motion";
++import { motion, useReducedMotion } from "framer-motion";
+ import { itemVariants, springTap, useStagger } from "@/lib/motion";
+ import { CheckCircle } from "@/lib/icons";
+ import { useI18n } from "@/lib/i18n/store";
+@@ -16,6 +16,7 @@ interface StudyHeatmapProps {
+ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
+   const { t } = useI18n();
+   const stagger = useStagger();
++  const reduceMotion = useReducedMotion();
+   const statusLabels: Record<StudyHeatmapProps["weeks"][number]["status"], string> = {
+     todo: t("k udělání"),
+     "in-progress": t("probíhá"),
+@@ -23,7 +24,7 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
+   };
+   return (
+     <motion.div
+-      className="grid grid-cols-6 gap-2"
++      className="grid snap-x snap-proximity grid-flow-col auto-cols-[minmax(2.75rem,1fr)] gap-2 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth"
+       variants={stagger}
+       initial="hidden"
+       animate="show"
+@@ -33,9 +34,9 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
+           key={week.id}
+           type="button"
+           variants={itemVariants}
+-          whileTap={{ scale: 0.92 }}
++          whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+           transition={springTap}
+-          className="nm-inset-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl"
++          className="nm-inset-sm flex h-11 snap-start flex-col items-center justify-center gap-0.5 rounded-xl"
+           style={
+             week.status === "done"
+               ? { backgroundColor: "color-mix(in srgb, var(--nm-accent) 22%, transparent)" }
