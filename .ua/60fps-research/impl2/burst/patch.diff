@@ -1,0 +1,166 @@
+diff --git a/webapp/src/components/planner/FocusTimer.tsx b/webapp/src/components/planner/FocusTimer.tsx
+index b9875ca..6ebf9f0 100644
+--- a/webapp/src/components/planner/FocusTimer.tsx
++++ b/webapp/src/components/planner/FocusTimer.tsx
+@@ -3,6 +3,7 @@ import { Timer, Play, Pause, ArrowClockwise } from "@/lib/icons";
+ import { NeuCard, NeuButton } from "@/components/ui";
+ import { logStudyActivity } from "@/lib/planner/activity";
+ import { useI18n } from "@/lib/i18n";
++import { SuccessBurst } from "./SuccessBurst";
+ 
+ const FOCUS_KEY = "astrophysics-focus-timer-v1";
+ const FOCUS_LEN = 25 * 60;
+@@ -32,8 +33,20 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
+   const [left, setLeft] = useState(initial.left);
+   const [running, setRunning] = useState(initial.running);
+   const [doneToday, setDoneToday] = useState(initial.doneToday);
++  const [celebrate, setCelebrate] = useState(false);
++  const [doneSeen, setDoneSeen] = useState(doneToday);
++  const [runningSeen, setRunningSeen] = useState(running);
+   const iv = useRef<number | null>(null);
+ 
++  if (doneSeen !== doneToday) {
++    setDoneSeen(doneToday);
++    if (doneToday > doneSeen) setCelebrate(true);
++  }
++  if (runningSeen !== running) {
++    setRunningSeen(running);
++    if (running) setCelebrate(false);
++  }
++
+   useEffect(() => {
+     const onRemoteStart = () => setRunning(true);
+     window.addEventListener("planner-focus-start", onRemoteStart);
+@@ -109,7 +122,10 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
+         <span className="text-sm font-bold">{mode === "focus" ? t("Fokus 25") : t("Pauza 5")}</span>
+         <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">{t("dnes {count}×", { count: String(doneToday) })}</span>
+       </div>
+-      <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
++      <div className="relative">
++        <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
++        <SuccessBurst active={celebrate} className="right-0 top-1/2 -translate-y-1/2" />
++      </div>
+       <div className="flex flex-wrap justify-center gap-2">
+         <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
+           if ("Notification" in window && Notification.permission === "default") {
+diff --git a/webapp/src/components/planner/MonthlyGoals.tsx b/webapp/src/components/planner/MonthlyGoals.tsx
+index 5926e94..c994224 100644
+--- a/webapp/src/components/planner/MonthlyGoals.tsx
++++ b/webapp/src/components/planner/MonthlyGoals.tsx
+@@ -4,6 +4,7 @@ import { useDashboard } from "@/store";
+ import { NeuCard, NeuButton, NeuInput, NeuProgress } from "@/components/ui";
+ import { Plus, Trash, Check } from "@/lib/icons";
+ import { useI18n } from "@/lib/i18n/store";
++import { SuccessBurst } from "./SuccessBurst";
+ 
+ function MonthlyGoalsInner() {
+   const { t } = useI18n();
+@@ -39,8 +40,9 @@ function MonthlyGoalsInner() {
+           {monthGoals.map((g) => (
+             <div key={g.id} className="nm-inset-sm rounded-xl p-3">
+               <div className="flex items-center gap-2">
+-                <button type="button" onClick={() => toggleGoal(g.id)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title={t("Splnit")} aria-label={g.done ? t("Znovu otevřít cíl {title}", { title: g.title }) : t("Splnit cíl {title}", { title: g.title })} aria-pressed={g.done}>
++                <button type="button" onClick={() => toggleGoal(g.id)} className="nm-inset-sm relative flex h-6 w-6 items-center justify-center rounded-lg" title={t("Splnit")} aria-label={g.done ? t("Znovu otevřít cíl {title}", { title: g.title }) : t("Splnit cíl {title}", { title: g.title })} aria-pressed={g.done}>
+                   {g.done && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
++                  <SuccessBurst active={g.done} mark={false} className="inset-0" />
+                 </button>
+                 <span className={`flex-1 text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
+                 <span className="tnum text-xs text-[var(--nm-muted)]">{g.progress}/{g.target}</span>
+diff --git a/webapp/src/components/planner/SuccessBurst.tsx b/webapp/src/components/planner/SuccessBurst.tsx
+new file mode 100644
+index 0000000..36bedcd
+--- /dev/null
++++ b/webapp/src/components/planner/SuccessBurst.tsx
+@@ -0,0 +1,49 @@
++import { useEffect, useRef, useState } from "react";
++import { motion, useReducedMotion } from "framer-motion";
++import { Check } from "@/lib/icons";
++import { easeOutExpo } from "@/lib/motion";
++import { cn } from "@/lib/cn";
++
++interface SuccessBurstProps {
++  active: boolean;
++  className?: string;
++  mark?: boolean;
++}
++
++export function SuccessBurst({ active, className, mark = true }: SuccessBurstProps) {
++  const reduceMotion = useReducedMotion();
++  const [run, setRun] = useState(0);
++  const wasActive = useRef(active);
++  useEffect(() => {
++    if (active && !wasActive.current) setRun((n) => n + 1);
++    wasActive.current = active;
++  }, [active]);
++  if (!active) return null;
++  if (reduceMotion) {
++    return mark ? (
++      <Check size={14} weight="bold" aria-hidden className={cn("text-[var(--nm-accent)]", className)} />
++    ) : null;
++  }
++  if (run === 0) return null;
++  return (
++    <span aria-hidden className={cn("pointer-events-none absolute grid h-6 w-6 place-items-center", className)}>
++      <motion.span
++        key={run}
++        className="absolute inset-0 rounded-full border-2 border-[var(--nm-accent)]"
++        initial={{ scale: 0.5, opacity: 0.5 }}
++        animate={{ scale: 1.8, opacity: 0 }}
++        transition={{ duration: 0.6, ease: easeOutExpo }}
++      />
++      {mark && (
++        <motion.span
++          key={`mark-${run}`}
++          className="grid h-5 w-5 place-items-center rounded-full bg-[var(--nm-accent)] text-white"
++          animate={{ scale: [1, 1.06, 1] }}
++          transition={{ duration: 0.6, ease: easeOutExpo, times: [0, 0.5, 1] }}
++        >
++          <Check size={12} weight="bold" />
++        </motion.span>
++      )}
++    </span>
++  );
++}
+diff --git a/webapp/src/components/planner/WeeklyReview.tsx b/webapp/src/components/planner/WeeklyReview.tsx
+index 0e28568..086e6a7 100644
+--- a/webapp/src/components/planner/WeeklyReview.tsx
++++ b/webapp/src/components/planner/WeeklyReview.tsx
+@@ -3,6 +3,7 @@ import { addDays, format, startOfWeek } from "date-fns";
+ import { EmptyState, NeuCard } from "@/components/ui";
+ import type { Task } from "@/lib/types";
+ import { useI18n } from "@/lib/i18n/store";
++import { SuccessBurst } from "./SuccessBurst";
+ 
+ function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
+   const { t } = useI18n();
+@@ -13,6 +14,14 @@ function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
+   const to = format(end, "yyyy-MM-dd");
+   const weeklyTasks = tasks.filter((task) => task.due && task.due >= from && task.due <= to);
+   const done = weeklyTasks.filter((task) => task.done).length;
++  const allDone = weeklyTasks.length > 0 && done === weeklyTasks.length;
++  const [celebrate, setCelebrate] = useState(false);
++  const [allDoneSeen, setAllDoneSeen] = useState(allDone);
++
++  if (allDoneSeen !== allDone) {
++    setAllDoneSeen(allDone);
++    setCelebrate(allDone);
++  }
+ 
+   return (
+     <NeuCard variant="raised-sm" className="mb-6 p-5" ariaLabel={t("Týdenní ohlédnutí")}>
+@@ -41,9 +50,12 @@ function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
+           <EmptyState text={t("Pro tento týden nemáš úkoly s termínem. Přidej úkol s termínem nebo vyber jiný týden.")} />
+         ) : (
+           <>
+-            <p className="text-sm font-semibold">
+-              {t("Splněno: {done} z {total} · Otevřené: {open}", { done: String(done), total: String(weeklyTasks.length), open: String(weeklyTasks.length - done) })}
+-            </p>
++            <div className="relative pr-8">
++              <p className="text-sm font-semibold">
++                {t("Splněno: {done} z {total} · Otevřené: {open}", { done: String(done), total: String(weeklyTasks.length), open: String(weeklyTasks.length - done) })}
++              </p>
++              <SuccessBurst active={celebrate} className="right-0 top-0" />
++            </div>
+             <ul className="mt-3 space-y-2 text-sm">
+               {weeklyTasks.map((task) => (
+                 <li key={task.id} className="flex flex-wrap justify-between gap-2">

@@ -3,6 +3,7 @@ import { addDays, format, startOfWeek } from "date-fns";
 import { EmptyState, NeuCard } from "@/components/ui";
 import type { Task } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/store";
+import { SuccessBurst } from "./SuccessBurst";
 
 function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
   const { t } = useI18n();
@@ -13,6 +14,14 @@ function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
   const to = format(end, "yyyy-MM-dd");
   const weeklyTasks = tasks.filter((task) => task.due && task.due >= from && task.due <= to);
   const done = weeklyTasks.filter((task) => task.done).length;
+  const allDone = weeklyTasks.length > 0 && done === weeklyTasks.length;
+  const [celebrate, setCelebrate] = useState(false);
+  const [allDoneSeen, setAllDoneSeen] = useState(allDone);
+
+  if (allDoneSeen !== allDone) {
+    setAllDoneSeen(allDone);
+    setCelebrate(allDone);
+  }
 
   return (
     <NeuCard variant="raised-sm" className="mb-6 p-5" ariaLabel={t("Týdenní ohlédnutí")}>
@@ -41,9 +50,12 @@ function WeeklyReviewInner({ tasks }: { tasks: Task[] }) {
           <EmptyState text={t("Pro tento týden nemáš úkoly s termínem. Přidej úkol s termínem nebo vyber jiný týden.")} />
         ) : (
           <>
-            <p className="text-sm font-semibold">
-              {t("Splněno: {done} z {total} · Otevřené: {open}", { done: String(done), total: String(weeklyTasks.length), open: String(weeklyTasks.length - done) })}
-            </p>
+            <div className="relative pr-8">
+              <p className="text-sm font-semibold">
+                {t("Splněno: {done} z {total} · Otevřené: {open}", { done: String(done), total: String(weeklyTasks.length), open: String(weeklyTasks.length - done) })}
+              </p>
+              <SuccessBurst active={celebrate} className="right-0 top-0" />
+            </div>
             <ul className="mt-3 space-y-2 text-sm">
               {weeklyTasks.map((task) => (
                 <li key={task.id} className="flex flex-wrap justify-between gap-2">

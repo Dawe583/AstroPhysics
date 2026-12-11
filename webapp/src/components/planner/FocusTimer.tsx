@@ -3,6 +3,7 @@ import { Timer, Play, Pause, ArrowClockwise } from "@/lib/icons";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useI18n } from "@/lib/i18n";
+import { SuccessBurst } from "./SuccessBurst";
 
 const FOCUS_KEY = "astrophysics-focus-timer-v1";
 const FOCUS_LEN = 25 * 60;
@@ -32,7 +33,19 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
   const [left, setLeft] = useState(initial.left);
   const [running, setRunning] = useState(initial.running);
   const [doneToday, setDoneToday] = useState(initial.doneToday);
+  const [celebrate, setCelebrate] = useState(false);
+  const [doneSeen, setDoneSeen] = useState(doneToday);
+  const [runningSeen, setRunningSeen] = useState(running);
   const iv = useRef<number | null>(null);
+
+  if (doneSeen !== doneToday) {
+    setDoneSeen(doneToday);
+    if (doneToday > doneSeen) setCelebrate(true);
+  }
+  if (runningSeen !== running) {
+    setRunningSeen(running);
+    if (running) setCelebrate(false);
+  }
 
   useEffect(() => {
     const onRemoteStart = () => setRunning(true);
@@ -109,7 +122,10 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         <span className="text-sm font-bold">{mode === "focus" ? t("Fokus 25") : t("Pauza 5")}</span>
         <span className="nm-pill ml-auto px-2 py-0.5 text-[10px]">{t("dnes {count}×", { count: String(doneToday) })}</span>
       </div>
-      <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
+      <div className="relative">
+        <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
+        <SuccessBurst active={celebrate} className="right-0 top-1/2 -translate-y-1/2" />
+      </div>
       <div className="flex flex-wrap justify-center gap-2">
         <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
           if ("Notification" in window && Notification.permission === "default") {

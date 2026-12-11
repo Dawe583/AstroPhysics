@@ -4,6 +4,7 @@ import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuProgress } from "@/components/ui";
 import { Plus, Trash, Check } from "@/lib/icons";
 import { useI18n } from "@/lib/i18n/store";
+import { SuccessBurst } from "./SuccessBurst";
 
 function MonthlyGoalsInner() {
   const { t } = useI18n();
@@ -39,8 +40,9 @@ function MonthlyGoalsInner() {
           {monthGoals.map((g) => (
             <div key={g.id} className="nm-inset-sm rounded-xl p-3">
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => toggleGoal(g.id)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title={t("Splnit")} aria-label={g.done ? t("Znovu otevřít cíl {title}", { title: g.title }) : t("Splnit cíl {title}", { title: g.title })} aria-pressed={g.done}>
+                <button type="button" onClick={() => toggleGoal(g.id)} className="nm-inset-sm relative flex h-6 w-6 items-center justify-center rounded-lg" title={t("Splnit")} aria-label={g.done ? t("Znovu otevřít cíl {title}", { title: g.title }) : t("Splnit cíl {title}", { title: g.title })} aria-pressed={g.done}>
                   {g.done && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
+                  <SuccessBurst active={g.done} mark={false} className="inset-0" />
                 </button>
                 <span className={`flex-1 text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
                 <span className="tnum text-xs text-[var(--nm-muted)]">{g.progress}/{g.target}</span>
