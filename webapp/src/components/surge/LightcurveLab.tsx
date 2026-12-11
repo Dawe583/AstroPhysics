@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useId, useMemo, useRef, useState } from "react";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { downloadTextFile, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "@/lib/surge";
@@ -7,6 +7,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
 
 function LightcurveLabInner() {
   const { t } = useI18n();
+  const chartId = useId();
+  const chartDescription = t("Měřená magnituda v čase; čas používá jednotky vstupních dat. Nižší magnituda znamená jasnější objekt. Šipkami lze procházet body.");
   const upload = useRef<HTMLInputElement>(null);
   const [csv, setCsv] = useState(SAMPLE_CSV);
   const [fileError, setFileError] = useState(false);
@@ -51,13 +53,21 @@ function LightcurveLabInner() {
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_260px]">
         <div className="nm-inset rounded-2xl p-3" style={{ height: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+            <LineChart
+              id={`${chartId}-chart`}
+              data={data}
+              title={t("Graf světelné křivky")}
+              desc={chartDescription}
+              aria-describedby={`${chartId}-description`}
+              margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
+            >
               <XAxis dataKey="t" tick={{ fontSize: 11 }} />
               <YAxis domain={["auto", "auto"]} reversed tick={{ fontSize: 11 }} />
               <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} />
               <Line type="monotone" dataKey="mag" stroke="var(--nm-accent)" strokeWidth={2} dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
+          <p id={`${chartId}-description`} className="sr-only">{chartDescription}</p>
         </div>
         <div className="nm-inset rounded-2xl p-4 text-sm">
           {stats ? (
