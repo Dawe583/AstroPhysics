@@ -37,7 +37,7 @@ function UnitConverterInner() {
       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
         <h4 className="font-bold text-sm">{t("Délka — pc / ly / AU / km")}</h4>
         <input value={len} onChange={(e) => setLen(e.target.value)} type="number" step="any" className={inp} aria-label={t("Hodnota délky")} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select value={fromL} onChange={(e) => setFromL(e.target.value as LengthUnit)} className={sel} aria-label={t("Z jednotky")}>{LENGTHS.map((u) => <option key={u} value={u}>{u}</option>)}</select>
           <span className="text-[var(--nm-muted)]">→</span>
           <select value={toL} onChange={(e) => setToL(e.target.value as LengthUnit)} className={sel} aria-label={t("Na jednotku")}>{LENGTHS.map((u) => <option key={u} value={u}>{u}</option>)}</select>
@@ -47,7 +47,7 @@ function UnitConverterInner() {
       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
         <h4 className="font-bold text-sm">{t("Hmotnost — M☉ / kg")}</h4>
         <input value={mass} onChange={(e) => setMass(e.target.value)} type="number" step="any" className={inp} aria-label={t("Hodnota hmotnosti")} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select value={fromM} onChange={(e) => setFromM(e.target.value as MassUnit)} className={sel} aria-label={t("Z jednotky")}>{MASSES.map((u) => <option key={u} value={u}>{u}</option>)}</select>
           <span className="text-[var(--nm-muted)]">→</span>
           <select value={toM} onChange={(e) => setToM(e.target.value as MassUnit)} className={sel} aria-label={t("Na jednotku")}>{MASSES.map((u) => <option key={u} value={u}>{u}</option>)}</select>

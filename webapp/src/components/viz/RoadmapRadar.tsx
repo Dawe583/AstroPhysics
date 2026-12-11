@@ -7,7 +7,11 @@ export interface RoadmapRadarPoint {
 
 const SIZE = 280;
 const CENTER = SIZE / 2;
-const RADIUS = 104;
+const RADIUS = 84;
+const LABEL_RATIO = 1.12;
+const FONT_SIZE = 11;
+const LINE_HEIGHT = 13;
+const CHAR_WIDTH = 5.5;
 
 function at(index: number, count: number, ratio: number): { x: number; y: number } {
   const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
@@ -19,6 +23,31 @@ function ring(count: number, ratio: number): string {
     const p = at(i, count, ratio);
     return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   }).join(" ");
+}
+
+function wrapLabel(text: string, maxWidth: number): string[] {
+  if (text.length * CHAR_WIDTH <= maxWidth) return [text];
+  const lines: string[] = [];
+  let current = "";
+  const flush = () => {
+    if (current) lines.push(current);
+    current = "";
+  };
+  for (const word of text.split(" ")) {
+    if (word.length * CHAR_WIDTH > maxWidth) {
+      flush();
+      const chunks = Math.ceil((word.length * CHAR_WIDTH) / maxWidth);
+      const size = Math.ceil(word.length / chunks);
+      for (let i = 0; i < word.length; i += size) lines.push(word.slice(i, i + size));
+    } else if ((current ? `${current} ${word}` : word).length * CHAR_WIDTH > maxWidth) {
+      flush();
+      current = word;
+    } else {
+      current = current ? `${current} ${word}` : word;
+    }
+  }
+  flush();
+  return lines;
 }
 
 export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
@@ -60,8 +89,11 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
           ))}
           {points.map((d, i) => {
             const edge = at(i, count, 1);
-            const label = at(i, count, 1.18);
+            const label = at(i, count, LABEL_RATIO);
             const anchor = Math.abs(label.x - CENTER) < 8 ? "middle" : label.x > CENTER ? "start" : "end";
+            const room = anchor === "start" ? SIZE - label.x : anchor === "end" ? label.x : Math.min(label.x, SIZE - label.x);
+            const lines = wrapLabel(d.oblast, room - 2);
+            const firstY = label.y - ((lines.length - 1) * LINE_HEIGHT) / 2;
             return (
               <g key={d.oblast}>
                 <line
@@ -77,10 +109,12 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
                   y={label.y}
                   textAnchor={anchor}
                   dominantBaseline="middle"
-                  fontSize={11}
+                  fontSize={FONT_SIZE}
                   fill="var(--nm-muted)"
                 >
-                  {d.oblast}
+                  {lines.map((line, li) => (
+                    <tspan key={li} x={label.x} y={firstY + li * LINE_HEIGHT}>{line}</tspan>
+                  ))}
                 </text>
               </g>
             );

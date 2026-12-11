@@ -33,11 +33,11 @@ function ConstantsPanelInner() {
       <div className="grid gap-2.5 sm:grid-cols-2">
         {list.map((c) => (
           <div key={c.symbol} className="nm-raised-sm rounded-xl p-3.5 flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-sm">{c.symbol} <span className="font-normal text-[var(--nm-muted)]">· {c.name}</span></span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 font-bold text-sm">{c.symbol} <span className="font-normal text-[var(--nm-muted)]">· {c.name}</span></span>
               <button
                 onClick={() => void copy(c.symbol, c.value)}
-                className="nm-btn px-2 py-1 text-[11px] font-semibold"
+                className="nm-btn shrink-0 px-2 py-1 text-[11px] font-semibold"
                 title={t("Kopírovat hodnotu")}
               >
                 {copied === c.symbol ? <Check size={13} /> : t("Kopie")}

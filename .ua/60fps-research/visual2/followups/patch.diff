@@ -1,0 +1,118 @@
+diff --git a/webapp/src/components/lab/ConstantsPanel.tsx b/webapp/src/components/lab/ConstantsPanel.tsx
+index 6426300..19252b2 100644
+--- a/webapp/src/components/lab/ConstantsPanel.tsx
++++ b/webapp/src/components/lab/ConstantsPanel.tsx
+@@ -33,11 +33,11 @@ function ConstantsPanelInner() {
+       <div className="grid gap-2.5 sm:grid-cols-2">
+         {list.map((c) => (
+           <div key={c.symbol} className="nm-raised-sm rounded-xl p-3.5 flex flex-col gap-1">
+-            <div className="flex items-center justify-between gap-2">
+-              <span className="font-bold text-sm">{c.symbol} <span className="font-normal text-[var(--nm-muted)]">· {c.name}</span></span>
++            <div className="flex flex-wrap items-center justify-between gap-2">
++              <span className="min-w-0 font-bold text-sm">{c.symbol} <span className="font-normal text-[var(--nm-muted)]">· {c.name}</span></span>
+               <button
+                 onClick={() => void copy(c.symbol, c.value)}
+-                className="nm-btn px-2 py-1 text-[11px] font-semibold"
++                className="nm-btn shrink-0 px-2 py-1 text-[11px] font-semibold"
+                 title={t("Kopírovat hodnotu")}
+               >
+                 {copied === c.symbol ? <Check size={13} /> : t("Kopie")}
+diff --git a/webapp/src/components/lab/UnitConverter.tsx b/webapp/src/components/lab/UnitConverter.tsx
+index 5fac7a0..2f1f084 100644
+--- a/webapp/src/components/lab/UnitConverter.tsx
++++ b/webapp/src/components/lab/UnitConverter.tsx
+@@ -37,7 +37,7 @@ function UnitConverterInner() {
+       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
+         <h4 className="font-bold text-sm">{t("Délka — pc / ly / AU / km")}</h4>
+         <input value={len} onChange={(e) => setLen(e.target.value)} type="number" step="any" className={inp} aria-label={t("Hodnota délky")} />
+-        <div className="flex gap-2">
++        <div className="flex flex-wrap gap-2">
+           <select value={fromL} onChange={(e) => setFromL(e.target.value as LengthUnit)} className={sel} aria-label={t("Z jednotky")}>{LENGTHS.map((u) => <option key={u} value={u}>{u}</option>)}</select>
+           <span className="text-[var(--nm-muted)]">→</span>
+           <select value={toL} onChange={(e) => setToL(e.target.value as LengthUnit)} className={sel} aria-label={t("Na jednotku")}>{LENGTHS.map((u) => <option key={u} value={u}>{u}</option>)}</select>
+@@ -47,7 +47,7 @@ function UnitConverterInner() {
+       <div className="nm-raised-sm rounded-xl p-4 flex flex-col gap-2">
+         <h4 className="font-bold text-sm">{t("Hmotnost — M☉ / kg")}</h4>
+         <input value={mass} onChange={(e) => setMass(e.target.value)} type="number" step="any" className={inp} aria-label={t("Hodnota hmotnosti")} />
+-        <div className="flex gap-2">
++        <div className="flex flex-wrap gap-2">
+           <select value={fromM} onChange={(e) => setFromM(e.target.value as MassUnit)} className={sel} aria-label={t("Z jednotky")}>{MASSES.map((u) => <option key={u} value={u}>{u}</option>)}</select>
+           <span className="text-[var(--nm-muted)]">→</span>
+           <select value={toM} onChange={(e) => setToM(e.target.value as MassUnit)} className={sel} aria-label={t("Na jednotku")}>{MASSES.map((u) => <option key={u} value={u}>{u}</option>)}</select>
+diff --git a/webapp/src/components/viz/RoadmapRadar.tsx b/webapp/src/components/viz/RoadmapRadar.tsx
+index 2c3e260..af5a8b4 100644
+--- a/webapp/src/components/viz/RoadmapRadar.tsx
++++ b/webapp/src/components/viz/RoadmapRadar.tsx
+@@ -7,7 +7,11 @@ export interface RoadmapRadarPoint {
+ 
+ const SIZE = 280;
+ const CENTER = SIZE / 2;
+-const RADIUS = 104;
++const RADIUS = 84;
++const LABEL_RATIO = 1.12;
++const FONT_SIZE = 11;
++const LINE_HEIGHT = 13;
++const CHAR_WIDTH = 5.5;
+ 
+ function at(index: number, count: number, ratio: number): { x: number; y: number } {
+   const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+@@ -21,6 +25,31 @@ function ring(count: number, ratio: number): string {
+   }).join(" ");
+ }
+ 
++function wrapLabel(text: string, maxWidth: number): string[] {
++  if (text.length * CHAR_WIDTH <= maxWidth) return [text];
++  const lines: string[] = [];
++  let current = "";
++  const flush = () => {
++    if (current) lines.push(current);
++    current = "";
++  };
++  for (const word of text.split(" ")) {
++    if (word.length * CHAR_WIDTH > maxWidth) {
++      flush();
++      const chunks = Math.ceil((word.length * CHAR_WIDTH) / maxWidth);
++      const size = Math.ceil(word.length / chunks);
++      for (let i = 0; i < word.length; i += size) lines.push(word.slice(i, i + size));
++    } else if ((current ? `${current} ${word}` : word).length * CHAR_WIDTH > maxWidth) {
++      flush();
++      current = word;
++    } else {
++      current = current ? `${current} ${word}` : word;
++    }
++  }
++  flush();
++  return lines;
++}
++
+ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
+   const { t } = useI18n();
+   const points = data.map((d) => ({ ...d, pokrok: Math.max(0, Math.min(100, d.pokrok)) }));
+@@ -60,8 +89,11 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
+           ))}
+           {points.map((d, i) => {
+             const edge = at(i, count, 1);
+-            const label = at(i, count, 1.18);
++            const label = at(i, count, LABEL_RATIO);
+             const anchor = Math.abs(label.x - CENTER) < 8 ? "middle" : label.x > CENTER ? "start" : "end";
++            const room = anchor === "start" ? SIZE - label.x : anchor === "end" ? label.x : Math.min(label.x, SIZE - label.x);
++            const lines = wrapLabel(d.oblast, room - 2);
++            const firstY = label.y - ((lines.length - 1) * LINE_HEIGHT) / 2;
+             return (
+               <g key={d.oblast}>
+                 <line
+@@ -77,10 +109,12 @@ export default function RoadmapRadar({ data }: { data: RoadmapRadarPoint[] }) {
+                   y={label.y}
+                   textAnchor={anchor}
+                   dominantBaseline="middle"
+-                  fontSize={11}
++                  fontSize={FONT_SIZE}
+                   fill="var(--nm-muted)"
+                 >
+-                  {d.oblast}
++                  {lines.map((line, li) => (
++                    <tspan key={li} x={label.x} y={firstY + li * LINE_HEIGHT}>{line}</tspan>
++                  ))}
+                 </text>
+               </g>
+             );
