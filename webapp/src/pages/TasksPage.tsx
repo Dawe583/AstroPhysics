@@ -329,7 +329,7 @@ export default function TasksPage() {
                   animate={{ x: 0, opacity: 1 }}
                   exit={{ opacity: 0, x: 10 }}
                 >
-                  <NeuCard variant="raised-sm" className={`group flex flex-wrap items-center gap-4 p-4 ${overdue ? "ring-1 ring-[var(--nm-tone-red)]" : isDueToday(task.due) && !task.done ? "ring-1 ring-[var(--nm-tone-orange)]" : ""}`}>
+                  <NeuCard variant="raised-sm" className={`group flex flex-wrap items-center gap-2 p-4 sm:gap-4 ${overdue ? "ring-1 ring-[var(--nm-tone-red)]" : isDueToday(task.due) && !task.done ? "ring-1 ring-[var(--nm-tone-orange)]" : ""}`}>
                     <label className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center" title={t("Vybrat pro hromadnou akci")}>
                       <input
                         type="checkbox"
@@ -349,9 +349,9 @@ export default function TasksPage() {
                     >
                       {task.done ? <Check size={14} className="text-[var(--nm-accent)]" weight="bold" /> : null}
                     </motion.button>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[9rem] flex-1 basis-[9rem] sm:min-w-0 sm:basis-0">
                       <p
-                        className={`text-sm font-medium ${
+                        className={`break-words text-sm font-medium ${
                           task.done ? "text-[var(--nm-muted)] line-through" : ""
                         }`}
                       >

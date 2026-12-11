@@ -22,7 +22,7 @@ function TodayPanelInner() {
   const quote = quoteOfDay();
 
   return (
-    <NeuCard variant="raised-lg" className="p-8">
+    <NeuCard variant="raised-lg" className="p-5 sm:p-8">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("DNES — {date}", { date: dateStr })}</p>
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         <div>

@@ -107,7 +107,7 @@ function InstallPage() {
                 <span className="inline-block size-1.5 rounded-nm-full bg-[var(--nm-accent)]" aria-hidden="true" />
                 {t("DISTRIBUCE")}
               </span>
-              <h1 className="display flex items-center gap-2.5 text-3xl font-black leading-tight text-[var(--nm-text)] sm:text-4xl">
+              <h1 className="display flex min-w-0 flex-wrap items-center gap-2.5 text-3xl font-black leading-tight text-[var(--nm-text)] sm:text-4xl">
                 <RocketLaunch size={28} weight="duotone" aria-hidden="true" className="text-[var(--nm-accent)]" />
                 {t("Instalace AstroLab")}
               </h1>

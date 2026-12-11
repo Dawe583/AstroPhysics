@@ -123,8 +123,8 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
             </div>
             {items.length === 0 && <p className="text-xs text-[var(--nm-muted)]">{t("Prázdné")}</p>}
             {items.map((task, index) => (
-              <div key={task.id} className="nm-raised-sm rounded-xl p-3">
-                <p className={`text-sm font-medium ${task.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{task.title}</p>
+              <div key={task.id} className="nm-raised-sm min-w-0 rounded-xl p-3">
+                <p className={`break-words text-sm font-medium ${task.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{task.title}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <NeuBadge tone={task.priority === "low" ? "neutral" : "orange"}>{task.priority === "high" ? t("Vysoká") : task.priority === "medium" ? t("Střední") : t("Nízká")}</NeuBadge>
                   {task.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(`${task.due}T12:00:00`), "d. M.")}</span>}

@@ -34,7 +34,7 @@ export function StreakHeatmap({ weeks, onToggle }: Props) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <NeuCard variant="raised" className="p-6">
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <Flame size={18} className="text-orange-500" weight="fill" />
           <h2 className="font-semibold">{t("Streak a aktivita")}</h2>
           <span className="nm-pill ml-auto px-3 py-1 text-xs font-bold">{streak} {pluralWord(language, streak, language === "en" ? { one: "day", other: "days" } : { one: "den", few: "dny", other: "dní" })} {language === "en" ? "in a row" : "v řadě"}</span>

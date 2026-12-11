@@ -7,7 +7,7 @@ export default function NotFoundPage() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-      <NeuCard variant="raised-lg" className="flex flex-col items-center gap-4 p-10">
+      <NeuCard variant="raised-lg" className="flex flex-col items-center gap-4 p-6 sm:p-10">
         <span aria-hidden="true" className="mono nm-gradient-text text-7xl font-black tnum">404</span>
         <h1 className="display text-center text-2xl font-bold">{t("Stránka nenalezena")}</h1>
         <p className="text-[var(--nm-muted)]">Tato stránka je ztracena ve vesmíru.</p>

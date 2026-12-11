@@ -258,7 +258,7 @@ function ProjectsPage() {
                       <span className="mono nm-raised-sm rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
                         {p.number}
                       </span>
-                      <h2 className="text-lg font-semibold">{p.name}</h2>
+                      <h2 className="min-w-0 break-words text-lg font-semibold">{p.name}</h2>
                       <span
                         title={t(dot.key)}
                         aria-hidden="true"
@@ -270,7 +270,7 @@ function ProjectsPage() {
                       </NeuBadge>
                     </div>
 
-                    <p className="text-sm text-[var(--nm-muted)]">{p.description}</p>
+                    <p className="break-words text-sm text-[var(--nm-muted)]">{p.description}</p>
 
                     <div className="flex flex-wrap gap-1.5">
                       {p.tags.map((tag) => (
@@ -295,7 +295,7 @@ function ProjectsPage() {
                             href={l.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="nm-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px]"
+                            className="nm-btn inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] [overflow-wrap:anywhere]"
                           >
                             <ArrowSquareOut size={12} weight="light" />
                             {l.label}

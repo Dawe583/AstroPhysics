@@ -92,7 +92,7 @@ export default function RoadmapPage() {
       />
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="p-8">
+        <NeuCard variant="raised-lg" className="p-5 sm:p-8">
           <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--nm-muted)]">
             {t("Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní matematiky a etablované fyziky.")}{" "}
             <span className="font-semibold text-[var(--nm-text)]">
@@ -148,14 +148,14 @@ export default function RoadmapPage() {
                 <Spiral className="size-6 text-[var(--nm-muted)]" weight="light" />
               )}
             </motion.div>
-            <NeuCard variant="raised" className="relative ml-16 p-6">
+            <NeuCard variant="raised" className="relative ml-14 p-4 sm:ml-16 sm:p-6">
               {stage.done && (
                 <div className="pointer-events-none absolute inset-0 rounded-[1.25rem] bg-[color-mix(in_srgb,var(--nm-accent)_8%,transparent)]" />
               )}
               <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
                   <h2
-                    className="display text-2xl font-bold text-[var(--nm-text)]"
+                    className="display min-w-0 break-words text-2xl font-bold text-[var(--nm-text)]"
                   >
                     {stage.title}
                   </h2>
@@ -175,9 +175,9 @@ export default function RoadmapPage() {
               </div>
               <div className="relative grid gap-3 sm:grid-cols-2">
                 {stage.topics.map((topic) => (
-                  <div key={topic} className="nm-inset-sm flex items-center gap-2.5 rounded-xl p-3">
+                  <div key={topic} className="nm-inset-sm flex min-w-0 items-center gap-2.5 rounded-xl p-3">
                     <Sparkle className="size-4 shrink-0 text-[var(--nm-accent)]" weight="fill" />
-                    <span className="text-sm text-[var(--nm-text)]">{topic}</span>
+                    <span className="min-w-0 break-words text-sm text-[var(--nm-text)]">{topic}</span>
                   </div>
                 ))}
               </div>
@@ -236,7 +236,7 @@ export default function RoadmapPage() {
         <MonthlyGoals />
       </div>
 
-      <NeuCard variant="inset" className="p-8">
+      <NeuCard variant="inset" className="p-5 sm:p-8">
         <div className="flex items-stretch gap-5">
           <div className="w-1 shrink-0 rounded-nm-full bg-gradient-to-b from-[var(--nm-accent)] to-[var(--nm-accent-2)] opacity-60" />
           <p className="text-[15px] italic leading-relaxed text-[var(--nm-muted)]">

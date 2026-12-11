@@ -177,7 +177,7 @@ function ResourcesPage() {
                     variant="raised"
                     className="p-4 flex flex-col gap-3 group relative sm:p-5 lg:p-6"
                   >
-                    <div className="flex items-start">
+                    <div className="flex items-start pr-12">
                       <div className="nm-raised-sm w-14 h-14 rounded-2xl flex items-center justify-center">
                         <KindIcon className="text-[var(--nm-accent)]" size={26} weight="light" />
                       </div>
@@ -185,7 +185,7 @@ function ResourcesPage() {
                         {t(badge.label)}
                       </NeuBadge>
                     </div>
-                    <h2 className="text-lg font-semibold text-[var(--nm-text)]">
+                    <h2 className="break-words text-lg font-semibold text-[var(--nm-text)]">
                       {r.title}
                     </h2>
                     {r.note && (

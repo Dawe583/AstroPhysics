@@ -307,7 +307,7 @@ function CommandPalette() {
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={t("Hledat akce, stránky, zdroje…")}
-                className="bg-transparent flex-1 text-[15px]"
+                className="min-w-0 flex-1 bg-transparent text-[15px]"
               />
               <kbd className="nm-inset-sm rounded-lg px-2 py-0.5 text-[10px] mono text-[var(--nm-muted)]">
                 ESC

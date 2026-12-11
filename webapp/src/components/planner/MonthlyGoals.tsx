@@ -31,7 +31,7 @@ function MonthlyGoalsInner() {
         <h3 className="font-semibold">{t("Měsíční cíle — {month}", { month })}</h3>
         <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Cíl + průběh (např. 12 pomodor, 4 notebooky).")}</p>
         <div className="mb-3 flex gap-2">
-          <NeuInput className="flex-1" value={gTitle} onChange={setGTitle} placeholder={t("Nový cíl…")} ariaLabel={t("Nový cíl")} onEnter={() => { const t = Number(gTarget); if (gTitle.trim() && Number.isFinite(t) && t >= 1) { addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); } }} />
+          <NeuInput className="min-w-0 flex-1" value={gTitle} onChange={setGTitle} placeholder={t("Nový cíl…")} ariaLabel={t("Nový cíl")} onEnter={() => { const t = Number(gTarget); if (gTitle.trim() && Number.isFinite(t) && t >= 1) { addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); } }} />
           <input type="number" min={1} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className="nm-input w-20 px-2 py-2 text-xs" title={t("Cílová hodnota")} aria-label={t("Cílová hodnota")} />
           <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { const t = Number(gTarget); if (!gTitle.trim() || !Number.isFinite(t) || t < 1) return; addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); }}>{t("Přidat")}</NeuButton>
         </div>
@@ -44,7 +44,7 @@ function MonthlyGoalsInner() {
                   {g.done && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
                   <SuccessBurst active={g.done} mark={false} className="inset-0" />
                 </button>
-                <span className={`flex-1 text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
+                <span className={`min-w-0 flex-1 break-words text-sm font-medium ${g.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{g.title}</span>
                 <span className="tnum text-xs text-[var(--nm-muted)]">{g.progress}/{g.target}</span>
                 <button type="button" className="nm-btn rounded-lg px-2 py-1 text-xs" onClick={() => bumpGoal(g.id, 1)}>+1</button>
                 <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm(t("Smazat cíl?"))) deleteGoal(g.id); }} title={t("Smazat")} aria-label={t("Smazat cíl {title}", { title: g.title })}><Trash size={13} className="text-[var(--nm-tone-red)]" /></button>
@@ -59,7 +59,7 @@ function MonthlyGoalsInner() {
         <h3 className="font-semibold">{t("Habit tracker — denní check-in")}</h3>
         <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Dnes: {date}. Zaškrtni splněné návyky.", { date: today })}</p>
         <div className="mb-3 flex gap-2">
-          <NeuInput className="flex-1" value={hTitle} onChange={setHTitle} placeholder={t("Nový návyk (např. 30\u00A0min teorie)…")} ariaLabel={t("Nový návyk")} onEnter={() => { if (hTitle.trim()) { addHabit({ id: crypto.randomUUID(), title: hTitle.trim(), days: {}, createdAt: today }); setHTitle(""); } }} />
+          <NeuInput className="min-w-0 flex-1" value={hTitle} onChange={setHTitle} placeholder={t("Nový návyk (např. 30\u00A0min teorie)…")} ariaLabel={t("Nový návyk")} onEnter={() => { if (hTitle.trim()) { addHabit({ id: crypto.randomUUID(), title: hTitle.trim(), days: {}, createdAt: today }); setHTitle(""); } }} />
           <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { if (!hTitle.trim()) return; addHabit({ id: crypto.randomUUID(), title: hTitle.trim(), days: {}, createdAt: today }); setHTitle(""); }}>{t("Přidat")}</NeuButton>
         </div>
         <div className="space-y-2">
@@ -72,7 +72,7 @@ function MonthlyGoalsInner() {
                 <button type="button" onClick={() => toggleHabitDay(h.id, today)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title={t("Check-in dnes")} aria-label={checked ? t("Zrušit dnešní check-in návyku {title}", { title: h.title }) : t("Zaznamenat dnešní check-in návyku {title}", { title: h.title })} aria-pressed={checked}>
                   {checked && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
                 </button>
-                <span className="flex-1 text-sm font-medium">{h.title}</span>
+                <span className="min-w-0 flex-1 break-words text-sm font-medium">{h.title}</span>
                 <span className="tnum text-[11px] text-[var(--nm-muted)]">{t("{count}× celkem", { count: String(weekCount) })}</span>
                 <button type="button" className="nm-btn rounded-lg p-1.5" onClick={() => { if (window.confirm(t("Smazat návyk?"))) deleteHabit(h.id); }} title={t("Smazat")} aria-label={t("Smazat návyk {title}", { title: h.title })}><Trash size={13} className="text-[var(--nm-tone-red)]" /></button>
               </div>
