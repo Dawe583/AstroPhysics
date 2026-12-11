@@ -17,7 +17,12 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (open) recordDockUsage(pathname);
+    if (!open) return;
+    recordDockUsage(pathname);
+    document.documentElement.dataset.menuSheetOpen = "true";
+    return () => {
+      delete document.documentElement.dataset.menuSheetOpen;
+    };
   }, [open, pathname]);
 
   return (

@@ -15,9 +15,6 @@ export const transitionOpen: Transition = { duration: 0.2, ease: easeOutExpo };
 /** Short fade for appear/disappear helpers. */
 export const fade200: Transition = { duration: 0.2, ease: easeOutExpo };
 
-/** Shared entrance timing for dialogs and sheets. */
-export const modalEnter: Transition = { duration: 0.24, ease: easeOutExpo };
-
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 18 },
   show: (i: number = 0) => ({

@@ -267,6 +267,34 @@ pre { overflow-x: auto; }
   .page-transition { animation: none !important; transition: none !important; }
 }
 
+#main-content {
+  transform-origin: 50% 0;
+  transition: transform 240ms var(--ease-out-expo), opacity 240ms var(--ease-out-expo);
+}
+html[data-menu-sheet-open] #main-content,
+html[data-neu-modal-count] #main-content {
+  transform: scale(0.98);
+  opacity: 0.92;
+}
+[data-vaul-drawer] {
+  animation-duration: 320ms !important;
+  transition-duration: 320ms !important;
+}
+[data-vaul-overlay] {
+  animation-duration: 200ms !important;
+}
+@keyframes nm-sheet-fade-in { from { opacity: 0; } }
+@keyframes nm-sheet-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #main-content { transition: none; }
+  html[data-menu-sheet-open] #main-content,
+  html[data-neu-modal-count] #main-content { transform: none; opacity: 1; }
+  [data-vaul-drawer] { transition: none !important; }
+  [data-vaul-drawer][data-state="open"] { animation: nm-sheet-fade-in 150ms ease-out !important; }
+  [data-vaul-drawer][data-state="closed"] { animation: nm-sheet-fade-out 150ms ease-in !important; }
+  [data-vaul-overlay] { animation-duration: 150ms !important; }
+}
+
 
 /* ===== PREMIUM DATA SURFACES ===== */
 .ap-table-scroll {

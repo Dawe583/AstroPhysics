@@ -1,0 +1,130 @@
+diff --git a/webapp/src/components/layout/MenuSheet.tsx b/webapp/src/components/layout/MenuSheet.tsx
+index 08c6452..e22a1f3 100644
+--- a/webapp/src/components/layout/MenuSheet.tsx
++++ b/webapp/src/components/layout/MenuSheet.tsx
+@@ -17,7 +17,12 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
+   const { pathname } = useLocation();
+ 
+   useEffect(() => {
+-    if (open) recordDockUsage(pathname);
++    if (!open) return;
++    recordDockUsage(pathname);
++    document.documentElement.dataset.menuSheetOpen = "true";
++    return () => {
++      delete document.documentElement.dataset.menuSheetOpen;
++    };
+   }, [open, pathname]);
+ 
+   return (
+diff --git a/webapp/src/components/ui/NeuModal.tsx b/webapp/src/components/ui/NeuModal.tsx
+index f463604..07bba14 100644
+--- a/webapp/src/components/ui/NeuModal.tsx
++++ b/webapp/src/components/ui/NeuModal.tsx
+@@ -1,7 +1,8 @@
+ import { memo, useEffect, useId, useRef, type ReactNode } from "react";
+-import { AnimatePresence, motion } from "framer-motion";
++import { createPortal } from "react-dom";
++import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+ import { X } from "@/lib/icons";
+-import { modalEnter, transitionOpen } from "@/lib/motion";
++import { sheetEnter, transitionOpen } from "@/lib/motion";
+ import { cn } from "@/lib/cn";
+ import { isTopOverlay, lockBodyScroll, popOverlay, pushOverlay } from "@/lib/overlayStack";
+ import { useI18n } from "@/lib/i18n/store";
+@@ -32,12 +33,15 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
+   const panelRef = useRef<HTMLDivElement>(null);
+   const restoreRef = useRef<HTMLElement | null>(null);
+   const onCloseRef = useRef(onClose);
++  const reduceMotion = useReducedMotion();
+   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+ 
+   useEffect(() => {
+     if (!open) return;
+     const overlayId = Symbol("neu-modal");
+     pushOverlay(overlayId);
++    const root = document.documentElement;
++    root.dataset.neuModalCount = String(Number(root.dataset.neuModalCount ?? 0) + 1);
+     restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+     const panel = panelRef.current;
+     panel?.focus();
+@@ -64,12 +68,19 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
+       window.removeEventListener("keydown", onKey);
+       unlock();
+       popOverlay(overlayId);
++      const depth = Number(root.dataset.neuModalCount ?? 1);
++      if (depth > 1) root.dataset.neuModalCount = String(depth - 1);
++      else delete root.dataset.neuModalCount;
+       if (restoreRef.current?.isConnected) restoreRef.current.focus();
+       else document.getElementById("main-content")?.focus();
+     };
+   }, [open]);
+ 
+-  return (
++  const panelInitial = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 };
++  const panelAnimate = reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 };
++  const panelExit = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98, transition: transitionOpen };
++
++  return createPortal(
+     <AnimatePresence>
+       {open && (
+         <motion.div
+@@ -86,8 +97,8 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
+             onClick={(e) => e.stopPropagation()}
+             tabIndex={-1}
+             data-depth={4}
+-            initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.98 }}
+-            transition={modalEnter}
++            initial={panelInitial} animate={panelAnimate} exit={panelExit}
++            transition={reduceMotion ? transitionOpen : sheetEnter}
+             className={cn("nm-modal-panel max-h-[min(88dvh,calc(100dvh-var(--sat)-var(--sab)))] w-full overflow-y-auto p-5 sm:p-7", wide ? "max-w-2xl" : "max-w-lg", className)}
+           >
+             <div className="mb-4 flex items-start justify-between gap-3">
+@@ -101,7 +112,8 @@ function NeuModalInner({ open, onClose, title, children, footer, className, wide
+           </motion.div>
+         </motion.div>
+       )}
+-    </AnimatePresence>
++    </AnimatePresence>,
++    document.body,
+   );
+ 
+ }
+diff --git a/webapp/src/index.css b/webapp/src/index.css
+index 3d7ec6f..9ea4d2a 100644
+--- a/webapp/src/index.css
++++ b/webapp/src/index.css
+@@ -267,6 +267,34 @@ pre { overflow-x: auto; }
+   .page-transition { animation: none !important; transition: none !important; }
+ }
+ 
++#main-content {
++  transform-origin: 50% 0;
++  transition: transform 240ms var(--ease-out-expo), opacity 240ms var(--ease-out-expo);
++}
++html[data-menu-sheet-open] #main-content,
++html[data-neu-modal-count] #main-content {
++  transform: scale(0.98);
++  opacity: 0.92;
++}
++[data-vaul-drawer] {
++  animation-duration: 320ms !important;
++  transition-duration: 320ms !important;
++}
++[data-vaul-overlay] {
++  animation-duration: 200ms !important;
++}
++@keyframes nm-sheet-fade-in { from { opacity: 0; } }
++@keyframes nm-sheet-fade-out { to { opacity: 0; } }
++@media (prefers-reduced-motion: reduce) {
++  #main-content { transition: none; }
++  html[data-menu-sheet-open] #main-content,
++  html[data-neu-modal-count] #main-content { transform: none; opacity: 1; }
++  [data-vaul-drawer] { transition: none !important; }
++  [data-vaul-drawer][data-state="open"] { animation: nm-sheet-fade-in 150ms ease-out !important; }
++  [data-vaul-drawer][data-state="closed"] { animation: nm-sheet-fade-out 150ms ease-in !important; }
++  [data-vaul-overlay] { animation-duration: 150ms !important; }
++}
++
+ 
+ /* ===== PREMIUM DATA SURFACES ===== */
+ .ap-table-scroll {
