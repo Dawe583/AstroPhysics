@@ -109,7 +109,7 @@ function build(id: string, m: ParamMap, t: (key: string, params?: Record<string,
       return [{ title: t("T_H(M) log-log + CMB"), mathLabel: t("Hawkingova teplota a CMB"), tex: String.raw`T_H(M)`, sub: t("Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725\u00A0K."), rows, lines: [{ key: "T", name: t("T_H [K]"), color: "var(--nm-orange)" }, { key: "CMB", name: "CMB", color: "var(--nm-accent)" }], logX: true, logY: true }];
     }
     case "quasar": {
-      const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
+      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
       return [{ title: t("η(a*) — účinnost akrece"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("BPT účinnost η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp); Thorne 0,321 při 0,998."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
     }
     case "galaxy": {
@@ -184,7 +184,7 @@ function build(id: string, m: ParamMap, t: (key: string, params?: Record<string,
     }
     default: {
       // quasar fallback shares eta chart already; drake-like N(L) not a preset — show eta
-      const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
+      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
       return [{ title: t("η(a*)"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("Účinnost akrece η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp)."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
     }
   }

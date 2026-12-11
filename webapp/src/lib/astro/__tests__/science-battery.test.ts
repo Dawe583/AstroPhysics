@@ -745,12 +745,11 @@ describe("kontrakty – výjimky a clamp (B20)", () => {
     expect(() => distanceModulus(0)).toThrow();
   });
 
-  it("bptEfficiency přijímá retrográdní spin a vyhazuje mimo |a*| <= 1", () => {
-    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
-    expect(bptEfficiency(-0.5)).toBeGreaterThan(bptEfficiency(-1));
+  it("bptEfficiency je omezená na prográdní doménu [0, 1]", () => {
     expect(bptEfficiency(1)).toBe(bptEfficiency(0.9998));
-    expect(() => bptEfficiency(2)).toThrow();
-    expect(() => bptEfficiency(-2)).toThrow();
+    expect(() => bptEfficiency(-0.5)).toThrow(RangeError);
+    expect(() => bptEfficiency(2)).toThrow(RangeError);
+    expect(() => bptEfficiency(-2)).toThrow(RangeError);
   });
 });
 

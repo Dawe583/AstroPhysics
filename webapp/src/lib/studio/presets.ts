@@ -63,16 +63,19 @@ export function bekensteinHawkingEntropy(m: number): number {
 export const iscoRadius = (rs: number) => 3 * rs;
 export const photonSphereRadius = (rs: number) => 1.5 * rs;
 export const eddingtonLuminosityW = (m: number) => ((4 * Math.PI * G * m * M_PROTON * C) / SIGMA_T);
+/** ISCO poloměr v jednotkách M (Bardeen, prográdní): r_ISCO/M pro spin a* ∈ [0, 1]; retrográdní větev není modelovaná, mimo [0, 1] vyhazuje RangeError. */
 export function iscoRadiusOverM(aStar: number): number {
-  if (!Number.isFinite(aStar) || Math.abs(aStar) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
-  const a = Math.abs(aStar);
+  if (!Number.isFinite(aStar)) throw new Error("Spin musí být konečné číslo.");
+  if (aStar < 0 || aStar > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
+  const a = aStar;
   const z1 = 1 + Math.pow(1 - a * a, 1 / 3) * (Math.pow(1 + a, 1 / 3) + Math.pow(1 - a, 1 / 3));
   const z2 = Math.sqrt(3 * a * a + z1 * z1);
-  const orbit = aStar < 0 ? -1 : 1;
-  return 3 + z2 - orbit * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
 }
+/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [0, 1] s horním clampem 0,9998 (E_ISCO je v a* = 1 0/0), mimo [0, 1] vyhazuje RangeError. */
 export function bptEfficiency(spin: number): number {
-  if (!Number.isFinite(spin) || Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+  if (!Number.isFinite(spin)) throw new Error("Spin musí být konečné číslo.");
+  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
   const a = Math.min(spin, 0.9998);
   const rI = iscoRadiusOverM(a);
   const sq = Math.sqrt(rI);

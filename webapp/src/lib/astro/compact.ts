@@ -30,21 +30,20 @@ export function salpeterTimeYears(efficiency: number, eddingtonRatio = 1.0): num
   return (450e6 * efficiency) / Math.max(eddingtonRatio, 1e-9);
 }
 
-/** ISCO poloměr v jednotkách M (Bardeen): r_ISCO/M pro spin a* ∈ [−1, 1]; a* < 0 je retrográdní větev, a* = 0 dává 6M. */
+/** ISCO poloměr v jednotkách M (Bardeen, prográdní): r_ISCO/M pro spin a* ∈ [0, 1]; a* = 0 dává 6M. Retrográdní větev není modelovaná, mimo [0, 1] vyhazuje RangeError. */
 export function iscoRadiusOverM(spin: number): number {
   assertFinite(spin, "Spin");
-  if (Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
-  const a = Math.abs(spin);
+  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
+  const a = spin;
   const z1 = 1 + Math.pow(1 - a * a, 1 / 3) * (Math.pow(1 + a, 1 / 3) + Math.pow(1 - a, 1 / 3));
   const z2 = Math.sqrt(3 * a * a + z1 * z1);
-  const orbit = spin < 0 ? -1 : 1;
-  return 3 + z2 - orbit * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
 }
 
-/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [−1, 1]; horní clamp 0,9998 (a* = 1 je 0/0). Kotvy: η(0)=1−√(8/9)≈0.0572, η(0.998)≈0.321 (Thorne), η(−1)≈0.0377. */
+/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [0, 1] s horním clampem 0,9998 (E_ISCO je v a* = 1 0/0), mimo [0, 1] vyhazuje RangeError. Kotvy: η(0)=1−√(8/9)≈0.0572, η(0.998)≈0.321 (Thorne). */
 export function bptEfficiency(spin: number): number {
   assertFinite(spin, "Spin");
-  if (Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
   const a = Math.min(spin, 0.9998);
   const rI = iscoRadiusOverM(a);
   const sqrtR = Math.sqrt(rI);

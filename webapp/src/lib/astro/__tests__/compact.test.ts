@@ -24,21 +24,22 @@ describe("iscoRadiusOverM (LV)", () => {
     expect(() => iscoRadiusOverM(Number.NaN)).toThrow();
   });
 
-  it("is 9M for a*=-1 (retrograde) and pins the a*=0.998 anchor", () => {
-    expect(iscoRadiusOverM(-1)).toBeCloseTo(9, 12);
+  it("pins the prograde anchors a*=0.998 and a*=1", () => {
     expect(iscoRadiusOverM(0.998)).toBeCloseTo(1.2369707, 4);
+    expect(iscoRadiusOverM(1)).toBeCloseTo(1, 12);
   });
 
-  it("is monotone across signed spin and not even", () => {
-    const grid = [-1, -0.5, 0, 0.5, 0.998];
+  it("is monotone on the prograde domain [0, 1]", () => {
+    const grid = [0, 0.5, 0.998, 1];
     const values = grid.map(iscoRadiusOverM);
     for (let i = 1; i < values.length; i++) expect(values[i]).toBeLessThan(values[i - 1]);
-    expect(iscoRadiusOverM(-0.5)).toBeGreaterThan(iscoRadiusOverM(0.5));
   });
 
-  it("throws outside |a*| <= 1", () => {
-    expect(() => iscoRadiusOverM(1.0001)).toThrow();
-    expect(() => iscoRadiusOverM(-1.0001)).toThrow();
+  it("throws RangeError outside the prograde domain [0, 1]", () => {
+    expect(() => iscoRadiusOverM(-0.5)).toThrow(RangeError);
+    expect(() => iscoRadiusOverM(-1)).toThrow(RangeError);
+    expect(() => iscoRadiusOverM(1.0001)).toThrow(RangeError);
+    expect(() => iscoRadiusOverM(-1.0001)).toThrow(RangeError);
   });
 });
 
@@ -48,10 +49,9 @@ describe("bptEfficiency (LV)", () => {
     expect(bptEfficiency(0.998)).toBeCloseTo(0.320994166, 8);
   });
 
-  it("accepts retrograde spin: monotone over [−1, 0] and not even", () => {
-    expect(bptEfficiency(-1)).toBeLessThan(bptEfficiency(-0.5));
-    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
-    expect(bptEfficiency(-0.5)).not.toBeCloseTo(bptEfficiency(0.5), 3);
+  it("has no silent retrograde fallback: negative spin throws RangeError", () => {
+    expect(() => bptEfficiency(-0.5)).toThrow(RangeError);
+    expect(() => bptEfficiency(-1)).toThrow(RangeError);
   });
 
   it("keeps the a*=1 endpoint finite via the 0.9998 clamp", () => {
@@ -59,9 +59,9 @@ describe("bptEfficiency (LV)", () => {
     expect(Number.isFinite(bptEfficiency(1))).toBe(true);
   });
 
-  it("throws outside |a*| <= 1", () => {
-    expect(() => bptEfficiency(1.0001)).toThrow();
-    expect(() => bptEfficiency(-1.0001)).toThrow();
+  it("throws outside the prograde domain [0, 1]", () => {
+    expect(() => bptEfficiency(1.0001)).toThrow(RangeError);
+    expect(() => bptEfficiency(-1.0001)).toThrow(RangeError);
     expect(() => bptEfficiency(Number.NaN)).toThrow();
   });
 });

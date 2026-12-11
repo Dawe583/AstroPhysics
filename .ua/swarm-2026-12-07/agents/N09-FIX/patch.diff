@@ -1,0 +1,215 @@
+diff --git a/webapp/src/components/viz/StudioCharts.tsx b/webapp/src/components/viz/StudioCharts.tsx
+index 0ff9130..6a460e4 100644
+--- a/webapp/src/components/viz/StudioCharts.tsx
++++ b/webapp/src/components/viz/StudioCharts.tsx
+@@ -109,7 +109,7 @@ function build(id: string, m: ParamMap, t: (key: string, params?: Record<string,
+       return [{ title: t("T_H(M) log-log + CMB"), mathLabel: t("Hawkingova teplota a CMB"), tex: String.raw`T_H(M)`, sub: t("Hawkingova teplota vs hmotnost [M☉]; čára CMB 2,725\u00A0K."), rows, lines: [{ key: "T", name: t("T_H [K]"), color: "var(--nm-orange)" }, { key: "CMB", name: "CMB", color: "var(--nm-accent)" }], logX: true, logY: true }];
+     }
+     case "quasar": {
+-      const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
++      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
+       return [{ title: t("η(a*) — účinnost akrece"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("BPT účinnost η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp); Thorne 0,321 při 0,998."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }], refY: 0.321 }];
+     }
+     case "galaxy": {
+@@ -184,7 +184,7 @@ function build(id: string, m: ParamMap, t: (key: string, params?: Record<string,
+     }
+     default: {
+       // quasar fallback shares eta chart already; drake-like N(L) not a preset — show eta
+-      const rows = lin(-1, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
++      const rows = lin(0, 1).map((a) => ({ x: Number(a.toFixed(3)), eta: bptEfficiency(a) }));
+       return [{ title: t("η(a*)"), mathLabel: t("Účinnost akrece"), tex: String.raw`\eta(a_*)`, sub: t("Účinnost akrece η(a*), a* ∈ [−1, 1]: 0,0377 (a* = −1) → 0,372 (a* = 1, clamp)."), rows, lines: [{ key: "eta", name: "η", color: "var(--nm-orange)" }] }];
+     }
+   }
+diff --git a/webapp/src/lib/astro/__tests__/compact.test.ts b/webapp/src/lib/astro/__tests__/compact.test.ts
+index 17d54b6..5a00ce8 100644
+--- a/webapp/src/lib/astro/__tests__/compact.test.ts
++++ b/webapp/src/lib/astro/__tests__/compact.test.ts
+@@ -24,21 +24,22 @@ describe("iscoRadiusOverM (LV)", () => {
+     expect(() => iscoRadiusOverM(Number.NaN)).toThrow();
+   });
+ 
+-  it("is 9M for a*=-1 (retrograde) and pins the a*=0.998 anchor", () => {
+-    expect(iscoRadiusOverM(-1)).toBeCloseTo(9, 12);
++  it("pins the prograde anchors a*=0.998 and a*=1", () => {
+     expect(iscoRadiusOverM(0.998)).toBeCloseTo(1.2369707, 4);
++    expect(iscoRadiusOverM(1)).toBeCloseTo(1, 12);
+   });
+ 
+-  it("is monotone across signed spin and not even", () => {
+-    const grid = [-1, -0.5, 0, 0.5, 0.998];
++  it("is monotone on the prograde domain [0, 1]", () => {
++    const grid = [0, 0.5, 0.998, 1];
+     const values = grid.map(iscoRadiusOverM);
+     for (let i = 1; i < values.length; i++) expect(values[i]).toBeLessThan(values[i - 1]);
+-    expect(iscoRadiusOverM(-0.5)).toBeGreaterThan(iscoRadiusOverM(0.5));
+   });
+ 
+-  it("throws outside |a*| <= 1", () => {
+-    expect(() => iscoRadiusOverM(1.0001)).toThrow();
+-    expect(() => iscoRadiusOverM(-1.0001)).toThrow();
++  it("throws RangeError outside the prograde domain [0, 1]", () => {
++    expect(() => iscoRadiusOverM(-0.5)).toThrow(RangeError);
++    expect(() => iscoRadiusOverM(-1)).toThrow(RangeError);
++    expect(() => iscoRadiusOverM(1.0001)).toThrow(RangeError);
++    expect(() => iscoRadiusOverM(-1.0001)).toThrow(RangeError);
+   });
+ });
+ 
+@@ -48,10 +49,9 @@ describe("bptEfficiency (LV)", () => {
+     expect(bptEfficiency(0.998)).toBeCloseTo(0.320994166, 8);
+   });
+ 
+-  it("accepts retrograde spin: monotone over [−1, 0] and not even", () => {
+-    expect(bptEfficiency(-1)).toBeLessThan(bptEfficiency(-0.5));
+-    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
+-    expect(bptEfficiency(-0.5)).not.toBeCloseTo(bptEfficiency(0.5), 3);
++  it("has no silent retrograde fallback: negative spin throws RangeError", () => {
++    expect(() => bptEfficiency(-0.5)).toThrow(RangeError);
++    expect(() => bptEfficiency(-1)).toThrow(RangeError);
+   });
+ 
+   it("keeps the a*=1 endpoint finite via the 0.9998 clamp", () => {
+@@ -59,9 +59,9 @@ describe("bptEfficiency (LV)", () => {
+     expect(Number.isFinite(bptEfficiency(1))).toBe(true);
+   });
+ 
+-  it("throws outside |a*| <= 1", () => {
+-    expect(() => bptEfficiency(1.0001)).toThrow();
+-    expect(() => bptEfficiency(-1.0001)).toThrow();
++  it("throws outside the prograde domain [0, 1]", () => {
++    expect(() => bptEfficiency(1.0001)).toThrow(RangeError);
++    expect(() => bptEfficiency(-1.0001)).toThrow(RangeError);
+     expect(() => bptEfficiency(Number.NaN)).toThrow();
+   });
+ });
+diff --git a/webapp/src/lib/astro/__tests__/science-battery.test.ts b/webapp/src/lib/astro/__tests__/science-battery.test.ts
+index 8295ff0..17299c9 100644
+--- a/webapp/src/lib/astro/__tests__/science-battery.test.ts
++++ b/webapp/src/lib/astro/__tests__/science-battery.test.ts
+@@ -745,12 +745,11 @@ describe("kontrakty – výjimky a clamp (B20)", () => {
+     expect(() => distanceModulus(0)).toThrow();
+   });
+ 
+-  it("bptEfficiency přijímá retrográdní spin a vyhazuje mimo |a*| <= 1", () => {
+-    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
+-    expect(bptEfficiency(-0.5)).toBeGreaterThan(bptEfficiency(-1));
++  it("bptEfficiency je omezená na prográdní doménu [0, 1]", () => {
+     expect(bptEfficiency(1)).toBe(bptEfficiency(0.9998));
+-    expect(() => bptEfficiency(2)).toThrow();
+-    expect(() => bptEfficiency(-2)).toThrow();
++    expect(() => bptEfficiency(-0.5)).toThrow(RangeError);
++    expect(() => bptEfficiency(2)).toThrow(RangeError);
++    expect(() => bptEfficiency(-2)).toThrow(RangeError);
+   });
+ });
+ 
+diff --git a/webapp/src/lib/astro/compact.ts b/webapp/src/lib/astro/compact.ts
+index f0e69e5..ea06d1c 100644
+--- a/webapp/src/lib/astro/compact.ts
++++ b/webapp/src/lib/astro/compact.ts
+@@ -30,21 +30,20 @@ export function salpeterTimeYears(efficiency: number, eddingtonRatio = 1.0): num
+   return (450e6 * efficiency) / Math.max(eddingtonRatio, 1e-9);
+ }
+ 
+-/** ISCO poloměr v jednotkách M (Bardeen): r_ISCO/M pro spin a* ∈ [−1, 1]; a* < 0 je retrográdní větev, a* = 0 dává 6M. */
++/** ISCO poloměr v jednotkách M (Bardeen, prográdní): r_ISCO/M pro spin a* ∈ [0, 1]; a* = 0 dává 6M. Retrográdní větev není modelovaná, mimo [0, 1] vyhazuje RangeError. */
+ export function iscoRadiusOverM(spin: number): number {
+   assertFinite(spin, "Spin");
+-  if (Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+-  const a = Math.abs(spin);
++  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
++  const a = spin;
+   const z1 = 1 + Math.pow(1 - a * a, 1 / 3) * (Math.pow(1 + a, 1 / 3) + Math.pow(1 - a, 1 / 3));
+   const z2 = Math.sqrt(3 * a * a + z1 * z1);
+-  const orbit = spin < 0 ? -1 : 1;
+-  return 3 + z2 - orbit * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
++  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+ }
+ 
+-/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [−1, 1]; horní clamp 0,9998 (a* = 1 je 0/0). Kotvy: η(0)=1−√(8/9)≈0.0572, η(0.998)≈0.321 (Thorne), η(−1)≈0.0377. */
++/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [0, 1] s horním clampem 0,9998 (E_ISCO je v a* = 1 0/0), mimo [0, 1] vyhazuje RangeError. Kotvy: η(0)=1−√(8/9)≈0.0572, η(0.998)≈0.321 (Thorne). */
+ export function bptEfficiency(spin: number): number {
+   assertFinite(spin, "Spin");
+-  if (Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
++  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
+   const a = Math.min(spin, 0.9998);
+   const rI = iscoRadiusOverM(a);
+   const sqrtR = Math.sqrt(rI);
+diff --git a/webapp/src/lib/studio/__tests__/presets.test.ts b/webapp/src/lib/studio/__tests__/presets.test.ts
+index 4892d0d..0774859 100644
+--- a/webapp/src/lib/studio/__tests__/presets.test.ts
++++ b/webapp/src/lib/studio/__tests__/presets.test.ts
+@@ -2,29 +2,31 @@ import { describe, it, expect } from "vitest";
+ import { AU, bptEfficiency, iscoRadiusOverM, REARTH, RSUN, getPreset } from "../presets";
+ import { bptEfficiency as bptEfficiencyAstro, iscoRadiusOverM as iscoRadiusOverMAstro } from "../../astro/compact";
+ 
+-describe("presets ISCO/η se znaménkem spinu", () => {
+-  it("drží kotvy r(−1) = 9M, r(0) = 6M, η(0) a η(0,998)", () => {
+-    expect(iscoRadiusOverM(-1)).toBeCloseTo(9, 12);
++describe("presets ISCO/η na prográdní doméně [0, 1]", () => {
++  it("drží prográdní kotvy r(0) = 6M, r(0,998), η(0), η(0,998) a clamp η(1)", () => {
+     expect(iscoRadiusOverM(0)).toBeCloseTo(6, 10);
+     expect(iscoRadiusOverM(0.998)).toBeCloseTo(1.2369707, 4);
+     expect(bptEfficiency(0)).toBeCloseTo(0.0571909584, 10);
+     expect(bptEfficiency(0.998)).toBeCloseTo(0.320994166, 8);
++    expect(bptEfficiency(1)).toBe(bptEfficiency(0.9998));
+   });
+ 
+-  it("je monotónní ve znaménku a liší se od prográdní větve", () => {
+-    expect(iscoRadiusOverM(-0.5)).toBeGreaterThan(iscoRadiusOverM(0));
+-    expect(iscoRadiusOverM(-0.5)).not.toBeCloseTo(iscoRadiusOverM(0.5), 3);
+-    expect(bptEfficiency(-0.5)).toBeLessThan(bptEfficiency(0));
+-    expect(bptEfficiency(-0.5)).not.toBeCloseTo(bptEfficiency(0.5), 3);
++  it("je monotónní na prográdní doméně a vyhazuje pro retrográdní spin", () => {
++    expect(iscoRadiusOverM(0.5)).toBeLessThan(iscoRadiusOverM(0));
++    expect(bptEfficiency(0.5)).toBeGreaterThan(bptEfficiency(0));
++    expect(() => iscoRadiusOverM(-0.5)).toThrow(RangeError);
++    expect(() => bptEfficiency(-0.5)).toThrow(RangeError);
+   });
+ 
+-  it("vyhazuje mimo |a*| <= 1", () => {
+-    expect(() => iscoRadiusOverM(1.5)).toThrow();
+-    expect(() => bptEfficiency(-1.5)).toThrow();
++  it("vyhazuje mimo [0, 1]", () => {
++    expect(() => iscoRadiusOverM(1.5)).toThrow(RangeError);
++    expect(() => iscoRadiusOverM(-1)).toThrow(RangeError);
++    expect(() => bptEfficiency(-1.5)).toThrow(RangeError);
++    expect(() => bptEfficiency(Number.NaN)).toThrow();
+   });
+ 
+-  it("souhlasí s astro kopií na mřížce −1..1", () => {
+-    for (let i = -10; i <= 10; i++) {
++  it("souhlasí s astro kopií na prográdní mřížce 0..1", () => {
++    for (let i = 0; i <= 10; i++) {
+       const a = i / 10;
+       expect(iscoRadiusOverM(a)).toBeCloseTo(iscoRadiusOverMAstro(a), 12);
+       expect(bptEfficiency(a)).toBeCloseTo(bptEfficiencyAstro(a), 12);
+diff --git a/webapp/src/lib/studio/presets.ts b/webapp/src/lib/studio/presets.ts
+index 5464cc5..d99007e 100644
+--- a/webapp/src/lib/studio/presets.ts
++++ b/webapp/src/lib/studio/presets.ts
+@@ -63,16 +63,19 @@ export function bekensteinHawkingEntropy(m: number): number {
+ export const iscoRadius = (rs: number) => 3 * rs;
+ export const photonSphereRadius = (rs: number) => 1.5 * rs;
+ export const eddingtonLuminosityW = (m: number) => ((4 * Math.PI * G * m * M_PROTON * C) / SIGMA_T);
++/** ISCO poloměr v jednotkách M (Bardeen, prográdní): r_ISCO/M pro spin a* ∈ [0, 1]; retrográdní větev není modelovaná, mimo [0, 1] vyhazuje RangeError. */
+ export function iscoRadiusOverM(aStar: number): number {
+-  if (!Number.isFinite(aStar) || Math.abs(aStar) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
+-  const a = Math.abs(aStar);
++  if (!Number.isFinite(aStar)) throw new Error("Spin musí být konečné číslo.");
++  if (aStar < 0 || aStar > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
++  const a = aStar;
+   const z1 = 1 + Math.pow(1 - a * a, 1 / 3) * (Math.pow(1 + a, 1 / 3) + Math.pow(1 - a, 1 / 3));
+   const z2 = Math.sqrt(3 * a * a + z1 * z1);
+-  const orbit = aStar < 0 ? -1 : 1;
+-  return 3 + z2 - orbit * Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
++  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+ }
++/** Účinnost akrece η(a*) = 1 − E_ISCO (Bardeen–Press–Teukolsky), a* ∈ [0, 1] s horním clampem 0,9998 (E_ISCO je v a* = 1 0/0), mimo [0, 1] vyhazuje RangeError. */
+ export function bptEfficiency(spin: number): number {
+-  if (!Number.isFinite(spin) || Math.abs(spin) > 1) throw new Error("Spin musí být v intervalu [−1, 1].");
++  if (!Number.isFinite(spin)) throw new Error("Spin musí být konečné číslo.");
++  if (spin < 0 || spin > 1) throw new RangeError("Spin musí být v intervalu [0, 1] (prográdní doména).");
+   const a = Math.min(spin, 0.9998);
+   const rI = iscoRadiusOverM(a);
+   const sq = Math.sqrt(rI);
