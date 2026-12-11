@@ -151,7 +151,7 @@ export default function SystemsPage() {
             </tbody>
           </table>
         </div>
-        <p className="obs-caption">
+        <p className="obs-caption" style={{ overflowWrap: "anywhere" }}>
           „nevydáno“ = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)“ za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)“ je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i“ za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
         </p>
       </div>

@@ -153,7 +153,7 @@ export default function TessLightCurvePanel() {
           </tbody>
         </table>
       </div>
-      <p className="obs-caption">
+      <p className="obs-caption" style={{ overflowWrap: "anywhere" }}>
         {t("Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm; vnitřek |fáze| < dur/2, vně dur/2 < |fáze| ≤ 2·dur; body uvnitř tranzitu jiné planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.")}
         {badge("numeric")}
       </p>
