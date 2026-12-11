@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
 import {
   BookIcon, FolderIcon, NotePencilIcon,
   CrosshairIcon, Gauge, Spiral, GearIcon,
   Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X,
 } from "@/lib/icons";
-import { dockMorph, dockMorphClosed, dockMorphOpen } from "@/lib/motion";
+import { dockMorph, dockMorphClosed, dockMorphOpen, springPill } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
 
@@ -120,6 +120,9 @@ interface DockBarProps {
 export default function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
+  const pillId = useId();
+  const reduceMotion = useReducedMotion();
+  const pillTransition = reduceMotion ? { duration: 0 } : springPill;
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
   // Vypocet max 1x denne (cache + pouze pri mountu / zmene dne / randomMode).
@@ -152,17 +155,27 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
         title={t(item.label)}
         className={cn(
           "relative flex h-12 w-12 min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
-          active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "text-[var(--nm-muted)]"
+          active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
         )}
       >
-        <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "mt-0.5 h-1 w-1 rounded-full transition-opacity duration-150",
-            active ? "bg-[var(--nm-accent)] opacity-100" : "opacity-0"
-          )}
-        />
+        {active && (
+          <motion.span
+            layoutId={`dock-active-pill-${pillId}`}
+            aria-hidden="true"
+            className="nm-inset absolute inset-0 rounded-full ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]"
+            transition={pillTransition}
+          />
+        )}
+        <span className="relative flex flex-col items-center">
+          <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 h-1 w-1 rounded-full transition-opacity duration-150 motion-reduce:transition-none",
+              active ? "bg-[var(--nm-accent)] opacity-100" : "opacity-0"
+            )}
+          />
+        </span>
       </NavLink>
     );
   };
