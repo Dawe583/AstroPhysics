@@ -1,9 +1,91 @@
 import { useDashboard } from "@/store";
-import { memo } from "react";
-import { taskKanban, type TaskStatus } from "@/lib/types";
+import { memo, useEffect, useRef } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { taskKanban, type Task, type TaskStatus } from "@/lib/types";
 import { NeuCard, NeuBadge } from "@/components/ui";
 import { format } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
+import { checkStagger, springCheck } from "@/lib/motion";
+
+const CHECK_STAGGER_CAP = 6;
+
+function staggerDelay(index: number): number {
+  const { delayChildren = 0, staggerChildren = 0 } = checkStagger;
+  const base = typeof delayChildren === "number" ? delayChildren : 0;
+  return base + staggerChildren * Math.min(index, CHECK_STAGGER_CAP - 1);
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function morphPath(progress: number): string {
+  const p = Math.min(1, Math.max(0, progress));
+  const cx = 12;
+  const cy = 12;
+  if (p < 0.28) {
+    const fraction = 1 - p / 0.28;
+    const arm = 7 * fraction * fraction;
+    return `M${round(cx - arm)} ${cy}L${round(cx + Math.max(arm, 0.01))} ${cy}M${cx} ${round(cy - arm)}L${cx} ${round(cy + Math.max(arm, 0.01))}`;
+  }
+  if (p < 0.35) {
+    const x = cx - 6 * ((p - 0.28) / 0.07);
+    return `M${round(x)} ${cy}L${round(x + 0.01)} ${cy}`;
+  }
+  const first = Math.hypot(5, 6);
+  const second = Math.hypot(9, 14);
+  const drawn = Math.max(0.01, (p - 0.35) / 0.65) * (first + second);
+  if (drawn <= first) {
+    const u = drawn / first;
+    return `M6 12L${round(6 + 5 * u)} ${round(12 + 6 * u)}`;
+  }
+  const u = (drawn - first) / second;
+  return `M6 12L11 18L${round(11 + 9 * u)} ${round(18 - 14 * u)}`;
+}
+
+function TaskCheck({ task, index }: { task: Task; index: number }) {
+  const { t } = useI18n();
+  const toggleTask = useDashboard((s) => s.toggleTask);
+  const reduceMotion = useReducedMotion();
+  const progress = useMotionValue(reduceMotion && task.done ? 1 : 0);
+  const d = useTransform(progress, morphPath);
+  const mounted = useRef(false);
+  useEffect(() => {
+    const delay = mounted.current ? 0 : staggerDelay(index);
+    mounted.current = true;
+    const controls = animate(
+      progress,
+      task.done ? 1 : 0,
+      reduceMotion ? { duration: 0 } : { ...springCheck, delay: task.done ? delay : 0 }
+    );
+    return () => controls.stop();
+  }, [task.done, index, progress, reduceMotion]);
+  return (
+    <button
+      type="button"
+      onClick={() => toggleTask(task.id)}
+      aria-pressed={task.done}
+      aria-label={task.done ? t("Znovu otevřít úkol {title}", { title: task.title }) : t("Splnit úkol {title}", { title: task.title })}
+      title={t("Přepnout")}
+      className="nm-inset-sm flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={task.done ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"}
+      >
+        <motion.path d={d} />
+      </svg>
+    </button>
+  );
+}
 
 export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string; projectFilter?: string }) {
   const { t } = useI18n();
@@ -40,14 +122,15 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
               <span className="nm-pill px-2 py-0.5 text-[10px] tnum">{items.length}</span>
             </div>
             {items.length === 0 && <p className="text-xs text-[var(--nm-muted)]">{t("Prázdné")}</p>}
-            {items.map((task) => (
+            {items.map((task, index) => (
               <div key={task.id} className="nm-raised-sm rounded-xl p-3">
                 <p className={`text-sm font-medium ${task.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{task.title}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <NeuBadge tone={task.priority === "low" ? "neutral" : "orange"}>{task.priority === "high" ? t("Vysoká") : task.priority === "medium" ? t("Střední") : t("Nízká")}</NeuBadge>
                   {task.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(`${task.due}T12:00:00`), "d. M.")}</span>}
                 </div>
-                <div className="mt-2 flex gap-1.5">
+                <div className="mt-2 flex items-center gap-1.5">
+                  <TaskCheck task={task} index={index} />
                   <button type="button" aria-label={t("Posunout úkol {title} vzad", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(task) === "todo"} onClick={() => setTaskStatus(task.id, step(taskKanban(task), -1))}>←</button>
                   <button type="button" aria-label={t("Posunout úkol {title} vpřed", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(task) === "done"} onClick={() => setTaskStatus(task.id, step(taskKanban(task), 1))}>→</button>
                 </div>
