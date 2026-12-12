@@ -141,8 +141,8 @@ export default function LabPage() {
       <div role="tabpanel" id="lab-panel-spektrum" aria-labelledby="lab-tab-spektrum" hidden={tab !== "spektrum"} tabIndex={0}>
         <h2 className="sr-only">{t("Černé těleso")}</h2>
         {tab === "spektrum" && (
-        <NeuCard className="p-5 flex flex-col gap-3">
-          <h3 className="display font-bold text-base">{t("Planckovo záření černého tělesa")}</h3>
+        <NeuCard className="lab-blackbody">
+          <h3>{t("Planckovo záření černého tělesa")}</h3>
           <MathFormula
             tex="B(\lambda,T)=\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/(\lambda kT)}-1}"
             display

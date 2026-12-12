@@ -111,6 +111,55 @@ test("math: lab authored relations outside calculators render with KaTeX", async
   await expect(page.locator('[aria-label="Planckův zákon černého tělesa"] .katex')).toBeVisible();
   await expect(page.locator('[aria-label="Planckova funkce"] .katex')).toBeVisible();
   await expect(page.locator('[aria-label="Wienův posun"] .katex')).toBeVisible();
+
+  const panel = page.locator("#lab-panel-spektrum");
+  const temp = panel.getByRole("slider", { name: "Teplota [K]", exact: true });
+  const reader = panel.getByRole("slider", { name: "Vzorek záření", exact: true });
+  await expect(temp).toHaveValue("5772");
+  for (const [key, kelvin, peak] of [["", 5772, 502], ["Home", 500, 5796], ["End", 40000, 72]] as const) {
+    if (key) await temp.press(key);
+    await expect(panel.getByRole("img", { name: new RegExp("Graf Planckovy křivky.*" + kelvin + ".*" + peak) })).toBeVisible();
+    await expect(panel.locator(".lab-wien")).toHaveCount(kelvin === 500 ? 0 : 1);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 880 });
+      const ticks = panel.locator(".lab-tick-x:visible");
+      await expect(ticks.first()).toHaveText("50");
+      await expect(ticks.last()).toHaveText("5000");
+      const bounds = await ticks.evaluateAll(nodes => nodes.map(n => {
+        const { left, right } = n.getBoundingClientRect();
+        return [left, right];
+      }));
+      expect(bounds.length).toBeGreaterThanOrEqual(3);
+      for (let i = 0; i < bounds.length; i++) {
+        expect(bounds[i][0]).toBeGreaterThan(i ? bounds[i - 1][1] : 0);
+        expect(bounds[i][1]).toBeLessThanOrEqual(width);
+      }
+    }
+    await reader.press("Home");
+    await expect(reader).toHaveAttribute("aria-valuetext", /1 \/ 120.*50 nm.*W·sr⁻¹·m⁻³/);
+    await reader.press("End");
+    await expect(reader).toHaveAttribute("aria-valuetext", /120 \/ 120.*5000 nm/);
+  }
+  await panel.locator("summary").click();
+  await expect(panel.getByRole("table", { name: /Planckova křivka/ })).toBeVisible();
+  await expect(panel.locator("tbody tr")).toHaveCount(120);
+  const active = panel.locator("tr[aria-current]");
+  const currentRowIsInView = () => active.evaluate(el => {
+    const port = el.closest(".ap-table-scroll")!.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    const header = el.closest("table")!.querySelector("thead")!.getBoundingClientRect();
+    return row.top >= port.top + header.height - 1 && row.bottom <= port.bottom + 1;
+  });
+  await expect.poll(currentRowIsInView).toBe(true);
+  await reader.press("Home");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(active.locator("th")).toHaveText("1");
+  const follow = panel.getByRole("button", { name: "Sledovat maximum" });
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await follow.click();
+  await expect(follow).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(panel.locator(".lab-probe")).toHaveJSProperty("offsetLeft", await panel.locator(".lab-wien").evaluate(n => (n as HTMLElement).offsetLeft));
 });
 
 test("math: visualization authored relations render with KaTeX", async ({ page }) => {
