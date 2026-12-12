@@ -13,7 +13,7 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 
 ## Playwright Matrix
 
-`webapp/e2e/` - 266 testů v 35 souborech (playwright --list; 266 je počet sebraných testů, ne provedených v jediném běhu; offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a spouští se zvlášť nad preview buildem):
+`webapp/e2e/` - 271 testů v 35 souborech (playwright --list; 271 je počet sebraných testů, ne provedených v jediném běhu; offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a spouští se zvlášť nad preview buildem):
 
 | Spec | Popis |
 |---|---|
@@ -38,6 +38,7 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 | `18-responsive-metrics.spec.ts` | Responzivní metriky 320/390 px |
 | `19-streak-activity.spec.ts` | Streak aktivita - heatmap buňka a text |
 | `20-i18n-en.spec.ts` | Angličtina v EN módu |
+| `viz-desk.spec.ts` | Přímé odkazy, klávesnice, dotyk, úplná data fotometrie, spekter, HR diagramu a expanze |
 
 ### Screenshot matrix
 
