@@ -18,10 +18,19 @@ async function openSheet(page: Page) {
 }
 
 test("a11y: focus-trap v sheetu (Tab zustava uvnitr)", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
   const sheet = await openSheet(page);
   const focusables = sheet.locator("a[href],button:not([disabled])");
   expect(await focusables.count(), "sheet musi mit fokusovatelne polozky").toBeGreaterThanOrEqual(12);
-  await focusables.first().focus();
+  // Don't mask a regression by manually moving focus into the sheet.
+  const close = sheet.getByRole("button", { name: "Zavřít menu" });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(focusables.last()).toBeFocused();
+  await expect(focusables.last()).toBeInViewport({ ratio: 0.98 });
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await expect(close).toBeInViewport({ ratio: 1 });
   const total = await focusables.count();
   for (let i = 0; i < total + 2; i++) await page.keyboard.press("Tab");
   const inside = await page.locator(":focus").evaluate((el) => !!el.closest('[role="dialog"]'));
@@ -32,6 +41,28 @@ test("a11y: Esc zavira sheet", async ({ page }) => {
   const sheet = await openSheet(page);
   await page.keyboard.press("Escape");
   await expect(sheet, "Esc musi zavrit sheet").toBeHidden({ timeout: 5000 });
+  const opener = page.getByTestId("dock-opener");
+  await expect(opener).toBeFocused();
+
+  // Warm the lazy palette, then ensure the mobile modal owns the keyboard.
+  const search = page.getByRole("dialog", { name: "Hledat", exact: true });
+  for (const key of ["Control+K", "Meta+K"]) {
+    await page.keyboard.press(key);
+    await expect(search.getByRole("combobox")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(search).toHaveCount(0);
+    await expect(opener).toBeFocused();
+
+    await opener.press("Enter");
+    const close = page.getByTestId("menu-sheet").getByRole("button", { name: "Zavřít menu" });
+    await expect(close).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(page.locator('[role="dialog"]')).toHaveCount(1);
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+  }
 });
 
 test("a11y: kontrast + pristupne nazvy + focus-visible + skip-link", async ({ page }) => {

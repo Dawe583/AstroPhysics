@@ -143,7 +143,7 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
   const right = items.slice(2, 4);
 
   const renderItem = ({ to, label, icon: Icon }: DockNavItem) => (
-    <NavLink key={to} to={to} end aria-label={t(label)} title={t(label)}>
+    <NavLink key={to} to={to} end title={t(label)}>
       <Icon size={21} aria-hidden="true" />
       <span>{SHORT_LABELS[to]?.[language] ?? t(label)}</span>
     </NavLink>
@@ -154,8 +154,9 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
       {left.map(renderItem)}
       <button
         type="button" onClick={onToggle} aria-expanded={open}
-        aria-label={open ? t("Zavřít menu") : t("Otevřít menu")}
-        aria-controls="mobile-menu-sheet" data-testid="dock-opener"
+        aria-haspopup="dialog" title={open ? t("Zavřít menu") : t("Otevřít menu")}
+        id="mobile-menu-opener" data-testid="dock-opener"
+        aria-controls={open ? "mobile-menu-sheet" : undefined}
       >
         {open ? <AtlasIcon.close size={21} /> : <AtlasIcon.menu size={21} />}
         <span>{t("Menu")}</span>
