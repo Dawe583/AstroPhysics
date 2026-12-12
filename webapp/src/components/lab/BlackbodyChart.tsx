@@ -22,7 +22,7 @@ export default function BlackbodyChart() {
     out: inRange ? "" : t(", Wienovo maximum je mimo zobrazený rozsah 50–5000\u00A0nm"),
     flux: flux.toExponential(2),
   });
-  const units = en ? "Planck curve" : "Planckova křivka";
+  const seriesName = en ? "Planck curve" : "Planckova křivka";
   const decimal = (n: string) => n.replace(".", en ? "." : ",");
 
   return (
@@ -35,7 +35,7 @@ export default function BlackbodyChart() {
         <span><span>500 K</span><span>40 000 K</span></span>
       </label>
       <LabPlot kind="radiance" plot={plot} index={pinned ?? nearest} onSelect={setPinned}
-        name={name} table={units + " · " + temp + " K"} peak={inRange ? nearest : undefined}
+        name={name} table={seriesName + " · " + temp + " K"} peak={inRange ? nearest : undefined}
         description={en
           ? "Both axes are logarithmic. Tap a wavelength or use the slider to inspect a model sample, shown to six significant figures."
           : "Obě osy jsou logaritmické. Klepnutím na vlnovou délku nebo posuvníkem vybereš vzorek modelu. Hodnoty jsou zaokrouhlené na šest platných číslic."}
@@ -49,7 +49,8 @@ export default function BlackbodyChart() {
               : "Kosočtverec označuje vzorek nejblíže vypočtenému Wienovu maximu, ne přesnou polohu maxima.")
             : (en ? "The Wien peak lies beyond 5000 nm. No peak marker is drawn."
               : "Wienovo maximum leží za hranicí 5000 nm. Značka maxima proto v grafu není.")}</p>
-          {inRange && <button type="button" className="atlas-action mt-2" onClick={() => setPinned(null)}>
+          {inRange && <button type="button" className="atlas-action mt-2" aria-pressed={pinned === null}
+            onClick={() => setPinned(pinned == null ? nearest : null)}>
             {en ? "Follow peak" : "Sledovat maximum"}
           </button>}
         </div>

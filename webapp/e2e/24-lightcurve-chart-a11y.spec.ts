@@ -51,6 +51,10 @@ test("light-curve chart has a localized accessible name and description at mobil
   await frame.locator("summary").click();
   await expect(frame.locator("tbody tr")).toHaveCount(3);
   await expect(frame.locator("tbody tr[aria-current]")).toContainText("12.3");
+  await page.evaluate(() => { document.documentElement.dataset.highContrast = "true"; });
+  await expect(cursor).toHaveCSS("transition-property", "none");
+  await reader.press("Home");
+  await expect(frame.locator("tbody tr[aria-current] th")).toHaveText("1");
 });
 
 test("light-curve chart name and description follow the Czech language selection", async ({ page }) => {

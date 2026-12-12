@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { TableProperties } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
 import type { LabProjection } from "./labAxes";
@@ -29,6 +29,18 @@ export function LabPlot({ kind, plot, name, description, table, index, onSelect,
   const wien = peak == null ? null : points[peak];
   const first = Math.floor(index / PAGE) * PAGE;
   const stop = Math.min(points.length, first + PAGE);
+  const tablePort = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Keep the active row under the sticky heading without ever scrolling the page.
+    const box = tablePort.current;
+    const row = box?.querySelector("tr[aria-current]");
+    if (!box || !row) return;
+    const offset = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const header = box.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+    if (offset < header || offset + row.clientHeight > box.clientHeight) {
+      box.scrollTop += offset - (box.clientHeight + header - row.clientHeight) / 2;
+    }
+  }, [expanded, index, stop]);
   const slider = observed ? (en ? "Observation" : "Pozorování") : (en ? "Radiance sample" : "Vzorek záření");
   const horizontal = observed ? (en ? "Time" : "Čas") : "λ";
   const vertical = observed ? (en ? "Magnitude" : "Magnituda") : "Bλ";
@@ -55,8 +67,8 @@ export function LabPlot({ kind, plot, name, description, table, index, onSelect,
   return (
     <figure className="lab-plot" data-series={kind}>
       <div className="lab-axes">
-        <span>{y.origin != null && "Δ"}{vertical} [{unitY}]</span>
-        <span>{x.origin != null && "Δ"}{horizontal}{observed ? (en ? " · input units" : " · jednotky vstupu") : " [nm]"}</span>
+        <span>{y.origin != null ? "Δm" : vertical} [{unitY}]</span>
+        <span>{x.origin != null ? "Δt" : horizontal}{observed ? (en ? " · input units" : " · jednotky vstupu") : " [nm]"}</span>
       </div>
       {(x.origin != null || y.origin != null) && <p className="lab-origin">
         {x.origin != null && <span>t₀ = {number(String(x.origin))}</span>}
@@ -109,7 +121,7 @@ export function LabPlot({ kind, plot, name, description, table, index, onSelect,
               <span aria-live="polite">{first + 1}–{stop}</span>
               <button type="button" disabled={stop === points.length} onClick={() => onSelect(stop)}>{en ? "Next" : "Další"}</button>
             </div>}
-            <div className="ap-table-scroll" role="region" aria-label={table} data-local-scroll tabIndex={0}>
+            <div className="ap-table-scroll" role="region" aria-label={table} data-local-scroll tabIndex={0} ref={tablePort}>
               <table className="obs-table" aria-label={table}>
                 <thead><tr><th scope="col">#</th><th scope="col">{horizontal}{unitX}</th><th scope="col">{vertical} [{unitY}]</th></tr></thead>
                 <tbody>{points.slice(first, stop).map((_, row) => {

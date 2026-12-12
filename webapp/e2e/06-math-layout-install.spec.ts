@@ -143,6 +143,23 @@ test("math: lab authored relations outside calculators render with KaTeX", async
   await panel.locator("summary").click();
   await expect(panel.getByRole("table", { name: /Planckova křivka/ })).toBeVisible();
   await expect(panel.locator("tbody tr")).toHaveCount(120);
+  const active = panel.locator("tr[aria-current]");
+  const currentRowIsInView = () => active.evaluate(el => {
+    const port = el.closest(".ap-table-scroll")!.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    const header = el.closest("table")!.querySelector("thead")!.getBoundingClientRect();
+    return row.top >= port.top + header.height - 1 && row.bottom <= port.bottom + 1;
+  });
+  await expect.poll(currentRowIsInView).toBe(true);
+  await reader.press("Home");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(active.locator("th")).toHaveText("1");
+  const follow = panel.getByRole("button", { name: "Sledovat maximum" });
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await follow.click();
+  await expect(follow).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(panel.locator(".lab-probe")).toHaveJSProperty("offsetLeft", await panel.locator(".lab-wien").evaluate(n => (n as HTMLElement).offsetLeft));
 });
 
 test("math: visualization authored relations render with KaTeX", async ({ page }) => {
