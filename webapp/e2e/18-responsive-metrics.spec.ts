@@ -42,6 +42,27 @@ for (const width of [320, 390]) {
     await expect(page.getByRole("textbox", { name: "Hledat projekt" })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Seřadit projekty" })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const search = page.getByRole("textbox", { name: "Hledat projekt" });
+    await search.fill("astroPy");
+    await expect(page.getByRole("status").filter({ hasText: "Výsledky" })).toContainText("1 / 5");
+    await page.getByRole("button", { name: "Seznam", exact: true }).click();
+    const card = page.locator(".catalogue-project").filter({ hasText: "Astrodata" });
+    await expect(card).toBeVisible();
+    for (const label of await card.locator(".catalogue-status button > span").all()) {
+      // A broken word such as 'Pozastavi / t' still fits the page and the button.
+      expect(await label.evaluate(el => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
+    }
+    await card.getByRole("button", { name: /Zvýšit pokrok/ }).click();
+    await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20");
+    await card.getByRole("button", { name: "Aktivovat" }).click();
+    await expect(card.getByRole("button", { name: "Aktivovat" })).toBeDisabled();
+    await search.fill("zzzz-no-match");
+    await page.getByRole("button", { name: "Zrušit filtry" }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await page.reload();
+    await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20");
+    await expect(card.getByRole("button", { name: "Aktivovat" })).toBeDisabled();
   });
 
   test(`research controls fit at ${width}px`, async ({ page }) => {
@@ -63,6 +84,30 @@ for (const width of [320, 390]) {
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(43.9);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const search = page.getByRole("textbox", { name: "Hledat zdroj" });
+    await search.fill("stsci.edu");
+    await expect(page.getByRole("heading", { name: "Kepler dataset" })).toBeVisible();
+    await page.getByRole("button", { name: "Seznam", exact: true }).click();
+    await page.getByRole("button", { name: /^Knihy/ }).click();
+    await expect(page.getByText("Žádné zdroje neodpovídají filtrům")).toBeVisible();
+    const add = page.getByRole("button", { name: "Přidat nový zdroj" });
+    await add.press("Enter");
+    const title = page.getByRole("textbox", { name: "Název zdroje" });
+    await expect(title).toBeFocused();
+    await title.fill("Papírový atlas");
+    await title.press("Enter");
+    await expect(add).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(page.getByRole("heading", { name: "Papírový atlas" })).toBeVisible();
+    await page.reload();
+    const trash = page.getByRole("button", { name: "Odebrat zdroj Papírový atlas" });
+    page.once("dialog", dialog => dialog.dismiss());
+    await trash.click();
+    await expect(trash).toBeVisible();
+    page.once("dialog", dialog => dialog.accept());
+    await trash.click();
+    await expect(trash).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Spacetime and Geometry/ })).toBeFocused();
   });
 
   test(`prehled fits at ${width}px settled (reduced motion)`, async ({ isolatedBrowser: browser }) => {
