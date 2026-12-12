@@ -89,6 +89,22 @@ test("distance ladder: units are rendered, and the example matches the active pa
   await expect(page.locator("main")).toContainText("100 mas ⇒ 10 pc");
   await field.fill("10");
   await expect(page.locator("main")).toContainText("10 mas ⇒ 100 pc");
+  const methods = page.getByRole("tablist", { name: "Metoda měření" });
+  await expect(methods.getByRole("tab").first()).toContainText("100 pc");
+  await methods.getByRole("tab").first().press("End");
+  const hubble = methods.getByRole("tab", { name: /Hubble/ });
+  await expect(hubble).toBeFocused();
+  await expect(hubble).toHaveAttribute("aria-selected", "true");
+  const panel = page.getByRole("tabpanel");
+  await expect(panel).toHaveCount(1);
+  await panel.getByRole("button", { name: /SH0ES/ }).click();
+  await expect(hubble).toContainText(/7\s?304\s*km\/s/);
+  await expect(panel).toContainText("Riess");
+  await hubble.press("Home");
+  await expect(field).toHaveValue("10");
+  await methods.getByRole("tab").first().press("ArrowRight");
+  await expect(panel).toContainText("Feast");
+  await expect(panel.locator(".katex-mathml")).toBeAttached();
 });
 
 test("orbit desk: circular preset, below-surface warning and unbound arc", async ({ page }) => {

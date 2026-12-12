@@ -33,6 +33,20 @@ for (const width of [320, 390]) {
     await expect(heading).toBeFocused();
     await expect(heading).toHaveText(title);
     await expect(heading).toBeInViewport({ ratio: 1 });
+
+    // Inspecting a phase must not mark it complete or advance the curriculum.
+    await page.goto("/roadmap");
+    const phases = page.getByRole("tablist", { name: "Fáze studia" });
+    const master = phases.getByRole("tab", { name: /Magistr/ });
+    await expect(master).toHaveAttribute("aria-selected", "true");
+    const current = page.getByRole("tabpanel");
+    await expect(current).toContainText("Geometrie");
+    await master.press("End");
+    await expect(current).toContainText("Vlastní výzkum");
+    await page.getByRole("button", { name: "První nesplněná fáze" }).click();
+    await expect(master).toBeFocused();
+    await expect(current.getByRole("button", { name: "Označit jako splněno" })).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 
   test(`project controls fit at ${width}px`, async ({ page }) => {
