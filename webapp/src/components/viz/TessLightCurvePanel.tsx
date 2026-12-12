@@ -1,9 +1,10 @@
+import { useState } from "react";
+import { MathFormula } from "@/components/ui/MathFormula";
 import artifact from "@/data/l98-59-s2.json";
 import { useI18n } from "@/lib/i18n/store";
 import { localeTagFor } from "@/lib/utils";
 
 const W = 720;
-const H = 280;
 const PAD_L = 44;
 const PAD_R = 28;
 const PAD_T = 12;
@@ -12,7 +13,8 @@ const PLOT_H = 232;
 const { product, stats, series, ephemeris, folds, vylouceni } = artifact;
 const points: [number, number][] = series.points.map((p) => [p[0], p[1]]);
 const xMin = stats.btjd_min;
-const xMax = stats.btjd_max;
+// The last binned centre is slightly later than the final raw cadence.
+const xMax = Math.max(stats.btjd_max, points[points.length - 1][0]);
 const yMin = series.y_min ?? 0;
 const yMax = series.y_max ?? 1;
 const yPad = (yMax - yMin) * 0.1 || 0.001;
@@ -38,13 +40,104 @@ for (let t = Math.ceil(xMin / 5) * 5; t <= xMax; t += 5) ticks.push(t);
 
 const tableRows = points.filter((_, i) => i % 10 === 0);
 
+/** Choose a recorded median, not a synthetic sample in a gap. */
+function nearestBin(time: number) {
+  let lo = 0;
+  let hi = points.length - 1;
+  while (hi - lo > 1) {
+    const mid = Math.floor((hi + lo) / 2);
+    if (points[mid][0] <= time) lo = mid;
+    else hi = mid;
+  }
+  return time - points[lo][0] <= points[hi][0] - time ? lo : hi;
+}
+
+const plotW = W - PAD_L - PAD_R;
+const xPct = (value: number) => `${100 * (xAt(value) - PAD_L) / plotW}%`;
+const yPct = (value: number) => `${100 * (yAt(value) - PAD_T) / PLOT_H}%`;
+
+function TessReading({ label }: { label: string }) {
+  const language = useI18n(s => s.language);
+  const en = language === "en";
+  const [index, setIndex] = useState(() => Math.floor(points.length / 2));
+  const [time, flux] = points[index];
+  const format = new Intl.NumberFormat(localeTagFor(language), {
+    maximumFractionDigits: 6, useGrouping: false,
+  }).format;
+  const fluxLabel = en ? "Relative flux" : "Relativní tok";
+  return (
+    <figure className="tess-reading">
+      <div className="tess-heading">
+        <span>{fluxLabel} · PDCSAP</span><span>BTJD [d]</span>
+      </div>
+      <div className="tess-plot">
+        <svg viewBox={`${PAD_L} ${PAD_T} ${plotW} ${PLOT_H}`} preserveAspectRatio="none" role="img"
+          aria-label={label} onPointerUp={event => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const t = xMin + (event.clientX - rect.left) / rect.width * (xMax - xMin);
+            setIndex(nearestBin(t));
+          }}>
+          {ticks.map(tick => <line key={tick} x1={xAt(tick)} x2={xAt(tick)} y1={PAD_T} y2={PAD_T + PLOT_H} />)}
+          {[yMin, 1, yMax].map(level => (
+            <line key={level} x1={PAD_L} x2={W - PAD_R} y1={yAt(level)} y2={yAt(level)} />
+          ))}
+          <path d={path} fill="none" stroke="var(--trace)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div aria-hidden="true" className="tess-axis">
+          {[yMin, 1, yMax].map(v => <span key={v} style={{ top: yPct(v) }}>{format(v)}</span>)}
+          {ticks.map(tick => <b key={tick} style={{ left: xPct(tick) }}>{tick}</b>)}
+          <i style={{ left: xPct(time) }}><span style={{ top: yPct(flux) }} /></i>
+        </div>
+      </div>
+      <div className="tess-readout">
+        <label htmlFor="tess-bin">Bin {index + 1} / {points.length}</label>
+        <span>BTJD {format(time)}</span>
+        <span>{fluxLabel} <strong>{format(flux)}</strong></span>
+      </div>
+      <input id="tess-bin" type="range" min={1} max={points.length} step={1} value={index + 1}
+        aria-label={en ? "Light curve bin" : "Bin světelné křivky"}
+        aria-valuetext={`${index + 1} / ${points.length}, BTJD ${format(time)}, ${fluxLabel}: ${format(flux)}`}
+        onChange={event => setIndex(event.currentTarget.valueAsNumber - 1)} />
+      <figcaption className="record-note">{en
+        ? "Tap the curve for the nearest recorded bin. The slider follows bin order, skipping gaps in time."
+        : "Klepnutím do grafu vybereš nejbližší zaznamenaný bin. Posuvník prochází biny v pořadí a mezery v čase přeskočí."}</figcaption>
+    </figure>
+  );
+}
+
+function DepthMethod() {
+  const en = useI18n(s => s.language === "en");
+  // Same masks and estimator as scripts/export-tess-slice.py; these are not the ten-minute display bins.
+  const formula = String.raw`\begin{gathered}
+    \delta_{\rm ppm}=10^6(\tilde F_{\rm out}-\tilde F_{\rm in})\\
+    s=1.4826\,\operatorname{MAD}(F_{\rm out})\\
+    \sigma_{\rm ppm}=10^6s\sqrt{\frac{1}{N_{\rm in}}+\frac{1}{N_{\rm out}}}
+  \end{gathered}`;
+  return (
+    <div className="tess-method">
+      <div>
+        <h4>{en ? "From relative flux to transit depth" : "Od relativního toku k hloubce tranzitu"}</h4>
+        <p>{en ? "For duration " : "Pro délku tranzitu "}<MathFormula tex="D" />
+          {en ? " and time from mid-transit " : " a čas od jeho středu "}<MathFormula tex="\phi" />
+          {en ? ", take " : " patří body s "}<MathFormula tex="|\phi|<D/2" />
+          {en ? " as in-transit and " : " dovnitř a s "}<MathFormula tex="D/2<|\phi|\leq 2D" />
+          {en ? " as out-of-transit. Exclude transits of other folded planets from both groups."
+            : " vně tranzitu. Z obou skupin vynech body uvnitř tranzitů ostatních skládaných planet."}</p>
+        <p><MathFormula tex="\tilde F" />{en ? " denotes median relative flux and " : " značí medián relativního toku a "}
+          <MathFormula tex="N" />{en ? " the number of unbinned samples in each group. The error estimate uses the median absolute deviation outside transit."
+            : " počet původních bodů v každé skupině, nikoli počet binů. Odhad chyby vychází z mediánu absolutních odchylek od mediánu mimo tranzit."}</p>
+      </div>
+      <MathFormula display label={en ? "Depth and error estimate in ppm" : "Odhad hloubky a chyby v ppm"} tex={formula} />
+    </div>
+  );
+}
+
 export default function TessLightCurvePanel() {
   const { t } = useI18n();
   const language = useI18n((s) => s.language);
   const fmtNum = (v: number, d = 2): string =>
     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
-  const x = xAt;
-  const y = yAt;
 
   const badge = (prov: string) => (
     <span className={`obs-badge obs-badge--${prov}`} style={{ marginLeft: 8 }}>{prov}</span>
@@ -76,51 +169,47 @@ export default function TessLightCurvePanel() {
     [t("Největší mezera v datech"), `${fmtNum(stats.max_gap_days, 2)}\u00A0d`],
   ];
 
-  const ariaLabel = t("Světelná křivka L 98-59, TESS sektor 2: {bins} binů po {binMinutes} minutách (medián), osa x BTJD {btjdMin} až {btjdMax}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech {maxGap}\u00A0d", { bins: String(series.n_bins), binMinutes: String(series.bin_minutes), btjdMin: String(stats.btjd_min), btjdMax: String(stats.btjd_max), maxGap: String(stats.max_gap_days) });
+  const ariaLabel = t("Světelná křivka L 98-59, TESS sektor 2: {bins} binů po {binMinutes} minutách (medián), osa x BTJD {btjdMin} až {btjdMax}, osa y relativní tok PDCSAP dělený mediánem, největší mezera v datech {maxGap}\u00A0d", { bins: String(series.n_bins), binMinutes: String(series.bin_minutes), btjdMin: String(stats.btjd_min), btjdMax: String(xMax), maxGap: String(stats.max_gap_days) });
 
   return (
-    <div className="obs-panel" style={{ padding: 20 }}>
+    <section className="obs-panel tess-signal">
       <h2 className="obs-h2">{t("L 98-59 · TESS sektor 2 — skutečná světelná křivka")}</h2>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1 mb-2 min-w-0">
-        {productRows.map(([label, value]) => (
-          <div key={label} style={{ display: "contents" }}>
-            <dt style={{ fontWeight: 600 }}>{label}</dt>
-            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{value}{badge("quoted")}</dd>
-          </div>
-        ))}
-        {statsRows.map(([label, value]) => (
-          <div key={label} style={{ display: "contents" }}>
-            <dt style={{ fontWeight: 600 }}>{label}</dt>
-            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{value}{badge("numeric")}</dd>
-          </div>
-        ))}
-        {ephemeris.zdroje.map((z, i) => (
-          <div key={z.soubor} style={{ display: "contents" }}>
-            <dt style={{ fontWeight: 600 }}>{t("Zdroj efemeridy {n}", { n: String(i + 1) })}</dt>
-            <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <figure className="m-0">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="obs-chart-svg" style={{ width: "100%", height: "auto" }}>
-          <line x1={PAD_L} y1={PAD_T + PLOT_H} x2={W - PAD_R} y2={PAD_T + PLOT_H} stroke="var(--nm-glass-border)" />
-          <path d={path} fill="none" stroke="var(--nm-accent)" strokeWidth={1} />
-          <text x={PAD_L - 6} y={y(yMin) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{fmtNum(yMin, 4)}</text>
-          <text x={PAD_L - 6} y={y(yMax) + 3} textAnchor="end" fontSize={10} fill="var(--nm-muted)">{fmtNum(yMax, 4)}</text>
-          {ticks.map((t) => (
-            <text key={t} x={x(t)} y={PAD_T + PLOT_H + 18} textAnchor="middle" fontSize={10} fill="var(--nm-muted)">{t}</text>
-          ))}
-          <text x={W / 2} y={H - 2} textAnchor="middle" fontSize={11} fill="var(--nm-muted)">BTJD [d]</text>
-        </svg>
-      </figure>
+      <TessReading label={ariaLabel} />
       <p className="obs-caption">
-        {t("Křivka je odvozená: relativní tok PDCSAP dělený mediánem v mediánových binech po {binMinutes} minutách z {nBins} binů; statistiky výše jsou počítané v plném rozlišení z původního souboru.", { binMinutes: String(series.bin_minutes), nBins: fmtNum(series.n_bins, 0) })}
+        {language === "en"
+          ? `PDCSAP flux divided by its median: ${fmtNum(series.n_bins, 0)} medians in ${series.bin_minutes}-minute bins. The statistics below use the original full-resolution file.`
+          : `Tok PDCSAP dělený mediánem: ${fmtNum(series.n_bins, 0)} mediánů po ${series.bin_minutes} minutách. Statistiky níže vycházejí z původního souboru v plném rozlišení.`}
         {badge("derived")}
       </p>
 
-      <h3 style={{ margin: "16px 0 8px" }}>{t("Hloubky tranzitů planet")}</h3>
+      <h3>{language === "en" ? "Product and quality checks" : "Produkt a kontrola dat"}</h3>
+      <div className="tess-citation">
+        <dl className="tess-ledger">
+          {productRows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}{badge("quoted")}</dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="tess-ledger">
+          {statsRows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}{badge("numeric")}</dd>
+            </div>
+          ))}
+          {ephemeris.zdroje.map((z, i) => (
+            <div key={z.soubor}>
+              <dt>{t("Zdroj efemeridy {n}", { n: String(i + 1) })}</dt>
+              <dd>{z.soubor} · SHA-256 {z.sha256}{badge("quoted")}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <h3>{t("Hloubky tranzitů planet")}</h3>
       <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Hloubky tranzitů planet")}>
         <table className="obs-table">
           <caption>
@@ -153,10 +242,7 @@ export default function TessLightCurvePanel() {
           </tbody>
         </table>
       </div>
-      <p className="obs-caption">
-        {t("Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm; vnitřek |fáze| < dur/2, vně dur/2 < |fáze| ≤ 2·dur; body uvnitř tranzitu jiné planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.")}
-        {badge("numeric")}
-      </p>
+      <DepthMethod />
       {vylouceni.length > 0 && (
         <p className="obs-caption">
           {t("Vyřazeny ze složení fází: {list}", { list: vylouceni.map((v) => t("{name} ({reason}: chybí {missing})", { name: v.pl_name, reason: v.duvod, missing: v.chybejici.join(", ") })).join(", ") })}
@@ -189,6 +275,6 @@ export default function TessLightCurvePanel() {
       <p className="obs-source">
         {t("Produkt: {product} · SHA-256 {sha} · Jednosektorový produkt (výsledek 1 z vyhledávání 47 produktů) — nejde o celé pokrytí cíle v TESS.", { product: product.mast_product, sha: product.sha256 })}
       </p>
-    </div>
+    </section>
   );
 }

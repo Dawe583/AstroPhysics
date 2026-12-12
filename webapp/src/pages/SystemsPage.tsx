@@ -3,8 +3,10 @@ import systems from "@/data/target-systems.json";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
+import { focusRecord, recordRowId, orbitDecimal } from "@/components/catalogue/records";
 import { ReportedOrbitUncertainty } from "@/components/viz/ReportedOrbitUncertainty";
 import { useI18n } from "@/lib/i18n/store";
+import { ArrowUp } from "lucide-react";
 
 const MassRadiusPanel = lazy(() => import("@/components/viz/MassRadiusPanel"));
 const TessLightCurvePanel = lazy(() => import("@/components/viz/TessLightCurvePanel"));
@@ -60,7 +62,7 @@ const fmt = (v: number | null, digits: number, missing: string): string => (v ==
 const errOf = (e: number | [number, number] | null): string => {
   if (e === null) return "—";
   if (Array.isArray(e)) return `+${e[0]} / ${e[1]}`;
-  return `± ${e}`;
+  return `± ${orbitDecimal(e)}`;
 };
 
 const radiusMarker = (s: SystemRecord["radiusStatus"], estimated: string): string => (s === "measured" ? "" : ` ${estimated}`);
@@ -78,7 +80,14 @@ const nearest = rows.find((r) => r.d === minD);
 const maxRow = rows.find((r) => r.Rp === maxRp);
 
 export default function SystemsPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const en = language === "en";
+  const [selectedId, setSelectedId] = useState(rows[0].id);
+  const selected = rows.find(row => row.id === selectedId) ?? rows[0];
+  const inspect = (id: string) => {
+    setSelectedId(id);
+    focusRecord("orbit-record");
+  };
   const estimated = t("(odhad)");
   const kpi = [
     { label: t("Planety ve výběru"), value: String(rows.length), unit: "", prov: "derived" as const },
@@ -87,14 +96,14 @@ export default function SystemsPage() {
     { label: `${t("Největší Rₚ ve výběru")}${radiusMarker(maxRow?.radiusStatus ?? "measured", estimated)}`, value: maxRp.toFixed(2), unit: "R⊕", prov: "derived" as const },
   ];
   return (
-    <div className="obs-page systems-index">
+    <div className="obs-page systems-index source-ledger">
       <SectionHeader level={1}
         eyebrow={t("KATALOG · LOKÁLNÍ ARCHIV")}
         title={t("Systémy")}
         sub={t("Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem")}
       />
 
-      <div className="obs-kpi-grid systems-tally">
+      <div className="obs-kpi-grid systems-tally record-tally">
         {kpi.map((k) => (
           <div key={k.label} className="obs-kpi">
             <div className="obs-kpi-label">{k.label}</div>
@@ -109,9 +118,42 @@ export default function SystemsPage() {
         ))}
       </div>
 
-      <div className="obs-panel" style={{ padding: 20 }}>
+      <div className="obs-panel orbit-spread">
+        <ReportedOrbitUncertainty rows={rows} selected={selected} onSelect={setSelectedId} />
+        <section className="radius-register" aria-labelledby="radius-title">
+          <h2 className="obs-h2" id="radius-title">{t("Poloměry planet")}</h2>
+          <p className="record-note">{en
+            ? "Choose a planet to inspect its orbit. Solid bars show transit measurements; stripes mark estimates from mass."
+            : "Vyber planetu a prozkoumej její dráhu. Plná výplň značí měření z tranzitu, šrafy odhad z hmotnosti."}</p>
+          <ul className="obs-bars" aria-label={t("Srovnání poloměrů planet v jednotkách R⊕")}>
+            {rows.map(r => (
+              <li key={r.id}>
+                <button type="button" className="obs-bar-row" aria-pressed={selected.id === r.id}
+                  aria-controls="orbit-record" onClick={() => inspect(r.id)}>
+                  <span className="obs-bar-label">
+                    <span className="sr-only">{en ? "Inspect radius: " : "Prozkoumat poloměr: "}</span>{r.id}
+                  </span>
+                  <span className="obs-bar-value">
+                    {r.Rp}&nbsp;R⊕<span>{radiusMarker(r.radiusStatus, estimated)}</span>
+                  </span>
+                  <span className="obs-bar-track" aria-hidden="true">
+                    <span className="obs-bar-fill" data-radius={r.radiusStatus} style={{ width: `${(r.Rp / maxRp) * 100}%` }} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="record-table">
         <h2 className="obs-h2">{t("Parametry planet")}</h2>
-        <CatalogueTable label={t("Parametry planet")}>
+        <CatalogueTable label={t("Parametry planet")} context={
+          <a href="#orbit-record" className="catalogue-current">
+            <ArrowUp size={16} aria-hidden="true" /> {selected.id}
+            <span className="sr-only">{en ? "Orbit and source" : "Dráha a zdroj"}</span>
+          </a>
+        }>
           <table className="obs-table">
             <caption className="sr-only">{t("Reálné katalogové parametry vybraných exoplanet")}</caption>
             <thead>
@@ -131,20 +173,23 @@ export default function SystemsPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <th scope="row">{r.id}</th>
+                  <th scope="row">
+                    <button id={recordRowId("planet", r.id)} type="button" className="obs-row-btn"
+                      aria-pressed={r.id === selected.id} aria-controls="orbit-record" onClick={() => inspect(r.id)}>{r.id}</button>
+                  </th>
                   <td>{r.host}</td>
                   <td>
-                    {r.P.toFixed(6)} <span className="obs-muted">{errOf(r.Pe)}</span>
+                    {orbitDecimal(r.P)} <span className="obs-muted">{errOf(r.Pe)}</span>
                   </td>
                   <td>
-                    {r.T0.toFixed(3)} <span className="obs-muted">{errOf(r.T0e)}</span>
+                    {orbitDecimal(r.T0)} <span className="obs-muted">{errOf(r.T0e)}</span>
                   </td>
                   <td>
                     {r.Rp.toFixed(3)} <span className="obs-muted">{radiusMarker(r.radiusStatus, estimated)}</span>
                   </td>
                   <td>{r.Mp.toFixed(3)}{r.msini ? <span className="obs-muted"> m sin i</span> : null}</td>
                   <td>{fmt(r.dep, 4, t("nevydáno"))}</td>
-                  <td>{r.d.toFixed(5)}</td>
+                  <td>{orbitDecimal(r.d)}</td>
                   <td>{r.Teff.toFixed(0)}</td>
                   <td className="obs-source-cell">{sourceCode(r.source)}</td>
                 </tr>
@@ -152,31 +197,29 @@ export default function SystemsPage() {
             </tbody>
           </table>
         </CatalogueTable>
-        <p className="obs-caption">
-          „nevydáno“ = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)“ za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)“ je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i“ za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
-        </p>
-      </div>
-
-      <ReportedOrbitUncertainty rows={rows} />
+        <div className="record-key">
+          <div>
+            <h3>{en ? "How to read the values" : "Jak číst hodnoty"}</h3>
+            <p>{en
+              ? "“Not issued” means the archive gives no transit depth, never zero. A dash means no quoted uncertainty. Estimated radii come from mass; the other radii are measured by transit."
+              : "„Nevydáno“ znamená, že hloubka tranzitu v archivu chybí, nikdy nula. Pomlčka označuje neuvedenou chybu. Odhad poloměru vychází z hmotnosti, ostatní poloměry jsou změřené z tranzitu."}</p>
+            <p><MathFormula tex="m\sin i" />{en
+              ? " is a lower bound for Proxima Cen b and GJ 887 b/c from radial velocities. No mass method is specified here for the other planets."
+              : " je dolní mez hmotnosti z radiálních rychlostí u Proximy Cen b a GJ 887 b/c. U ostatních planet výřez metodu určení hmotnosti neuvádí."}</p>
+          </div>
+          <div>
+            <h3>{en ? "Source key" : "Zkratky zdrojů"}</h3>
+            <dl>{[
+              ["PS", "exoplanets_pscomp.ecsv"], ["EPH", "target_citation_ephemeris.ecsv"],
+              ["TC", "transiting_confirmed.ecsv"], ["N3", "notes/target-systems/03-proxima-centauri.md"],
+            ].map(([label, file]) => <div key={label}><dt>{label}</dt><dd><code>{file}</code></dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
 
       <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání světelné křivky")} />}>
         <TessLightCurvePanel />
       </Suspense>
-
-      <div className="obs-panel" style={{ padding: 20 }}>
-        <h2 className="obs-h2">{t("Poloměry planet")}</h2>
-        <ul className="obs-bars" aria-label={t("Srovnání poloměrů planet v jednotkách R⊕")}>
-          {rows.map((r) => (
-            <li key={r.id} className="obs-bar-row">
-              <span className="obs-bar-label">{r.id}</span>
-              <span className="obs-bar-track" aria-hidden="true">
-                <span className="obs-bar-fill" style={{ width: `${(r.Rp / maxRp) * 100}%` }} />
-              </span>
-              <span className="obs-bar-value mono">{r.Rp.toFixed(2)}&nbsp;R⊕<span className="obs-muted">{radiusMarker(r.radiusStatus, estimated)}</span></span>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <DeferredBelowFold label={t("Načítání diagramu")}>
         <Suspense fallback={<div className="nm-raised" style={{ height: 320 }} role="status" aria-label={t("Načítání diagramu")} />}>
@@ -185,8 +228,8 @@ export default function SystemsPage() {
       </DeferredBelowFold>
 
       <p className="obs-source">
-        Katalogová data ze snapshotu exoplanets (PSCompPars / target ephemerides). Hodnoty jsou doslovně z archivu,
-        žádný přepočet; hloubka je publikovaná „pl_trandep“, ne z poloměrů.
+        {en ? "Catalogue: local PSCompPars snapshot and target ephemerides. Transit depth is the archived pl_trandep, not a depth inferred from radii."
+          : "Katalog: místní výřez PSCompPars a efemeridy cílů. Hloubka je archivní údaj pl_trandep, nikoli výpočet z poloměrů."}
       </p>
     </div>
   );
