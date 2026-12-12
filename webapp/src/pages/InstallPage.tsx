@@ -73,8 +73,8 @@ function Panel({ title, icon: Icon, children, reveal = false }: { title: string;
   return (
     <div style={{ perspective: 900 }}>
       <motion.div
-        initial={{ opacity: 0, y: 24, rotateX: 12 }}
-        animate={{ opacity: 1, y: 0, rotateX: 0 }}
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, rotateX: 12 }}
+        animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, rotateX: 0 }}
         transition={reduceMotion ? { duration: 0.15, ease: "easeOut" } : { duration: 0.55, ease: easeOutExpo }}
         style={{ transformStyle: "preserve-3d" }}
       >
