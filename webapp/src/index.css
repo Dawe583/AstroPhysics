@@ -51,13 +51,17 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 
 /* Skip link — z-index pres token */
 .skip-link {
-  position: fixed; top: -100px; left: 1rem; z-index: var(--z-skip);
+  position: fixed; top: 1rem; left: 1rem; z-index: var(--z-skip);
+  max-width: calc(100% - 2rem); overflow-wrap: anywhere;
+  transform: translateY(calc(-100% - 2rem));
   background: var(--nm-surface); color: var(--nm-text);
   padding: 0.6rem 1rem; border-radius: var(--r-sm);
   box-shadow: var(--shadow-l1-sm);
-  transition: top var(--dur-200) var(--ease-out-expo);
 }
-.skip-link:focus { top: 1rem; }
+.skip-link:focus { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .skip-link { transition: transform var(--dur-200) var(--ease-out-expo); }
+}
 
 /* Cosmic helpers — jen pres tokeny */
 .nm-glass {
@@ -187,12 +191,6 @@ pre { overflow-x: auto; }
   min-height: 44px; font-size: 16px !important; line-height: 1.4;
 }
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
-
-/* Topbar nikdy 2 radky: jeden nowrap radek, zuzeni pres truncate */
-.ap-topbar-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap;
-  white-space: nowrap; min-height: 56px; min-width: 0; }
-.ap-topbar-row > * { flex-shrink: 0; }
-.ap-topbar-row .ap-truncate { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Sheet nad dockem, palette nad sheetem, toast nad paletou, modal nejvys (mimo skip) */
 .ap-z-topbar { z-index: var(--z-topbar); }

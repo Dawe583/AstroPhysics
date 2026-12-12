@@ -307,7 +307,7 @@ function CommandPalette() {
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={t("Hledat akce, stránky, zdroje…")}
-                className="bg-transparent flex-1 text-[15px]"
+                className="min-w-0 bg-transparent flex-1 text-[15px]"
               />
               <kbd className="nm-inset-sm rounded-lg px-2 py-0.5 text-[10px] mono text-[var(--nm-muted)]">
                 ESC
@@ -356,7 +356,7 @@ function CommandPalette() {
                             active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
                           )}
                         />
-                        <span className="flex-1">{t(item.label)}</span>
+                        <span className="flex-1 wrap-anywhere">{t(item.label)}</span>
                         {item.external && (
                           <ArrowSquareOut size={13} className="text-[var(--nm-muted)]" />
                         )}
