@@ -41,6 +41,7 @@ function ObsKpi({ label, value, unit, provenance, note }: ObsKpiProps) {
 }
 
 const { offsets_min: offsets, depths_pct: depths, errors_pct: errors, best } = fold.epoch_scan;
+const { near_catalog: near, blind_1_20d: wide } = fold.bls;
 
 // Always include the optimum, then evenly spaced reference samples for the table.
 const tableRows = offsets.flatMap((offset, i) => i % 64 === 0 || offset === best.offset_min
@@ -139,24 +140,53 @@ export default function ObservatoryPage() {
         <a className="obs-link" href="https://doi.org/10.3847/PSJ/abd022">{en ? "Agol et al. (2021): TRAPPIST-1 system parameters" : "Agol a kol. (2021): parametry systému TRAPPIST-1"}</a>
       </details>
 
-      <div className="obs-columns">
+      <div className="obs-columns" lang={language}>
         <NeuCard className="obs-panel obs-notes">
-          <h2 className="obs-h2" lang="cs">Co víme</h2>
-          <ul className="obs-list" lang="cs">
-            <li>Perioda {fold.ephemeris.period_d}&nbsp;d, <MathFormula tex="T_0" /> {fold.ephemeris.t0_bjd} BJD — <ObsBadge kind="quoted" /></li>
-            <li>Délka tranzitu {fold.ephemeris.duration_h}&nbsp;h (= {(fold.ephemeris.duration_h * 60).toFixed(1)}&nbsp;min) — <ObsBadge kind="quoted" /></li>
-            <li>Geometrický odhad z poměru poloměrů je přibližně 0,737&nbsp;%, v katalogu {c.published_depth_pct.toLocaleString(localeTag, { maximumFractionDigits: 4 })}&nbsp;% — <ObsBadge kind="derived" /> <ObsBadge kind="cross-check" /></li>
-            <li>{fold.quality.n_usable} použitelných kadencí z {fold.quality.n_cadences} — <ObsBadge kind="derived" /></li>
-            <li>BLS nezávisle nachází periodu {fold.bls.near_catalog.best.period_d}&nbsp;d — <ObsBadge kind="cross-check" /></li>
+          <h2 className="obs-h2">{en ? "What we know" : "Co víme"}</h2>
+          <ul className="obs-list">
+            <li>
+              {en ? "Catalog period" : "Katalogová perioda"} {decimal(fold.ephemeris.period_d, 6, en)}&nbsp;d,{" "}
+              <MathFormula tex="T_0" /> {decimal(fold.ephemeris.t0_bjd, 6, en)} BJD — <ObsBadge kind="quoted" />
+            </li>
+            <li>
+              {en ? "Transit duration" : "Délka tranzitu"} {decimal(fold.ephemeris.duration_h, 3, en)}&nbsp;h
+              {" "}(= {decimal(fold.ephemeris.duration_h * 60, 1, en)}&nbsp;min) — <ObsBadge kind="quoted" />
+            </li>
+            <li>
+              {en ? "The radius ratio implies a depth of about 0.737%; the catalog gives" : "Z poměru poloměrů vychází hloubka přibližně 0,737 %, v katalogu je"}{" "}
+              {decimal(c.published_depth_pct, 4, en)}&nbsp;% — <ObsBadge kind="derived" /> <ObsBadge kind="cross-check" />
+            </li>
+            <li>
+              {fold.quality.n_usable.toLocaleString(localeTag)} {en ? "usable cadences out of" : "použitelných kadencí z"}{" "}
+              {fold.quality.n_cadences.toLocaleString(localeTag)} — <ObsBadge kind="derived" />
+            </li>
+            <li>
+              {en ? "On the same TESS Sector 70 light curve (20 s cadence), BLS peaks at" : "Na stejných datech TESS ze sektoru 70 (kadence 20 s) má BLS maximum při"}{" "}
+              <b>{decimal(near.best.period_d, 6, en)}&nbsp;d</b>{" "}
+              {en ? "within ±3% of the catalog period. The wider scan" : "v pásmu ±3 % kolem katalogové periody. Širší sken"}{" "}
+              ({wide.period_range_d.join("–")}&nbsp;d) {en ? "peaks at" : "má maximum při"}{" "}
+              <b>{decimal(wide.best.period_d, 6, en)}&nbsp;d</b>. <ObsBadge kind="cross-check" />
+            </li>
           </ul>
         </NeuCard>
         <NeuCard className="obs-panel obs-notes">
-          <h2 className="obs-h2" lang="cs">Co nevíme</h2>
-          <ul className="obs-list" lang="cs">
-            <li>Jeden sektor nestačí oddělit posun epochy od korekce periody ({decimal(c.period_correction_implied_s, 3, en)}&nbsp;s).</li>
-            <li>Korelovaný šum {decimal(c.correlated_noise_factor_at_transit_scale, 3, en)}× zvětšuje chybu; odhad je v jeho rámci.</li>
-            <li>Žádný de-trending ani kalibrace kontaminace; zdrojová data jsou SPOC PDCSAP.</li>
-            <li>Chybí nezávislé měření z druhého sektoru — to by rozhodlo.</li>
+          <h2 className="obs-h2">{en ? "What remains uncertain" : "Co nevíme"}</h2>
+          <ul className="obs-list">
+            <li>
+              {en ? "One sector cannot distinguish an epoch shift from a possible period correction" : "Jeden sektor nestačí k rozlišení posunu epochy od možné korekce periody"}{" "}
+              ({decimal(c.period_correction_implied_s, 3, en)}&nbsp;s).
+            </li>
+            <li>
+              {en
+                ? "The searches also test different sets of transit durations. The wider scan may pick up an alias (an apparent period). This is not independent confirmation or evidence of a new discovery."
+                : "Skeny se liší i výběrem délek tranzitu. Širší sken může zachytit alias, tedy zdánlivou periodu. Nejde o nezávislé potvrzení ani o důkaz nového objevu."}
+            </li>
+            <li>
+              {en ? "Correlated noise increases the uncertainty by a factor of" : "Korelovaný šum zvětšuje nejistotu"}{" "}
+              {decimal(c.correlated_noise_factor_at_transit_scale, 3, en)}{en ? "." : "×."}
+            </li>
+            <li>{en ? "The SPOC PDCSAP flux was used without further detrending or contamination correction." : "Tok SPOC PDCSAP jsme použili bez dalšího odstranění trendu nebo korekce kontaminace."}</li>
+            <li>{en ? "An independent check using another sector is still missing." : "Chybí nezávislé ověření pomocí dalšího sektoru."}</li>
           </ul>
         </NeuCard>
       </div>
