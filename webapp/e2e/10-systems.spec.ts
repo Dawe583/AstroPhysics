@@ -10,6 +10,8 @@ test("reported orbit uncertainty is keyboard-readable on mobile and preserves as
   const panel = page.locator('section[aria-labelledby="reported-uncertainty-title"]');
   await expect(panel.getByRole("heading", { name: "Prozkoumat publikovanou nejistotu" })).toBeVisible();
   const picker = panel.getByRole("combobox", { name: "Planeta k interpretaci" });
+  await expect(panel.getByRole("heading", { name: "Epocha tranzitu" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /TRAPPIST-1 b/ }).first()).toContainText("2457322.514193");
   await picker.focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowDown");
@@ -17,7 +19,10 @@ test("reported orbit uncertainty is keyboard-readable on mobile and preserves as
   await expect(picker).toHaveValue("Proxima Cen b");
 
   const period = panel.getByRole("region", { name: "Perioda a její publikovaná nejistota" });
-  const epoch = panel.getByRole("region", { name: "Epocha tranzitu a její publikovaná nejistota" });
+  // This is an RV-only system; the archive epoch is not an observed transit.
+  const epoch = panel.getByRole("region", { name: "Referenční epocha a její publikovaná nejistota" });
+  await expect(panel.getByText(/nejde o pozorovaný tranzit/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Proxima Cen b", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(period.locator(".katex-mathml annotation")).toContainText("P = 11.18465");
   await expect(period.locator(".katex-mathml annotation")).toContainText("\\Delta P=\\pm 0.00053\\,\\mathrm{d}");
   await expect(epoch.locator(".katex-mathml annotation")).toContainText("T_0 = 2457897.9");
@@ -25,6 +30,16 @@ test("reported orbit uncertainty is keyboard-readable on mobile and preserves as
   await expect(epoch.locator(".katex-mathml annotation")).toContainText("\\Delta T_0^{-}=-0.2\\,\\mathrm{d}");
   await expect(panel.getByText(/exoplanets_pscomp\.ecsv:4994.*target_citation_ephemeris\.ecsv:48/)).toBeVisible();
   await expect(panel.getByText(/Asymetrická chyba/)).toBeVisible();
+  await panel.getByRole("link", { name: "Zobrazit řádek" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Proxima Cen b", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "GJ 887 c", exact: true }).press("Enter");
+  await expect(panel).toBeFocused();
+  await expect(picker).toHaveValue("GJ 887 c");
+  await expect(panel).toContainText("exoplanets_pscomp.ecsv:821");
+  await panel.getByRole("button", { name: "Další planeta" }).click();
+  await expect(picker).toHaveValue("HD 219134 b");
+  await expect(panel.getByRole("heading", { name: "Epocha tranzitu" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Další planeta" })).toBeDisabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -45,6 +60,11 @@ test("missing source errors stay unreported and English copy is available", asyn
   await expect(panel.getByText("exoplanets_pscomp.ecsv:1880", { exact: false })).toBeVisible();
   await picker.selectOption("L 98-59 b");
   await expect(period.locator(".katex-mathml annotation")).toContainText("\\Delta P=\\pm 0.0000004\\,\\mathrm{d}");
+  await expect(page.getByRole("row", { name: /L 98-59 b/ }).first()).toContainText("0.0000004");
+  await page.getByRole("button", { name: "Inspect radius: GJ 887 b" }).click();
+  await expect(picker).toHaveValue("GJ 887 b");
+  await expect(panel).toContainText("minimum mass");
+  await expect(page.getByText(/never zero/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
 
@@ -96,9 +116,26 @@ test("L 98-59 light-curve chart has accessible name from artifact", async ({ pag
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
   const chart = page.getByRole("img", { name: /3579/ });
   await expect(chart).toBeVisible();
+  const source = page.getByText("307210830").first();
+  await expect(source).toBeVisible();
+  expect((await chart.boundingBox())!.y).toBeLessThan((await source.boundingBox())!.y);
   const label = await chart.getAttribute("aria-label");
   expect(label).toContain("10");
   expect(label).toContain("BTJD");
+  const reader = page.getByRole("slider", { name: "Bin světelné křivky" });
+  await expect(reader).toHaveAttribute("max", "3579");
+  await reader.press("Home");
+  await expect(reader).toHaveAttribute("aria-valuetext", /1354,110884.*1,000374/);
+  await reader.press("End");
+  await expect(reader).toHaveAttribute("aria-valuetext", /1380,471995.*0,998908/);
+  // The axis midpoint (1367.289703) is inside a gap. Snap to the closer recorded
+  // endpoint, then step over the gap without interpolating any missing flux.
+  const box = await chart.boundingBox();
+  await chart.click({ position: { x: box!.width / 2, y: box!.height / 2 } });
+  await expect(reader).toHaveValue("1874");
+  await expect(reader).toHaveAttribute("aria-valuetext", /1367,15255.*0,999611/);
+  await reader.press("ArrowRight");
+  await expect(reader).toHaveAttribute("aria-valuetext", /1368,596995.*1,000178/);
 });
 
 test("L 98-59 table alternative opens by keyboard and states sampling", async ({ page }) => {
