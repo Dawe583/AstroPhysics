@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   NotePencilIcon,
@@ -34,6 +35,7 @@ import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor, localeTagFor } from "@/lib/utils";
 import { MathText } from "@/components/ui/MathText";
 
+const NicerPanel = lazy(() => import("@/components/research/NicerPanel"));
 const NotesTools = lazy(() => import("@/components/research/NotesTools"));
 const DiaryPanel = lazy(() => import("@/components/research/DiaryPanel"));
 const LibraryPanel = lazy(() => import("@/components/research/LibraryPanel"));
@@ -62,11 +64,12 @@ const resourceIcons: Record<Resource["kind"], Icon> = {
   link: Globe,
 };
 
-type Tab = "poznamky" | "denik" | "knihovna" | "katalog" | "zdroje" | "radar" | "pozorovani" | "export";
+type Tab = "nicer" | "poznamky" | "denik" | "knihovna" | "katalog" | "zdroje" | "radar" | "pozorovani" | "export";
 
 const tabs: { value: Tab; label: string; icon: Icon }[] = [
   { value: "poznamky", label: "Poznámky", icon: NotePencilIcon },
   { value: "denik", label: "Deník", icon: Calendar },
+  { value: "nicer", label: "NICER", icon: Database },
   { value: "knihovna", label: "Knihovna", icon: BookIcon },
   { value: "katalog", label: "Katalog publikací", icon: MagnifyingGlass },
   { value: "zdroje", label: "Externí zdroje", icon: Globe },
@@ -102,7 +105,14 @@ export default function ResearchPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
   const [editingContent, setEditingContent] = useState("");
-  const [tab, setTab] = useState<Tab>("poznamky");
+  const [params, setParams] = useSearchParams();
+  const tab = tabs.find(item => item.value === params.get("tab"))?.value ?? "poznamky";
+  const setTab = (next: Tab) => {
+    const updated = new URLSearchParams(params);
+    if (next === "poznamky") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { replace: true, preventScrollReset: true });
+  };
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
     if (e.key === "ArrowRight") nextIndex = (idx + 1) % tabs.length;
@@ -195,6 +205,13 @@ export default function ResearchPage() {
         {tab === "denik" && (
           <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání deníku")} />}>
             <DiaryPanel />
+          </Suspense>
+        )}
+      </div>
+      <div role="tabpanel" id="research-panel-nicer" aria-labelledby="research-tab-nicer" hidden={tab !== "nicer"} tabIndex={0}>
+        {tab === "nicer" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label="NICER" />}>
+            <NicerPanel />
           </Suspense>
         )}
       </div>
