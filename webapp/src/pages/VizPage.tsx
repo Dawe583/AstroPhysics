@@ -1,9 +1,11 @@
 import { Suspense, lazy, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio/presets";
 import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useI18n } from "@/lib/i18n/store";
+import "@/styles/trace-reader.css";
 
 const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
 const OrbitPanel = lazy(() => import("@/components/viz/OrbitPanel"));
@@ -37,7 +39,14 @@ function ChartFallback() {
 
 export default function VizPage() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<TabId>("orbits");
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find(item => item.id === params.get("tab"))?.id ?? "orbits";
+  const setTab = (next: TabId) => {
+    const updated = new URLSearchParams(params);
+    if (next === "orbits") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { replace: true, preventScrollReset: true });
+  };
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
     if (e.key === "ArrowRight") nextIndex = (idx + 1) % TABS.length;
@@ -51,7 +60,7 @@ export default function VizPage() {
     document.getElementById(`viz-tab-${next.id}`)?.focus();
   };
   return (
-    <div className="instrument-page">
+    <div className="instrument-page viz-page">
       <SectionHeader level={1} title={t("Vizualizační laboratoř")}
         sub={t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")} />
       <InstrumentTabs label={t("Vizualizace")} active={tab}>
