@@ -15,24 +15,56 @@ export interface LightStats {
   amplitude: number;
 }
 
-/** Parsuje CSV s hlavickou (time,mag nebo cas,mag). Oddelovac carka/strednik/tabulator. */
-export function parseLightcurveCsv(text: string): LightPoint[] {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0);
-  if (lines.length === 0) return [];
-  const split = (l: string): string[] => l.split(/[;,\t]/).map((s) => s.trim());
-  let start = 0;
-  const first = split(lines[0]).map((x) => Number(x.replace(",", ".")));
-  if (first.length < 2 || !Number.isFinite(first[0]) || !Number.isFinite(first[1])) start = 1;
-  const pts: LightPoint[] = [];
-  for (let i = start; i < lines.length; i++) {
-    const cells = split(lines[i]);
-    if (cells.length < 2) continue;
-    const t = Number(cells[0].replace(",", "."));
-    const mag = Number(cells[1].replace(",", "."));
-    if (Number.isFinite(t) && Number.isFinite(mag)) pts.push({ t, mag });
-    if (pts.length >= 20000) break;
+export const LIGHTCURVE_LIMIT = 20_000;
+
+export interface LightcurveImport {
+  points: LightPoint[];
+  invalidRows: number;
+  firstInvalidLine: number | null;
+  overLimit: number;
+}
+
+function measurement(cell: string): number {
+  // Number("") would turn a missing observation into a real zero.
+  const value = cell.trim().replace(",", ".");
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return NaN;
+  return Number(value);
+}
+
+/** Two columns. Infer the delimiter once, from the header or first valid measurement. */
+export function analyzeLightcurveCsv(text: string): LightcurveImport {
+  const result: LightcurveImport = { points: [], invalidRows: 0, firstInvalidLine: null, overLimit: 0 };
+  let delimiter: string | undefined;
+  const lines = text.split(/\r\n?|\n/);
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) continue;
+    // Split before trimming: an initial or final tab may delimit an empty cell.
+    const separator = delimiter ?? (line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",");
+    const cells = line.split(separator, 3);
+    if (cells.length === 2) {
+      if (!delimiter && !result.invalidRows && /^(?:time|čas|cas|t)$/i.test(cells[0].trim())
+          && /^(?:mag|magnitude|magnituda)$/i.test(cells[1].trim())) {
+        delimiter = separator;
+        continue;
+      }
+      const t = measurement(cells[0]);
+      const mag = measurement(cells[1]);
+      if (Number.isFinite(t) && Number.isFinite(mag)) {
+        delimiter = separator;
+        if (result.points.length < LIGHTCURVE_LIMIT) result.points.push({ t, mag });
+        else result.overLimit++;
+        continue;
+      }
+    }
+    result.invalidRows++;
+    result.firstInvalidLine ??= index + 1;
   }
-  return pts.sort((a, b) => a.t - b.t);
+  result.points.sort((a, b) => a.t - b.t);
+  return result;
+}
+
+export function parseLightcurveCsv(text: string): LightPoint[] {
+  return analyzeLightcurveCsv(text).points;
 }
 
 function medianOf(sorted: number[]): number {
