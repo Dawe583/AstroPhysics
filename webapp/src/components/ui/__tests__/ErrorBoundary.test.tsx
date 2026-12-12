@@ -49,15 +49,19 @@ describe("ErrorBoundary", () => {
     expect(screen.getByRole("button", { name: "Obnovit stránku" })).toBeInTheDocument();
   });
 
-  it("chunk-load error: primary retry reloads the page instead of resetting", () => {
+  it.each([
+    "Failed to fetch dynamically imported module: /assets/Page-abc.js",
+    "Unable to preload CSS for https://example.test/assets/VizPage-abc.css",
+  ])("asset load failure: retry reloads instead of resetting for %s", (message) => {
     function ChunkBomb(): never {
-      throw new Error("Failed to fetch dynamically imported module: /assets/Page-abc.js");
+      throw new Error(message);
     }
     render(
       <ErrorBoundary>
         <ChunkBomb />
       </ErrorBoundary>,
     );
+    expect(reload).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Zkusit znovu" }));
     expect(reload).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("heading", { name: CS_HEADING })).toBeInTheDocument();
