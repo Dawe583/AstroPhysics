@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Screenshot spec 05 now asserts baselines with toHaveScreenshot (44 PNG baselines in the spec snapshot directory) instead of only capturing screens
 - Server tests cover concurrent workspace PUTs with the same base version: exactly one write wins and the other receives a version conflict
 - TRAPPIST-1 worktree copies were updated at their HEAD baselines and the MAST probe note was recorded in the exoplanets copy; the live MAST probe then succeeded (Sector 70 offers 20 s and 120 s SPOC products; the 120 s product obsid 191170044 was downloaded and fold-verified in the worktree copy)
+- 60fps motion system across the PWA: motion tokens for pill, check and sheet transitions, tactile press and value feedback, staggered chart entrances, progress fill sweep with digit reveal, toast recipe, breathing empty states, success burst, sheet enter with background recede, plus-to-check morph, one-shot 3D logo flip, scroll-snap scrub affordance, card-ready 3D reveal, HR diagram mark morphing and overview hierarchy polish - all reduced-motion gated
+- Account deletion endpoint per the Q-DEL policy: 204 response, password re-confirmation and session revocation
+- CSP in report-only mode with a sanitized report endpoint
 
 ### Changed
 - Updated docs/api/index.md with examples links
@@ -28,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync conflict after page reload is now covered end to end; a confirmed overwrite takes a local backup first and aborts if that backup fails, and push/pull can no longer surface unhandled rejections from serialization failures
 - Unhandled promise rejections fixed across shell, planner, lab and sync code (notification permission, audio context close, file reads, radar fetch timeout via a shared timeout signal)
 - Accessibility gaps closed on the refreshed UI surfaces: chart text alternatives, live regions for GW selection and converter results, 44px summary targets, touch-visible note and resource actions
+- seed.sql INSERT syntax (extra VALUES parens) corrected and regenerated; the regenerated seed applied to local Postgres (720 rows, RLS 8/8)
+- https-only link allowlist and pinned markdown sanitizer behavior
+- Light-curve chart accessible name and description; observatory source-link glyph; inline research math detection; orbital uncertainty explanation; mass-radius panel deferred until near viewport
+- Radar label containment and lab constants/unit row wrapping
 - GW250114 catalog note corrected to the GWTC-5.0 abstract scope (highest network SNR, 76.9); the unverified Hawking area-theorem clause was removed and supabase/seed.sql was regenerated to match
 - PWA install precache is split to a 14-entry core shell (13 unique files; / and /index.html duplicate; priority files plus entry JS/CSS assets from dist/index.html) and lazy assets are runtime-cached on first fetch; the service worker clones responses synchronously before returning them, fixing a runtime-cache path that failed on an already-used body
 - Markdown preview no longer statically imports KaTeX; it renders asynchronously through the single lazy KaTeX loader shared with MathFormula
@@ -38,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server origin guard covers unsafe methods, including the session-cookie case when neither Origin nor Referer is present
 - Workspace history returns version, payload size, and timestamp without loading payload blobs
 - Unhandled server errors return a generic 500 response without internal detail
+- Safe GET requests now retry with bounded jitter and honor Retry-After
+- Form semantics are real again: required-field contract and 422 field mapping
+- ISCO and efficiency are prograde-only per Q-ISCO-DOMAIN, in both the astro and studio copies
+- Responsive wrapping and spacing pass across study, surge, work, account and chrome pages; long tokens wrap in the systems catalog and light-curve method captions; global wrapping primitives and badge hardening keep document overflow at 0 across 204 viewport/theme combinations
+- One live Vercel configuration in webapp; the root duplicate is gone
 
 ### Errata (historical entries corrected)
 - Test counts in the 0.2.0 entry ("106 Playwright tests") are stale. The current docs gate number is 207 collected Playwright tests in 21 spec files (`npx playwright test --list` in the worktree), and all gated docs must agree on it. Execution evidence comes from the gate5 logs, not a new run: the full run collected 205 tests (203 passed, 1 failed in 08-account-flow on a 60s timeout, 1 skipped in 09-offline-pwa without PWA_PREVIEW_URL) and the separate preview run passed the then-single 09 test (1 passed); two tests were added after gate5 (the cold-route test in 09 and the learn-tabs test in 20-i18n-en), so they are part of the 207 collected total but were not executed by gate5. Sourced declaration counts at recount time (literal test(/it( calls at a word boundary, not preceded by a dot so RegExp.test( calls are excluded): E2E 134 declarations in 21 tracked spec files, and the same 134 including untracked files because no untracked spec files exist (the file-level test.skip guard in 09 is not a test case and is excluded); unit 324 declarations in 33 tracked test files, 330 in 34 files including the untracked ErrorBoundary test file. Sourced counts are declarations, not run results; re-measure at release. Gate7 (waves 5+6 integration, 2026-12-10) then executed the full suite: vitest 392 passed in 39 files, server pytest 106 passed, Playwright main run 191 passed with 9 screenshot-baseline diffs regenerated (radius token remap) and re-asserted 41/41, 4 placeholder-text timeouts fixed in specs and re-run green (43/43 in specs 06+07), 1 isolated-green flake in 08, 2 skipped-by-design in 09 without PWA_PREVIEW_URL, and the separate preview run passed both 09 tests (2 passed). Declaration recount at gate7 (same stated method): E2E 135 declarations in 21 spec files; unit 360 declarations in 39 test files (tracked and on disk now coincide). Wave-5/6 figures supersede the gate5 snapshot above for current state; the gate5 history sentences remain as the record of that run.
