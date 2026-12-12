@@ -60,3 +60,10 @@
   .orbit-controls b { font-size: 1rem; }
   .orbit-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.viz-page .orbit-desk { container: orbit / inline-size; }
+@container orbit (max-width: 13rem) {
+  .viz-page .orbit-values { grid-template-columns: minmax(0, 1fr); }
+  .viz-page .orbit-values dt { min-width: 1.5em; }
+  .viz-page .orbit-values > div { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+}
