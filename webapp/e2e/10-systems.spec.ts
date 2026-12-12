@@ -2,6 +2,43 @@ import { test, expect } from "./fixtures";
 
 test.use({ serviceWorkers: "block" });
 
+test("planet deep links connect the orbit, radius and source row before the deferred diagram loads", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/systems?ref=A%2BB&planet=Proxima%20Cen%20b&ref=archive");
+  const picker = page.getByRole("combobox", { name: "Planeta k interpretaci" });
+  await expect(picker).toHaveValue("Proxima Cen b");
+  await expect(page.getByRole("button", { name: /Prozkoumat poloměr: Proxima Cen b/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("mass-radius-deferred").getByRole("status")).toBeAttached();
+
+  await picker.press("ArrowDown");
+  await expect(page).toHaveURL(url => url.searchParams.get("planet") === "GJ 887 b");
+  expect(new URL(page.url()).searchParams.getAll("ref")).toEqual(["A+B", "archive"]);
+  await expect(picker).toBeFocused();
+  await page.reload();
+  await expect(picker).toHaveValue("GJ 887 b");
+  await expect(page.getByText("Chyba periody v tomto lokálním záznamu není uvedena.")).toBeVisible();
+  await page.getByRole("link", { name: "Zobrazit řádek" }).press("Enter");
+  await expect(page.getByRole("button", { name: "GJ 887 b", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "GJ 887 c", exact: true }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("planet") === "GJ 887 c" && !url.hash);
+  await page.getByRole("button", { name: /Prozkoumat poloměr: L 98-59 b/ }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("planet") === "L 98-59 b");
+  await expect(page.locator("#orbit-record")).toBeFocused();
+  await expect(page.getByRole("button", { name: "L 98-59 b", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("a literal plus is not a space: show the fallback planet until the user picks a valid record", async ({ page }) => {
+  await page.goto("/systems?planet=GJ%2B887+b");
+  const notice = page.getByRole("status").filter({ hasText: /Planeta z odkazu.*TRAPPIST-1 b/ });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Planeta k interpretaci" })).toHaveValue("TRAPPIST-1 b");
+  await page.getByRole("button", { name: "Další planeta" }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("planet") === "L 98-59 b");
+  await expect(notice).toHaveCount(0);
+});
+
 test("reported orbit uncertainty is keyboard-readable on mobile and preserves asymmetric source values", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -220,6 +257,8 @@ test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 3
   const lastHeaderBox = await wrapper.locator("thead th").last().boundingBox();
   if (!wrapperBox || !lastHeaderBox) throw new Error("tabulka nemá měřitelnou geometrii");
   expect(lastHeaderBox.x + lastHeaderBox.width, "poslední sloupec musí být po odscrollování vidět").toBeLessThanOrEqual(wrapperBox.x + wrapperBox.width + 2);
+  const identifier = await wrapper.getByRole("rowheader", { name: "TRAPPIST-1 b" }).boundingBox();
+  expect(identifier!.x, "identifikátor zůstane vidět i u zdroje").toBeGreaterThanOrEqual(wrapperBox.x - 1);
   await page.locator("#tab-start").evaluate((el) => el.remove());
 });
 

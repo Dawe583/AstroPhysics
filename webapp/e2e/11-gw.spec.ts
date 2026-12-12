@@ -2,6 +2,56 @@ import { test, expect } from "./fixtures";
 
 test.use({ serviceWorkers: "block" });
 
+test("event deep links survive sorting, keyboard steps and reload without filling browser history", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/systems");
+  await expect(page.getByRole("heading", { name: "Systémy" })).toBeVisible();
+  await page.goto("/gw?ref=archive&event=GW231123_135430");
+  const picker = page.getByRole("combobox", { name: "Vybraná událost" });
+  await expect(picker).toHaveValue("GW231123_135430");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "GW231123_135430" })).toBeVisible();
+  await picker.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(picker).toHaveValue("GW151226");
+  await expect(page).toHaveURL(url => url.searchParams.get("event") === "GW151226");
+  await picker.selectOption("GW231123_135430");
+  await page.getByRole("button", { name: /Řadit podle: primární hmotnost/ }).press("Enter");
+  await expect(picker).toHaveValue("GW231123_135430");
+  await expect(page.getByRole("button", { name: "Další událost" })).toBeDisabled();
+  await page.getByRole("button", { name: "Předchozí událost" }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("event") === "GW190521" && url.searchParams.get("ref") === "archive");
+  await expect(page.getByRole("button", { name: "GW190521" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "GW170817" }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("event") === "GW170817");
+  await expect(page.locator("#gw-detail")).toBeFocused();
+  await expect(page.locator(".obs-intervals")).toContainText("1,185 – 1,187");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/systems$/);
+  await page.goForward();
+  await expect(picker).toHaveValue("GW170817");
+});
+
+test("an unknown event explains the fallback and selecting a row repairs the link", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+  await page.goto("/gw?event=unknown");
+  const notice = page.getByRole("status").filter({ hasText: /event in this link.*GW150914/ });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("button", { name: "GW150914" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "GW231123_135430" }).press("Enter");
+  await expect(page).toHaveURL(url => url.searchParams.get("event") === "GW231123_135430");
+  await expect(notice).toHaveCount(0);
+  const reader = page.locator("#gw-detail");
+  await expect(reader).toBeFocused();
+  const headerBottom = await page.locator("header.atlas-topbar").evaluate(node => node.getBoundingClientRect().bottom);
+  await expect.poll(() => reader.evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
+});
+
 test("/gw renders the GWTC subset with a sortable table and derived chirp mass", async ({ page }) => {
   await page.goto("/gw", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Gravitační vlny" })).toBeVisible();

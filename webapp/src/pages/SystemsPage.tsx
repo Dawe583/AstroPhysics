@@ -3,7 +3,7 @@ import systems from "@/data/target-systems.json";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
-import { focusRecord, recordRowId, orbitDecimal } from "@/components/catalogue/records";
+import { orbitDecimal, recordRowId, useCatalogueRecord } from "@/components/catalogue/records";
 import { ReportedOrbitUncertainty } from "@/components/viz/ReportedOrbitUncertainty";
 import { useI18n } from "@/lib/i18n/store";
 import { ArrowUp } from "lucide-react";
@@ -82,12 +82,7 @@ const maxRow = rows.find((r) => r.Rp === maxRp);
 export default function SystemsPage() {
   const { t, language } = useI18n();
   const en = language === "en";
-  const [selectedId, setSelectedId] = useState(rows[0].id);
-  const selected = rows.find(row => row.id === selectedId) ?? rows[0];
-  const inspect = (id: string) => {
-    setSelectedId(id);
-    focusRecord("orbit-record");
-  };
+  const { selected, invalidLink, select, inspect } = useCatalogueRecord("planet", rows);
   const estimated = t("(odhad)");
   const kpi = [
     { label: t("Planety ve výběru"), value: String(rows.length), unit: "", prov: "derived" as const },
@@ -102,6 +97,10 @@ export default function SystemsPage() {
         title={t("Systémy")}
         sub={t("Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem")}
       />
+
+      {invalidLink && <p className="record-note" role="status">{en
+        ? `The planet in this link isn't in the catalogue. Showing ${selected.id} instead.`
+        : `Planeta z odkazu v katalogu není. Místo ní vidíš ${selected.id}.`}</p>}
 
       <div className="obs-kpi-grid systems-tally record-tally">
         {kpi.map((k) => (
@@ -119,7 +118,7 @@ export default function SystemsPage() {
       </div>
 
       <div className="obs-panel orbit-spread">
-        <ReportedOrbitUncertainty rows={rows} selected={selected} onSelect={setSelectedId} />
+        <ReportedOrbitUncertainty rows={rows} selected={selected} onSelect={select} />
         <section className="radius-register" aria-labelledby="radius-title">
           <h2 className="obs-h2" id="radius-title">{t("Poloměry planet")}</h2>
           <p className="record-note">{en

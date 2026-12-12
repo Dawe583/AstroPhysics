@@ -1,12 +1,41 @@
-export function recordRowId(kind: "planet" | "event", id: string) {
-  return `${kind}-row-${id.replaceAll(" ", "-")}`;
+import { startTransition, useLayoutEffect, useOptimistic, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+
+type RecordKind = "planet" | "event";
+
+/** Resolve against catalogue order, not the current table sort. Stepping is one history entry. */
+export function useCatalogueRecord<T extends { id: string }>(kind: RecordKind, catalogue: readonly T[]) {
+  const [params, setParams] = useSearchParams();
+  // Keep the controlled picker in step with rapid arrow keys while the router commits the URL.
+  const [id, showSelection] = useOptimistic(params.get(kind));
+  const match = catalogue.find(row => row.id === id);
+  const select = (nextId: string) => {
+    const next = new URLSearchParams(params);
+    next.set(kind, nextId);
+    startTransition(() => {
+      showSelection(nextId);
+      setParams(next, { replace: true, preventScrollReset: true });
+    });
+  };
+
+  // Only an explicit row/bar jump moves focus. Measure after the invalid-link notice disappears.
+  const focusReader = useRef(false);
+  const inspect = (nextId: string) => {
+    focusReader.current = true;
+    select(nextId);
+  };
+  useLayoutEffect(() => {
+    if (!focusReader.current) return;
+    focusReader.current = false;
+    const panel = document.getElementById(kind === "planet" ? "orbit-record" : "gw-detail");
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView?.({ block: "start", behavior: "instant" });
+  });
+  return { selected: match ?? catalogue[0], invalidLink: id !== null && !match, select, inspect };
 }
 
-/** Activating a row is an explicit jump to its reader; stepping inside it keeps focus in place. */
-export function focusRecord(id: string) {
-  const panel = document.getElementById(id);
-  panel?.focus({ preventScroll: true });
-  panel?.scrollIntoView?.({ block: "start", behavior: "instant" });
+export function recordRowId(kind: RecordKind, id: string) {
+  return `${kind}-row-${id.replaceAll(" ", "-")}`;
 }
 
 /** Keep published small uncertainties in decimal notation without inventing significant digits. */

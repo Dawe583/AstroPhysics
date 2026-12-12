@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { GwRecord } from "@/components/catalogue/GwRecord";
-import { focusRecord, recordRowId } from "@/components/catalogue/records";
+import { recordRowId, useCatalogueRecord } from "@/components/catalogue/records";
 import raw from "@/data/gw-events.json";
 import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
@@ -35,7 +35,7 @@ function eventName(id: string) {
 
 export default function GwEventsPage() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "id", dir: 1 });
-  const [selectedId, setSelectedId] = useState(events[0].id);
+  const { selected, invalidLink, select, inspect } = useCatalogueRecord("event", events);
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const localeTag = localeTagFor(language);
@@ -55,8 +55,6 @@ export default function GwEventsPage() {
     return copy;
   }, [sortKey, direction, language]);
 
-  const selected = events.find((e) => e.id === selectedId) ?? events[0];
-
   const toggle = (key: SortKey) => {
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
   };
@@ -70,9 +68,14 @@ export default function GwEventsPage() {
         sub={t("U {count} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.", { count: String(events.length) })}
       />
 
-      <span className="sr-only" role="status" aria-atomic="true">{t("Událost {id}", { id: selected.id })}</span>
+      <p className={invalidLink ? "record-note" : "sr-only"} role="status" aria-atomic="true">
+        {invalidLink
+          ? (en ? `The event in this link isn't in the catalogue. Showing ${selected.id} instead.`
+            : `Událost z odkazu v katalogu není. Místo ní vidíš ${selected.id}.`)
+          : t("Událost {id}", { id: selected.id })}
+      </p>
 
-      <GwRecord rows={rows} selected={selected} onSelect={setSelectedId} />
+      <GwRecord rows={rows} selected={selected} onSelect={select} />
 
       <details className="obs-method">
         <summary>{en ? "How does the increasing signal frequency reveal the binary mass?" : "Co prozradí zrychlování signálu o hmotnosti dvojice?"}</summary>
@@ -122,8 +125,8 @@ export default function GwEventsPage() {
                 <tr key={row.id}>
                   <th scope="row">
                     <button type="button" className="obs-row-btn" id={recordRowId("event", row.id)}
-                      aria-pressed={row.id === selectedId} aria-controls="gw-detail"
-                      onClick={() => { setSelectedId(row.id); focusRecord("gw-detail"); }}>
+                      aria-pressed={row.id === selected.id} aria-controls="gw-detail"
+                      onClick={() => inspect(row.id)}>
                       {eventName(row.id)}
                     </button>
                   </th>
