@@ -1,0 +1,56 @@
+/* One clock shared by the custom trajectory and the four fixed solutions. */
+.expansion-plate .trace-frame { margin-left: 1.5rem; height: clamp(13rem, 42cqw, 20rem); }
+.expansion-plate .trace-column > span { top: calc(100% + .65rem); }
+.expansion-plate .expansion-mark { width: 9px; height: 9px; border-width: 2px; box-shadow: none; }
+.expansion-plate .trace-sample dl > div:first-child dd { color: var(--nm-text); }
+.expansion-plate .trace-sample dl > div:last-child dd { color: var(--trace); }
+.expansion-key, .expansion-key span, .expansion-presets span, .expansion-warning, .expansion-jump {
+  display: flex; align-items: center; gap: .45rem;
+}
+.expansion-key { flex-wrap: wrap; margin-top: .9rem; font-size: .86rem; gap: .35rem .85rem; }
+.expansion-key span::before { content: ""; width: 1.6rem; border-top: 3px solid var(--trace); }
+.expansion-key b { color: var(--nm-muted); font-weight: 400; }
+.expansion-caption { font-size: .85rem; color: var(--nm-muted); margin: .45rem 0 .65rem; }
+.expansion-presets { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; margin-bottom: 1rem; }
+.expansion-presets button {
+  display: grid; grid-template-columns: 1fr auto; justify-items: start; gap: .15rem .5rem;
+  padding: .6rem .75rem; color: var(--nm-text); border: 1px solid var(--hairline); text-align: left;
+}
+.expansion-presets button[aria-pressed=true] {
+  border-color: var(--nm-ring); color: var(--nm-accent); background: var(--nm-accent-soft);
+}
+.expansion-presets b { grid-row: span 2; font: 500 1rem/1.35 var(--font-mono); }
+.expansion-presets small { font-size: .78rem; color: var(--nm-muted); font-weight: 400; }
+.expansion-plate .trace-table th { white-space: nowrap; }
+.expansion-plate .trace-table tbody th { background: var(--plate); }
+.expansion-plate .trace-table th:first-child { position: sticky; left: 0; padding-right: .55rem; }
+.expansion-plate .trace-table thead th:first-child { z-index: 1; }
+.expansion-controls > [role=status]:empty { display: none; }
+.expansion-jump {
+  flex-wrap: wrap; gap: .1rem .7rem; font: 400 .8rem/1.5 var(--font-mono); color: var(--nm-muted);
+}
+.expansion-jump button { font-family: var(--font-ui); }
+.expansion-warning { align-items: flex-start; font-size: .87rem; line-height: 1.5; }
+.expansion-warning svg { flex: none; color: var(--nm-orange); margin-top: .15rem; }
+@container plot (max-width: 32rem) {
+  .expansion-presets { gap: .45rem; }
+  .expansion-presets button { grid-template-columns: auto; padding: .55rem; }
+  .expansion-presets b { grid-row: auto; }
+}
+@container plot (max-width: 20rem) {
+  .expansion-presets button { font-size: .82rem; padding: .45rem; }
+  .expansion-presets small { font-size: .725rem; }
+  .expansion-presets span { gap: .32rem; }
+  .expansion-presets svg { width: 20px; }
+  .expansion-plate .trace-table th, .expansion-plate .trace-table td { padding-inline: .5rem; }
+  .expansion-key, .expansion-caption { font-size: .81rem; }
+}
+@container plot (max-width: 15rem) {
+  .expansion-presets { grid-template-columns: auto; }
+  .expansion-presets button { grid-template-columns: 1fr auto; }
+  .expansion-presets b { grid-row: span 2; }
+}
+@media (forced-colors: active) {
+  .expansion-desk svg :is(polyline, line) { stroke: CanvasText; }
+  .expansion-key span::before { border-color: CanvasText; }
+}

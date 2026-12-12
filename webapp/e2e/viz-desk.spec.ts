@@ -1,4 +1,6 @@
 import { test, expect } from "./fixtures";
+import { COSMO_PRESETS, scaleFactor } from "../src/lib/viz/cosmology";
+import { STAR_PRESETS, mainSequence, giants, dwarfs } from "../src/lib/viz/hr";
 import { detectDips, estimatePeriod, fitDepth, synthLightCurve } from "../src/lib/viz/lightcurve";
 import { SPEC_LINES, synthSpectrum, wienPeakNm } from "../src/lib/viz/spectrum";
 
@@ -122,5 +124,125 @@ test("touch: the entire plot selects a point, including both ends", async ({ iso
       await reader.tap({ position: { x: width * fraction, y: height / 3 } });
       expect(Math.abs(Number(await reader.inputValue()) / 239 - fraction)).toBeLessThan(0.012);
     }
+  } finally { await page.close(); }
+});
+
+for (const [language, width] of [["cs", 320], ["en", 1366]] as const) {
+  const en = language === "en";
+  const decimal = (n: number) => n.toFixed(4).replace(".", en ? "." : ",");
+  test(`H–R diagram: ${language}, ${width}px, source separation, class filters and a paired reading`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/viz?tab=hr");
+    const panel = page.locator("#viz-panel-hr");
+    const plot = panel.getByRole("slider", { name: en ? "Star by temperature" : "Hvězda podle teploty" });
+    const stars = [...STAR_PRESETS, ...mainSequence(), ...giants(), ...dwarfs()];
+    await expect(plot).toHaveAttribute("aria-valuemax", String(stars.length));
+    await expect(plot).toHaveAttribute("aria-valuetext", en ? /Sun/ : /Slunce/);
+    if (en) {
+      const area = (await plot.boundingBox())!;
+      const b = STAR_PRESETS.find(s => s.name === "Sirius B")!;
+      await plot.hover({ position: {
+        x: area.width * (35000 - b.tempK) / (35000 - 2000),
+        y: area.height * Math.log(300000 / b.lum) / Math.log(300000 / 0.0001),
+      } });
+      await expect(panel.getByTestId("star-preview")).toContainText("Sirius B");
+      await expect(plot).toHaveAttribute("aria-valuetext", /Sun/);
+    }
+    await plot.press("Home");
+    const temperatures = stars.map(s => s.tempK);
+    await expect(panel.getByTestId("star-temperature")).toContainText(String(Math.max(...temperatures)));
+    await plot.press("End");
+    await expect(panel.getByTestId("star-temperature")).toContainText(String(Math.min(...temperatures)));
+    await panel.getByRole("button", { name: "Sirius A", exact: true }).click();
+    await panel.getByRole("button", { name: en ? "Pin for comparison" : "Připnout pro srovnání" }).click();
+    await panel.getByRole("button", { name: "Sirius B", exact: true }).click();
+    await expect(panel.getByTestId("star-temperature")).toContainText("25200");
+    await expect(panel.getByTestId("star-quick-reading")).toContainText("Sirius B");
+    await expect(panel.getByTestId("star-comparison")).toContainText("15260");
+    await expect(panel.getByTestId("star-comparison")).toContainText("Sirius A");
+    await panel.locator("summary").click();
+    const rows = panel.getByRole("table").locator("tbody tr");
+    await expect(rows).toHaveCount(stars.length);
+    await panel.getByRole("checkbox", { name: en ? "Synthetic background" : "Syntetické pozadí" }).uncheck();
+    await expect(rows).toHaveCount(12);
+    await panel.getByRole("button", { name: en ? /White dwarfs/ : /Bílí trpaslíci/ }).click();
+    await expect(rows).toHaveCount(4);
+    await expect(panel.getByTestId("star-comparison")).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Sirius A", exact: true })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Sirius B", exact: true })).toBeVisible();
+    await expect(panel.locator(".katex-error")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+
+  test(`expansion: ${language}, ${width}px, one clock for all five models and an explicit consistency warning`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/viz?tab=cosmo");
+    const panel = page.locator("#viz-panel-cosmo");
+    const cursor = panel.getByRole("slider", { name: en ? "Integration time" : "Čas integrace" });
+    const custom = panel.getByTestId("custom-scale");
+    const matter = panel.getByRole("slider", { name: /Ωm/ });
+    const vacuum = panel.getByRole("slider", { name: /ΩΛ/ });
+    await expect(cursor).toHaveValue("120");
+    const ticks = panel.locator(".trace-column > span, .trace-row > span");
+    await page.evaluate(() => document.fonts.ready);
+    const collisions = await ticks.evaluateAll(elements => {
+      const boxes = elements.filter(el => el.clientWidth).map(el => el.getBoundingClientRect());
+      return boxes.some((a, i) => boxes.some((b, j) => i < j && Math.min(a.right, b.right) > Math.max(a.left, b.left)
+        && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)));
+    });
+    expect(collisions).toBe(false);
+    await expect(custom).toHaveText(decimal(scaleFactor(0.3, 0.7, 120)[120].a));
+    await expect(panel.getByTestId("coincident-model")).toContainText("ΛCDM");
+    const crossing = panel.getByRole("button", { name: /a ≥ 1/ });
+    await crossing.click();
+    await expect(cursor).toHaveValue(String(scaleFactor(0.3, 0.7, 120).findIndex(p => p.a >= 1)));
+    await cursor.press("Home");
+    await expect(custom).toHaveText(decimal(0.05));
+    await cursor.press("ArrowRight");
+    await expect(custom).toHaveText(decimal(scaleFactor(0.3, 0.7, 120)[1].a));
+    await matter.press("End");
+    await vacuum.press("End");
+    await expect(panel.getByTestId("density-warning")).toBeVisible();
+    await expect(panel.getByTestId("coincident-model")).toHaveCount(0);
+    await cursor.press("End");
+    const series = [scaleFactor(1, 1, 120), ...COSMO_PRESETS.map(p => scaleFactor(p.om, p.ol, 120))];
+    await expect(custom).toHaveText(decimal(series[0][120].a));
+    await panel.locator("summary").click();
+    const rows = panel.getByRole("table").locator("tbody tr");
+    await expect(rows).toHaveCount(121);
+    for (let i = 0; i < series.length; i++) {
+      expect(await rows.locator("td:nth-of-type(" + (i + 1) + ")").allTextContents()).toEqual(series[i].map(p => decimal(p.a)));
+    }
+    await panel.getByRole("button", { name: /De Sitter/ }).click();
+    await expect(matter).toHaveValue("0");
+    await expect(vacuum).toHaveValue("1");
+    await expect(panel.getByTestId("coincident-model")).toContainText("De Sitter");
+    await expect(crossing).toBeDisabled();
+    await expect(panel.getByTestId("density-warning")).toHaveCount(0);
+    await expect(panel.locator(".katex-mathml").first()).toBeAttached();
+    await expect(panel.locator(".katex-error")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("stellar field: physical coordinates keep hot stars to the left, while touch and list can select the same star", async ({ isolatedBrowser, baseURL }) => {
+  const page = await isolatedBrowser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" });
+  try {
+    await page.goto("/viz?tab=hr");
+    const panel = page.locator("#viz-panel-hr");
+    const cursor = panel.getByRole("slider", { name: "Hvězda podle teploty" });
+    await cursor.scrollIntoViewIfNeeded();
+    const { width, height } = (await cursor.boundingBox())!;
+    const b = STAR_PRESETS.find(s => s.name === "Sirius B")!;
+    const x = width * (35000 - b.tempK) / (35000 - 2000);
+    const y = height * Math.log(300000 / b.lum) / Math.log(300000 / 0.0001);
+    await cursor.tap({ position: { x, y } });
+    await expect(cursor).toHaveAttribute("aria-valuetext", /Sirius B/);
+    const list = panel.getByRole("combobox");
+    await list.selectOption({ label: "Vega" });
+    await expect(cursor).toHaveAttribute("aria-valuetext", /Vega/);
+    await expect(panel.getByTestId("star-temperature")).toContainText("9602");
   } finally { await page.close(); }
 });

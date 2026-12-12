@@ -28,17 +28,17 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 | `/` | Bespoke stellar plate, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
 | `/lab` | Numbered calculator desk, instrument selector, new `?tab=star` with radius/mass gauges and redshift profile | Existing calculators, constants, workbench, blackbody, conversions and note storage |
 | `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters | Notes, journal, source archive, other tools, math and Markdown download |
-| `/viz` | Drawn conic desk; shareable tab URLs; full-sample readers for synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`), etched controls, keyboard cursors and tables | Two-body solver, integration, synthesis and detection algorithms; H–R, cosmology and Studio renderers |
+| `/viz` | Shareable instrument URLs. Drawn orbit; selectable H–R population and pinned pairs (`?tab=hr`); synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`); five synchronized expansion histories (`?tab=cosmo`). Keyboard cursors and complete sample tables. | Two-body solver, numerical integration, sample generation, detection algorithms and Studio renderer |
 | `/systems` | Summary grid, responsive browse controls, frozen row identifiers | Real catalog, transit-only filters, uncertainty and TESS detail |
 | `/gw` | Same catalog interaction plus jump to selected event | Published limits and source distinctions |
 | `/learn` | Topic index, two-sided recall desk, next-review intervals beside each grade and a separate review record | Existing card corpus, scheduling, grading and linked modules |
-| `/ladder` | Indexed rungs and readable demonstration anchors | Live distance calculations and learning text |
+| `/ladder` | Keyboard-navigable method index and a dedicated measurement desk | Live distance calculations and learning text |
 | `/studies` | Keyboard-navigable semester index with a read-only week preview, explicit open action and focused lesson sheets | Preview never edits progress; coursework, lesson modals, timer and task completion remain intact |
-| `/prehled` | Editorial day header and common metric group | Study flow, activity history and timer |
-| `/tasks` | Common metrics, accessible filters and task surfaces | Task CRUD and persistence |
+| `/prehled` | Daily study desk with a focused session, at-a-glance counts and links to studies and research | Study flow, activity history and timer |
+| `/tasks` | Linked task composer, due dates, counted status filters and accessible list/board views | Task CRUD and persistence |
 | `/projects` | Numbered project log with priority, tags, sorting, filters, card/list views and dedicated progress and status controls | Existing projects, links, editing, state and progress |
 | `/resources` | Searchable reference shelf with host labels, type filters, card/list views and a collapsible add form | Links, categories, library operations and keyboard-accessible removal |
-| `/roadmap` | Reading header and spacing on shared surfaces | Original study timeline and curriculum; not an internal UI plan |
+| `/roadmap` | Keyboard-navigable phase index and explicit milestone controls separate from navigation | Original study timeline and curriculum; not an internal UI plan |
 | `/settings` | Preference rows, language choices, switches and contrast restoration | Local preferences, explicit connection, backup and import/export |
 | `/install` | Platform jump links, version and state panels, matching install icons and offline fallback | Feature detection and published-asset conditions |
 | Unknown route | Branded recovery and direct return action | Original catch-all route |
@@ -46,6 +46,8 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 ## Scientific boundaries
 
 The neutron-star panel uses the Schwarzschild exterior at a specified mass and circumferential radius. Its reference circle is not a second surface or an internal event horizon. The optional presets are stored model points, not a continuous equation of state. Changing the inputs is not a new TOV run or a NICER fit. See [the compact-star redshift relation, Eq. 3.8](https://arxiv.org/pdf/2101.00415#page=16). In the reader, the common cutoff is a sensitivity comparison, not a shared prior or independent likelihood. Only the application's previously approved study summaries are used.
+
+The H–R plate keeps the hot end on the left and uses logarithmic luminosity. Only the twelve named points are reference stars; the other 170 are generated. The expansion desk shows all 121 integration samples per curve, in time measured from the initial scale factor of 0.05. Presets do not add a curvature term; sums other than unity are flagged. The threshold action goes to the first recorded sample, not an interpolated crossing.
 
 ## Review protocol
 
