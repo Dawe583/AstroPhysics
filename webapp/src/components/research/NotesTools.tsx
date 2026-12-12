@@ -1,9 +1,7 @@
-import { memo } from "react";
-import { useRef, useState } from "react";
+import { memo, useRef } from "react";
 import { useDashboard } from "@/store";
 import { NeuButton, NeuInput } from "@/components/ui";
-import MarkdownPreview from "./MarkdownPreview";
-import { DownloadSimple, UploadSimple, Sparkle } from "@/lib/icons";
+import { DownloadSimple, UploadSimple } from "@/lib/icons";
 import { exportNotes, readFileAsText, markdownToNotes } from "@/lib/research/noteFile";
 import { useI18n } from "@/lib/i18n";
 import { localeTagFor } from "@/lib/utils";
@@ -12,7 +10,6 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
   const { t, language } = useI18n();
   const notes = useDashboard((s) => s.notes);
   const addNote = useDashboard((s) => s.addNote);
-  const [showPreview, setShowPreview] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const allTags = [...new Set(notes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b, localeTagFor(language)));
@@ -32,7 +29,7 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
 
   return (
     <div className="note-tools">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="notebook-files">
         <NeuButton size="sm" icon={DownloadSimple} onClick={() => exportNotes(`poznamky-${new Date().toISOString().slice(0, 10)}.md`, notes)}>
           {t("Exportovat poznámky .md ({count})", { count: String(notes.length) })}
         </NeuButton>
@@ -41,10 +38,12 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
         </NeuButton>
         <input ref={fileRef} type="file" accept=".md,.markdown,.txt" className="hidden"
           onChange={(e) => { void handleImport(e.target.files?.[0]); e.target.value = ""; }} />
-        <NeuButton size="sm" variant={showPreview ? "primary" : "default"} icon={Sparkle} aria-pressed={showPreview} onClick={() => setShowPreview((v) => !v)}>
-          {showPreview ? t("Skrýt náhled") : t("Náhled Markdown")}
-        </NeuButton>
-        <NeuInput placeholder={t("Filtr dle tagu…")} ariaLabel={t("Filtr poznámek podle tagu")} value={tagFilter} onChange={onTagFilter} className="w-full min-w-0" />
+      </div>
+      <p className="notebook-tip">
+        {language === "en" ? "The Markdown export includes all saved notes, even when filtered." : "Export do Markdownu zahrne všechny uložené poznámky bez ohledu na filtr."}
+      </p>
+      <div className="notebook-tag-search">
+        <NeuInput label={t("Filtr poznámek podle tagu")} placeholder={t("Filtr dle tagu…")} ariaLabel={t("Filtr poznámek podle tagu")} value={tagFilter} onChange={onTagFilter} className="w-full min-w-0" />
       </div>
       {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Filtrovat poznámky podle tagu")}>
@@ -60,15 +59,8 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
           ))}
         </div>
       )}
-      {showPreview && notes[0] && (
-        <div>
-          <p className="text-[11px] text-[var(--nm-muted)] mb-1">{t("Náhled první poznámky ({title}) — **tučně**, *kurzíva*, `kód`, $E=mc^2$:", { title: notes[0].title })}</p>
-          <MarkdownPreview source={notes[0].content} />
-        </div>
-      )}
     </div>
   );
-
 }
 
 export default memo(NotesToolsInner);
