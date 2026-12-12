@@ -1,8 +1,12 @@
 import json
 import re
 import threading
+from typing import Any, cast
 
+import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from httpx import Response
 from sqlalchemy import event, select
 
 from server import workspace
@@ -17,10 +21,15 @@ def register_and_get_client(client: TestClient, email: str) -> None:
     assert response.status_code == 201, response.text
 
 
-def save(client: TestClient, slot: str, base_version: int | None, payload: dict):
-    return client.put(
-        f"/api/workspace/{slot}",
-        json={"base_version": base_version, "payload": payload},
+def save(
+    client: TestClient, slot: str, base_version: int | None, payload: dict[str, Any]
+) -> Response:
+    return cast(
+        Response,
+        client.put(
+            f"/api/workspace/{slot}",
+            json={"base_version": base_version, "payload": payload},
+        ),
     )
 
 
@@ -423,7 +432,9 @@ def test_quota_counts_distinct_slots_per_user_and_ghost_precedes_cap(client):
     assert other.json()["version"] == 1
 
 
-def _run_parked_concurrent_put(client, raw_token, monkeypatch):
+def _run_parked_concurrent_put(
+    client: TestClient, raw_token: str, monkeypatch: pytest.MonkeyPatch
+) -> tuple[dict[str, Response], dict[str, BaseException], list[int | None]]:
     """Race two base_version=3 PUTs past the version read; return outcomes."""
     real_latest = workspace._latest_snapshot
     lock = threading.Lock()
@@ -451,10 +462,10 @@ def _run_parked_concurrent_put(client, raw_token, monkeypatch):
         return result
 
     monkeypatch.setattr(workspace, "_latest_snapshot", parking_latest)
-    results: dict[str, object] = {}
+    results: dict[str, Response] = {}
     errors: dict[str, BaseException] = {}
 
-    def put_as(name: str, payload: dict) -> None:
+    def put_as(name: str, payload: dict[str, Any]) -> None:
         try:
             with TestClient(
                 client.app,
@@ -550,7 +561,7 @@ def test_concurrent_put_same_base_version_exactly_one_wins(tmp_path, monkeypatch
         assert history.status_code == 200, history.text
         assert [item["version"] for item in history.json()["snapshots"]] == [4, 3, 2, 1]
 
-        with client.app.state.session_factory() as db:
+        with cast(FastAPI, client.app).state.session_factory() as db:
             user_id = db.scalar(select(User.id).where(User.email == "race@example.com"))
             assert user_id is not None
             rows = db.scalars(

@@ -1,3 +1,5 @@
+from typing import cast
+
 from fastapi.testclient import TestClient
 
 from server import auth
@@ -32,9 +34,10 @@ def test_deeply_nested_payload_rejected_before_handler(client):
         "/api/auth/register",
         json={"email": "deep@example.com", "password": "longenough1"},
     )
-    payload = current = []
+    payload: list[object] = []
+    current = payload
     for _ in range(40):
-        child = []
+        child: list[object] = []
         current.append(child)
         current = child
     response = client.put(
@@ -85,7 +88,7 @@ def _register_token(client: TestClient, email: str) -> str:
         "/api/auth/register", json={"email": email, "password": "longenough1"}
     )
     assert response.status_code == 201, response.text
-    return response.cookies["astrolab_session"]
+    return cast(str, response.cookies["astrolab_session"])
 
 
 def test_headerless_post_with_session_cookie_rejected(client):

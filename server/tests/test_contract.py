@@ -1,3 +1,6 @@
+from typing import cast
+
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from server import auth
@@ -71,7 +74,7 @@ def test_malformed_json_is_422_not_400():
 
 def test_attempt_limit_returns_429_with_retry_after():
     with make_client({"REGISTRATION_ENABLED": "true"}) as client:
-        client.app.state.auth_email_limiter = auth.AttemptLimiter(1, 60)
+        cast(FastAPI, client.app).state.auth_email_limiter = auth.AttemptLimiter(1, 60)
         register(client, "limit@example.com")
         wrong = {"email": "limit@example.com", "password": "wrong-pass-1"}
         assert client.post("/api/auth/login", json=wrong).status_code == 401

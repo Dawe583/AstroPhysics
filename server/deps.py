@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Iterator
 
 from fastapi import Cookie, Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -15,7 +16,7 @@ from .models import SessionToken, User
 SESSION_COOKIE = "astrolab_session"
 
 
-def get_db(request: Request):
+def get_db(request: Request) -> Iterator[OrmSession]:
     factory = request.app.state.session_factory
     yield from session_scope(factory)
 

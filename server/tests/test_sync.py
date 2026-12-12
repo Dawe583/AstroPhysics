@@ -7,7 +7,7 @@ from server.app import create_app
 from server.settings import Settings
 
 
-def make_test_settings():
+def make_test_settings() -> Settings:
     """Create test settings with in-memory DB and registration enabled."""
     return Settings(
         host="127.0.0.1",
@@ -22,7 +22,7 @@ def make_test_settings():
     )
 
 
-def make_test_client(settings):
+def make_test_client(settings: Settings) -> TestClient:
     """Create a TestClient with given settings."""
     # Simulate a same-origin browser: unsafe requests carry Origin.
     return TestClient(create_app(settings), headers={"Origin": "http://testserver"})

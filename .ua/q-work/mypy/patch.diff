@@ -1,0 +1,249 @@
+diff --git a/server/deps.py b/server/deps.py
+index 6d7aa9c..6c2c6df 100644
+--- a/server/deps.py
++++ b/server/deps.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import datetime as dt
++from collections.abc import Iterator
+ 
+ from fastapi import Cookie, Depends, HTTPException, Request, status
+ from sqlalchemy import select
+@@ -15,7 +16,7 @@ from .models import SessionToken, User
+ SESSION_COOKIE = "astrolab_session"
+ 
+ 
+-def get_db(request: Request):
++def get_db(request: Request) -> Iterator[OrmSession]:
+     factory = request.app.state.session_factory
+     yield from session_scope(factory)
+ 
+diff --git a/server/tests/test_account_delete.py b/server/tests/test_account_delete.py
+index b36befe..8deeaed 100644
+--- a/server/tests/test_account_delete.py
++++ b/server/tests/test_account_delete.py
+@@ -1,4 +1,7 @@
++from typing import cast
++
+ from fastapi.testclient import TestClient
++from httpx import Response
+ 
+ from server import auth
+ from server.db import make_session_factory
+@@ -13,7 +16,7 @@ def register(client: TestClient, email: str = EMAIL) -> str:
+         "/api/auth/register", json={"email": email, "password": PASSWORD}
+     )
+     assert response.status_code == 201, response.text
+-    return response.cookies["astrolab_session"]
++    return cast(str, response.cookies["astrolab_session"])
+ 
+ 
+ def login(client: TestClient, email: str = EMAIL) -> str:
+@@ -21,13 +24,18 @@ def login(client: TestClient, email: str = EMAIL) -> str:
+         "/api/auth/login", json={"email": email, "password": PASSWORD}
+     )
+     assert response.status_code == 200, response.text
+-    return response.cookies["astrolab_session"]
++    return cast(str, response.cookies["astrolab_session"])
+ 
+ 
+-def delete(client: TestClient, password: str = PASSWORD, raw_token: str | None = None):
++def delete(
++    client: TestClient, password: str = PASSWORD, raw_token: str | None = None
++) -> Response:
+     headers = {"Cookie": f"astrolab_session={raw_token}"} if raw_token else None
+-    return client.request(
+-        "DELETE", "/api/auth/account", json={"password": password}, headers=headers
++    return cast(
++        Response,
++        client.request(
++            "DELETE", "/api/auth/account", json={"password": password}, headers=headers
++        ),
+     )
+ 
+ 
+diff --git a/server/tests/test_app.py b/server/tests/test_app.py
+index 470e608..ad0a72b 100644
+--- a/server/tests/test_app.py
++++ b/server/tests/test_app.py
+@@ -5,6 +5,7 @@ import logging
+ from pathlib import Path
+ 
+ import pytest
++from fastapi import FastAPI
+ from fastapi.testclient import TestClient
+ 
+ from server import workspace
+@@ -230,6 +231,6 @@ def test_csp_report_ignores_malformed_payload(caplog):
+     assert "csp-report unparseable" in caplog.text
+ 
+ 
+-def create_app_from_env(env: dict[str, str]):
++def create_app_from_env(env: dict[str, str]) -> FastAPI:
+     merged = {"DATABASE_URL": "sqlite:///:memory:", "COOKIE_SECURE": "false", **env}
+     return create_app(Settings.from_env(merged))
+diff --git a/server/tests/test_auth.py b/server/tests/test_auth.py
+index 76d6f07..18c0825 100644
+--- a/server/tests/test_auth.py
++++ b/server/tests/test_auth.py
+@@ -126,6 +126,7 @@ def test_expired_session_token_is_rejected(client):
+     engine = client.app.state.engine
+     with make_session_factory(engine)() as session:
+         row = session.get(SessionToken, token_hash)
++        assert row is not None
+         row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+         session.commit()
+     response = client.get("/api/auth/me")
+@@ -330,6 +331,7 @@ def test_login_purges_expired_tokens(client):
+     with make_session_factory(engine)() as session:
+         for raw in (raw1, raw2):
+             row = session.get(SessionToken, auth.hash_token(raw))
++            assert row is not None
+             row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+         session.commit()
+     login = client.post(
+diff --git a/server/tests/test_contract.py b/server/tests/test_contract.py
+index 18ff475..e2ea1bc 100644
+--- a/server/tests/test_contract.py
++++ b/server/tests/test_contract.py
+@@ -1,3 +1,6 @@
++from typing import cast
++
++from fastapi import FastAPI
+ from fastapi.testclient import TestClient
+ 
+ from server import auth
+@@ -71,7 +74,7 @@ def test_malformed_json_is_422_not_400():
+ 
+ def test_attempt_limit_returns_429_with_retry_after():
+     with make_client({"REGISTRATION_ENABLED": "true"}) as client:
+-        client.app.state.auth_email_limiter = auth.AttemptLimiter(1, 60)
++        cast(FastAPI, client.app).state.auth_email_limiter = auth.AttemptLimiter(1, 60)
+         register(client, "limit@example.com")
+         wrong = {"email": "limit@example.com", "password": "wrong-pass-1"}
+         assert client.post("/api/auth/login", json=wrong).status_code == 401
+diff --git a/server/tests/test_request_guard.py b/server/tests/test_request_guard.py
+index 013a828..03c2e5e 100644
+--- a/server/tests/test_request_guard.py
++++ b/server/tests/test_request_guard.py
+@@ -1,3 +1,5 @@
++from typing import cast
++
+ from fastapi.testclient import TestClient
+ 
+ from server import auth
+@@ -32,9 +34,10 @@ def test_deeply_nested_payload_rejected_before_handler(client):
+         "/api/auth/register",
+         json={"email": "deep@example.com", "password": "longenough1"},
+     )
+-    payload = current = []
++    payload: list[object] = []
++    current = payload
+     for _ in range(40):
+-        child = []
++        child: list[object] = []
+         current.append(child)
+         current = child
+     response = client.put(
+@@ -85,7 +88,7 @@ def _register_token(client: TestClient, email: str) -> str:
+         "/api/auth/register", json={"email": email, "password": "longenough1"}
+     )
+     assert response.status_code == 201, response.text
+-    return response.cookies["astrolab_session"]
++    return cast(str, response.cookies["astrolab_session"])
+ 
+ 
+ def test_headerless_post_with_session_cookie_rejected(client):
+diff --git a/server/tests/test_sync.py b/server/tests/test_sync.py
+index dc19296..856142c 100644
+--- a/server/tests/test_sync.py
++++ b/server/tests/test_sync.py
+@@ -7,7 +7,7 @@ from server.app import create_app
+ from server.settings import Settings
+ 
+ 
+-def make_test_settings():
++def make_test_settings() -> Settings:
+     """Create test settings with in-memory DB and registration enabled."""
+     return Settings(
+         host="127.0.0.1",
+@@ -22,7 +22,7 @@ def make_test_settings():
+     )
+ 
+ 
+-def make_test_client(settings):
++def make_test_client(settings: Settings) -> TestClient:
+     """Create a TestClient with given settings."""
+     # Simulate a same-origin browser: unsafe requests carry Origin.
+     return TestClient(create_app(settings), headers={"Origin": "http://testserver"})
+diff --git a/server/tests/test_workspace.py b/server/tests/test_workspace.py
+index b16668e..8cc11f4 100644
+--- a/server/tests/test_workspace.py
++++ b/server/tests/test_workspace.py
+@@ -1,8 +1,12 @@
+ import json
+ import re
+ import threading
++from typing import Any, cast
+ 
++import pytest
++from fastapi import FastAPI
+ from fastapi.testclient import TestClient
++from httpx import Response
+ from sqlalchemy import event, select
+ 
+ from server import workspace
+@@ -17,10 +21,15 @@ def register_and_get_client(client: TestClient, email: str) -> None:
+     assert response.status_code == 201, response.text
+ 
+ 
+-def save(client: TestClient, slot: str, base_version: int | None, payload: dict):
+-    return client.put(
+-        f"/api/workspace/{slot}",
+-        json={"base_version": base_version, "payload": payload},
++def save(
++    client: TestClient, slot: str, base_version: int | None, payload: dict[str, Any]
++) -> Response:
++    return cast(
++        Response,
++        client.put(
++            f"/api/workspace/{slot}",
++            json={"base_version": base_version, "payload": payload},
++        ),
+     )
+ 
+ 
+@@ -423,7 +432,9 @@ def test_quota_counts_distinct_slots_per_user_and_ghost_precedes_cap(client):
+     assert other.json()["version"] == 1
+ 
+ 
+-def _run_parked_concurrent_put(client, raw_token, monkeypatch):
++def _run_parked_concurrent_put(
++    client: TestClient, raw_token: str, monkeypatch: pytest.MonkeyPatch
++) -> tuple[dict[str, Response], dict[str, BaseException], list[int | None]]:
+     """Race two base_version=3 PUTs past the version read; return outcomes."""
+     real_latest = workspace._latest_snapshot
+     lock = threading.Lock()
+@@ -451,10 +462,10 @@ def _run_parked_concurrent_put(client, raw_token, monkeypatch):
+         return result
+ 
+     monkeypatch.setattr(workspace, "_latest_snapshot", parking_latest)
+-    results: dict[str, object] = {}
++    results: dict[str, Response] = {}
+     errors: dict[str, BaseException] = {}
+ 
+-    def put_as(name: str, payload: dict) -> None:
++    def put_as(name: str, payload: dict[str, Any]) -> None:
+         try:
+             with TestClient(
+                 client.app,
+@@ -550,7 +561,7 @@ def test_concurrent_put_same_base_version_exactly_one_wins(tmp_path, monkeypatch
+         assert history.status_code == 200, history.text
+         assert [item["version"] for item in history.json()["snapshots"]] == [4, 3, 2, 1]
+ 
+-        with client.app.state.session_factory() as db:
++        with cast(FastAPI, client.app).state.session_factory() as db:
+             user_id = db.scalar(select(User.id).where(User.email == "race@example.com"))
+             assert user_id is not None
+             rows = db.scalars(

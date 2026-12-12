@@ -126,6 +126,7 @@ def test_expired_session_token_is_rejected(client):
     engine = client.app.state.engine
     with make_session_factory(engine)() as session:
         row = session.get(SessionToken, token_hash)
+        assert row is not None
         row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
         session.commit()
     response = client.get("/api/auth/me")
@@ -330,6 +331,7 @@ def test_login_purges_expired_tokens(client):
     with make_session_factory(engine)() as session:
         for raw in (raw1, raw2):
             row = session.get(SessionToken, auth.hash_token(raw))
+            assert row is not None
             row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
         session.commit()
     login = client.post(

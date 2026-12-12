@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from server import workspace
@@ -230,6 +231,6 @@ def test_csp_report_ignores_malformed_payload(caplog):
     assert "csp-report unparseable" in caplog.text
 
 
-def create_app_from_env(env: dict[str, str]):
+def create_app_from_env(env: dict[str, str]) -> FastAPI:
     merged = {"DATABASE_URL": "sqlite:///:memory:", "COOKIE_SECURE": "false", **env}
     return create_app(Settings.from_env(merged))

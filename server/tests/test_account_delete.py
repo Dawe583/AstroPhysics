@@ -1,4 +1,7 @@
+from typing import cast
+
 from fastapi.testclient import TestClient
+from httpx import Response
 
 from server import auth
 from server.db import make_session_factory
@@ -13,7 +16,7 @@ def register(client: TestClient, email: str = EMAIL) -> str:
         "/api/auth/register", json={"email": email, "password": PASSWORD}
     )
     assert response.status_code == 201, response.text
-    return response.cookies["astrolab_session"]
+    return cast(str, response.cookies["astrolab_session"])
 
 
 def login(client: TestClient, email: str = EMAIL) -> str:
@@ -21,13 +24,18 @@ def login(client: TestClient, email: str = EMAIL) -> str:
         "/api/auth/login", json={"email": email, "password": PASSWORD}
     )
     assert response.status_code == 200, response.text
-    return response.cookies["astrolab_session"]
+    return cast(str, response.cookies["astrolab_session"])
 
 
-def delete(client: TestClient, password: str = PASSWORD, raw_token: str | None = None):
+def delete(
+    client: TestClient, password: str = PASSWORD, raw_token: str | None = None
+) -> Response:
     headers = {"Cookie": f"astrolab_session={raw_token}"} if raw_token else None
-    return client.request(
-        "DELETE", "/api/auth/account", json={"password": password}, headers=headers
+    return cast(
+        Response,
+        client.request(
+            "DELETE", "/api/auth/account", json={"password": password}, headers=headers
+        ),
     )
 
 
