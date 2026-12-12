@@ -3,8 +3,8 @@ import systems from "@/data/target-systems.json";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
-import { focusRecord, recordRowId } from "@/components/catalogue/RecordPicker";
-import { ReportedOrbitUncertainty, orbitDecimal } from "@/components/viz/ReportedOrbitUncertainty";
+import { focusRecord, recordRowId, orbitDecimal } from "@/components/catalogue/records";
+import { ReportedOrbitUncertainty } from "@/components/viz/ReportedOrbitUncertainty";
 import { useI18n } from "@/lib/i18n/store";
 import { ArrowUp } from "lucide-react";
 

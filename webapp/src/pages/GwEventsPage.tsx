@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { GwRecord } from "@/components/catalogue/GwRecord";
-import { focusRecord, recordRowId } from "@/components/catalogue/RecordPicker";
+import { focusRecord, recordRowId } from "@/components/catalogue/records";
 import raw from "@/data/gw-events.json";
 import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
@@ -42,16 +42,18 @@ export default function GwEventsPage() {
   const en = language === "en";
   const nf = new Intl.NumberFormat(localeTag, { maximumFractionDigits: 3 });
 
+  const { key: sortKey, dir: direction } = sort;
   const rows = useMemo(() => {
+    const locale = localeTagFor(language);
     const copy = [...events];
     copy.sort((a, b) => {
-      const va = value(a, sort.key);
-      const vb = value(b, sort.key);
-      if (typeof va === "string" || typeof vb === "string") return String(va).localeCompare(String(vb), localeTag) * sort.dir;
-      return (va - vb) * sort.dir;
+      const va = value(a, sortKey);
+      const vb = value(b, sortKey);
+      if (typeof va === "string" || typeof vb === "string") return String(va).localeCompare(String(vb), locale) * direction;
+      return (va - vb) * direction;
     });
     return copy;
-  }, [sort, localeTag]);
+  }, [sortKey, direction, language]);
 
   const selected = events.find((e) => e.id === selectedId) ?? events[0];
 

@@ -1,4 +1,5 @@
 import { RecordPicker } from "@/components/catalogue/RecordPicker";
+import { orbitDecimal } from "@/components/catalogue/records";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
 
@@ -13,24 +14,6 @@ interface OrbitalMeasurement {
   T0: number;
   T0e: ReportedError;
   source: string;
-}
-
-export function orbitDecimal(value: number): string {
-  const raw = String(value);
-  if (!raw.includes("e")) return raw;
-  const [coefficient = "", exponentText = "0"] = raw.split("e");
-  const exponent = Number(exponentText);
-  const negative = coefficient.startsWith("-");
-  const unsigned = negative ? coefficient.slice(1) : coefficient;
-  const point = unsigned.indexOf(".");
-  const decimalIndex = (point < 0 ? unsigned.length : point) + exponent;
-  const digits = unsigned.replace(".", "");
-  const decimal = decimalIndex <= 0
-    ? `0.${"0".repeat(-decimalIndex)}${digits}`
-    : decimalIndex >= digits.length
-      ? `${digits}${"0".repeat(decimalIndex - digits.length)}`
-      : `${digits.slice(0, decimalIndex)}.${digits.slice(decimalIndex)}`;
-  return `${negative ? "-" : ""}${decimal}`;
 }
 
 function measurementTex(

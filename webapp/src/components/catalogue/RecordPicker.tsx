@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
+import { recordRowId } from "./records";
 import "@/styles/source-ledgers.css";
 
 interface RecordPickerProps {
@@ -8,17 +9,6 @@ interface RecordPickerProps {
   rows: readonly { id: string }[];
   value: string;
   onSelect: (id: string) => void;
-}
-
-export function recordRowId(kind: RecordPickerProps["kind"], id: string) {
-  return `${kind}-row-${id.replaceAll(" ", "-")}`;
-}
-
-/** Activating a row is an explicit jump to its reader; stepping inside it keeps focus in place. */
-export function focusRecord(id: string) {
-  const panel = document.getElementById(id);
-  panel?.focus({ preventScroll: true });
-  panel?.scrollIntoView?.({ block: "start", behavior: "instant" });
 }
 
 export function RecordPicker({ kind, rows, value, onSelect }: RecordPickerProps) {
