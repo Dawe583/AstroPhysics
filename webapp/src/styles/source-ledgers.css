@@ -159,8 +159,6 @@
 }
 .source-ledger .tess-axis > span { position: absolute; right: calc(100% + .55rem); transform: translateY(-50%); }
 .source-ledger .tess-axis b { position: absolute; top: calc(100% + .55rem); font-weight: 400; transform: translateX(-50%); }
-.source-ledger .tess-axis b:first-of-type { transform: none; }
-.source-ledger .tess-axis b:last-of-type { transform: translateX(-100%); }
 .source-ledger .tess-axis i { position: absolute; inset-block: 0; border-left: 1px solid var(--nm-accent); }
 .source-ledger .tess-axis i span {
   position: absolute; width: .75rem; height: .75rem; transform: translate(-55%, -50%);
@@ -178,6 +176,14 @@
 .source-ledger .tess-ledger dt { font: .87rem/1.45 var(--font-ui); color: var(--nm-muted); }
 .source-ledger .tess-ledger dd { margin: 0; font: .81rem/1.55 var(--font-mono); overflow-wrap: anywhere; }
 .source-ledger .tess-signal .obs-source { margin-top: 1rem; }
+.source-ledger .tess-method {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: center; gap: .75rem 1.8rem; margin-block: 1.3rem .6rem;
+}
+.source-ledger .tess-method > * { min-width: 0; }
+.source-ledger .tess-method h4 { font: 560 1rem/1.35 var(--font-ui); margin: 0; }
+.source-ledger .tess-method p { margin-block: .6rem 0; font: .9rem/1.55 var(--font-ui); color: var(--nm-muted); }
+.source-ledger .tess-method .math-formula--display { padding-inline: .5rem; font-size: clamp(.86rem, .75rem + .4vw, 1rem); }
 @container (max-width: 400px) {
   .tess-axis b:nth-of-type(even):not(:last-of-type), .tess-axis b:nth-of-type(5) { display: none; }
 }

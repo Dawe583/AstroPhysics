@@ -166,6 +166,12 @@ test("L 98-59 transit depths table compares measured vs catalog", async ({ page 
   await expect(rowB).toContainText(/500,\d/);
   await expect(depths.getByRole("row", { name: /L 98-59 c/ })).toContainText(/1[\s\u00A0]486/);
   await expect(page.getByText(/Vyřazeny ze složení fází: L 98-59 e/)).toBeVisible();
+  const method = page.getByRole("region", { name: "Odhad hloubky a chyby v ppm" });
+  const source = method.locator(".katex-mathml annotation");
+  await expect(source).toContainText("\\tilde F_{\\rm out}-\\tilde F_{\\rm in}");
+  await expect(source).toContainText("\\operatorname{MAD}");
+  await expect(source).toContainText("\\frac{1}{N_{\\rm in}}+\\frac{1}{N_{\\rm out}}");
+  await expect(page.locator(".tess-method .math-formula-fallback")).toHaveCount(0);
 });
 
 test("systems page heading order stays clean with science panel", async ({ page }) => {

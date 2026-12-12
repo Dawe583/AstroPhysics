@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MathFormula } from "@/components/ui/MathFormula";
 import artifact from "@/data/l98-59-s2.json";
 import { useI18n } from "@/lib/i18n/store";
 import { localeTagFor } from "@/lib/utils";
@@ -102,6 +103,33 @@ function TessReading({ label }: { label: string }) {
         ? "Tap the curve for the nearest recorded bin. The slider follows bin order, skipping gaps in time."
         : "Klepnutím do grafu vybereš nejbližší zaznamenaný bin. Posuvník prochází biny v pořadí a mezery v čase přeskočí."}</figcaption>
     </figure>
+  );
+}
+
+function DepthMethod() {
+  const en = useI18n(s => s.language === "en");
+  // Same masks and estimator as scripts/export-tess-slice.py; these are not the ten-minute display bins.
+  const formula = String.raw`\begin{gathered}
+    \delta_{\rm ppm}=10^6(\tilde F_{\rm out}-\tilde F_{\rm in})\\
+    s=1.4826\,\operatorname{MAD}(F_{\rm out})\\
+    \sigma_{\rm ppm}=10^6s\sqrt{\frac{1}{N_{\rm in}}+\frac{1}{N_{\rm out}}}
+  \end{gathered}`;
+  return (
+    <div className="tess-method">
+      <div>
+        <h4>{en ? "From relative flux to transit depth" : "Od relativního toku k hloubce tranzitu"}</h4>
+        <p>{en ? "For duration " : "Pro délku tranzitu "}<MathFormula tex="D" />
+          {en ? " and time from mid-transit " : " a čas od jeho středu "}<MathFormula tex="\phi" />
+          {en ? ", take " : " patří body s "}<MathFormula tex="|\phi|<D/2" />
+          {en ? " as in-transit and " : " dovnitř a s "}<MathFormula tex="D/2<|\phi|\leq 2D" />
+          {en ? " as out-of-transit. Exclude transits of other folded planets from both groups."
+            : " vně tranzitu. Z obou skupin vynech body uvnitř tranzitů ostatních skládaných planet."}</p>
+        <p><MathFormula tex="\tilde F" />{en ? " denotes median relative flux and " : " značí medián relativního toku a "}
+          <MathFormula tex="N" />{en ? " the number of unbinned samples in each group. The error estimate uses the median absolute deviation outside transit."
+            : " počet původních bodů v každé skupině, nikoli počet binů. Odhad chyby vychází z mediánu absolutních odchylek od mediánu mimo tranzit."}</p>
+      </div>
+      <MathFormula display label={en ? "Depth and error estimate in ppm" : "Odhad hloubky a chyby v ppm"} tex={formula} />
+    </div>
   );
 }
 
@@ -214,10 +242,7 @@ export default function TessLightCurvePanel() {
           </tbody>
         </table>
       </div>
-      <p className="obs-caption">
-        {t("Metoda měření: (medián relativního toku vně tranzitu − medián uvnitř)×10⁶ ppm; vnitřek |fáze| < dur/2, vně dur/2 < |fáze| ≤ 2·dur; body uvnitř tranzitu jiné planety jsou z obou sad vynechány. Chyba = 1,4826×MAD(vnější sady)×√(1/Nvstup+1/Nvýstup)×10⁶.")}
-        {badge("numeric")}
-      </p>
+      <DepthMethod />
       {vylouceni.length > 0 && (
         <p className="obs-caption">
           {t("Vyřazeny ze složení fází: {list}", { list: vylouceni.map((v) => t("{name} ({reason}: chybí {missing})", { name: v.pl_name, reason: v.duvod, missing: v.chybejici.join(", ") })).join(", ") })}
