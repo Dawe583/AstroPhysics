@@ -1,0 +1,250 @@
+/* The daybook and task desk share a local paper / instrument hierarchy. */
+.daily-lead, .daily-lead > :last-child, .daily-agenda-title, .daily-switch,
+.daily-foot, .daily-priority, .daily-status, .daily-filters, .daily-results, .daily-transfer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.daily-lead, .daily-agenda-title, .daily-foot, .daily-filters { justify-content: space-between; }
+.daily-lead { gap: 1.15rem; padding-bottom: 1.3rem; border-bottom: 1px solid var(--hairline); }
+.daily-lead h1 {
+  font: 500 clamp(2.1rem, 3.8vw, 3.7rem)/1.07 var(--font-display);
+  letter-spacing: -.042em;
+  margin: .72rem 0;
+  overflow-wrap: anywhere;
+}
+.daily-lead h1 + p { color: var(--nm-muted); line-height: 1.55; }
+.daily-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--hairline);
+  background: var(--nm-surface);
+  border-radius: var(--r-md);
+  margin-block: 1.4rem;
+  --spread-pad: clamp(1rem, 2.3vw, 2rem);
+}
+.daily-agenda, .daily-focus { min-width: 0; padding: var(--spread-pad); }
+.daily-agenda-title { margin: .55rem 0 .9rem; gap: .5rem; }
+.daily-agenda-title h2 {
+  font: 500 clamp(1.55rem, 2.4vw, 2.25rem)/1.2 var(--font-display);
+  letter-spacing: -.02em;
+}
+.daily-agenda-title > span, .daily-foot > span {
+  color: var(--nm-muted);
+  font: .85rem/1.45 var(--font-mono);
+}
+.daily-switch {
+  display: inline-flex;
+  background: var(--plate);
+  border-radius: var(--r-sm);
+  padding: .18rem;
+  gap: .2rem;
+}
+.daily-switch button {
+  cursor: pointer;
+  min-height: 44px;
+  padding-inline: .85rem;
+  border-radius: inherit;
+  font: 500 .9rem/1.3 var(--font-ui);
+  color: var(--nm-muted);
+  border: 1px solid transparent;
+}
+.daily-switch button > span { font: .83rem var(--font-mono); margin-left: .25rem; }
+.daily-switch [aria-pressed=true] {
+  background: var(--nm-btn-face);
+  color: var(--nm-accent);
+  border-color: var(--edge);
+  box-shadow: var(--nm-btn-shadow);
+}
+.daily-switch button:hover { border-color: var(--nm-ring); }
+.daily-late {
+  display: flex;
+  gap: .5rem;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--nm-red);
+  font: 500 .9rem/1.45 var(--font-ui);
+  margin-top: .6rem;
+}
+.daily-late:hover { text-decoration: underline; text-underline-offset: .25em; }
+.daily-late svg { flex: none; }
+.daily-empty { font-size: .95rem; line-height: 1.5; margin-top: 1rem; color: var(--nm-muted); }
+.daily-agenda ul { margin-top: .65rem; }
+.daily-agenda li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 .5rem;
+  min-height: 54px;
+  border-top: 1px solid var(--hairline);
+  padding-block: .35rem;
+}
+.daily-agenda li > span { grid-column: 2; overflow-wrap: anywhere; }
+.daily-agenda li time { grid-column: 2; font: .79rem/1.4 var(--font-mono); color: var(--nm-muted); }
+.daily-agenda li time[data-late=true] { color: var(--nm-red); }
+.daily-foot { margin-top: .9rem; }
+.daily-focus {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.2rem;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--plate) 55%, transparent);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+.daily-focus > div .mono { font-size: clamp(2.2rem, 3.7vw, 3.7rem); line-height: 1.3; font-weight: 500; }
+.daily-focus > div > :last-child { flex-wrap: wrap; }
+.daily-focus blockquote { padding-top: 1rem; border-top: 1px solid var(--edge); }
+.daily-focus blockquote p { font: italic 440 1.15rem/1.45 var(--font-display); }
+.daily-focus footer { margin-top: .45rem; color: var(--nm-muted); font: .8rem/1.5 var(--font-mono); }
+.daily-focus .atlas-action { white-space: normal; line-height: 1.5; }
+.daily-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.45rem 0 1.7rem;
+}
+.daily-counts a {
+  display: grid;
+  align-content: space-between;
+  gap: .6rem;
+  border-top: 1px solid var(--edge);
+  padding-block: .7rem;
+}
+.daily-counts a:hover { border-color: var(--nm-accent); color: var(--nm-accent); }
+.daily-counts a > span { display: flex; align-items: center; gap: .45rem; font-size: .9rem; overflow-wrap: anywhere; }
+.daily-counts a svg { color: var(--nm-accent); flex: none; }
+.daily-counts a strong { font: 500 clamp(1.28rem, 2vw, 1.8rem)/1.25 var(--font-mono); letter-spacing: -.035em; }
+.today-panel, .daily-desk { container-type: inline-size; }
+@container (min-width: 49rem) {
+  .daily-spread { grid-template-columns: minmax(0, 1fr) minmax(20rem, 36%); }
+  .daily-focus { border-top: 0; border-left: 1px solid var(--hairline); border-radius: 0 var(--r-md) var(--r-md) 0; }
+}
+@media (min-width: 760px) {
+  .daily-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.daily-total {
+  display: grid;
+  align-items: center;
+  gap: .6rem 1.15rem;
+  border-block: 1px solid var(--hairline);
+  padding-block: 1rem;
+  margin-bottom: 1.3rem;
+}
+.daily-total h2 { font: 510 1.35rem/1.25 var(--font-display); }
+.daily-total p { font-size: .9rem; color: var(--nm-muted); }
+.daily-total .tnum { font-size: .9rem; }
+.daily-compose {
+  display: grid;
+  gap: .75rem;
+  padding: clamp(.85rem, 2vw, 1.4rem);
+  margin-bottom: 1.5rem;
+  align-items: center;
+}
+.daily-compose > *, .daily-search > * { min-width: 0; }
+.daily-compose select, .daily-search select, .daily-assign, .daily-compose input[type=date] {
+  min-height: 46px;
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--r-sm);
+  font-size: .92rem;
+  background: var(--nm-btn-face);
+  color: var(--nm-text);
+  padding-inline: .75rem;
+  text-overflow: ellipsis;
+}
+.daily-compose select { padding-right: 1.65rem; }
+.daily-compose .daily-priority { gap: .4rem; }
+.daily-priority button { flex: 1; padding-inline: .4rem; gap: .38rem; }
+.daily-status { gap: .35rem; }
+.daily-status button { padding-inline: .72rem; }
+.daily-status .field-filter .tnum { font-size: .82rem; }
+.daily-filters { margin-bottom: .85rem; }
+.daily-search { display: grid; gap: .65rem; }
+.daily-results { min-height: 60px; font-size: .9rem; color: var(--nm-muted); }
+.daily-results span { margin-left: .4rem; font: .95rem var(--font-mono); color: var(--nm-text); }
+.daily-results button { cursor: pointer; color: var(--nm-accent); text-decoration: underline; text-underline-offset: .2em; }
+.daily-list { border-top: 1px solid var(--edge); }
+.daily-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+  grid-template-areas: "check text text text" "pick assign steps delete";
+  align-items: center;
+  gap: .6rem .45rem;
+  padding-block: .9rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.daily-row[data-picked=true] { background: var(--nm-accent-soft); }
+.daily-row > label { grid-area: pick; cursor: pointer; }
+.daily-copy { grid-area: text; min-width: 0; overflow-wrap: anywhere; }
+.daily-copy p { font-size: 1.04rem; line-height: 1.4; }
+.daily-copy p + div { color: var(--nm-muted); font-size: .86rem; }
+.daily-copy p + div > span { font-size: .8rem; }
+.daily-row .daily-check { grid-area: check; }
+.daily-check, .daily-delete {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  position: relative; cursor: pointer;
+  border-radius: var(--r-sm);
+}
+.daily-check::before {
+  content: "";
+  position: absolute;
+  inset: .6rem;
+  border: 1px solid var(--edge);
+  background: var(--nm-btn-face);
+  box-shadow: var(--nm-btn-shadow);
+  border-radius: 50%;
+}
+.daily-check svg { position: relative; color: var(--nm-muted); }
+.daily-check[aria-pressed=false]:not(:hover):not(:focus-visible) svg { opacity: 0; }
+.daily-check[aria-pressed=true]::before { background: var(--nm-green); border-color: transparent; box-shadow: var(--shadow-inset); }
+.daily-check[aria-pressed=true] svg { color: var(--nm-bg); }
+.daily-check:hover::before { border-color: var(--nm-green); }
+.daily-assign { grid-area: assign; }
+.daily-step { grid-area: steps; display: flex; gap: .35rem; }
+.daily-step button { font: 500 1.1rem var(--font-ui); color: var(--nm-text); width: 44px; }
+.daily-delete { grid-area: delete; color: var(--nm-red); }
+.daily-delete:hover { background: var(--nm-tone-red-soft); }
+.daily-board { display: grid; gap: 1rem; }
+.daily-column { min-width: 0; padding: .9rem; background: var(--plate); border: 1px solid var(--hairline); }
+.daily-column h2 { font: 500 1.3rem/1.25 var(--font-display); }
+.daily-column > :first-child { margin-bottom: 1rem; justify-content: space-between; }
+.daily-ticket { background: var(--nm-surface); padding: 1rem; margin-top: .6rem; overflow-wrap: anywhere; }
+.daily-ticket p { font-size: .96rem; line-height: 1.4; }
+.daily-ticket button { width: 44px; height: 44px; font-size: 1rem; }
+.daily-ticket time, .daily-ticket span { font-size: .8rem; }
+.daily-ticket time[data-late=true] { color: var(--nm-red); }
+.daily-transfer { margin-top: 1rem; border-top: 1px solid var(--hairline); padding-top: 1rem; }
+@container (max-width: 24rem) {
+  .daily-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+    grid-template-areas: "check text text text" ". assign assign assign" "pick steps steps delete";
+  }
+  .daily-priority button { padding-inline: .2rem; font-size: .84rem; }
+  .daily-priority button > span { display: none; }
+  .daily-compose select, .daily-search select, .daily-assign, .daily-compose input[type=date] { font-size: 1rem; }
+}
+@container (min-width: 36rem) {
+  .daily-compose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .daily-search { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); }
+  .daily-total { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+@container (min-width: 47rem) {
+  .daily-row {
+    grid-template-columns: 44px 44px minmax(0, 1fr) minmax(8rem, 18%) auto 44px;
+    grid-template-areas: "pick check text assign steps delete";
+  }
+  .daily-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .daily-compose { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .daily-compose > :nth-child(-n+2) { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daily-switch button, .daily-check::before { transition: background-color .15s, box-shadow .15s; }
+  .daily-check:active::before { box-shadow: var(--nm-btn-pressed-shadow); }
+}
+@media (forced-colors: active) {
+  .daily-switch [aria-pressed=true], .daily-check[aria-pressed=true] { outline: 2px solid Highlight; }
+}

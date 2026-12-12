@@ -118,9 +118,24 @@ for (const width of [320, 390]) {
     });
     const page = await context.newPage();
     try {
+      // Only a new task in this isolated browser; never rely on a seeded future date.
+      await page.goto("/tasks");
+      await page.getByLabel("Termín splnění").fill("2099-12-31");
+      const title = page.getByRole("textbox", { name: "Nový úkol" });
+      await title.fill("Kontrola dalekohledu");
+      await title.press("Enter");
+      await expect(page.getByRole("button", { name: "Splnit úkol Kontrola dalekohledu" })).toBeVisible();
       await page.goto("/prehled", { waitUntil: "domcontentloaded" });
       await expect(page.getByRole("heading", { name: "AstroPhysics Study Lab" })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const entry = page.getByRole("button", { name: "Splnit úkol Kontrola dalekohledu" });
+      await expect(entry).toHaveCount(0);
+      await page.getByRole("button", { name: /^Později/ }).click();
+      await expect(entry).toBeVisible();
+      await page.getByRole("link", { name: "Otevřít úkoly" }).click();
+      await expect(page).toHaveURL(/tasks\?filter=upcoming/);
+      await expect(page.getByRole("button", { name: /^Později/ })).toHaveAttribute("aria-pressed", "true");
+      await expect(entry).toBeVisible();
     } finally {
       await context.close();
     }

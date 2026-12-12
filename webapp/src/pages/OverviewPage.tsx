@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import "@/styles/daily-ledger.css";
 import { memo } from "react";
 import {
   Spiral,
@@ -25,7 +26,6 @@ import { selectWeekProgress } from "@/store";
 import {
   NeuCard,
   NeuProgress,
-  StatCard,
   SectionHeader,
 } from "@/components/ui";
 import { TodayPanel } from "@/components/planner";
@@ -37,6 +37,7 @@ import { useI18n } from "@/lib/i18n/store";
 export function OverviewPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const weeks = useDashboard((s) => s.weeks);
   const notes = useDashboard((s) => s.notes);
   const roadmap = useDashboard((s) => s.roadmap);
@@ -79,34 +80,21 @@ export function OverviewPage() {
 
   return (
     <div className="min-w-0">
-      {/* HERO - text-forward, bez ilustrace, moderni minimalismus (Linear/Vercel) */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="overview-lead">
-        <p className="atlas-kicker">
-          {t("Studie · Výpočty · Pozorování")}
-        </p>
-        <h1 className="display mt-3 max-w-3xl text-[clamp(2rem,4.8vw,3.6rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[var(--nm-text)]">
-          AstroPhysics <span className="nm-gradient-text">Study Lab</span>
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-7 text-[var(--nm-muted)]">
-          {t("Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.")}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            to="/studies"
-            className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-lg px-5 py-3 text-sm font-semibold"
-          >
-            {t("Pokračovat ve studiu")}
-            <ArrowRight className="size-5 shrink-0" weight="bold" aria-hidden="true" />
+      <header className="daily-lead">
+        <div>
+          <p className="atlas-kicker">{t("Studie · Výpočty · Pozorování")}</p>
+          <h1>AstroPhysics Study Lab</h1>
+          <p>{t("Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.")}</p>
+        </div>
+        <div>
+          <Link to="/studies" className="atlas-action">
+            {t("Pokračovat ve studiu")} <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <Link
-            to="/research"
-            className="nm-btn nm-btn-ghost inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-nm-full border border-[color-mix(in_srgb,var(--nm-text)_12%,transparent)] px-7 py-3.5 text-sm font-medium text-[var(--nm-text)]"
-          >
-            <NotePencilIcon className="size-5 shrink-0" weight="bold" aria-hidden="true" />
-            {t("Výzkumné poznámky")}
+          <Link to="/research" className="atlas-action">
+            <NotePencilIcon size={16} aria-hidden="true" />{t("Výzkumné poznámky")}
           </Link>
         </div>
-      </motion.div>
+      </header>
 
       {hasSeedData && (
         <p className="mt-4 text-xs text-[var(--nm-muted)]">
@@ -114,47 +102,22 @@ export function OverviewPage() {
         </p>
       )}
 
-      {/* METRIKY - hned pod headline */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-7">
-        <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-          <StatCard
-            label={t("Dokončené týdny")}
-            value={`${doneWeeks}/12`}
-            sub={t("první blok")}
-            icon={Spiral}
-            tone="indigo"
-            delay={0.05}
-          />
-          <StatCard
-            label={t("Aktivní projekty")}
-            value={stats.active}
-            sub={t("z {total} projektů", { total: String(stats.total) })}
-            icon={RocketLaunch}
-            tone="green"
-            delay={0.1}
-          />
-          <StatCard
-            label={t("Splněné úkoly")}
-            value={`${ts.done}/${ts.total}`}
-            sub={t("úkoly")}
-            icon={CrosshairIcon}
-            tone="orange"
-            delay={0.15}
-          />
-          <StatCard
-            label={t("Výzkumné poznámky")}
-            value={notes.length}
-            sub={t("poznámky")}
-            icon={NotePencilIcon}
-            tone="blue"
-            delay={0.2}
-          />
-        </div>
-      </motion.div>
+      <div className="today-panel"><TodayPanel /></div>
+      <div className="daily-counts">
+        {[
+          { label: t("Dokončené týdny"), value: doneWeeks + " / " + weeks.length, icon: Spiral, to: "/studies" },
+          { label: t("Aktivní projekty"), value: stats.active + " / " + stats.total, icon: RocketLaunch, to: "/projects" },
+          { label: t("Splněné úkoly"), value: ts.done + " / " + ts.total, icon: CrosshairIcon, to: "/tasks?filter=done" },
+          { label: t("Výzkumné poznámky"), value: notes.length, icon: NotePencilIcon, to: "/research" },
+        ].map(({ label, value, icon: Icon, to }) => (
+          <Link key={to} to={to}>
+            <span><Icon size={17} aria-hidden="true" />{label}</span>
+            <strong>{value}</strong>
+          </Link>
+        ))}
+      </div>
 
-      {/* DNES */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-7 min-w-0 space-y-6">
-        <div className="today-panel"><TodayPanel /></div>
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" custom={2} className="min-w-0">
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
           <WeatherScoringWidget />
           <QuoteApodWidget />
@@ -162,7 +125,7 @@ export function OverviewPage() {
       </motion.div>
 
       {/* GRAFY */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-12">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" custom={2} className="mt-12">
         <SectionHeader
           title={t("Přehled pokroku")}
           sub={t("Dokončené týdny a stav projektů")}
@@ -173,7 +136,7 @@ export function OverviewPage() {
       </motion.div>
 
       {/* POKROK + MILNIKY + AKCE */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-12">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" custom={3} className="mt-12">
         <SectionHeader
           title={t("Týdenní plán")}
           sub={t("Pokrok prvního bloku, příští milníky a rychlé akce")}
@@ -245,7 +208,7 @@ export function OverviewPage() {
                 >
                   <Spiral className="size-[18px] shrink-0 text-[var(--nm-accent)]" weight="light" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--nm-text)]">
+                    <p className="break-words text-sm font-semibold text-[var(--nm-text)]">
                       {stage.title}
                     </p>
                     <p className="text-xs text-[var(--nm-muted)]">{stage.period}</p>
