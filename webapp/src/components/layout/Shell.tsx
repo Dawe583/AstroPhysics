@@ -1,19 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import type { IconType } from "@/lib/icons";
-import {
-  BookIcon, FolderIcon, NotePencilIcon,
-  CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple,
-} from "@/lib/icons";
-import { fadeUp } from "@/lib/motion";
-import { cn } from "@/lib/cn";
 import { useDashboard } from "@/store";
 import { useI18n } from "@/lib/i18n/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
-import DockBar from "./DockBar";
-import { Starfield } from "@/components/ui";
+import DockBar, { ALL_SECTIONS } from "./DockBar";
 
 const MenuSheet = lazy(() => import("./MenuSheet"));
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -25,58 +15,27 @@ function PaletteMountReplay() {
   return <CommandPalette />;
 }
 
-interface NavItem { to: string; label: string; icon: IconType; }
-
-const NAV_ITEMS: NavItem[] = [
-  { to: "/", label: "Pozorování", icon: CrosshairIcon },
-  { to: "/lab", label: "Laboratoř", icon: Flask },
-  { to: "/viz", label: "Vizualizace", icon: ChartScatter },
-  { to: "/research", label: "Výzkum", icon: NotePencilIcon },
-  { to: "/learn", label: "Učení", icon: GraduationCapIcon },
-  { to: "/ladder", label: "Žebříček", icon: ListChecks },
-  { to: "/studies", label: "Studium", icon: BookIcon },
-  { to: "/projects", label: "Projekty", icon: FolderIcon },
-  { to: "/tasks", label: "Úkoly", icon: Gauge },
-  { to: "/resources", label: "Zdroje", icon: Spiral },
-  { to: "/roadmap", label: "Roadmapa", icon: Gauge },
-  { to: "/settings", label: "Nastavení", icon: GearIcon },
-  { to: "/install", label: "Instalace", icon: DownloadSimple },
+const GROUPS = [
+  { cs: "Observatoř", en: "Observatory", items: ALL_SECTIONS.slice(0, 4) },
+  { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(4, 11) },
+  { cs: "Aplikace", en: "Application", items: ALL_SECTIONS.slice(11) },
 ];
 
-function navCls(active: boolean) {
-  return cn(
-    "relative flex items-center justify-center rounded-full transition-[transform,opacity,background-color] duration-200",
-    active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_22%,transparent)]" : "text-[var(--nm-muted)] hover:bg-white/60 dark:hover:bg-white/10"
-  );
-}
-
-function ActiveDot({ visible }: { visible: boolean }) {
+function AtlasRail() {
+  const { language, t } = useI18n();
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "absolute bottom-1 h-1 w-1 rounded-full bg-[var(--nm-accent)] transition-opacity duration-150",
-        visible ? "opacity-100" : "opacity-0"
-      )}
-    />
-  );
-}
-
-function FloatingNavDesktop() {
-  const { pathname } = useLocation();
-  const { t } = useI18n();
-  return (
-    <nav aria-label={t("Hlavní navigace")} data-depth={3} style={{ zIndex: "var(--z-dock)" }} className="nm-glass nm-liquid-nav fixed left-[calc(1.5rem+var(--sal))] top-1/2 hidden w-[68px] max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
-      {NAV_ITEMS.map((item) => {
-        const active = pathname === item.to;
-        const Icon = item.icon;
-        return (
-          <NavLink key={item.to} to={item.to} title={t(item.label)} aria-label={t(item.label)} aria-current={active ? "page" : undefined} className={cn(navCls(active), "h-11 w-11 flex-col")}>
-            <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
-            <ActiveDot visible={active} />
-          </NavLink>
-        );
-      })}
+    <nav aria-label={t("Hlavní navigace")} className="atlas-rail">
+      {GROUPS.map(group => (
+        <div key={group.en} className="atlas-rail-group">
+          <div className="atlas-rail-label">{group[language]}</div>
+          {group.items.map(({ to, icon: Icon, label }) => (
+            <NavLink key={to} to={to} end aria-label={t(label)}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{t(label)}</span>
+            </NavLink>
+          ))}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -115,7 +74,7 @@ export default function Shell() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.classList.toggle("dark", dark);
-    const themeColor = dark ? "#05080f" : "#e5e7eb";
+    const themeColor = dark ? "#0e151d" : "#f3f2ed";
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
       meta.content = themeColor;
     });
@@ -170,20 +129,18 @@ export default function Shell() {
   return (
     <div className="min-h-[100dvh] min-w-0">
       <a href="#main-content" className="skip-link">{t("Přeskočit na obsah")}</a>
-      <div className="nm-stars" aria-hidden="true" />
-      <Starfield />
       <Topbar title={pageTitle} />
-      <FloatingNavDesktop />
+      <AtlasRail />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
       {menuMounted && (
         <Suspense fallback={null}>
           <MenuSheet open={menuOpen} onClose={closeMenu} />
         </Suspense>
       )}
-      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pt-3 sm:pl-[calc(2rem+var(--sal))] sm:pr-[calc(2rem+var(--sar))] sm:pt-4 lg:pl-[calc(6rem+var(--sal))] lg:pr-[calc(2.5rem+var(--sar))]" style={{ zIndex: "var(--z-content)" }}>
-        <motion.div key={pathname} data-route={pathname} initial="hidden" animate="show" variants={fadeUp} custom={0} className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]">
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="atlas-main">
+        <div key={pathname} data-route={pathname} className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]">
           <Outlet />
-        </motion.div>
+        </div>
       </main>
       {paletteMounted && (
         <Suspense fallback={null}>

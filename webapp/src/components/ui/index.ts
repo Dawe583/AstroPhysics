@@ -12,5 +12,4 @@ export * from "./NeuModal";
 export * from "./NeuTabs";
 export * from "./NeuTooltip";
 export * from "./NeuAvatar";
-export * from "./Starfield";
 export * from "./ThemeToggle";

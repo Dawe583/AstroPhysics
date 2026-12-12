@@ -5,6 +5,10 @@
 
 [data-high-contrast="true"] {
   /* Force high contrast colors - override all theming */
+  --trace: #004a49;
+  --hairline: #202020;
+  --plate: #fff;
+  --edge: #111;
   --nm-bg: #ffffff;
   --nm-surface: #ffffff;
   --nm-surface-2: #f0f0f0;
@@ -62,6 +66,10 @@
 
 /* Dark high contrast mode */
 [data-high-contrast="true"][data-theme="dark"] {
+  --trace: #8dffff;
+  --hairline: #eee;
+  --plate: #000;
+  --edge: #fff;
   --nm-bg: #000000;
   --nm-surface: #000000;
   --nm-surface-2: #1a1a1a;

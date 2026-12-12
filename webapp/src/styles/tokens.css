@@ -1,122 +1,64 @@
-/* ============================================================
-   DESIGN-SYSTEM v2 — tokens.css — JEDINY ZDROJ PRAVDY
-   Slucuje puvodni :root z index.css + neumorphism.css.
-   Vsechny komponenty smi pouzivat JEN tyto tokeny.
-   Hloubka: 5 vrstev L0-L4 pres [data-depth] + .depth-0..4.
-   ============================================================ */
-
+/* Observatory Atlas · paper, ink and instrument materials.
+   The nm-* names are kept as a public interface for existing scientific modules. */
 :root {
-  /* ---- Neutral graphite material with indigo scientific signal ---- */
-  --nm-bg: #e5e7eb;
-  --nm-surface: #f2f3f5;
-  --nm-surface-2: #dde1e6;
-  --nm-text: #252b33;
-  --nm-muted: #4b5563;
+  color-scheme: light;
+  --nm-bg: #f3f2ed;
+  --nm-surface: #fffefa;
+  --nm-surface-2: #e7e8e4;
+  --nm-text: #122335;
+  --nm-muted: #4b6069;
+  --nm-btn-face: #fffefa;
+  --nm-accent: #8a5018;
+  --nm-accent-2: #945519;
+  --nm-accent-strong: #653508;
+  --nm-blue: #1d5e92;
+  --nm-green: #126350;
+  --nm-orange: #984810;
+  --nm-red: #ac3443;
+  --nm-violet: #674892;
+  --trace: #006b70;
+  --hairline: #d7d9d4;
+  --edge: #9daea9;
+  --plate: #e9ebe5;
+  --nm-dark: rgb(18 35 53 / .14);
+  --nm-light: rgb(255 255 255 / .9);
+  --nm-scrim: rgb(7 15 21 / .44);
 
-  /* ---- Material light: neutral key light, graphite contact shadows ---- */
-  --nm-shadow-dark: rgba(70, 77, 88, 0.25);
-  --nm-shadow-light: rgba(255, 255, 255, 0.9);
-  --nm-dark: rgba(78, 86, 98, 0.24);
-  --nm-light: rgba(255, 255, 255, 0.92);
-
-  /* ---- Precision controls: reflective face, contact and pressed mechanics ---- */
-  --nm-btn-face: #f4f5f6;
-  --nm-btn-contact-shadow:
-    0 8px 14px -8px rgba(42, 48, 58, 0.46),
-    0 3px 0 rgba(84, 91, 102, 0.22);
-  --nm-btn-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(84, 91, 102, 0.16),
-    -3px -3px 8px rgba(255, 255, 255, 0.76),
-    var(--nm-btn-contact-shadow);
-  --nm-btn-pressed-shadow:
-    inset 3px 4px 8px rgba(75, 82, 93, 0.21),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.68),
-    0 1px 0 rgba(84, 91, 102, 0.18);
-
-  /* ---- Akcenty / semantika ---- */
-  --nm-accent: #4f46e5;
-  --nm-accent-2: #6366f1;
-  --nm-accent-strong: #4338ca;
-  --nm-accent-soft: rgba(79, 70, 229, 0.12);
-  --nm-blue: #4b6ea9;
-  --nm-green: #2d694b;
-  --nm-orange: #874e2c;
-  --nm-red: #964454;
-  --nm-violet: #805ad5;
-  --nm-ring: rgba(79, 70, 229, 0.42);
-
-  /* ---- Semanticke tonove odvozeniny (StatCard/StatGrid/Progress…) — z vrstev --nm-* ---- */
+  --nm-shadow-dark: var(--nm-dark);
+  --nm-shadow-light: var(--nm-light);
+  --nm-btn-contact-shadow: 0 2px 3px var(--nm-dark);
+  --nm-btn-shadow: inset 0 1px var(--nm-light), var(--nm-btn-contact-shadow);
+  --nm-btn-pressed-shadow: inset 0 2px 4px var(--nm-dark), 0 1px var(--nm-light);
+  --nm-accent-soft: color-mix(in srgb, var(--nm-accent) 11%, transparent);
+  --nm-ring: color-mix(in srgb, var(--nm-accent) 72%, transparent);
   --nm-tone-indigo: var(--nm-accent);
-  --nm-tone-indigo-soft: var(--nm-accent-soft);
-  --nm-tone-green: var(--nm-green);
-  --nm-tone-green-soft: color-mix(in srgb, var(--nm-green) 16%, transparent);
+  --nm-tone-indigo-soft: color-mix(in srgb, var(--nm-tone-indigo) 12%, transparent);
   --nm-tone-blue: var(--nm-blue);
-  --nm-tone-blue-soft: rgba(75, 110, 169, 0.16);
+  --nm-tone-blue-soft: color-mix(in srgb, var(--nm-tone-blue) 12%, transparent);
+  --nm-tone-green: var(--nm-green);
+  --nm-tone-green-soft: color-mix(in srgb, var(--nm-tone-green) 12%, transparent);
   --nm-tone-orange: var(--nm-orange);
-  --nm-tone-orange-soft: rgba(135, 78, 44, 0.16);
-  --nm-tone-violet: var(--nm-violet);
-  --nm-tone-violet-soft: rgba(128, 90, 213, 0.16);
+  --nm-tone-orange-soft: color-mix(in srgb, var(--nm-tone-orange) 12%, transparent);
   --nm-tone-red: var(--nm-red);
-  --nm-tone-red-soft: rgba(150, 68, 84, 0.16);
-
-  /* ---- Glass / glow ---- */
-  --nm-glass: rgba(244, 245, 247, 0.64);
-  --nm-glass-border: rgba(255, 255, 255, 0.72);
-  --nm-glow: 0 0 20px rgba(79, 70, 229, 0.2);
-  --nm-glow-soft: 0 0 18px rgba(79, 70, 229, 0.14);
-  --nm-scrim: rgba(24, 28, 34, 0.4);
-
-  /* ---- Multi-source depth: graphite contact, white key light, ambient falloff ---- */
-  --shadow-l1:
-    inset 0 1px 0 rgba(255,255,255,0.9),
-    inset 0 -1px 0 rgba(84,91,102,0.1),
-    -8px -8px 20px rgba(255,255,255,0.74),
-    4px 5px 10px rgba(70,77,88,0.16),
-    16px 22px 44px -26px rgba(42,48,58,0.36);
-  --shadow-l1-sm:
-    inset 0 1px 0 rgba(255,255,255,0.86),
-    inset 0 -1px 0 rgba(84,91,102,0.08),
-    -4px -4px 10px rgba(255,255,255,0.7),
-    3px 4px 8px rgba(70,77,88,0.16),
-    10px 13px 24px -18px rgba(42,48,58,0.32);
-  --shadow-l2:
-    inset 0 1px 0 rgba(255,255,255,0.92),
-    -9px -9px 24px rgba(255,255,255,0.72),
-    5px 8px 16px rgba(53,60,70,0.2),
-    20px 28px 58px -30px rgba(35,41,50,0.42),
-    0 0 0 1px rgba(79,70,229,0.12),
-    0 0 28px rgba(79,70,229,0.12);
-  --shadow-l3:
-    inset 0 1px 0 rgba(255,255,255,0.78),
-    0 1px 2px rgba(18,22,28,0.08),
-    0 12px 30px -14px rgba(35,41,50,0.24),
-    0 28px 64px -34px rgba(18,22,28,0.3);
-  --shadow-l4:
-    inset 0 1px 0 rgba(255,255,255,0.92),
-    -12px -12px 30px rgba(255,255,255,0.64),
-    8px 12px 24px rgba(53,60,70,0.18),
-    0 34px 90px -34px rgba(18,22,28,0.46);
-  --shadow-inset:
-    inset 5px 6px 13px rgba(75,82,93,0.2),
-    inset -5px -6px 13px rgba(255,255,255,0.8),
-    inset 0 1px 2px rgba(18,22,28,0.1);
-  --shadow-inset-sm:
-    inset 3px 4px 8px rgba(75,82,93,0.18),
-    inset -3px -4px 8px rgba(255,255,255,0.76),
-    inset 0 1px 1px rgba(18,22,28,0.08);
-  --shadow-input:
-    inset 4px 5px 10px rgba(75,82,93,0.17),
-    inset -4px -5px 10px rgba(255,255,255,0.76),
-    0 1px 0 rgba(255,255,255,0.58);
-
-  /* ---- Radiusy (zamknute: 12 / 16 / 20 / 999) ---- */
-  --r-sm: 12px;
-  --r-md: 16px;
-  --r-lg: 20px;
+  --nm-tone-red-soft: color-mix(in srgb, var(--nm-tone-red) 12%, transparent);
+  --nm-tone-violet: var(--nm-violet);
+  --nm-tone-violet-soft: color-mix(in srgb, var(--nm-tone-violet) 12%, transparent);
+  --nm-glass: color-mix(in srgb, var(--nm-surface) 94%, transparent);
+  --nm-glass-border: var(--hairline);
+  --nm-glow: 0 0 0 2px var(--nm-ring);
+  --nm-glow-soft: 0 0 0 3px var(--nm-accent-soft);
+  --shadow-l1: inset 0 1px var(--nm-light), 0 1px 2px rgb(3 12 20 / .06);
+  --shadow-l1-sm: inset 0 1px var(--nm-light), 0 1px 1px rgb(3 12 20 / .08);
+  --shadow-l2: inset 0 1px var(--nm-light), 0 5px 12px -8px var(--nm-dark);
+  --shadow-l3: 0 6px 16px -10px var(--nm-dark);
+  --shadow-l4: 0 24px 70px -18px rgb(4 12 21 / .42);
+  --shadow-inset: inset 0 1px 3px var(--nm-dark);
+  --shadow-inset-sm: inset 0 1px 2px rgb(3 12 20 / .12);
+  --shadow-input: var(--shadow-inset-sm);
+  --r-sm: 7px;
+  --r-md: 11px;
+  --r-lg: 15px;
   --r-full: 999px;
-
-  /* ---- Spacing scale: component and section rhythm ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -129,8 +71,8 @@
   --space-section: var(--sp-10);
 
   /* ---- Typografie: technical display + highly readable UI ---- */
-  --font-display: "Chakra Petch", "Sora", system-ui, sans-serif;
-  --font-ui: "Sora", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Source Serif 4 Variable", Georgia, serif;
+  --font-ui: "IBM Plex Sans Variable", -apple-system, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* ---- Easings + povolene delky (150 / 200 / 300 ms, jen easeOutExpo; */
@@ -151,7 +93,7 @@
   --z-tooltip: 65;
   --z-modal: 90;
   --z-skip: 100;
-  --page-max: 1400px;
+  --page-max: 1440px;
 
   /* ---- Safe-area + dock ---- */
   --sat: env(safe-area-inset-top, 0px);
@@ -164,148 +106,48 @@
   --glass-blur: 12px;
   --glass-sat: 1.1;
 
-  color-scheme: light;
+  --rail: clamp(204px, 16.4vw, 242px);
+  --gutter: clamp(1rem, 3.2vw, 3.25rem);
+  --head: calc(70px + var(--sat));
 }
-
 [data-theme="dark"] {
-  --nm-bg: #151719;
-  --nm-surface: #1c1f22;
-  --nm-surface-2: #25292d;
-  --nm-text: #edf0f2;
-  --nm-muted: #a5adb6;
-  --nm-shadow-dark: rgba(0, 0, 0, 0.58);
-  --nm-shadow-light: rgba(255, 255, 255, 0.06);
-  --nm-dark: rgba(0, 0, 0, 0.54);
-  --nm-light: rgba(255, 255, 255, 0.07);
-  --nm-btn-face: #202326;
-  --nm-btn-contact-shadow:
-    0 8px 14px -7px rgba(0, 0, 0, 0.9),
-    0 3px 0 rgba(0, 0, 0, 0.56);
-  --nm-btn-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
-    -3px -3px 8px rgba(255, 255, 255, 0.025),
-    var(--nm-btn-contact-shadow);
-  --nm-btn-pressed-shadow:
-    inset 3px 4px 9px rgba(0, 0, 0, 0.64),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.05),
-    0 1px 0 rgba(0, 0, 0, 0.55);
-  --nm-accent: #a5b4fc;
-  --nm-accent-2: #818cf8;
-  --nm-accent-strong: #c7d2fe;
-  --nm-accent-soft: rgba(165, 180, 252, 0.15);
-  --nm-ring: rgba(165, 180, 252, 0.52);
-  --nm-glass: rgba(28, 31, 34, 0.66);
-  --nm-glass-border: rgba(255, 255, 255, 0.11);
-  --nm-glow: 0 0 20px rgba(165, 180, 252, 0.2);
-  --nm-glow-soft: 0 0 18px rgba(165, 180, 252, 0.16);
-  --nm-green: #7ec79b;
-  --nm-blue: #7c9ec7;
-  --nm-red: #e28b9c;
-  --nm-orange: #e89a6a;
-  --nm-violet: #c4b5fd;
-  --nm-scrim: rgba(0, 0, 0, 0.6);
-  --shadow-l1:
-    inset 0 1px 0 rgba(255,255,255,0.08),
-    inset 0 -1px 0 rgba(0,0,0,0.36),
-    -7px -7px 18px rgba(255,255,255,0.025),
-    5px 7px 15px rgba(0,0,0,0.48),
-    18px 25px 54px -30px rgba(0,0,0,0.92);
-  --shadow-l1-sm:
-    inset 0 1px 0 rgba(255,255,255,0.07),
-    inset 0 -1px 0 rgba(0,0,0,0.34),
-    -4px -4px 10px rgba(255,255,255,0.02),
-    3px 4px 9px rgba(0,0,0,0.44),
-    10px 14px 28px -18px rgba(0,0,0,0.9);
-  --shadow-l2:
-    inset 0 1px 0 rgba(255,255,255,0.1),
-    5px 8px 18px rgba(0,0,0,0.52),
-    0 22px 62px -28px rgba(0,0,0,0.96),
-    0 0 0 1px rgba(165,180,252,0.14),
-    0 0 30px rgba(165,180,252,0.16);
-  --shadow-l3:
-    inset 0 1px 0 rgba(255,255,255,0.08),
-    0 2px 5px rgba(0,0,0,0.42),
-    0 18px 48px -20px rgba(0,0,0,0.84);
-  --shadow-l4:
-    inset 0 1px 0 rgba(255,255,255,0.1),
-    8px 14px 30px rgba(0,0,0,0.56),
-    0 38px 100px -32px rgba(0,0,0,0.99);
-  --shadow-inset:
-    inset 6px 7px 15px rgba(0,0,0,0.6),
-    inset -5px -6px 13px rgba(255,255,255,0.05),
-    inset 0 1px 2px rgba(0,0,0,0.74);
-  --shadow-inset-sm:
-    inset 3px 4px 9px rgba(0,0,0,0.54),
-    inset -3px -4px 8px rgba(255,255,255,0.04),
-    inset 0 1px 1px rgba(0,0,0,0.64);
-  --shadow-input:
-    inset 4px 5px 11px rgba(0,0,0,0.58),
-    inset -4px -5px 10px rgba(255,255,255,0.045),
-    0 1px 0 rgba(255,255,255,0.04);
   color-scheme: dark;
+  --nm-bg: #0e151d;
+  --nm-surface: #15202a;
+  --nm-surface-2: #1e2c38;
+  --nm-text: #f5f2e9;
+  --nm-muted: #adbcc7;
+  --nm-btn-face: #20303e;
+  --nm-accent: #efbf82;
+  --nm-accent-2: #f2c994;
+  --nm-accent-strong: #ffdaaa;
+  --nm-blue: #8ecbfd;
+  --nm-green: #84d9b8;
+  --nm-orange: #ffb386;
+  --nm-red: #ffa0a5;
+  --nm-violet: #c9b2f6;
+  --trace: #7ddbd4;
+  --hairline: #2b3a46;
+  --edge: #586e7b;
+  --plate: #111b24;
+  --nm-dark: rgb(0 5 10 / .38);
+  --nm-light: rgb(255 255 255 / .05);
+  --nm-scrim: rgb(2 8 14 / .72);
 }
 
-/* ============================================================
-   5 VRSTEV HLOUBKY L0-L4 — stin + blur + prekryv + pohyb,
-   NIKDY barvou. Plati pro light i dark.
-   L0 pozadi · L1 karty · L2 aktivni+glow · L3 topbar/dock/sheet
-   (glass blur 12px) · L4 modal + scrim
-   ============================================================ */
-
-.depth-0, [data-depth="0"] {
-  background: var(--nm-bg);
-  box-shadow: none;
-}
-
-.depth-1, [data-depth="1"] {
+.depth-0, [data-depth="0"] { background: var(--nm-bg); }
+.depth-1, [data-depth="1"], .depth-2, [data-depth="2"], .depth-4, [data-depth="4"] {
   background: var(--nm-surface);
+  border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-l1);
-  border: 1px solid rgba(255, 255, 255, 0.35);
 }
-[data-theme="dark"] .depth-1, [data-theme="dark"] [data-depth="1"] {
-  border-color: rgba(255, 255, 255, 0.06);
-}
+.depth-2, [data-depth="2"] { border-color: var(--nm-ring); box-shadow: var(--shadow-l2); }
+.depth-3, [data-depth="3"] { background: var(--nm-glass); border: 1px solid var(--hairline); box-shadow: var(--shadow-l3); }
+.depth-4, [data-depth="4"] { box-shadow: var(--shadow-l4); }
+.depth-scrim, [data-depth="scrim"] { background: var(--nm-scrim); backdrop-filter: blur(6px); }
 
-.depth-2, [data-depth="2"] {
-  background: var(--nm-surface);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-l2);
-  border: 1px solid var(--nm-ring);
-  transform: translateY(-1px);
-}
-
-.depth-3, [data-depth="3"] {
-  background: var(--nm-glass);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  border: 1px solid var(--nm-glass-border);
-  box-shadow: var(--shadow-l3);
-}
-
-.depth-4, [data-depth="4"] {
-  background: var(--nm-surface);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-l4);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-}
-[data-theme="dark"] .depth-4, [data-theme="dark"] [data-depth="4"] {
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Scrim pro L4 (modal / sheet) */
-.depth-scrim, [data-depth="scrim"] {
-  background: var(--nm-scrim);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* ============================================================
-   DEBUG OVERLAY — prepinac v Nastaveni zapisuje
-   document.documentElement.dataset.showDepth = "true".
-   Kazda vrstva dostane barevny obrys + stitek.
-   ============================================================ */
+/* Optional layer inspector in Settings. */
 [data-show-depth="true"] [data-depth="0"] { outline: 2px dashed #64748b; outline-offset: 2px; }
 [data-show-depth="true"] [data-depth="1"] { outline: 2px solid #3b82f6; outline-offset: 2px; }
 [data-show-depth="true"] [data-depth="2"] { outline: 2px solid #6366f1; outline-offset: 2px; }

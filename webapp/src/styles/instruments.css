@@ -1,0 +1,93 @@
+/* Bevels belong to operable controls. Reading surfaces use flat, ruled panels. */
+.nm-card, .nm-raised, .nm-raised-sm, .nm-raised-lg, .nm-glass-card, .nm-glow-card {
+  background: var(--nm-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-l1);
+  min-width: 0;
+}
+.nm-glass-card, .nm-glow-card { border-radius: var(--r-lg); }
+.nm-glow-card { border-color: var(--nm-ring); }
+.nm-inset, .nm-inset-sm {
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-inset-sm);
+}
+.nm-card-hover { transition: border-color .2s, background-color .2s; }
+.nm-card-hover:focus-visible { border-color: var(--nm-accent); }
+.nm-gradient-ring { border: 1px solid var(--nm-ring); border-radius: var(--r-lg); }
+.nm-gradient-inner { border-radius: inherit; background: var(--nm-surface); }
+.nm-liquid-panel, .nm-liquid-nav { background: var(--nm-glass); border: 1px solid var(--hairline); }
+.nm-btn {
+  background: var(--nm-btn-face);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--nm-btn-shadow);
+  cursor: pointer;
+  transition: background-color .16s, color .16s, border-color .16s, box-shadow .14s, transform .14s;
+}
+.nm-btn-primary { background: var(--nm-accent); color: var(--nm-bg); border-color: var(--nm-ring); }
+.nm-btn-danger { background: var(--nm-red); color: var(--nm-bg); }
+.nm-btn-ghost { background: transparent; box-shadow: none; color: var(--nm-text); }
+.nm-btn:disabled { opacity: .52; cursor: not-allowed; }
+@media (hover: hover) {
+  .nm-card-hover:hover { border-color: var(--edge); background: color-mix(in srgb, var(--nm-surface) 96%, var(--nm-accent)); }
+  .nm-btn:hover:not(:disabled) { border-color: var(--edge); }
+  .nm-btn-primary:hover:not(:disabled) { background: var(--nm-accent-strong); }
+  .nm-btn-ghost:hover:not(:disabled) { background: var(--nm-accent-soft); }
+}
+.nm-btn:active:not(:disabled), .nm-btn.pressed {
+  transform: translateY(2px);
+  box-shadow: var(--nm-btn-pressed-shadow);
+  transition: none;
+}
+.nm-input { background: var(--plate); border: 1px solid var(--edge); border-radius: var(--r-sm); box-shadow: var(--shadow-input); color: var(--nm-text); }
+.nm-input:focus-within { border-color: var(--nm-accent); box-shadow: 0 0 0 2px var(--nm-ring); }
+.nm-input-error { border-color: var(--nm-red); }
+.nm-pill { border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--nm-surface-2); }
+.nm-tooltip {
+  background: var(--nm-text); color: var(--nm-bg); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: .5rem .75rem; font-size: .8125rem; font-weight: 500;
+  box-shadow: var(--shadow-l3); z-index: var(--z-tooltip); pointer-events: none; white-space: nowrap;
+}
+.nm-modal-backdrop { background: var(--nm-scrim); backdrop-filter: blur(5px); z-index: var(--z-modal); }
+.nm-modal-panel { background: var(--nm-surface); border-radius: var(--r-lg); box-shadow: var(--shadow-l4); border: 1px solid var(--edge); z-index: var(--z-modal); }
+.nm-avatar { background: var(--nm-surface-2); border: 1px solid var(--hairline); color: var(--nm-text); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.nm-avatar-online::after { content: ""; position: absolute; bottom: 1px; right: 1px; width: 22%; height: 22%; border-radius: var(--r-full); background: var(--nm-green); border: 2px solid var(--nm-surface); }
+.nm-skeleton { position: relative; overflow: hidden; background: var(--nm-surface-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .nm-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent, var(--nm-light), transparent); animation: nm-shimmer 1.8s infinite; }
+  @keyframes nm-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-btn, .nm-card-hover { transition: none !important; }
+  .nm-btn:active:not(:disabled) { transform: translateY(1px); }
+}
+:root { scrollbar-color: var(--edge) var(--nm-bg); }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--nm-accent); }
+
+/* The slider box stays native and 44px tall; only its optical track is recessed. */
+.etched-range {
+  width: 100%; margin: 0; min-height: 44px; cursor: ew-resize; accent-color: var(--nm-accent);
+}
+@media (forced-colors: none) {
+  .etched-range {
+    appearance: none;
+    background: repeating-linear-gradient(to right, var(--edge) 0 1px, transparent 1px 5%) 50% 80% / calc(100% - 23px) 4px no-repeat;
+    --groove: linear-gradient(to right, var(--nm-accent) 0 var(--travel), var(--edge) var(--travel) 100%);
+    --dial: radial-gradient(circle, var(--nm-accent) 0 3px, transparent 3.5px),
+      linear-gradient(160deg, var(--nm-surface-2), var(--nm-surface));
+  }
+  .etched-range::-webkit-slider-runnable-track {
+    height: 4px; background: var(--groove); border-radius: 2px; box-shadow: var(--shadow-inset);
+  }
+  .etched-range::-moz-range-track {
+    height: 4px; background: var(--groove); border-radius: 2px; box-shadow: var(--shadow-inset);
+  }
+  .etched-range::-webkit-slider-thumb {
+    appearance: none; width: 23px; height: 23px; margin-top: -9.5px; border-radius: 50%;
+    border: 1.5px solid var(--nm-accent); background: var(--dial); box-shadow: var(--nm-btn-shadow);
+  }
+  .etched-range::-moz-range-thumb {
+    box-sizing: border-box; width: 23px; height: 23px; border-radius: 50%;
+    border: 1.5px solid var(--nm-accent); background: var(--dial); box-shadow: var(--nm-btn-shadow);
+  }
+}

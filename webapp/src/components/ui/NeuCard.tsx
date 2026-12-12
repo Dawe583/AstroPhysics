@@ -1,7 +1,5 @@
-import type { ReactNode, CSSProperties, KeyboardEvent } from "react";
+import type { ReactNode, CSSProperties } from "react";
 import { memo } from "react";
-import { motion } from "framer-motion";
-import { transitionSmooth } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 export interface NeuCardProps {
@@ -38,43 +36,14 @@ function NeuCardInner({
   const classes = cn(variantMap[variant] ?? variantMap.raised, (onClick || hoverable) && "nm-card-hover", onClick && "w-full cursor-pointer text-left", className);
   const mergedStyle: CSSProperties = { ...(padding ? { padding } : {}), ...style };
 
-  const inner =
-    variant === "raised-lg" ? (
-      <div className="rounded-nm-lg bg-[color-mix(in_srgb,var(--nm-light)_30%,transparent)] p-1.5 ring-1 ring-[var(--nm-glass-border)]">
-        <div className="rounded-nm-md bg-[var(--nm-surface)] ring-1 ring-[var(--nm-glass-border)]">
-          {children}
-        </div>
-      </div>
-    ) : (
-      children
-    );
-
-  if (onClick) {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); }
-    };
-    const onClk = () => onClick();
-    return (
-      <motion.button
-        type="button"
-        onClick={onClk}
-        onKeyDown={onKey}
-        aria-label={ariaLabel}
-        whileHover={hoverable ? { scale: 1.015, y: -3 } : { scale: 1.01 }}
-        whileTap={{ scale: 0.97 }}
-        whileFocus={{ scale: 1.01 }}
-        transition={transitionSmooth}
-        className={classes}
-        style={mergedStyle}
-      >
-        {inner}
-      </motion.button>
-    );
-  }
-  return (
-    <motion.div whileHover={hoverable ? { y: -3 } : undefined} transition={transitionSmooth} className={classes} style={mergedStyle} aria-label={ariaLabel} role={ariaLabel ? "region" : undefined}>
-      {inner}
-    </motion.div>
+  return onClick ? (
+    <button type="button" onClick={onClick} aria-label={ariaLabel} className={classes} style={mergedStyle}>
+      {children}
+    </button>
+  ) : (
+    <div className={classes} style={mergedStyle} aria-label={ariaLabel} role={ariaLabel ? "region" : undefined}>
+      {children}
+    </div>
   );
 
 }

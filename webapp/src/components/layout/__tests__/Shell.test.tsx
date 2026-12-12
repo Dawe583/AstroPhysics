@@ -8,8 +8,8 @@ import { useI18n } from "@/lib/i18n/store";
 describe("Shell document metadata", () => {
   beforeEach(() => {
     document.head.innerHTML = `
-      <meta name="theme-color" content="#e5e7eb" media="(prefers-color-scheme: light)" />
-      <meta name="theme-color" content="#05080f" media="(prefers-color-scheme: dark)" />
+      <meta name="theme-color" content="#f3f2ed" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#0e151d" media="(prefers-color-scheme: dark)" />
       <meta name="description" content="AstroLab — reálná TESS fotometrie, exoplanety a výpočty v jedné offline-first aplikaci." />
     `;
     document.documentElement.lang = "cs";
@@ -22,10 +22,10 @@ describe("Shell document metadata", () => {
     const themeColors = () => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
       .map((meta) => meta.content);
 
-    await waitFor(() => expect(themeColors()).toEqual(["#e5e7eb", "#e5e7eb"]));
+    await waitFor(() => expect(themeColors()).toEqual(["#f3f2ed", "#f3f2ed"]));
 
     act(() => useDashboard.setState({ dark: true }));
-    await waitFor(() => expect(themeColors()).toEqual(["#05080f", "#05080f"]));
+    await waitFor(() => expect(themeColors()).toEqual(["#0e151d", "#0e151d"]));
   });
 
   it("applies the saved language to the document on mount", async () => {
