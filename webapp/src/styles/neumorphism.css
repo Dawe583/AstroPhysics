@@ -9,6 +9,9 @@
 }
 
 /* --- Raised (L1 povrch): radius 20px, stin 6/6/12 --- */
+@layer base {
+  :where(.nm-raised, .nm-raised-sm, .nm-raised-lg) { min-width: 0; }
+}
 .nm-card {
   background: var(--nm-surface);
   border-radius: var(--r-lg);
@@ -23,7 +26,6 @@
     var(--nm-surface);
   border: 1px solid color-mix(in srgb, white 58%, var(--nm-dark));
   background-clip: padding-box;
-  min-width: 0;
 }
 .nm-raised {
   border-radius: var(--r-lg);

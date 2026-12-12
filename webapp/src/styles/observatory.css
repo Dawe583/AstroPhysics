@@ -52,7 +52,7 @@
 .obs-chart-peak { fill: var(--nm-green); stroke: var(--nm-bg); stroke-width: 2; }
 .obs-chart-label, .obs-chart-axis { font-family: var(--font-mono); font-size: 11px; fill: var(--nm-muted); }
 .obs-chart-axis { display: flex; justify-content: space-between; color: var(--nm-muted); margin-top: 4px; }
-.obs-caption { font-size: 14px; color: var(--nm-muted); margin-top: var(--sp-3); }
+.obs-caption { font-size: 14px; color: var(--nm-muted); margin-top: var(--sp-3); overflow-wrap: anywhere; }
 .obs-details { margin-top: var(--sp-2); font-size: 14px; color: var(--nm-muted); }
 .obs-details summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 .obs-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }

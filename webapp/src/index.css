@@ -45,6 +45,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .mono { font-family: var(--font-mono); }
 .tnum { font-variant-numeric: tabular-nums; }
 .text-balance { text-wrap: balance; }
+:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, figcaption, blockquote, label, td, th, button, a) { overflow-wrap: break-word; }
 
 ::selection { background: var(--nm-accent-soft); color: var(--nm-text); }
 
@@ -334,6 +335,7 @@ html[data-neu-modal-count] #main-content {
 
 /* ===== RESPONSIVE LAYOUT + PRECISION CONTROLS ===== */
 main, main > *, .page-stack, .content-grid, .content-grid > * { min-width: 0; }
+.flex-wrap > .min-w-0.flex-1 { min-width: min-content; }
 .today-panel .mt-4.grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) {
   .today-panel .mt-4.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

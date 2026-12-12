@@ -21,9 +21,9 @@ const toneMap: Record<NonNullable<NeuBadgeProps["tone"]>, { dot: string; text: s
 function NeuBadgeInner({ tone = "neutral", children, dot = true, className }: NeuBadgeProps) {
   const t = toneMap[tone];
   return (
-    <span className={cn("nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium", className)}>
-      {dot && <span className={cn("size-1.5 rounded-nm-full", t.dot)} />}
-      <span className={t.text}>{children}</span>
+    <span className={cn("nm-pill inline-flex max-w-full min-w-0 items-center gap-1.5 px-3 py-1 text-xs font-medium", className)}>
+      {dot && <span className={cn("size-1.5 shrink-0 rounded-nm-full", t.dot)} />}
+      <span className={cn("min-w-0 break-words", t.text)}>{children}</span>
     </span>
   );
 

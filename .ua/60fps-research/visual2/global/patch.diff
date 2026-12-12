@@ -1,0 +1,72 @@
+diff --git a/webapp/src/components/ui/NeuBadge.tsx b/webapp/src/components/ui/NeuBadge.tsx
+index 0de736c..db2a3b6 100644
+--- a/webapp/src/components/ui/NeuBadge.tsx
++++ b/webapp/src/components/ui/NeuBadge.tsx
+@@ -21,9 +21,9 @@ const toneMap: Record<NonNullable<NeuBadgeProps["tone"]>, { dot: string; text: s
+ function NeuBadgeInner({ tone = "neutral", children, dot = true, className }: NeuBadgeProps) {
+   const t = toneMap[tone];
+   return (
+-    <span className={cn("nm-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium", className)}>
+-      {dot && <span className={cn("size-1.5 rounded-nm-full", t.dot)} />}
+-      <span className={t.text}>{children}</span>
++    <span className={cn("nm-pill inline-flex max-w-full min-w-0 items-center gap-1.5 px-3 py-1 text-xs font-medium", className)}>
++      {dot && <span className={cn("size-1.5 shrink-0 rounded-nm-full", t.dot)} />}
++      <span className={cn("min-w-0 break-words", t.text)}>{children}</span>
+     </span>
+   );
+ 
+diff --git a/webapp/src/index.css b/webapp/src/index.css
+index 9ea4d2a..634011e 100644
+--- a/webapp/src/index.css
++++ b/webapp/src/index.css
+@@ -45,6 +45,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
+ .mono { font-family: var(--font-mono); }
+ .tnum { font-variant-numeric: tabular-nums; }
+ .text-balance { text-wrap: balance; }
++:where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, figcaption, blockquote, label, td, th, button, a) { overflow-wrap: break-word; }
+ 
+ ::selection { background: var(--nm-accent-soft); color: var(--nm-text); }
+ 
+@@ -334,6 +335,7 @@ html[data-neu-modal-count] #main-content {
+ 
+ /* ===== RESPONSIVE LAYOUT + PRECISION CONTROLS ===== */
+ main, main > *, .page-stack, .content-grid, .content-grid > * { min-width: 0; }
++.flex-wrap > .min-w-0.flex-1 { min-width: min-content; }
+ .today-panel .mt-4.grid { grid-template-columns: minmax(0, 1fr); }
+ @media (min-width: 1024px) {
+   .today-panel .mt-4.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+diff --git a/webapp/src/styles/neumorphism.css b/webapp/src/styles/neumorphism.css
+index bbf303d..cfb0be2 100644
+--- a/webapp/src/styles/neumorphism.css
++++ b/webapp/src/styles/neumorphism.css
+@@ -9,6 +9,9 @@
+ }
+ 
+ /* --- Raised (L1 povrch): radius 20px, stin 6/6/12 --- */
++@layer base {
++  :where(.nm-raised, .nm-raised-sm, .nm-raised-lg) { min-width: 0; }
++}
+ .nm-card {
+   background: var(--nm-surface);
+   border-radius: var(--r-lg);
+@@ -23,7 +26,6 @@
+     var(--nm-surface);
+   border: 1px solid color-mix(in srgb, white 58%, var(--nm-dark));
+   background-clip: padding-box;
+-  min-width: 0;
+ }
+ .nm-raised {
+   border-radius: var(--r-lg);
+diff --git a/webapp/src/styles/observatory.css b/webapp/src/styles/observatory.css
+index fe28a19..f5d5b8a 100644
+--- a/webapp/src/styles/observatory.css
++++ b/webapp/src/styles/observatory.css
+@@ -52,7 +52,7 @@
+ .obs-chart-peak { fill: var(--nm-green); stroke: var(--nm-bg); stroke-width: 2; }
+ .obs-chart-label, .obs-chart-axis { font-family: var(--font-mono); font-size: 11px; fill: var(--nm-muted); }
+ .obs-chart-axis { display: flex; justify-content: space-between; color: var(--nm-muted); margin-top: 4px; }
+-.obs-caption { font-size: 14px; color: var(--nm-muted); margin-top: var(--sp-3); }
++.obs-caption { font-size: 14px; color: var(--nm-muted); margin-top: var(--sp-3); overflow-wrap: anywhere; }
+ .obs-details { margin-top: var(--sp-2); font-size: 14px; color: var(--nm-muted); }
+ .obs-details summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
+ .obs-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
