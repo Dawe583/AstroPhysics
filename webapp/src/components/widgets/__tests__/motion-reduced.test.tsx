@@ -67,8 +67,11 @@ describe("Widgets under reduced motion", () => {
     expect(screen.getByTitle("Týden 1 — První (hotovo)")).toBeInTheDocument();
     expect(screen.getByTitle("Týden 2 — Druhý (probíhá)")).toBeInTheDocument();
     expect(screen.getByTitle("Týden 3 — Třetí (k udělání)")).toBeInTheDocument();
-    const scroller = container.firstElementChild as HTMLElement;
-    expect(scroller.className).toContain("motion-safe:scroll-smooth");
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).toContain("week-keys");
+    for (const el of container.querySelectorAll<HTMLElement>('[class*="scroll-smooth"]')) {
+      expect(el.className).toContain("motion-safe:scroll-smooth");
+    }
     const button = screen.getByTitle("Týden 1 — První (hotovo)");
     const before = button.getAttribute("style");
     fireEvent.pointerDown(button);
