@@ -39,8 +39,8 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 | `/projects` | Numbered project log with priority, tags, sorting, filters, card/list views and dedicated progress and status controls | Existing projects, links, editing, state and progress |
 | `/resources` | Searchable reference shelf with host labels, type filters, card/list views and a collapsible add form | Links, categories, library operations and keyboard-accessible removal |
 | `/roadmap` | Keyboard-navigable phase index and explicit milestone controls separate from navigation | Original study timeline and curriculum; not an internal UI plan |
-| `/settings` | Preference rows, language choices, switches and contrast restoration | Local preferences, explicit connection, backup and import/export |
-| `/install` | Platform jump links, version and state panels, matching install icons and offline fallback | Feature detection and published-asset conditions |
+| `/settings` | Keyboard-linked preference index, grouped display controls and a separate data panel with backup guidance and distinct reset action | Local preferences, explicit connection, notification permissions, backup and import/export |
+| `/install` | Browser-specific steps, an ad-hoc signing notice at the download link and a platform readout distinguishing registration from offline availability | Existing install prompts, feature detection and published-asset conditions |
 | Unknown route | Branded recovery and direct return action | Original catch-all route |
 
 ## Scientific boundaries

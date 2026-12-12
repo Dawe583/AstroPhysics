@@ -163,6 +163,7 @@ test.describe("install", () => {
     await waitForApp(page, "/install");
     await expect(page.locator("#main-content h1").first()).toHaveText(/Instalace AstroLab/);
     await expect(page.getByText(/permanentní Safari PWA/i)).toBeVisible();
+    await expect(page.getByRole("region", { name: /permanentní Safari PWA/i }).getByRole("listitem")).toHaveCount(4);
     await expect(page.getByText(/Sdílet/)).toBeVisible();
     await expect(page.getByText(/Přidat na plochu/)).toBeVisible();
     await expect(page.getByText(/nativní Swift|automatick/i)).toHaveCount(0);
@@ -257,7 +258,13 @@ test.describe("install", () => {
 
   test("published DMG exposes the verified live download anchor", async ({ page }) => {
     await waitForApp(page, "/install");
+    const options = page.getByRole("navigation", { name: "Možnosti instalace" });
+    await options.getByRole("link", { name: "macOS DMG" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "macOS DMG" })).toBeFocused();
+    await page.keyboard.press("Tab");
     const dmgLink = page.locator(`a[href="${DMG_URL}"]`);
+    await expect(dmgLink).toBeFocused();
+    await expect(dmgLink).toHaveAccessibleDescription(/Gatekeeper/);
     await expect(dmgLink).toHaveCount(1);
     await expect(dmgLink).toBeVisible();
     await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toHaveCount(0);
