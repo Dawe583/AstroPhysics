@@ -1,0 +1,34 @@
+diff --git a/webapp/src/components/ui/__tests__/motion-reduced.test.tsx b/webapp/src/components/ui/__tests__/motion-reduced.test.tsx
+index eb7b526..8029359 100644
+--- a/webapp/src/components/ui/__tests__/motion-reduced.test.tsx
++++ b/webapp/src/components/ui/__tests__/motion-reduced.test.tsx
+@@ -97,20 +97,23 @@ describe("UI primitives under reduced motion", () => {
+     }
+   });
+ 
+-  it("NeuTabs keeps the active pill static and moves it on change", () => {
++  it("NeuTabs keeps the active indicator static and moves it on change", () => {
+     const onChange = vi.fn();
+     const tabs = [{ id: "a", label: "A" }, { id: "b", label: "B" }];
+     const { rerender } = render(<NeuTabs tabs={tabs} active="a" onChange={onChange} />);
+     const first = screen.getByRole("tab", { name: "A" });
+     expect(first).toHaveAttribute("aria-selected", "true");
+-    const pill = first.querySelector("span.absolute");
+-    expect(pill).not.toBeNull();
+-    expect(pill?.getAttribute("style")).toBeNull();
++    expect(first.getAttribute("style")).toBeNull();
++    expect(screen.getByRole("tab", { name: "B" })).toHaveAttribute("aria-selected", "false");
++    const tablist = screen.getByRole("tablist");
++    expect(tablist.querySelectorAll("[aria-selected='true']")).toHaveLength(1);
+     fireEvent.click(screen.getByRole("tab", { name: "B" }));
+     expect(onChange).toHaveBeenCalledWith("b");
+     rerender(<NeuTabs tabs={tabs} active="b" onChange={onChange} />);
+-    expect(screen.getByRole("tab", { name: "B" }).querySelector("span.absolute")).not.toBeNull();
+-    expect(screen.getByRole("tab", { name: "A" }).querySelector("span.absolute")).toBeNull();
++    expect(screen.getByRole("tab", { name: "B" })).toHaveAttribute("aria-selected", "true");
++    expect(screen.getByRole("tab", { name: "A" })).toHaveAttribute("aria-selected", "false");
++    expect(tablist.querySelectorAll("[aria-selected='true']")).toHaveLength(1);
++    expect(screen.getByRole("tab", { name: "B" }).getAttribute("style")).toBeNull();
+   });
+ 
+   it("NeuModal enters with opacity only and no translate or scale", async () => {
