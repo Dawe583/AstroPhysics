@@ -34,9 +34,13 @@ function isBookEntry(e: BibEntry): boolean {
 
 /** Sestavi .bib zaznam typu @article, nebo @book pro knihy. */
 export function toBibtex(e: BibEntry): string {
+  return formatBibtex(e, e.key);
+}
+
+function formatBibtex(e: BibEntry, key: string): string {
   if (isBookEntry(e)) {
     return [
-      `@book{${e.key},`,
+      `@book{${key},`,
       `  title = {${esc(e.title)}},`,
       `  author = {${esc(e.authors)}},`,
       `  publisher = {${esc(e.publisher ?? e.journal)}},`,
@@ -45,7 +49,7 @@ export function toBibtex(e: BibEntry): string {
     ].join("\n");
   }
   return [
-    `@article{${e.key},`,
+    `@article{${key},`,
     `  title = {${esc(e.title)}},`,
     `  author = {${esc(e.authors)}},`,
     `  journal = {${esc(e.journal)}},`,
@@ -56,7 +60,20 @@ export function toBibtex(e: BibEntry): string {
 
 /** Hromadny export vice zaznamu do jednoho .bib textu. */
 export function exportBibtex(entries: BibEntry[]): string {
-  return entries.map(toBibtex).join("\n\n");
+  // BibTeX compares keys without case. Reserve even later explicit keys before assigning suffixes.
+  const reserved = new Set(entries.map((entry) => entry.key.toLowerCase()));
+  const nextSuffix = new Map<string, number>();
+  return entries.map((entry) => {
+    const base = entry.key.toLowerCase();
+    let suffix = nextSuffix.get(base);
+    if (suffix === undefined) {
+      nextSuffix.set(base, 2);
+      return toBibtex(entry);
+    }
+    while (reserved.has(`${base}-${suffix}`)) suffix++;
+    nextSuffix.set(base, suffix + 1);
+    return formatBibtex(entry, `${entry.key}-${suffix}`);
+  }).join("\n\n");
 }
 
 /** Stahne text jako soubor (prohlizec). */
