@@ -221,12 +221,12 @@ function QuizTab() {
                 <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
               )}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
-                {GRADES.map((g) => (
+                {GRADES.map((g, i) => (
                   <div key={g.id}>
                     <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
                       {t(g.label)}
                     </NeuButton>
-                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{t(g.hint)}</div>
+                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{i + 1} · {t(g.hint)}</div>
                   </div>
                 ))}
               </div>

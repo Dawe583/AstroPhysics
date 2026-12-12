@@ -1,0 +1,105 @@
+diff --git a/webapp/src/components/research/CatalogPanel.tsx b/webapp/src/components/research/CatalogPanel.tsx
+index fd32859..1fb6cda 100644
+--- a/webapp/src/components/research/CatalogPanel.tsx
++++ b/webapp/src/components/research/CatalogPanel.tsx
+@@ -1,9 +1,10 @@
+ import { memo, useMemo, useState } from "react";
+ import { useDashboard } from "@/store";
+-import { NeuCard, NeuButton, NeuInput, NeuBadge } from "@/components/ui";
++import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
+ import { MathText } from "@/components/ui/MathText";
+ import { MagnifyingGlass, ArrowSquareOut } from "@/lib/icons";
+ import { useI18n } from "@/lib/i18n/store";
++import { pluralWord } from "@/lib/utils";
+ import {
+   PAPER_CATALOG,
+   CATALOG_TOPICS,
+@@ -14,6 +15,7 @@ import {
+ 
+ function CatalogPanelInner() {
+   const { t } = useI18n();
++  const language = useI18n((s) => s.language);
+   const library = useDashboard((s) => s.library);
+   const addLibraryItem = useDashboard((s) => s.addLibraryItem);
+   const [query, setQuery] = useState("");
+@@ -21,6 +23,13 @@ function CatalogPanelInner() {
+ 
+   const shown = useMemo(() => filterCatalog(PAPER_CATALOG, query, topic), [query, topic]);
+   const inLibrary = useMemo(() => new Set(library.map((item) => item.id)), [library]);
++  const hasActiveFilter = query !== "" || topic !== null;
++  const resetFilters = () => {
++    setQuery("");
++    setTopic(null);
++    document.getElementById("catalog-search")?.focus();
++  };
++  const countWord = pluralWord(language, PAPER_CATALOG.length, language === "en" ? { one: "publication", other: "publications" } : { one: "publikace", few: "publikace", other: "publikací" });
+ 
+   return (
+     <div className="space-y-4">
+@@ -29,16 +38,20 @@ function CatalogPanelInner() {
+         <div className="flex flex-wrap items-center gap-3">
+           <div className="min-w-[220px] flex-1">
+             <NeuInput
++              id="catalog-search"
++              label={t("Hledat v katalogu publikací")}
+               value={query}
+               onChange={setQuery}
+               placeholder={t("Hledat v katalogu publikací…")}
+               icon={MagnifyingGlass}
+-              ariaLabel={t("Hledat v katalogu publikací")}
+             />
+           </div>
+-          <p role="status" className="text-xs text-[var(--nm-muted)]">
+-            {t("{shown} z {total} publikací", { shown: String(shown.length), total: String(PAPER_CATALOG.length) })}
++          <p role="status" aria-atomic="true" className="text-xs text-[var(--nm-muted)]">
++            {t("{shown} z {total} {word}", { shown: String(shown.length), total: String(PAPER_CATALOG.length), word: countWord })}
+           </p>
++          <NeuButton size="sm" variant="ghost" disabled={!hasActiveFilter} onClick={resetFilters}>
++            {t("Vymazat filtr")}
++          </NeuButton>
+         </div>
+         <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Anotace je redakční shrnutí v češtině, ne abstrakt článku.")}</p>
+         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("Téma")}>
+@@ -60,7 +73,14 @@ function CatalogPanelInner() {
+       </NeuCard>
+ 
+       {shown.length === 0 ? (
+-        <p className="px-1 text-sm text-[var(--nm-muted)]">{t("Nic nenalezeno. Zkus jiný výraz nebo téma.")}</p>
++        <EmptyState
++          text={t("Nic nenalezeno. Zkus jiný výraz nebo téma.")}
++          action={
++            <NeuButton size="sm" onClick={resetFilters}>
++              {t("Vymazat filtr")}
++            </NeuButton>
++          }
++        />
+       ) : (
+         <ul className="grid gap-3 md:grid-cols-2">
+           {shown.map((entry) => {
+@@ -96,6 +116,7 @@ function CatalogPanelInner() {
+                       size="sm"
+                       variant={added ? "ghost" : "default"}
+                       disabled={added}
++                      ariaLabel={added ? t("V knihovně: {title}", { title: entry.title }) : t("Přidat do knihovny: {title}", { title: entry.title })}
+                       onClick={() => addLibraryItem(toLibraryItem(entry))}
+                     >
+                       {added ? t("V knihovně") : t("Přidat do knihovny")}
+diff --git a/webapp/src/pages/LearnPage.tsx b/webapp/src/pages/LearnPage.tsx
+index 7aa0943..7959111 100644
+--- a/webapp/src/pages/LearnPage.tsx
++++ b/webapp/src/pages/LearnPage.tsx
+@@ -221,12 +221,12 @@ function QuizTab() {
+                 <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
+               )}
+               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
+-                {GRADES.map((g) => (
++                {GRADES.map((g, i) => (
+                   <div key={g.id}>
+                     <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
+                       {t(g.label)}
+                     </NeuButton>
+-                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{t(g.hint)}</div>
++                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{i + 1} · {t(g.hint)}</div>
+                   </div>
+                 ))}
+               </div>
