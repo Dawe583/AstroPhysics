@@ -15,12 +15,36 @@ const putBounded = (c, request, response) => c.put(request, response)
   })
   .catch(() => {});
 
+// Never activate an update that cannot boot. A missing asset can be served
+// as index.html with HTTP 200 by a SPA fallback, so addAll alone is not enough.
+const isCore = (url) => url === '/' || url === '/index.html' || /\.(js|css)$/.test(url);
+const validCoreResponse = (url, response) => {
+  if (!response || response.status !== 200) return false;
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (url.endsWith('.js')) return /^(text|application)\/(x-)?(java|ecma)script$/.test(mime);
+  if (url.endsWith('.css')) return mime === 'text/css';
+  return mime === 'text/html';
+};
+
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    const results = await Promise.all(SHELL.map((url) => c.add(url).then(() => true).catch(() => false)));
-    const failed = SHELL.filter((url, i) => !results[i]);
-    if (failed.length) console.warn('SW precache: ' + failed.length + '/' + SHELL.length + ' selhalo', failed);
-    if (failed.includes('/index.html')) throw new Error('SW precache: shell index.html selhal');
+    const core = SHELL.filter(isCore);
+    try {
+      await c.addAll(core);
+      await Promise.all(core.map(async (url) => {
+        if (!validCoreResponse(url, await c.match(url))) {
+          throw new Error('SW precache: invalid shell response for ' + url);
+        }
+      }));
+    } catch (error) {
+      // Only remove this candidate: activation must never discard the old build.
+      await caches.delete(CACHE).catch(() => false);
+      throw error;
+    }
+    const extras = SHELL.filter((url) => !isCore(url));
+    await Promise.all(extras.map((url) => c.add(url).catch(() => {
+      console.warn('SW precache: optional asset unavailable', url);
+    })));
   }));
 });
 

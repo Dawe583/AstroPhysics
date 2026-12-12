@@ -62,6 +62,12 @@ Build proces (`npm run build`):
 3. `node scripts/strip-font-fallbacks.mjs` — z CSS v `dist/` odstraní ttf alternativu v `@font-face` a smaže `dist/assets/*.ttf`.
 4. `node scripts/generate-sw-precache.mjs` — nahradí `__ASTROLAB_SHELL__` CORE precache seznamem (aktuálně 14 záznamů shellu - 13 unikátních souborů; `/` a `/index.html` jsou tentýž soubor: prioritní shell + entry JS/CSS z `dist/index.html`) a `__BUILD__` desetiznakovým SHA-256 hashem (výsledná cache `astrolab-<hash>`). Zbytek `dist/` se do precache nepřidává - viz Precache strategie.
 
+### Kontrola úplnosti aktualizace
+
+Build skončí chybou, jestliže v `dist/` chybí odkazované vstupní soubory JS nebo CSS. Při instalaci service worker ověří obě adresy aplikace (`/` i `/index.html`) a všechny vstupní skripty a styly včetně typu odpovědi. Ani HTTP 200 s náhradním HTML místo JavaScriptu nestačí. Neúplná aktualizace se neaktivuje, předchozí worker a jeho cache zůstanou dostupné. Nedostupná ikona ale instalaci nezablokuje.
+
+Kontrola z `webapp/`: `npm test -- src/lib/__tests__/swInstall.test.ts`; po buildu také `node scripts/generate-sw-precache.mjs --check`.
+
 ### Precache strategie
 
 - Jen CORE shell pro install: prioritní soubory níže + entry JS/CSS assety z `dist/index.html` (aktuálně 14 záznamů shellu - 13 unikátních souborů; `/` a `/index.html` jsou tentýž soubor; `.map`, `.woff`, `.ttf`, `.DS_Store` a adresář `download/` se vylučují, `sw.js` se do seznamu nepřidává). Ostatní assety z `dist/` (lazy route a panel chunky včetně KaTeX JS/CSS a v nich bundlovaných JSON dat, vendor chunky dostupné jen přes lazy routy a woff2 fonty) nejsou v precache - cachuje je až runtime cache při prvním online fetche, a po první návštěvě pak obslouží offline.
