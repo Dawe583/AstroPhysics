@@ -1,0 +1,271 @@
+diff --git a/docs/reports/bundle-budget.md b/docs/reports/bundle-budget.md
+new file mode 100644
+index 0000000..95ba6f0
+--- /dev/null
++++ b/docs/reports/bundle-budget.md
+@@ -0,0 +1,265 @@
++# Bundle budget report (N46 byte baseline and Q-N46-BUDGET proposal)
++
++Status: measurement + budget proposal. No implementation in this change.
++
++## 0. Provenance and method
++
++- Repository: AstroPhysics, worktree `.worktrees/pwa-ipad`, branch `pwa-ipad`.
++- **Measured tree: `e4f8af5`** (2026-12-12 00:59 +0100). The task brief named `7d2445c`;
++  that commit is an ancestor two commits back - `7d2445c..e4f8af5` contains one
++  `webapp/src` commit (`e4f8af5` itself; `d40a6b7` is docs/seed only). While this
++  measurement ran, other sessions kept committing in the worktree (`619733a`,
++  `4317083`, `6a98cad`, `cb87a36`, ...); the scratch snapshot was verified by file
++  hashes against the object database to be exactly `e4f8af5`, so every number below
++  is pinned to that commit, not to the moving HEAD.
++- Toolchain: node v24.20.0, npm 11.14.1, vite 8.2.2 (rolldown). Scratch build from
++  `git archive HEAD` with `node_modules` symlinked in.
++- Build: `nice -n19 npm run build` = `tsc -b && vite build && node scripts/strip-font-fallbacks.mjs
++  && node scripts/generate-sw-precache.mjs`. 3970 modules transformed; **no**
++  `INEFFECTIVE_DYNAMIC_IMPORT` and **no** chunk-size warnings in the full log.
++- Method (identical to N46): raw = file size; compressed = `gzip -9` of the individual
++  file. This is a stated method, **not** a wire measurement (no HTTP/2, host
++  compression or brotli). No timing, FPS or LCP claim is made here. Two independent
++  builds produced byte-identical measurements.
++
++## 1. Current measurement at `e4f8af5`
++
++### 1.1 Totals
++
++| Class | Files | Raw B | gzip-9 B |
++|---|---:|---:|---:|
++| JS (`dist/assets/*.js`) | 62 | 2702347 | 821641 |
++| CSS (`dist/assets/*.css`) | 2 | 128493 | 26438 |
++| Initial preload set (`dist/index.html` refs: entry, runtime, vendor-data, vendor-react, vendor-motion, index CSS) | 6 | 733457 | 204291 |
++| Initial preload, JS only | 5 | 633464 | 185508 |
++| SW precache SHELL (`dist/sw.js`) | 14 | 752845 | ~207074 (gzip of JS/CSS/HTML/manifest; icons are PNG) |
++| Fonts in `dist/assets` (woff2 + woff; ttf stripped) | 79 | 1098792 | - |
++| Whole `dist/` | 154 | 3969311 | - |
++
++### 1.2 Largest 10 JS chunks
++
++| JS chunk | raw B | gzip-9 B |
++|---|---:|---:|
++| vendor-recharts-BBBlA0Qr.js | 417074 | 115370 |
++| index-CKHFrsy3.js (**entry**) | 269273 | 68490 |
++| exo-mass-radius-kY8rqJvl.js | 262269 | 57115 |
++| katex-DfgTfVzX.js | 259133 | 76182 |
++| vendor-react-1xrS1myb.js | 221416 | 69982 |
++| CatalogPanel-DDUGEJez.js | 209218 | 72081 |
++| LearnPage-FWinZ9pt.js | 133689 | 50321 |
++| vendor-motion-scO-jYXS.js | 133578 | 43324 |
++| TessLightCurvePanel-M6kCw5AA.js | 95798 | 24063 |
++| LabPage-Zn1sZXaV.js | 73092 | 22419 |
++
++### 1.3 CSS
++
++| CSS file | raw B | gzip-9 B |
++|---|---:|---:|
++| index-CwdbDAH1.css | 99993 | 18783 |
++| katex-D1Bj3pDB.css | 28500 | 7655 |
++| **Total** | **128493** | **26438** |
++
++### 1.4 SW precache (`dist/sw.js` SHELL, cache `astrolab-099e82fcfe`)
++
++| Class | Entries | Raw B |
++|---|---:|---:|
++| JS (entry + runtime + vendor-data + vendor-react + vendor-motion = the initial set) | 5 | 633464 |
++| CSS (index) | 1 | 99993 |
++| HTML (`/`, `/index.html`, `/offline.html`) | 3 | 5611 |
++| PNG icons | 4 | 12882 |
++| webmanifest | 1 | 895 |
++| **SHELL total** | **14** | **752845** |
++
++Every SHELL entry exists on disk. The generator (`webapp/scripts/generate-sw-precache.mjs`)
++now precaches only the CORE shell: priority HTML/manifest/icons plus the entry
++JS/CSS set parsed from `dist/index.html`; all lazy routes, panels, KaTeX, data
++chunks and woff2 fonts are deferred to the runtime cache-first handler (cap 120
++entries, FIFO eviction).
++
++### 1.5 Fonts
++
++`dist/assets`: 39 `.woff2` / 490108 B, 40 `.woff` / 608684 B, 0 `.ttf` (the build's
++`strip-font-fallbacks.mjs` removes the KaTeX ttf fallback from CSS and deletes 20
++ttf files). No font is precached; fonts are runtime-cached on first use.
++
++## 2. Delta against the N46 baseline (`d29f96e`, 2026-12-09)
++
++Baseline source: `.ua/swarm-2026-12-07/agents/N46/report.md` (same method).
++`git log --oneline d29f96e..e4f8af5 -- webapp/src | wc -l` = **110 commits**.
++
++| Metric | N46 baseline | Now (`e4f8af5`) | Delta |
++|---|---:|---:|---:|
++| JS chunks | 48 | 62 | +14 |
++| JS raw B | 2354647 | 2702347 | +347700 (+14.8%) |
++| JS gzip-9 B | 720787 | 821641 | **+100854 (+14.0%)** |
++| CSS raw / gzip B | 119130 / 24660 | 128493 / 26438 | +9363 / +1778 |
++| Entry chunk raw / gzip B | 63770 / 19457 | 269273 / 68490 | **+205503 / +49033 (+252%)** |
++| Initial preload (incl. CSS) raw / gzip B | 509195 / 150426 | 733457 / 204291 | +224262 / +53865 (+35.8%) |
++| Initial preload JS only raw / gzip B | 419862 / 133665 | 633464 / 185508 | +213602 / +51843 |
++| SW precache entries / B | 100 / 2998605 | 14 / 752845 | **-86 / -2245760 (-74.9%)** |
++| ttf files / B in dist | 20 / 513664 | 0 / 0 | -20 / -513664 |
++
++### 2.1 Why the JS grew: feature attribution
++
++The entry chunk is the whole regression: +49 kB gzip of the +100.9 kB total JS gzip
++growth. Attributing generated bytes in `index-CKHFrsy3.js` through its sourcemap
++(VLQ segment attribution; per-source gzip estimates sum to 68058 B vs the chunk's
++actual 68490 B, so the split is representative):
++
++| Source group in entry | Attributed raw B | est. gzip-9 B | Share of entry |
++|---|---:|---:|---:|
++| i18n dictionaries (`lib/i18n/dict-w6-*.ts`, `translations.ts`, `store.ts`) | 170991 | ~43000 | **63.5%** |
++| sonner (toast) | 33498 | ~9177 | 12.4% |
++| `store/useDashboard.ts` | 21635 | ~7503 | 8.0% |
++| date-fns locales (cs, en-US, en-GB) | 16779 | ~4198 | 6.2% |
++| other src modules | 11040 | ~4180 | 4.1% |
++
++- **i18n** (6 commits in `webapp/src/lib/i18n` since the baseline; 12 dictionary
++  modules) is the dominant cost: eager Czech/English dictionaries are bundled into
++  the entry chunk because every route imports `t()`. Largest: `dict-w6-viz` 35957 B
++  raw, `translations` 31229, `dict-w6-lab` 27306, `dict-w6-surge` 13102,
++  `dict-w6-research` 12781, `dict-w6-studies` 10861, `dict-w6-tasks` 10409,
++  `dict-w6-projects` 10252, `dict-w6-gwladder` 8293, `dict-w6-ui` 8122.
++- **Studies labs**: `StudiesPage-C5C-0-K1.js` 62607/18290 and
++  `ExoplanetPcaLab-iZuCQLzx.js` 10442/3984 are new chunks; `LabPage` +1532,
++  `planner` +4400 raw.
++- **Research panels were split**: `ResearchPage` 242920/83286 became
++  `ResearchPage` 16023/5285 + `CatalogPanel` 209218/72081 + 7 panel chunks
++  (NotesTools, Diary, Library, Externals, Radar, ObsLog, JournalExport);
++  the set is 256993 raw / 90834 gzip (+14073 / +7548).
++- **Data moved out of page chunks** (granularity win, total roughly unchanged):
++  `exo-mass-radius` is now its own 262269/57115 chunk (`MassRadiusPanel` fell
++  267551 -> 6672); `paper-catalog` now lives in `CatalogPanel`.
++- **Motion waves**: `vendor-motion` 125479 -> 133578 (+8099 raw / +2888 gzip).
++- **Learn content**: `LearnPage` 121154 -> 133689 (+12535 / +4002).
++- Flat: `vendor-react` 221416 unchanged; `vendor-recharts` +194; `katex` +908.
++  `SettingsPage` shrank 30729 -> 26495 (removed deps `react-day-picker`,
++  `@radix-ui/react-tooltip`, `@tanstack/react-query`).
++- **The precache shrank by 74.9%** because the SHELL policy changed from "all dist
++  files" to "CORE shell only" (N34/SW work) - install no longer downloads every
++  lazy chunk. This is a deliberate policy change, not a regression.
++- The +14 chunk count is the net effect of splitting research panels, JSON data,
++  studies labs and shared helpers into their own chunks; the standalone
++  `date-fns` locale chunk disappeared (merged into entry).
++
++### 2.2 Full chunk table at `e4f8af5`
++
++| JS chunk | raw B | gzip-9 B |
++|---|---:|---:|
++| vendor-recharts-BBBlA0Qr.js | 417074 | 115370 |
++| index-CKHFrsy3.js | 269273 | 68490 |
++| exo-mass-radius-kY8rqJvl.js | 262269 | 57115 |
++| katex-DfgTfVzX.js | 259133 | 76182 |
++| vendor-react-1xrS1myb.js | 221416 | 69982 |
++| CatalogPanel-DDUGEJez.js | 209218 | 72081 |
++| LearnPage-FWinZ9pt.js | 133689 | 50321 |
++| vendor-motion-scO-jYXS.js | 133578 | 43324 |
++| TessLightCurvePanel-M6kCw5AA.js | 95798 | 24063 |
++| LabPage-Zn1sZXaV.js | 73092 | 22419 |
++| MenuSheet-CekpJaWt.js | 69296 | 21483 |
++| StudiesPage-C5C-0-K1.js | 62607 | 18290 |
++| ui-BPaWcMN2.js | 60355 | 20600 |
++| ObservatoryPage-bda7sO-u.js | 53436 | 18245 |
++| SettingsPage-PSE-mGxv.js | 26495 | 7743 |
++| VizPage-Dkg65dS2.js | 25133 | 10407 |
++| OverviewPage-CChdYQMm.js | 20958 | 7128 |
++| planner-DFJjXcct.js | 17891 | 6355 |
++| GwEventsPage-Dj_5nL2o.js | 17066 | 5884 |
++| LadderPage-gUttCEEQ.js | 16316 | 5755 |
++| ResearchPage-D0YJlLJ4.js | 16023 | 5285 |
++| LayoutPage-DRyPl5Kj.js | 14406 | 4894 |
++| TasksPage-DlATECpO.js | 13430 | 4327 |
++| format-DkX9FxDp.js | 13050 | 3639 |
++| SystemsPage-BW10BjPX.js | 11515 | 4125 |
++| ExoplanetPcaLab-iZuCQLzx.js | 10442 | 3984 |
++| StudioCharts-Dc2Mv6RG.js | 10392 | 4292 |
++| RoadmapPage-D6lZFcVj.js | 10131 | 3628 |
++| InstallPage-DWSRuQW_.js | 8934 | 3110 |
++| ProjectsPage-GDH6_FXo.js | 8704 | 3158 |
++| vendor-data-DzCfgEr7.js | 8481 | 3282 |
++| NotesTools-CTet248m.js | 8140 | 3661 |
++| CommandPalette-D4eNjPdS.js | 7793 | 3113 |
++| OrbitPanel-D_AoMKHr.js | 7681 | 3154 |
++| OrbitSimulator-Bk54I95d.js | 7549 | 2963 |
++| MassRadiusPanel-BBe143MM.js | 6672 | 2925 |
++| ResourcesPage-C68jXW05.js | 6646 | 2604 |
++| LightcurveLab-Czr7ynSI.js | 6602 | 2970 |
++| LibraryPanel-fh1bsyeG.js | 6317 | 2477 |
++| MonthlyGoals-C7t35IS2.js | 6311 | 2139 |
++| HrDiagram-DXFLbe5U.js | 6101 | 2684 |
++| OverviewCharts-CwwLZ43C.js | 5424 | 1959 |
++| CosmologyGraph-D6GnUeqe.js | 5198 | 2332 |
++| BlackbodyChart-DI49qBCf.js | 5143 | 2249 |
++| StudioPanel-Z7bBdjGt.js | 4961 | 2005 |
++| DiaryPanel-B5nb_TPA.js | 4616 | 1778 |
++| LightCurveAnalyzer-BeO169Km.js | 4426 | 1951 |
++| ObsLogPanel-nLwcAXk3.js | 3860 | 1701 |
++| client-Dy26rcyz.js | 3714 | 1566 |
++| SpectrumExplorer-CGsajdqL.js | 3389 | 1673 |
++| ResearchRadarPanel-DrA9DAFn.js | 3353 | 1586 |
++| ExternalsPanel-DRPoWOxD.js | 3243 | 1125 |
++| surge-CWf1G3eO.js | 3035 | 1461 |
++| orbital-ByQzFqyH.js | 2863 | 1233 |
++| JournalExportPanel-BMMaWn1q.js | 2223 | 1140 |
++| MathFormula-uiZiOEWr.js | 1743 | 989 |
++| MathText-D_l50QvW.js | 1184 | 697 |
++| journal-B-y6-Adz.js | 1028 | 547 |
++| externals-DkTEnKzL.js | 1024 | 501 |
++| NotFoundPage-BUV6rdD8.js | 1006 | 557 |
++| useKeyboardShortcut-DuEwIVpm.js | 785 | 510 |
++| rolldown-runtime-hePW80VL.js | 716 | 430 |
++| **TOTAL (62)** | **2702347** | **821641** |
++
++## 3. Proposed budgets (hard caps) - Q-N46-BUDGET
++
++Caps are ceilings at the §0 measurement method, with roughly 5-10% headroom over
++`e4f8af5`. A cap is not a target to grow to; exceeding one requires explicit
++coordinator acknowledgement in the change description, never silence.
++
++| Category | Current | Hard cap | Headroom |
++|---|---:|---:|---:|
++| Total JS, all chunks (gzip-9) | 821641 | **900000** | +9.5% |
++| Total JS, all chunks (raw) | 2702347 | **2900000** | +7.3% |
++| Entry chunk `index-*.js` (gzip-9) | 68490 | **75000** | +9.5% |
++| Entry chunk `index-*.js` (raw) | 269273 | **296000** | +9.9% |
++| Initial preload JS only (gzip-9) | 185508 | **200000** | +7.8% |
++| `vendor-react` (gzip-9) | 69982 | **73000** | +4.3% |
++| `vendor-motion` (gzip-9) | 43324 | **46000** | +6.2% |
++| `vendor-recharts` (gzip-9) | 115370 | **120000** | +4.0% |
++| `katex` JS (gzip-9) | 76182 | **79000** | +3.7% |
++| Any single chunk (raw) | 417074 | **430000** | +3.1% |
++| CSS total (gzip-9) | 26438 | **28000** | +5.9% |
++| CSS total (raw) | 128493 | **135000** | +5.1% |
++| SW precache entries | 14 | **16** | +2 |
++| SW precache bytes | 752845 | **800000** | +6.3% |
++| woff2 in dist | 490108 | **500000** | +2.0% |
++| ttf in dist | 0 | **0** | must stay 0 |
++
++Standing rules that go with the caps: `vendor-recharts` and `katex` must never appear
++in `dist/index.html` preload; `MenuSheet`/`CommandPalette` must stay mount-gated; the
++entry cap is the one that will bite first because the i18n dictionaries are eager.
++N46's per-route first-screen budgets were measured at `d29f96e` and are **not**
++re-validated here - the initial set alone grew +35.8% gzip, so route closures need a
++re-measurement before those bands are quoted again.
++
++## 4. Top 5 reduction opportunities (measured cost, expected saving; no implementation)
++
++| # | Opportunity | Measured cost today | Expected saving |
++|---|---|---|---|
++| 1 | Code-split i18n dictionaries per route (`dict-w6-*` are already page-scoped) and keep only a shell/core dict eager | 170991 raw / ~43000 gzip in entry (63.5% of entry) | ~35-40 kB gzip off initial load |
++| 2 | Lazy-mount the sonner `Toaster` (dynamic import) or replace it with a minimal toast | 33498 raw / ~9177 gzip in entry | ~9 kB gzip |
++| 3 | Remove framer-motion from the entry path (CSS transitions for shell/MotionConfig, lazy-load the rest) | vendor-motion 133578 raw / 43324 gzip preloaded unconditionally | up to ~43 kB gzip off first load (partial in practice) |
++| 4 | Route-gate `MathFormula` in `SystemsPage`/`LabPage` (lazy) so KaTeX loads only when a formula renders | katex 259133 raw / 76182 gzip pulled by static imports | ~76 kB gzip on those routes when no math is shown |
++| 5 | Fetch `exo-mass-radius.json` (and `paper-catalog.json`) from `public/` instead of embedding in JS | exo-mass-radius 262269 raw / 57115 gzip; CatalogPanel 209218 / 72081 | ~57 kB gzip of JS parse moved to a cacheable fetch on `/systems` |
++
++Also measured, smaller: date-fns locales in entry (16779 raw / ~4198 gzip) can be cut
++to the functions actually used.
++
++## 5. Reproduction
++
++1. `git archive e4f8af5 | tar -x -C <scratch>`, `git init`, symlink `node_modules`.
++2. `cd webapp && nice -n19 npm run build` (keep the full log; grep for warnings).
++3. Per file: `stat -f%z` for raw and `gzip -9 -c <file> | wc -c` for compressed; sum per class.
++4. Precache: parse `const SHELL = [...]` from `dist/sw.js`, sum the files it names.
++5. Entry attribution: build once with `--sourcemap`, decode `mappings` (VLQ) and
++   attribute generated byte spans per source.
