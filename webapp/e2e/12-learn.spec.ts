@@ -199,3 +199,48 @@ test("live regions: timeline track change is announced with the filtered count",
   expect(after).toBeLessThan(before);
   await expect(panel.getByRole("status")).toContainText(String(after));
 });
+
+test("quiz link: keep the chosen deck visible after a reload and offer Today after the last grade", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/learn?from=today");
+  const quiz = page.locator("#neu-tabpanel-quiz");
+  const fermi = quiz.getByRole("button", { name: /^Fermi/ });
+  const saved = () => page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"));
+
+  await fermi.press("Enter");
+  await expect(fermi).toBeFocused();
+  await expect(page).toHaveURL(url => url.searchParams.get("topic") === "Fermi" && url.searchParams.get("tab") === "quiz");
+  await page.reload();
+  await expect(fermi).toHaveAttribute("aria-pressed", "true");
+  await expect(fermi).toBeInViewport({ ratio: 0.95 });
+  await expect(quiz.getByRole("heading", { level: 3 })).toContainText("Drakeova rovnice");
+  await quiz.getByRole("button", { name: "Ukázat odpověď" }).press("Enter");
+  await expect(quiz.getByRole("button", { name: "Znovu" })).toBeFocused();
+  expect(await saved()).toBeNull();
+
+  await page.getByRole("tab", { name: "Glosář" }).click();
+  await page.getByRole("tab", { name: "Kvízy" }).click();
+  await expect(fermi).toHaveAttribute("aria-pressed", "true");
+  await expect(quiz.getByRole("button", { name: "Dobře" })).toHaveCount(0);
+  await quiz.getByRole("button", { name: "Ukázat odpověď" }).press("Enter");
+  await page.keyboard.press("3");
+  const done = quiz.getByRole("heading", { name: /Hotovo/ });
+  await expect(done).toBeFocused();
+  const review = await saved();
+  expect(JSON.parse(review ?? "{}")).toMatchObject({ reviewCount: 1 });
+  await page.reload();
+  await expect(done).toBeVisible();
+  await expect(fermi).toHaveAccessibleName("Fermi (0)");
+  await quiz.getByRole("link", { name: /dnešní přehled/ }).press("Enter");
+  await expect(page).toHaveURL(/\/prehled$/);
+  await page.goBack();
+  await expect(done).toBeVisible();
+  await quiz.getByRole("button", { name: /^Vše \(/ }).click();
+  await expect(page).toHaveURL(url => !url.searchParams.has("topic") && url.searchParams.get("from") === "today");
+  await page.goto("/learn?tab=quiz&topic=unknown");
+  await expect(quiz.getByText(/Téma z odkazu/)).toBeVisible();
+  await expect(quiz.getByRole("button", { name: /^Vše \(/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(fermi).toHaveAccessibleName("Fermi (0)");
+  expect(await saved()).toBe(review);
+});

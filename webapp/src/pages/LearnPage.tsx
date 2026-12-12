@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
@@ -70,9 +70,20 @@ function QuizTab() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
-  const [topic, setTopic] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const topics = useMemo(() => quizTopics(), []);
+  // The bank key stays the same in both languages; the button label does not.
+  const requestedTopic = params.get("topic");
+  const topic = topics.find((name) => name === requestedTopic) ?? null;
+  const setTopic = (next: string | null): void => {
+    const query = new URLSearchParams(params);
+    query.set("tab", "quiz");
+    if (next) query.set("topic", next);
+    else query.delete("topic");
+    setParams(query, { replace: true });
+  };
   const [expanded, setExpanded] = useState(false);
-  const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
+  const [queue, setQueue] = useState<string[]>(() => buildQueue(store, topic, Date.now()));
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -81,6 +92,7 @@ function QuizTab() {
   const [topicAnnounce, setTopicAnnounce] = useState("");
   const storeRef = useRef<SrsStore>(store);
   const quizRef = useRef<HTMLDivElement>(null);
+  const topicRef = useRef<HTMLDivElement>(null);
   const resetRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<"grades" | "reveal" | "reset" | "confirm" | null>(null);
   useEffect(() => { storeRef.current = store; }, [store]);
@@ -95,10 +107,29 @@ function QuizTab() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setQueue(buildQueue(storeRef.current, topic, Date.now()));
     setRevealed(false);
+    setGradeAnnounce("");
   }, [topic]);
+
+  // On a direct link, reveal the pressed button in its own strip without moving page focus.
+  useLayoutEffect(() => {
+    const strip = topicRef.current;
+    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!strip || !selected || expanded) return;
+    const reveal = () => {
+      const area = strip.getBoundingClientRect();
+      const bounds = selected.getBoundingClientRect();
+      if (bounds.left < area.left) strip.scrollLeft -= area.left - bounds.left;
+      else if (bounds.right > area.right) strip.scrollLeft += bounds.right - area.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    for (const button of strip.children) observer.observe(button);
+    return () => observer.disconnect();
+  }, [topic, expanded, language]);
 
   const announceKey = useRef(`${topic ?? ""}|${language}`);
   useEffect(() => {
@@ -113,7 +144,6 @@ function QuizTab() {
 
   const total = queue.length;
   const current: QuizCard | undefined = queue.length > 0 ? QUIZ_CARDS.find((c) => c.id === queue[0]) : undefined;
-  const topics = useMemo(() => quizTopics(), []);
   const allIds = useMemo(() => QUIZ_CARDS.map((c) => c.id), []);
   const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
   const reviewed = ids.filter(id => store.cards[id]).length;
@@ -191,7 +221,12 @@ function QuizTab() {
           <span aria-hidden="true">{expanded ? "−" : "+"}</span>
         </button>
       </div>
-      <div id="topic-index" className="study-topics" data-expanded={expanded} data-local-scroll role="group" aria-label={t("Téma")}>
+      {requestedTopic && !topic && (
+        <p role="status" className="text-sm text-[var(--nm-muted)]">
+          {language === "en" ? "The linked topic was not found. Showing all topics." : "Téma z odkazu se nenašlo. Zobrazují se všechna témata."}
+        </p>
+      )}
+      <div ref={topicRef} id="topic-index" className="study-topics" data-expanded={expanded} data-local-scroll role="group" aria-label={t("Téma")}>
         <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
           {t("Vše ({count})", { count: String(countDue(store, allIds)) })}
         </NeuButton>
@@ -260,6 +295,9 @@ function QuizTab() {
             <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
             <h3 className="mt-2 text-xl font-medium text-[var(--nm-text)]" tabIndex={-1}>{t("Hotovo — nic není splatného.")}</h3>
             <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
+            <Link to="/prehled" className="obs-link mt-3">
+              {language === "en" ? "Go to today’s overview" : "Přejít na dnešní přehled"}
+            </Link>
           </NeuCard>
         )}
 
