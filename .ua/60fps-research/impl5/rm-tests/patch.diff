@@ -1,0 +1,717 @@
+diff --git a/webapp/src/components/layout/__tests__/motion-reduced.test.tsx b/webapp/src/components/layout/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..b6c6467
+--- /dev/null
++++ b/webapp/src/components/layout/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,89 @@
++import { fireEvent, render, screen } from "@testing-library/react";
++import { MemoryRouter } from "react-router-dom";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import DockBar, { ALL_SECTIONS } from "../DockBar";
++import MenuSheet from "../MenuSheet";
++import { useI18n } from "@/lib/i18n/store";
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++describe("Layout chrome under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++    localStorage.clear();
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("DockBar keeps the active pill static and the opener labelled", () => {
++    const onToggle = vi.fn();
++    render(
++      <MemoryRouter initialEntries={["/"]}>
++        <DockBar open={false} onToggle={onToggle} />
++      </MemoryRouter>,
++    );
++    expect(screen.getByTestId("dock-bar")).toBeInTheDocument();
++    const active = screen.getByRole("link", { name: "Pozorování" });
++    expect(active).toHaveAttribute("aria-current", "page");
++    const pill = active.querySelector("span.absolute");
++    expect(pill).not.toBeNull();
++    expect(pill?.getAttribute("style")).toBeNull();
++    const dot = active.querySelector("span.relative > span[aria-hidden='true']");
++    expect(dot?.className).toContain("motion-reduce:transition-none");
++    const opener = screen.getByTestId("dock-opener");
++    expect(opener).toHaveAttribute("aria-expanded", "false");
++    expect(opener).toHaveAttribute("aria-label", "Otevřít menu");
++    fireEvent.click(opener);
++    expect(onToggle).toHaveBeenCalledTimes(1);
++  });
++
++  it("DockBar marks the opener as expanded when open", () => {
++    render(
++      <MemoryRouter initialEntries={["/"]}>
++        <DockBar open onToggle={() => {}} />
++      </MemoryRouter>,
++    );
++    const opener = screen.getByTestId("dock-opener");
++    expect(opener).toHaveAttribute("aria-expanded", "true");
++    expect(opener).toHaveAttribute("aria-label", "Zavřít menu");
++  });
++
++  it("MenuSheet renders the drawer that the reduced-motion CSS targets", () => {
++    const onClose = vi.fn();
++    render(
++      <MemoryRouter initialEntries={["/"]}>
++        <MenuSheet open onClose={onClose} />
++      </MemoryRouter>,
++    );
++    const drawer = screen.getByTestId("menu-sheet");
++    expect(drawer).toHaveAttribute("data-vaul-drawer");
++    expect(drawer).toHaveAttribute("data-state", "open");
++    expect(screen.getAllByRole("link").length).toBe(ALL_SECTIONS.length);
++    fireEvent.click(screen.getByRole("button", { name: "Zavřít menu" }));
++    expect(onClose).toHaveBeenCalled();
++  });
++});
+diff --git a/webapp/src/components/planner/__tests__/motion-reduced.test.tsx b/webapp/src/components/planner/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..b3b9b31
+--- /dev/null
++++ b/webapp/src/components/planner/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,104 @@
++import { fireEvent, render, screen } from "@testing-library/react";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import { FocusTimer } from "../FocusTimer";
++import { ProgressRing } from "../ProgressRing";
++import { SuccessBurst } from "../SuccessBurst";
++import { TaskKanban } from "../TaskKanban";
++import { useDashboard } from "@/store";
++import { useI18n } from "@/lib/i18n/store";
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++const PLUS_PATH = "M5 12L19 12M12 5L12 19";
++const CHECK_PATH = "M6 12L11 18L20 4";
++
++describe("Planner widgets under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++    localStorage.clear();
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("ProgressRing skips the sweep and disables the stroke transition", () => {
++    const { container } = render(<ProgressRing value={55} label="Postup" />);
++    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "55");
++    const ring = container.querySelectorAll("svg circle")[1] as SVGCircleElement;
++    expect(ring.style.transition).toBe("none");
++    const circumference = 2 * Math.PI * 55;
++    expect(Number(ring.getAttribute("stroke-dashoffset"))).toBeCloseTo(circumference * 0.45, 5);
++  });
++
++  it("SuccessBurst renders the static check mark instead of the burst", () => {
++    const { container } = render(<SuccessBurst active mark />);
++    expect(container.querySelector("svg.lucide-check")).not.toBeNull();
++    expect(container.querySelector("span.absolute")).toBeNull();
++    expect(container.querySelectorAll("span").length).toBe(0);
++  });
++
++  it("SuccessBurst renders nothing with mark=false or active=false", () => {
++    const { container, rerender } = render(<SuccessBurst active mark={false} />);
++    expect(container).toBeEmptyDOMElement();
++    rerender(<SuccessBurst active={false} mark />);
++    expect(container).toBeEmptyDOMElement();
++  });
++
++  it("TaskKanban draws final plus/check paths immediately", () => {
++    useDashboard.setState({
++      tasks: [
++        { id: "rm-done", title: "Hotový úkol", done: true, priority: "high" },
++        { id: "rm-todo", title: "Otevřený úkol", done: false, priority: "low" },
++      ],
++    });
++    render(<TaskKanban />);
++    const doneButton = screen.getByRole("button", { name: "Znovu otevřít úkol Hotový úkol" });
++    expect(doneButton).toHaveAttribute("aria-pressed", "true");
++    expect(doneButton.querySelector("path")?.getAttribute("d")).toBe(CHECK_PATH);
++    const todoButton = screen.getByRole("button", { name: "Splnit úkol Otevřený úkol" });
++    expect(todoButton).toHaveAttribute("aria-pressed", "false");
++    expect(todoButton.querySelector("path")?.getAttribute("d")).toBe(PLUS_PATH);
++  });
++
++  it("TaskKanban toggles a task back to the plus path", () => {
++    useDashboard.setState({
++      tasks: [{ id: "rm-toggle", title: "Přepínaný úkol", done: true, priority: "medium" }],
++    });
++    render(<TaskKanban />);
++    const button = screen.getByRole("button", { name: "Znovu otevřít úkol Přepínaný úkol" });
++    fireEvent.click(button);
++    expect(screen.getByRole("button", { name: "Splnit úkol Přepínaný úkol" })).toHaveAttribute("aria-pressed", "false");
++    expect(screen.getByRole("button", { name: "Splnit úkol Přepínaný úkol" }).querySelector("path")?.getAttribute("d")).toBe(PLUS_PATH);
++  });
++
++  it("FocusTimer keeps the motion-safe scroll class and renders the timer", () => {
++    const { container } = render(<FocusTimer />);
++    const scroller = container.querySelector(".overscroll-x-contain");
++    expect(scroller).not.toBeNull();
++    expect(scroller?.className).toContain("motion-safe:scroll-smooth");
++    expect(screen.getByRole("button", { name: /Start|Spustit/ })).toBeInTheDocument();
++  });
++});
+diff --git a/webapp/src/components/surge/__tests__/motion-reduced.test.tsx b/webapp/src/components/surge/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..07ce432
+--- /dev/null
++++ b/webapp/src/components/surge/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,102 @@
++import { fireEvent, render, screen } from "@testing-library/react";
++import { MemoryRouter } from "react-router-dom";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import { LightcurveLab } from "../LightcurveLab";
++import { OnboardingTour } from "../OnboardingTour";
++import { SnrCalculator } from "../SnrCalculator";
++import { SAMPLE_CSV } from "@/lib/surge";
++import { useI18n } from "@/lib/i18n/store";
++
++vi.mock("recharts", () => ({
++  ResponsiveContainer: () => null,
++  LineChart: () => null,
++  Line: () => null,
++  XAxis: () => null,
++  YAxis: () => null,
++  Tooltip: () => null,
++}));
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++describe("Surge components under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++    localStorage.clear();
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("SnrCalculator shows tactile values at rest and drops the field grow class", () => {
++    const { container } = render(<SnrCalculator />);
++    const values = Array.from(container.querySelectorAll(".tnum.inline-block"));
++    expect(values.length).toBeGreaterThan(0);
++    for (const value of values) {
++      expect(value).toHaveStyle({ transform: "none" });
++    }
++    const fields = Array.from(container.querySelectorAll(".nm-input"));
++    expect(fields.length).toBe(5);
++    for (const field of fields) {
++      expect(field.className).not.toContain("transition-transform");
++      expect(field.className).not.toContain("focus-within:scale");
++    }
++  });
++
++  it("LightcurveLab shows tactile values at rest and drops the textarea grow class", () => {
++    const { container } = render(<LightcurveLab />);
++    const textarea = screen.getByLabelText(/CSV/, { selector: "textarea" }) as HTMLTextAreaElement;
++    expect(textarea.value).toBe(SAMPLE_CSV);
++    expect(textarea.className).not.toContain("transition-transform");
++    expect(textarea.className).not.toContain("focus:scale");
++    const values = Array.from(container.querySelectorAll(".tnum.inline-block"));
++    expect(values.length).toBeGreaterThan(0);
++    for (const value of values) {
++      expect(value).toHaveStyle({ transform: "none" });
++    }
++  });
++
++  it("OnboardingTour keeps its panel and logo free of 3D offsets on every step", () => {
++    localStorage.removeItem("surge-tour-done-v1");
++    const { container } = render(
++      <MemoryRouter>
++        <OnboardingTour />
++      </MemoryRouter>,
++    );
++    const assertStatic = () => {
++      const panel = container.querySelector("[style*='preserve-3d']") as HTMLElement;
++      expect(panel.getAttribute("style") ?? "").not.toMatch(/rotateX|translateY/);
++      const logo = container.querySelector(".nm-glow-card") as HTMLElement;
++      expect(logo.getAttribute("style") ?? "").not.toMatch(/rotateY/);
++    };
++    assertStatic();
++    expect(screen.getByRole("link", { name: "Vyzkoušet" })).toHaveAttribute("href", "/prehled");
++    for (let step = 0; step < 4; step += 1) {
++      fireEvent.click(screen.getByRole("button", { name: "Další" }));
++      assertStatic();
++    }
++    expect(screen.getByRole("link", { name: "Vyzkoušet" })).toHaveAttribute("href", "/research");
++  });
++});
+diff --git a/webapp/src/components/ui/__tests__/motion-reduced.test.tsx b/webapp/src/components/ui/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..eb7b526
+--- /dev/null
++++ b/webapp/src/components/ui/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,145 @@
++import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { useReducedMotion } from "framer-motion";
++import { Toaster, toast } from "sonner";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { EmptyState } from "../EmptyState";
++import { ErrorBoundary } from "../ErrorBoundary";
++import { NeuButton } from "../NeuButton";
++import { NeuModal } from "../NeuModal";
++import { NeuProgress } from "../NeuProgress";
++import { NeuTabs } from "../NeuTabs";
++import { Skeleton } from "../Skeleton";
++import { Check } from "@/lib/icons";
++import { useI18n } from "@/lib/i18n/store";
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++describe("UI primitives under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++  });
++
++  afterEach(() => {
++    vi.restoreAllMocks();
++    act(() => toast.dismiss());
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("EmptyState renders its content and the breathing icon is static", () => {
++    const { container } = render(<EmptyState icon={Check} title="Titulek" text="Nic tu není" />);
++    expect(screen.getByRole("status")).toBeInTheDocument();
++    expect(screen.getByText("Titulek")).toBeInTheDocument();
++    expect(screen.getByText("Nic tu není")).toBeInTheDocument();
++    const iconSpan = container.querySelector(".nm-raised-sm span");
++    expect(iconSpan).not.toBeNull();
++    expect(iconSpan?.getAttribute("style") ?? "").not.toMatch(/transform|opacity/);
++  });
++
++  it("ErrorBoundary fallback starts at its final position, not the hidden offset", () => {
++    vi.spyOn(console, "error").mockImplementation(() => {});
++    function Bomb(): never {
++      throw new Error("boom");
++    }
++    render(
++      <ErrorBoundary>
++        <Bomb />
++      </ErrorBoundary>,
++    );
++    const alert = screen.getByRole("alert");
++    const main = alert.closest("main");
++    expect(main).not.toBeNull();
++    expect(main).toHaveStyle({ opacity: "1", transform: "none" });
++  });
++
++  it("NeuButton presses without scheduling a tap transform", () => {
++    const onClick = vi.fn();
++    render(<NeuButton variant="primary" onClick={onClick}>Klik</NeuButton>);
++    const button = screen.getByRole("button", { name: "Klik" });
++    expect(button).not.toHaveClass("nm-magnetic");
++    fireEvent.pointerDown(button);
++    expect(button.getAttribute("style")).toBeNull();
++    fireEvent.click(button);
++    expect(onClick).toHaveBeenCalledTimes(1);
++  });
++
++  it("NeuProgress shows the final fill and digits immediately", () => {
++    const { container } = render(<NeuProgress value={40} showLabel />);
++    const fill = container.querySelector("[role='progressbar'] > div");
++    expect(fill).toHaveStyle({ transform: "scaleX(0.4)" });
++    const digits = Array.from(container.querySelectorAll(".tnum .inline-block"));
++    expect(digits.length).toBeGreaterThan(0);
++    for (const digit of digits) {
++      expect(digit).toHaveStyle({ opacity: "1", transform: "none" });
++    }
++  });
++
++  it("NeuTabs keeps the active pill static and moves it on change", () => {
++    const onChange = vi.fn();
++    const tabs = [{ id: "a", label: "A" }, { id: "b", label: "B" }];
++    const { rerender } = render(<NeuTabs tabs={tabs} active="a" onChange={onChange} />);
++    const first = screen.getByRole("tab", { name: "A" });
++    expect(first).toHaveAttribute("aria-selected", "true");
++    const pill = first.querySelector("span.absolute");
++    expect(pill).not.toBeNull();
++    expect(pill?.getAttribute("style")).toBeNull();
++    fireEvent.click(screen.getByRole("tab", { name: "B" }));
++    expect(onChange).toHaveBeenCalledWith("b");
++    rerender(<NeuTabs tabs={tabs} active="b" onChange={onChange} />);
++    expect(screen.getByRole("tab", { name: "B" }).querySelector("span.absolute")).not.toBeNull();
++    expect(screen.getByRole("tab", { name: "A" }).querySelector("span.absolute")).toBeNull();
++  });
++
++  it("NeuModal enters with opacity only and no translate or scale", async () => {
++    const onClose = vi.fn();
++    render(<NeuModal open onClose={onClose} title="Nastavení">Obsah dialogu</NeuModal>);
++    const panel = screen.getByRole("dialog");
++    expect(panel.getAttribute("style") ?? "").not.toMatch(/translate|scale/);
++    await waitFor(() => expect(panel).toHaveStyle({ opacity: "1" }));
++    expect(panel.getAttribute("style") ?? "").not.toMatch(/translate|scale/);
++    expect(screen.getByText("Obsah dialogu")).toBeInTheDocument();
++    fireEvent.click(screen.getByRole("button", { name: "Zavřít dialog" }));
++    expect(onClose).toHaveBeenCalledTimes(1);
++  });
++
++  it("Skeleton keeps the CSS reduced-motion opt-out", () => {
++    render(<Skeleton />);
++    const skeleton = screen.getByRole("status");
++    expect(skeleton).toHaveClass("animate-pulse");
++    expect(skeleton).toHaveClass("motion-reduce:animate-none");
++  });
++
++  it("toaster renders toasts without an inline transform or transition", async () => {
++    render(<Toaster position="top-center" duration={5000} />);
++    act(() => {
++      toast("Ahoj");
++    });
++    await waitFor(() => expect(document.querySelector("[data-sonner-toast]")).not.toBeNull());
++    expect(document.querySelector("[data-sonner-toaster]")).not.toBeNull();
++    const el = document.querySelector("[data-sonner-toast]") as HTMLElement;
++    expect(el.getAttribute("style") ?? "").not.toMatch(/transform|transition/);
++  });
++});
+diff --git a/webapp/src/components/viz/__tests__/motion-reduced.test.tsx b/webapp/src/components/viz/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..28eaee1
+--- /dev/null
++++ b/webapp/src/components/viz/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,87 @@
++import { fireEvent, render, screen } from "@testing-library/react";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import HrDiagram from "../HrDiagram";
++import MassRadiusPanel from "../MassRadiusPanel";
++import { useI18n } from "@/lib/i18n/store";
++
++const { scatterProps } = vi.hoisted(() => ({ scatterProps: [] as Record<string, unknown>[] }));
++
++vi.mock("recharts", () => ({
++  ResponsiveContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
++  ScatterChart: ({ children, role, "aria-label": ariaLabel }: { children?: React.ReactNode; role?: string; "aria-label"?: string }) => (
++    <div role={role} aria-label={ariaLabel}>{children}</div>
++  ),
++  Scatter: (props: Record<string, unknown>) => {
++    scatterProps.push(props);
++    return null;
++  },
++  XAxis: () => null,
++  YAxis: () => null,
++  ZAxis: () => null,
++  Tooltip: () => null,
++  CartesianGrid: () => null,
++  matchByDataKey: () => () => true,
++}));
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++describe("Viz components under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    scatterProps.length = 0;
++    useI18n.setState({ language: "cs" });
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("HrDiagram disables chart series animation", () => {
++    render(<HrDiagram />);
++    expect(scatterProps.length).toBe(3);
++    for (const props of scatterProps) {
++      expect(props.isAnimationActive).toBe(false);
++    }
++    expect(screen.getByRole("img", { name: /HR diagram/ })).toBeInTheDocument();
++  });
++
++  it("HrDiagram keeps filters interactive", () => {
++    render(<HrDiagram />);
++    const filter = screen.getByRole("button", { name: "Bílí trpaslíci" });
++    fireEvent.click(filter);
++    expect(filter).toHaveAttribute("aria-pressed", "true");
++  });
++
++  it("MassRadiusPanel reveal has no initial offset", () => {
++    const { container } = render(<MassRadiusPanel />);
++    const reveal = container.querySelector("details .ap-table-scroll")?.parentElement;
++    expect(reveal).not.toBeNull();
++    expect(reveal?.getAttribute("style")).toBe("transform: none;");
++    const rows = container.querySelectorAll("details tbody tr");
++    expect(rows.length).toBeGreaterThan(0);
++    fireEvent.click(container.querySelector("summary") as HTMLElement);
++    const reopened = container.querySelector("details .ap-table-scroll")?.parentElement;
++    expect(reopened?.getAttribute("style")).toBe("transform: none;");
++  });
++});
+diff --git a/webapp/src/components/widgets/__tests__/motion-reduced.test.tsx b/webapp/src/components/widgets/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..52ddc0f
+--- /dev/null
++++ b/webapp/src/components/widgets/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,80 @@
++import { fireEvent, render, screen } from "@testing-library/react";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import OverviewCharts from "../OverviewCharts";
++import { StudyHeatmap } from "../StudyHeatmap";
++import { useI18n } from "@/lib/i18n/store";
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++const WEEKS = [
++  { id: 1, number: "1", title: "První", status: "done" as const },
++  { id: 2, number: "2", title: "Druhý", status: "in-progress" as const },
++  { id: 3, number: "3", title: "Třetí", status: "todo" as const },
++];
++
++describe("Widgets under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("OverviewCharts cards start without the vertical entrance offset", () => {
++    const { container } = render(
++      <OverviewCharts
++        areaData={[{ name: "1", hodnota: 1 }, { name: "2", hodnota: 2 }]}
++        pieData={[{ name: "Aktivní", value: 2, fill: "#6366f1" }]}
++        total={2}
++      />,
++    );
++    const cards = Array.from(container.querySelectorAll(".grid > div"));
++    expect(cards.length).toBe(2);
++    for (const card of cards) {
++      expect(card.getAttribute("style") ?? "").not.toContain("translateY");
++    }
++    expect(screen.getByRole("heading", { name: "Postup studia" })).toBeInTheDocument();
++    expect(screen.getByRole("heading", { name: "Stav projektů" })).toBeInTheDocument();
++    expect(container.querySelectorAll("tbody tr").length).toBeGreaterThan(0);
++  });
++
++  it("StudyHeatmap renders every status and never applies the tap scale", () => {
++    const onToggle = vi.fn();
++    const { container } = render(<StudyHeatmap weeks={WEEKS} onToggle={onToggle} />);
++    expect(screen.getByTitle("Týden 1 — První (hotovo)")).toBeInTheDocument();
++    expect(screen.getByTitle("Týden 2 — Druhý (probíhá)")).toBeInTheDocument();
++    expect(screen.getByTitle("Týden 3 — Třetí (k udělání)")).toBeInTheDocument();
++    const scroller = container.firstElementChild as HTMLElement;
++    expect(scroller.className).toContain("motion-safe:scroll-smooth");
++    const button = screen.getByTitle("Týden 1 — První (hotovo)");
++    const before = button.getAttribute("style");
++    fireEvent.pointerDown(button);
++    expect(button.getAttribute("style")).toBe(before);
++    expect(button.getAttribute("style") ?? "").not.toContain("scale");
++    fireEvent.click(button);
++    expect(onToggle).toHaveBeenCalledWith(1);
++  });
++});
+diff --git a/webapp/src/pages/__tests__/motion-reduced.test.tsx b/webapp/src/pages/__tests__/motion-reduced.test.tsx
+new file mode 100644
+index 0000000..661f2fd
+--- /dev/null
++++ b/webapp/src/pages/__tests__/motion-reduced.test.tsx
+@@ -0,0 +1,68 @@
++import { act, render, screen } from "@testing-library/react";
++import { MemoryRouter } from "react-router-dom";
++import { useReducedMotion } from "framer-motion";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import InstallPage from "../InstallPage";
++import { InstallPromptProvider } from "@/lib/installPrompt";
++import { useI18n } from "@/lib/i18n/store";
++
++function mockReducedMotion() {
++  Object.defineProperty(window, "matchMedia", {
++    writable: true,
++    configurable: true,
++    value: vi.fn().mockImplementation((query: string) => ({
++      matches: query.includes("prefers-reduced-motion"),
++      media: query,
++      onchange: null,
++      addListener: vi.fn(),
++      removeListener: vi.fn(),
++      addEventListener: vi.fn(),
++      removeEventListener: vi.fn(),
++      dispatchEvent: vi.fn(),
++    })),
++  });
++}
++
++function ReducedProbe() {
++  return <span data-testid="reduced-probe">{String(useReducedMotion())}</span>;
++}
++
++function renderPage() {
++  return render(
++    <MemoryRouter initialEntries={["/install"]}>
++      <InstallPromptProvider>
++        <InstallPage />
++      </InstallPromptProvider>
++    </MemoryRouter>,
++  );
++}
++
++describe("InstallPage under reduced motion", () => {
++  beforeEach(() => {
++    mockReducedMotion();
++    useI18n.setState({ language: "cs" });
++  });
++
++  it("framer-motion reports the reduced-motion preference", () => {
++    render(<ReducedProbe />);
++    expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
++  });
++
++  it("renders the install instructions and distribution heading", () => {
++    const { container } = renderPage();
++    expect(screen.getByRole("heading", { name: "Instalace AstroLab" })).toBeInTheDocument();
++    expect(screen.getByText("DISTRIBUCE")).toBeInTheDocument();
++    expect(container.querySelectorAll("h2").length).toBeGreaterThan(0);
++  });
++
++  it("renders the reveal panel statically enough to keep its content", () => {
++    act(() => {
++      window.dispatchEvent(new Event("appinstalled"));
++    });
++    const { container } = renderPage();
++    expect(screen.getByRole("heading", { name: "AstroLab je nainstalovaný" })).toBeInTheDocument();
++    const reveal = container.querySelector("[style*='preserve-3d']") as HTMLElement;
++    expect(reveal).not.toBeNull();
++    expect(reveal.getAttribute("style") ?? "").not.toContain("transition");
++  });
++});
