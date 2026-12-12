@@ -1,0 +1,38 @@
+diff --git a/webapp/src/components/layout/__tests__/motion-reduced.test.tsx b/webapp/src/components/layout/__tests__/motion-reduced.test.tsx
+index b6c6467..c59e153 100644
+--- a/webapp/src/components/layout/__tests__/motion-reduced.test.tsx
++++ b/webapp/src/components/layout/__tests__/motion-reduced.test.tsx
+@@ -47,16 +47,16 @@ describe("Layout chrome under reduced motion", () => {
+       </MemoryRouter>,
+     );
+     expect(screen.getByTestId("dock-bar")).toBeInTheDocument();
+-    const active = screen.getByRole("link", { name: "Pozorování" });
++    const active = screen.getByRole("link", { name: "Obloha" });
+     expect(active).toHaveAttribute("aria-current", "page");
+-    const pill = active.querySelector("span.absolute");
+-    expect(pill).not.toBeNull();
+-    expect(pill?.getAttribute("style")).toBeNull();
+-    const dot = active.querySelector("span.relative > span[aria-hidden='true']");
+-    expect(dot?.className).toContain("motion-reduce:transition-none");
++    expect(active).toHaveAttribute("title", "Pozorování");
++    expect(active).not.toHaveAttribute("style");
++    const animated = active.querySelectorAll("[style], [class*='animate'], [class*='transition'], [class*='motion-']");
++    expect(animated).toHaveLength(0);
+     const opener = screen.getByTestId("dock-opener");
+     expect(opener).toHaveAttribute("aria-expanded", "false");
+-    expect(opener).toHaveAttribute("aria-label", "Otevřít menu");
++    expect(opener).toHaveAttribute("title", "Otevřít menu");
++    expect(opener).toHaveTextContent("Menu");
+     fireEvent.click(opener);
+     expect(onToggle).toHaveBeenCalledTimes(1);
+   });
+@@ -69,7 +69,8 @@ describe("Layout chrome under reduced motion", () => {
+     );
+     const opener = screen.getByTestId("dock-opener");
+     expect(opener).toHaveAttribute("aria-expanded", "true");
+-    expect(opener).toHaveAttribute("aria-label", "Zavřít menu");
++    expect(opener).toHaveAttribute("title", "Zavřít menu");
++    expect(opener).toHaveAttribute("aria-controls", "mobile-menu-sheet");
+   });
+ 
+   it("MenuSheet renders the drawer that the reduced-motion CSS targets", () => {
