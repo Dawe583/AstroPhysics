@@ -31,13 +31,13 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 | `/viz` | Drawn conic desk; shareable tab URLs; full-sample readers for synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`), etched controls, keyboard cursors and tables | Two-body solver, integration, synthesis and detection algorithms; H–R, cosmology and Studio renderers |
 | `/systems` | Summary grid, responsive browse controls, frozen row identifiers | Real catalog, transit-only filters, uncertainty and TESS detail |
 | `/gw` | Same catalog interaction plus jump to selected event | Published limits and source distinctions |
-| `/learn` | Topic strip and expandable index, progress ledger and restyled two-sided study card | Existing card corpus, grading and linked modules |
+| `/learn` | Topic index, two-sided recall desk, next-review intervals beside each grade and a separate review record | Existing card corpus, scheduling, grading and linked modules |
 | `/ladder` | Indexed rungs and readable demonstration anchors | Live distance calculations and learning text |
-| `/studies` | Wrapping week controls, semester tallies and timer controls | Coursework, lesson modals and progress state |
+| `/studies` | Keyboard-navigable semester index with a read-only week preview, explicit open action and focused lesson sheets | Preview never edits progress; coursework, lesson modals, timer and task completion remain intact |
 | `/prehled` | Editorial day header and common metric group | Study flow, activity history and timer |
 | `/tasks` | Common metrics, accessible filters and task surfaces | Task CRUD and persistence |
-| `/projects` | Shared project index, toolbar and controls | Project status, editing and progress |
-| `/resources` | New reference cards and dedicated action row | Links, categories and library operations |
+| `/projects` | Numbered project log with priority, tags, sorting, filters, card/list views and dedicated progress and status controls | Existing projects, links, editing, state and progress |
+| `/resources` | Searchable reference shelf with host labels, type filters, card/list views and a collapsible add form | Links, categories, library operations and keyboard-accessible removal |
 | `/roadmap` | Reading header and spacing on shared surfaces | Original study timeline and curriculum; not an internal UI plan |
 | `/settings` | Preference rows, language choices, switches and contrast restoration | Local preferences, explicit connection, backup and import/export |
 | `/install` | Platform jump links, version and state panels, matching install icons and offline fallback | Feature detection and published-asset conditions |
