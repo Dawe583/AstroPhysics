@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useReducedMotion } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -5,25 +8,19 @@ import HrDiagram from "../HrDiagram";
 import MassRadiusPanel from "../MassRadiusPanel";
 import { useI18n } from "@/lib/i18n/store";
 
-const { scatterProps } = vi.hoisted(() => ({ scatterProps: [] as Record<string, unknown>[] }));
+const plateCss = () => readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../styles/stellar-plate.css"), "utf8");
 
-vi.mock("recharts", () => ({
-  ResponsiveContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
-  ScatterChart: ({ children, role, "aria-label": ariaLabel }: { children?: React.ReactNode; role?: string; "aria-label"?: string }) => (
-    <div role={role} aria-label={ariaLabel}>{children}</div>
-  ),
-  Scatter: (props: Record<string, unknown>) => {
-    scatterProps.push(props);
-    return null;
-  },
-  XAxis: () => null,
-  YAxis: () => null,
-  ZAxis: () => null,
-  Tooltip: () => null,
-  Legend: () => null,
-  CartesianGrid: () => null,
-  matchByDataKey: () => () => true,
-}));
+/** The full text of one top-level @media block, found by brace matching. */
+function mediaBlock(css: string, query: string): string {
+  const start = css.indexOf(`@media (${query})`);
+  if (start === -1) return "";
+  let depth = 0;
+  for (let i = css.indexOf("{", start); i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(start, i + 1);
+  }
+  return "";
+}
 
 function mockReducedMotion() {
   Object.defineProperty(window, "matchMedia", {
@@ -49,7 +46,6 @@ function ReducedProbe() {
 describe("Viz components under reduced motion", () => {
   beforeEach(() => {
     mockReducedMotion();
-    scatterProps.length = 0;
     useI18n.setState({ language: "cs" });
   });
 
@@ -58,20 +54,45 @@ describe("Viz components under reduced motion", () => {
     expect(screen.getByTestId("reduced-probe")).toHaveTextContent("true");
   });
 
-  it("HrDiagram disables chart series animation", () => {
-    render(<HrDiagram />);
-    expect(scatterProps.length).toBe(3);
-    for (const props of scatterProps) {
-      expect(props.isAnimationActive).toBe(false);
-    }
+  it("HrDiagram plate has no running animation under reduced motion", () => {
+    const { container } = render(<HrDiagram />);
     expect(screen.getByRole("img", { name: /HR diagram/ })).toBeInTheDocument();
+
+    const slider = screen.getByRole("slider", { name: "Hvězda podle teploty" });
+    const start = Number(slider.getAttribute("aria-valuenow"));
+    const max = Number(slider.getAttribute("aria-valuemax"));
+    expect(slider).toHaveAttribute("tabindex", "0");
+    expect(start).toBeGreaterThanOrEqual(1);
+    expect(max).toBeGreaterThan(start);
+    expect(slider.getAttribute("aria-valuetext")).toContain("Slunce");
+
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(Number(slider.getAttribute("aria-valuenow"))).toBe(start + 1);
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(Number(slider.getAttribute("aria-valuenow"))).toBe(max);
+
+    expect(container.querySelector(".stellar-sight")).not.toBeNull();
+    for (const el of container.querySelectorAll<HTMLElement>("[style]")) {
+      expect(el.style.animation).toBe("");
+      expect(el.style.transition).toBe("");
+    }
+
+    const css = plateCss();
+    const animate = mediaBlock(css, "prefers-reduced-motion: no-preference");
+    expect(animate).toContain(".stellar-sight { animation: stellar-focus");
+    expect(css.replace(animate, "")).not.toMatch(/animation:/);
   });
 
   it("HrDiagram keeps filters interactive", () => {
     render(<HrDiagram />);
-    const filter = screen.getByRole("button", { name: "Bílí trpaslíci" });
-    fireEvent.click(filter);
-    expect(filter).toHaveAttribute("aria-pressed", "true");
+    const all = screen.getByRole("button", { name: /Všechny hvězdy/ });
+    expect(all).toHaveAttribute("aria-pressed", "true");
+    const dwarfsFilter = screen.getByRole("button", { name: /Bílí trpaslíci/ });
+    const count = Number(dwarfsFilter.querySelector("b")?.textContent);
+    fireEvent.click(dwarfsFilter);
+    expect(dwarfsFilter).toHaveAttribute("aria-pressed", "true");
+    expect(all).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("slider", { name: "Hvězda podle teploty" })).toHaveAttribute("aria-valuemax", String(count));
   });
 
   it("MassRadiusPanel reveal has no initial offset", () => {
