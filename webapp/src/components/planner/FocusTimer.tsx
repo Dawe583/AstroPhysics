@@ -148,6 +148,6 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
     </>
   );
 
-  if (compact) return <div className="flex flex-col gap-2">{body}</div>;
-  return <NeuCard variant="raised" className="flex flex-col gap-3 p-6">{body}</NeuCard>;
+  if (compact) return <div className="flex min-w-0 flex-col gap-2">{body}</div>;
+  return <NeuCard variant="raised" className="flex min-w-0 flex-col gap-3 p-6">{body}</NeuCard>;
 }

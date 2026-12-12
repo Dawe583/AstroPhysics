@@ -74,11 +74,19 @@ async function seedLocalNote(page: import("@playwright/test").Page) {
   });
 }
 
-test("account form accepts Enter and leaves empty submissions disabled", async ({ page }) => {
+test("account form accepts Enter and blocks empty submissions via native validation", async ({ page }) => {
   await mockApi(page);
   await openSettings(page);
   await page.getByRole("button", { name: "Připojit k serveru" }).click();
-  await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeDisabled();
+  const submit = page.getByRole("button", { name: "Přihlásit se" });
+  await expect(submit).toBeEnabled();
+  let loginRequests = 0;
+  page.on("request", (req) => {
+    if (req.url().includes("/api/auth/login")) loginRequests += 1;
+  });
+  await submit.click();
+  await expect(page.getByLabel("E-mail")).toBeFocused();
+  expect(loginRequests).toBe(0);
   await page.getByLabel("E-mail").fill("a@b.cz");
   await page.getByLabel("Heslo").fill("password123");
   const request = page.waitForRequest("**/api/auth/login");
