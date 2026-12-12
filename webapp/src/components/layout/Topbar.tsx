@@ -40,37 +40,43 @@ export default function Topbar({ title }: TopbarProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLUListElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLButtonElement>(null);
 
-  // Zavri overflow menu klikem mimo / Esc
+  // Zavřít nabídku při přesunu fokusu nebo kliknutí mimo ni a přes Escape.
   useEffect(() => {
     if (!menuOpen) return;
     panelRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
-    const onPointer = (e: PointerEvent) => {
+    const onOutside = (e: PointerEvent | FocusEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setMenuOpen(false); triggerRef.current?.focus(); }
+    const wide = window.matchMedia("(min-width: 40rem)");
+    const onWide = () => {
+      if (!wide.matches) return;
+      setMenuOpen(false);
+      searchRef.current?.focus();
     };
-    window.addEventListener("pointerdown", onPointer);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onOutside);
+    window.addEventListener("focusin", onOutside);
+    wide.addEventListener("change", onWide);
     return () => {
-      window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onOutside);
+      window.removeEventListener("focusin", onOutside);
+      wide.removeEventListener("change", onWide);
     };
   }, [menuOpen]);
 
   return (
     <header className="atlas-topbar">
-      <div className="ap-topbar-row atlas-head-row">
+      <div className="atlas-head-row">
         <Link className="atlas-brand" to="/" aria-label="AstroPhysics">
           <ObservatoryMark />
-          <span>AstroPhysics</span>
+          <span>Astro<wbr />Physics</span>
         </Link>
         <span className="atlas-crumb">{title}</span>
         <div className="atlas-head-actions">
           <div className="atlas-search-control">
             <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
-              <button type="button" onClick={openPalette} aria-label={t("Hledat")}
+              <button ref={searchRef} type="button" onClick={openPalette} aria-label={t("Hledat")}
                 aria-keyshortcuts="Control+k Meta+k" className="atlas-search">
                 <AtlasIcon.search size={19} aria-hidden="true" />
                 <span>{t("Hledat")}</span>
@@ -86,7 +92,18 @@ export default function Topbar({ title }: TopbarProps) {
             </NeuTooltip>
             <ThemeToggle />
           </div>
-          <div ref={menuRef} className="relative shrink-0 sm:hidden">
+          <div
+            ref={menuRef}
+            className="relative shrink-0 sm:hidden"
+            onKeyDown={(e) => {
+              // Restore a stable target before the global search shortcut records focus.
+              if (!menuOpen || e.repeat || e.nativeEvent.isComposing) return;
+              if (e.key === "Escape" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+                setMenuOpen(false);
+                triggerRef.current?.focus();
+              }
+            }}
+          >
             <button
               ref={triggerRef}
               type="button"
@@ -103,13 +120,13 @@ export default function Topbar({ title }: TopbarProps) {
                 ref={panelRef}
                 id="topbar-overflow-menu"
                 aria-label={t("Další akce")}
-                className="nm-raised rounded-nm-md absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
+                className="nm-raised rounded-nm-md absolute right-0 flex flex-col gap-1 p-2"
               >
                 <li>
                   <button
                     type="button"
                     onClick={() => { setMenuOpen(false); navigate("/settings"); }}
-                    className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
+                    className="flex w-full min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
                   >
                     <AtlasIcon.bell size={18} aria-hidden="true" />
                     {t("Notifikace")}
