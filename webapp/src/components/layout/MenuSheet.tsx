@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
 import { AtlasIcon } from "./AtlasIcon";
@@ -14,6 +14,17 @@ interface MenuSheetProps {
 export default function MenuSheet({ open, onClose }: MenuSheetProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
+  const openedFrom = useRef(pathname);
+
+  useEffect(() => {
+    if (!open) return;
+    // Hiding the drawer with CSS alone leaves the rest of the page inert.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const dismissOnDesktop = () => { if (desktop.matches) onClose(); };
+    dismissOnDesktop();
+    desktop.addEventListener("change", dismissOnDesktop);
+    return () => desktop.removeEventListener("change", dismissOnDesktop);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -25,7 +36,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
   }, [open, pathname]);
 
   return (
-    <Drawer.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }} dismissible>
+    <Drawer.Root autoFocus open={open} onOpenChange={(next) => { if (!next) onClose(); }} dismissible>
       <Drawer.Portal>
         <Drawer.Overlay
           data-testid="menu-scrim"
@@ -37,11 +48,23 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           data-testid="menu-sheet"
           aria-label={t("Menu")}
           aria-describedby={undefined}
+          onKeyDown={(e) => {
+            // Search would open beneath the modal and could never receive focus.
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+          onOpenAutoFocus={() => { openedFrom.current = pathname; }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
-            document.querySelector<HTMLElement>('[aria-controls="mobile-menu-sheet"]')?.focus();
+            const main = document.getElementById("main-content");
+            const opener = document.getElementById("mobile-menu-opener");
+            if (openedFrom.current !== pathname) main?.focus();
+            else if (opener?.getClientRects().length) opener.focus();
+            else (document.querySelector<HTMLElement>(".atlas-rail [aria-current=page]") ?? main)?.focus();
           }}
-          className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[82dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-[var(--r-lg)] border-x border-t border-[color-mix(in_srgb,var(--nm-glass-border)_28%,transparent)] pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pb-[calc(var(--sp-6)+var(--sab))] pt-2 outline-none lg:hidden"
+          className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[calc(100dvh-var(--sat)-44px)] w-full min-w-0 flex-col overflow-clip rounded-t-[var(--r-lg)] border-x border-t border-[color-mix(in_srgb,var(--nm-glass-border)_28%,transparent)] pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pb-[calc(var(--sp-6)+var(--sab))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
           <div className="flex items-center justify-center py-3" aria-hidden="true">
@@ -59,7 +82,16 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
               </button>
             </Drawer.Close>
           </div>
-          <nav aria-label={t("Všechny sekce")} className="min-h-0 overflow-y-auto">
+          <nav
+            aria-label={t("Všechny sekce")}
+            className="min-h-0 overflow-y-auto"
+            onFocus={(e) => {
+              // The focus trap wraps with preventScroll; reveal that link in landscape.
+              if (e.target.matches(":focus-visible")) {
+                e.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+              }
+            }}
+          >
             <ul className="atlas-sheet-links">
               {ALL_SECTIONS.map((item) => {
                 const active = pathname === item.to;
