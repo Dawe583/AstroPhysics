@@ -144,7 +144,7 @@ class Settings:
 - Conflict resolution scenarios
 - Offline behavior
 - Error states
-- **Coverage**: 230 testů v 32 souborech (playwright --list; 230 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
+- **Coverage**: 260 testů v 34 souborech (playwright --list; 260 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
 
 **Account Flow Tests**:
 - Dedicated E2E test suite for account functionality
@@ -334,5 +334,5 @@ GET /api/workspace/{slot}/history
 
 - **Version 0.1.0**: Initial implementation with full sync functionality
 - **Features**: Authentication, manual sync, conflict resolution, offline support
-- **Tests**: 106 server testů + 230 E2E testů (20 z nich account flow; 230 je počet sebraných E2E testů dle playwright --list, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
+- **Tests**: 106 server testů + 260 E2E testů (20 z nich account flow; 260 je počet sebraných E2E testů dle playwright --list, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem)
 - **Status**: Production ready with comprehensive testing

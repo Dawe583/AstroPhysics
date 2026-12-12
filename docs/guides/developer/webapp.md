@@ -134,21 +134,21 @@ Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_
 ## Styling
 
 - `webapp/src/styles/tokens.css` — design tokens (barvy, stíny, spacing, safe-area).
-- `webapp/src/styles/neumorphism.css` — Neu* komponenty.
+- `webapp/src/styles/instruments.css` — ovládací prvky; `atlas.css` — rám; `fieldbook.css` — studijní a pracovní stránky. Viz [Observatory atlas](../../design/OBSERVATORY-ATLAS.md).
 - `webapp/src/index.css` — globální CSS (reset, fonty, reduced-motion, 44px touch targets).
 
 ## Motion
 
-`webapp/src/lib/motion.ts` — **jediný zdroj pravdy** pro animace:
+`webapp/src/lib/motion.ts` — sdílené animace Framer Motion:
 
 - Easing: `easeOutExpo` `[0.16, 1, 0.3, 1]`.
-- Délky: 150/200/240/300/320/600 ms v `motion.ts`; CSS tokeny 150/200/300 ms (`tokens.css`), mobilní override 280 ms (`index.css`), reduced-motion 100 ms (`neumorphism.css`).
+- Přechod mezi stránkami v `atlas.css` se zapíná pouze při `prefers-reduced-motion: no-preference`; v `index.css` jsou globální pravidla omezení pohybu.
 - Jen `transform` + `opacity` (GPU).
 - Stagger: `useStagger()` (jen ≥ 1024 px, bez reduced-motion).
 - Hover: `@media (hover: hover)` → `useCanHover()`.
 
 ## Testy
 
-- `webapp/e2e/` - Playwright (230 testů v 32 souborech dle playwright --list; 230 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem).
-- Screenshot matrix: 5 breakpointů × light/dark × 4 stránky.
+- `webapp/e2e/` - Playwright (260 testů v 34 souborech dle playwright --list; 260 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem).
+- Screenshot matrix: 5 breakpointů × light/dark × 4 stránky, 4 stavy a 6 pohledů na přístroje.
 - QA gate: `npm run qa` (lokální; repo CI ho nespouští).
