@@ -3,7 +3,7 @@ import { memo, useEffect, useRef } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { taskKanban, type Task, type TaskStatus } from "@/lib/types";
 import { NeuCard, NeuBadge } from "@/components/ui";
-import { format } from "date-fns";
+import { TaskDue } from "./TaskDue";
 import { useI18n } from "@/lib/i18n/store";
 import { checkStagger, springCheck } from "@/lib/motion";
 
@@ -87,7 +87,13 @@ function TaskCheck({ task, index }: { task: Task; index: number }) {
   );
 }
 
-export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string; projectFilter?: string }) {
+// A checkbox may toggle done without rewriting a legacy Kanban column.
+// Keep that historical status in storage, but show a consistent column in the UI.
+function column(task: Task): TaskStatus {
+  return task.done ? "done" : taskKanban(task) === "doing" ? "doing" : "todo";
+}
+
+export function TaskKanban({ tasks, today }: { tasks: Task[]; today: string }) {
   const { t } = useI18n();
 
   const COLS: { id: TaskStatus; title: string }[] = [
@@ -96,14 +102,7 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
     { id: "done", title: t("Hotovo") },
   ];
 
-  const tasks = useDashboard((s) => s.tasks);
-  const setTaskStatus = useDashboard((s) => s.setTaskStatus);
-
-  const visible = tasks.filter((t) => {
-    if (weekFilter && weekFilter !== "" && String(t.weekId ?? "") !== weekFilter) return false;
-    if (projectFilter && projectFilter !== "" && (t.projectId ?? "") !== projectFilter) return false;
-    return true;
-  });
+  const setTaskStatus = useDashboard(s => s.setTaskStatus);
 
   const order: TaskStatus[] = ["todo", "doing", "done"];
   const step = (cur: TaskStatus, dir: 1 | -1): TaskStatus => {
@@ -112,27 +111,27 @@ export function TaskKanban({ weekFilter, projectFilter }: { weekFilter?: string;
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="daily-board">
       {COLS.map((c) => {
-        const items = visible.filter((t) => taskKanban(t) === c.id);
+        const items = tasks.filter(task => column(task) === c.id);
         return (
-          <NeuCard key={c.id} variant="inset-sm" className="flex min-h-[220px] flex-col gap-2 p-4">
+          <NeuCard key={c.id} variant="inset-sm" className="daily-column">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold">{c.title}</h2>
               <span className="nm-pill px-2 py-0.5 text-[10px] tnum">{items.length}</span>
             </div>
             {items.length === 0 && <p className="text-xs text-[var(--nm-muted)]">{t("Prázdné")}</p>}
             {items.map((task, index) => (
-              <div key={task.id} className="nm-raised-sm rounded-xl p-3">
+              <div key={task.id} className="daily-ticket">
                 <p className={`text-sm font-medium ${task.done ? "line-through text-[var(--nm-muted)]" : ""}`}>{task.title}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <NeuBadge tone={task.priority === "low" ? "neutral" : "orange"}>{task.priority === "high" ? t("Vysoká") : task.priority === "medium" ? t("Střední") : t("Nízká")}</NeuBadge>
-                  {task.due && <span className="text-[10px] text-[var(--nm-muted)]">{format(new Date(`${task.due}T12:00:00`), "d. M.")}</span>}
+                  {task.due && <span className="text-[10px] text-[var(--nm-muted)]"><TaskDue due={task.due} today={task.done ? undefined : today} /></span>}
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <TaskCheck task={task} index={index} />
-                  <button type="button" aria-label={t("Posunout úkol {title} vzad", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(task) === "todo"} onClick={() => setTaskStatus(task.id, step(taskKanban(task), -1))}>←</button>
-                  <button type="button" aria-label={t("Posunout úkol {title} vpřed", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={taskKanban(task) === "done"} onClick={() => setTaskStatus(task.id, step(taskKanban(task), 1))}>→</button>
+                  <button type="button" aria-label={t("Posunout úkol {title} vzad", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={column(task) === "todo"} onClick={() => setTaskStatus(task.id, step(column(task), -1))}>←</button>
+                  <button type="button" aria-label={t("Posunout úkol {title} vpřed", { title: task.title })} className="nm-btn rounded-lg px-2 py-1 text-[11px]" disabled={column(task) === "done"} onClick={() => setTaskStatus(task.id, step(column(task), 1))}>→</button>
                 </div>
               </div>
             ))}
