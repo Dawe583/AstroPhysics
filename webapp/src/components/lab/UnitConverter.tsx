@@ -60,8 +60,12 @@ function UnitConverterInner() {
           <input value={jy} onChange={(e) => setJy(e.target.value)} type="number" step="any" className={inp} aria-label={t("Tok v Jy")} />
         </label>
         <p className="mono text-sm font-semibold" aria-live="polite">= {magOut}&nbsp;mag (AB)</p>
-        <MathFormula tex="m_{AB} = -2.5\log_{10}(F_{Jy}) + 8.90" label="AB magnituda relation" />
-        <MathFormula tex="F_1/F_2 = 10^{-0.4\Delta m}" label="AB flux ratio relation" />
+        <div className="min-w-0 overflow-x-auto overscroll-x-contain py-1 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--nm-muted)]">
+          <MathFormula tex="m_{AB} = -2.5\log_{10}(F_{Jy}) + 8.90" label="AB magnituda relation" />
+        </div>
+        <div className="min-w-0 overflow-x-auto overscroll-x-contain py-1 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--nm-muted)]">
+          <MathFormula tex="F_1/F_2 = 10^{-0.4\Delta m}" label="AB flux ratio relation" />
+        </div>
         <p className="text-[11px] text-[var(--nm-muted)]">{t("Kontrola: 0\u00A0mag = {jy}\u00A0Jy.", { jy: abMagToJy(0).toPrecision(6) })}</p>
       </div>
     </div>

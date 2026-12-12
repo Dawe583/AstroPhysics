@@ -5,7 +5,7 @@ export interface RoadmapRadarPoint {
   pokrok: number;
 }
 
-const SIZE = 280;
+const SIZE = 300;
 const CENTER = SIZE / 2;
 const RADIUS = 84;
 const LABEL_RATIO = 1.12;
