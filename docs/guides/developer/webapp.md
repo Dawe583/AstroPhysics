@@ -149,6 +149,6 @@ Cross-check: `tests/test_lab_crosscheck.py` porovnává Python referenci s `WEB_
 
 ## Testy
 
-- `webapp/e2e/` - Playwright (260 testů v 34 souborech dle playwright --list; 260 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem).
+- `webapp/e2e/` - Playwright (266 testů v 35 souborech dle playwright --list; 266 je počet sebraných testů, ne provedených v jediném běhu - offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a běží zvlášť nad preview buildem).
 - Screenshot matrix: 5 breakpointů × light/dark × 4 stránky, 4 stavy a 6 pohledů na přístroje.
 - QA gate: `npm run qa` (lokální; repo CI ho nespouští).
