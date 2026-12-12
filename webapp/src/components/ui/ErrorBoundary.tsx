@@ -3,6 +3,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { fade200 } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n/store";
 
+// A failed route stylesheet rejects the same cached lazy import as a JS chunk.
+const CSS_PRELOAD_ERROR = /^Unable to preload CSS for \S+\.css(?:[?#]\S*)?$/i;
 const CHUNK_LOAD_ERROR =
   /Failed to fetch dynamically imported module|ChunkLoadError|error loading dynamically imported module|Importing a module script failed/i;
 
@@ -46,7 +48,8 @@ export class ErrorBoundary extends Component<
       typeof error === "object" && error !== null && typeof (error as { message?: unknown }).message === "string"
         ? (error as { message: string }).message
         : null;
-    return { hasError: true, errorMessage, chunkError: CHUNK_LOAD_ERROR.test(parts.join(" ")) };
+    const chunkError = CHUNK_LOAD_ERROR.test(parts.join(" ")) || parts.some(part => CSS_PRELOAD_ERROR.test(part));
+    return { hasError: true, errorMessage, chunkError };
   }
 
   private handleRetry = () => {

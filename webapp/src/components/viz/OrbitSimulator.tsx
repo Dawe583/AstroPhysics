@@ -1,3 +1,4 @@
+import { EtchedRange } from "@/components/ui/EtchedRange";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { presetSolar, presetCustom, stepBodies, totalEnergy, totalAngularMomentum, type BodyState, type Integrator } from "@/lib/viz/orbits";
 import { MathFormula } from "@/components/ui/MathFormula";
@@ -23,9 +24,8 @@ function OrbitSimulatorInner() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trailsRef = useRef<Map<string, { x: number; y: number }[]>>(new Map());
   const bodiesRef = useRef(bodies);
-  bodiesRef.current = bodies;
   const showTrailRef = useRef(showTrail);
-  showTrailRef.current = showTrail;
+  useEffect(() => { showTrailRef.current = showTrail; }, [showTrail]);
 
   // Preset / excentricita: bez side-effectu v renderu, pres useEffect.
   useEffect(() => {
@@ -133,30 +133,30 @@ function OrbitSimulatorInner() {
   }, [playing, speed, method, prefersReduced]);
 
   return (
-    <div className="nm-card p-5">
-      <h3 className="font-bold mb-1">{t("Orbitální simulátor (N-těles, canvas 2D)")}</h3>
+    <div className="nbody-console">
+      <h3 className="display mb-2 text-2xl font-medium">{t("Orbitální simulátor (N-těles, canvas 2D)")}</h3>
       <p className="text-sm text-[var(--nm-muted)] mb-4">{t("Integrátory Euler / RK4 · živá energie a moment hybnosti.")}</p>
-      <div className="flex flex-wrap gap-3 items-center mb-3 text-sm">
+      <div className="nbody-controls">
         <button className="nm-btn px-3 py-1.5" onClick={() => setPlaying((p) => !p)}>{playing ? t("Pozastavit") : t("Spustit")}</button>
-        <label className="flex items-center gap-2">{t("Preset")}
+        <label>{t("Preset")}
           <select value={preset} onChange={(e) => setPreset(e.target.value as "solar" | "custom")} className="nm-btn px-2 py-1.5">
             <option value="solar">{t("Slunce / Země / Mars")}</option>
             <option value="custom">{t("Vlastní systém")}</option>
           </select>
         </label>
-        <label className="flex items-center gap-2">{t("Integrátor")}
+        <label>{t("Integrátor")}
           <select value={method} onChange={(e) => setMethod(e.target.value as Integrator)} className="nm-btn px-2 py-1.5">
             <option value="rk4">RK4</option>
             <option value="euler">Euler</option>
           </select>
         </label>
-        <label className="flex items-center gap-2">{t("Rychlost: {speed}×", { speed: speed.toFixed(1) })}
-          <input type="range" min={0.2} max={4} step={0.2} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
+        <label>{t("Rychlost: {speed}×", { speed: speed.toFixed(1) })}
+          <EtchedRange min={0.2} max={4} step={0.2} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
-        <label className="flex items-center gap-2">{t("Excentricita: {ecc}", { ecc: ecc.toFixed(2) })}
-          <input type="range" min={0} max={0.8} step={0.05} value={ecc} onChange={(e) => setEcc(Number(e.target.value))} />
+        <label>{t("Excentricita: {ecc}", { ecc: ecc.toFixed(2) })}
+          <EtchedRange min={0} max={0.8} step={0.05} value={ecc} onChange={(e) => setEcc(Number(e.target.value))} />
         </label>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={showTrail} onChange={(e) => setShowTrail(e.target.checked)} /> {t("Dráhy")}</label>
+        <label><input type="checkbox" checked={showTrail} onChange={(e) => setShowTrail(e.target.checked)} /> {t("Dráhy")}</label>
       </div>
       <canvas ref={canvasRef} className="w-full rounded-xl" style={{ height: 260 }}
         role="img"

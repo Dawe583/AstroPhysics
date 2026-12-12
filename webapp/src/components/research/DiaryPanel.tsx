@@ -1,35 +1,42 @@
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useDashboard } from "@/store";
-import { NeuCard, NeuButton, NeuBadge, EmptyState } from "@/components/ui";
-import { FloppyDisk, Trash, Calendar, Star } from "@/lib/icons";
+import { NeuButton, NeuInput, EmptyState } from "@/components/ui";
+import { FloppyDisk, Trash, Calendar, MagnifyingGlass } from "@/lib/icons";
 import { format, parseISO } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor } from "@/lib/utils";
 import { MathText } from "@/components/ui/MathText";
+import { WritingField } from "./WritingField";
 
 type DateLocale = ReturnType<typeof dateLocaleFor>;
 
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+export interface DiaryDraft {
+  date: string;
+  mood: number;
+  focus: number;
+  text: string;
+  taskId: string;
+  weekId: string;
 }
 
-function DiaryPanelInner() {
-  const diary = useDashboard((s) => s.diary);
+interface DiaryPanelProps {
+  draft?: DiaryDraft;
+  onChange: (draft: DiaryDraft) => void;
+}
+
+function DiaryPanelInner({ draft, onChange }: DiaryPanelProps) {
+  const entryCount = useDashboard((s) => s.diary.length);
   const addDiary = useDashboard((s) => s.addDiary);
-  const deleteDiary = useDashboard((s) => s.deleteDiary);
   const { t, language } = useI18n();
-  const dateLocale = dateLocaleFor(language);
+  const en = language === "en";
   const tasks = useDashboard((s) => s.tasks);
   const weeks = useDashboard((s) => s.weeks);
-
-  const [date, setDate] = useState(todayStr());
-  const [mood, setMood] = useState(3);
-  const [focus, setFocus] = useState(3);
-  const [text, setText] = useState("");
-  const [taskId, setTaskId] = useState("");
-  const [weekId, setWeekId] = useState("");
-
-  const sorted = [...diary].sort((a, b) => b.date.localeCompare(a.date));
+  const [initial] = useState<DiaryDraft>(() => ({
+    date: new Date().toISOString().slice(0, 10), mood: 3, focus: 3, text: "", taskId: "", weekId: "",
+  }));
+  const current = draft ?? initial;
+  const { date, mood, focus, text, taskId, weekId } = current;
+  const patch = (update: Partial<DiaryDraft>) => onChange({ ...current, ...update });
 
   const save = () => {
     if (!text.trim()) { alert(t("Napiš text denního záznamu")); return; }
@@ -42,84 +49,151 @@ function DiaryPanelInner() {
       taskIds: taskId ? [taskId] : [],
       weekIds: weekId ? [Number(weekId)] : [],
     });
-    setText(""); setTaskId(""); setWeekId("");
+    patch({ text: "", taskId: "", weekId: "" });
   };
 
-  const taskById = (id: string) => tasks.find((t) => t.id === id);
-  const weekById = (id: number) => weeks.find((w) => w.id === id);
-
   return (
-    <div>
-      <h2 className="sr-only">{t("Deník")}</h2>
-      <NeuCard variant="raised-lg" className="mb-6 p-6">
-        <div className="grid gap-3 md:grid-cols-[160px_1fr_1fr]">
-          <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
+    <div className="notebook diary-desk">
+      <div className="notebook-spread">
+        <section className="notebook-leaf" aria-labelledby="diary-heading">
+          <div className="notebook-title">
+            <h2 id="diary-heading">{t("Deník")}</h2>
+            <a href="#diary-archive">{en ? "Entries" : "Záznamy"} · {entryCount}</a>
+          </div>
+          <label className="diary-date">
             {t("Datum")}
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="nm-input px-3 py-2 text-sm" />
+            <input type="date" value={date} onChange={(e) => patch({ date: e.target.value })} className="nm-input" />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
-            {t("Nálada: {mood}/5", { mood: String(mood) })}
-            <input type="range" min={1} max={5} value={mood} onChange={(e) => setMood(Number(e.target.value))} />
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
-            {t("Soustředění: {focus}/5", { focus: String(focus) })}
-            <input type="range" min={1} max={5} value={focus} onChange={(e) => setFocus(Number(e.target.value))} />
-          </label>
-        </div>
-        <textarea aria-label={t("Zápis do deníku")} value={text} onChange={(e) => setText(e.target.value)} rows={3}
-          placeholder={t("Co jsem dnes zjistil/a, co dál…")} className="nm-input p-4 w-full resize-none mt-3" />
-        <div className="grid gap-3 md:grid-cols-2 mt-3">
-          <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
-            {t("Propojit na task")}
-            <select value={taskId} onChange={(e) => setTaskId(e.target.value)} className="nm-input px-3 py-2 text-sm">
-              <option value="">{t("— bez vazby —")}</option>
-              {tasks.map((t) => <option key={t.id} value={t.id}>{t.done ? "✓ " : ""}{t.title}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
-            {t("Propojit na týden")}
-            <select value={weekId} onChange={(e) => setWeekId(e.target.value)} className="nm-input px-3 py-2 text-sm">
-              <option value="">{t("— bez vazby —")}</option>
-              {weeks.map((w) => <option key={w.id} value={w.id}>W{w.number} · {w.title}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="flex justify-end mt-3">
-          <NeuButton variant="primary" icon={FloppyDisk} onClick={save}>{t("Uložit záznam")}</NeuButton>
-        </div>
-      </NeuCard>
-
-      {sorted.length === 0 ? (
-        <EmptyState icon={Calendar} text={t("Zatím žádný deníkový záznam. První ulož výše.")} />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {sorted.map((d) => (
-            <NeuCard key={d.id} variant="raised" className="p-5 flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <NeuBadge tone="green">{safeFmt(d.date, dateLocale)}</NeuBadge>
-                <span className="text-xs text-[var(--nm-muted)] flex items-center gap-1">
-                  <Star size={12} weight="fill" className="text-[var(--nm-tone-orange)]" /> {t("nálada {mood} · soustředění {focus}", { mood: String(d.mood), focus: String(d.focus) })}
+          <WritingField kind="diary" label={t("Zápis do deníku")} value={text}
+            onChange={(text) => patch({ text })} placeholder={t("Co jsem dnes zjistil/a, co dál…")} />
+        </section>
+        <section className="notebook-leaf notebook-margin" aria-labelledby="diary-context">
+          <h2 id="diary-context">{en ? "Study context" : "Průběh studia"}</h2>
+          <div className="diary-scales">
+            {(["mood", "focus"] as const).map((field) => (
+              <label key={field}>
+                {field === "mood" ? t("Nálada: {mood}/5", { mood: String(mood) }) : t("Soustředění: {focus}/5", { focus: String(focus) })}
+                <input type="range" min={1} max={5} value={current[field]}
+                  aria-valuetext={current[field] + (en ? " of 5" : " z 5")}
+                  onChange={(e) => patch({ [field]: Number(e.target.value) })} />
+                <span className="diary-scale" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((level) => <span key={level} data-current={level === current[field]}>{level}</span>)}
                 </span>
-                <button type="button" title={t("Smazat")} aria-label={t("Smazat deníkový záznam {date}", { date: safeFmt(d.date, dateLocale) })} onClick={() => { if (window.confirm(t("Smazat záznam?"))) deleteDiary(d.id); }}
-                  className="nm-btn p-1.5 rounded-lg ml-auto"><Trash size={13} weight="light" /></button>
-              </div>
-              <div className="text-sm whitespace-pre-wrap"><MathText text={d.text} /></div>
-              <div className="flex flex-wrap gap-1.5">
-                {d.taskIds.map((id) => taskById(id) && <NeuBadge key={id} tone="blue">{taskById(id)?.done ? "✓ " : ""}{taskById(id)?.title}</NeuBadge>)}
-                {d.weekIds.map((id) => weekById(id) && <NeuBadge key={id} tone="indigo">W{weekById(id)?.number} {weekById(id)?.title}</NeuBadge>)}
-              </div>
-            </NeuCard>
-          ))}
-        </div>
-      )}
+              </label>
+            ))}
+          </div>
+          <label>
+            {t("Propojit na task")}
+            <select value={taskId} onChange={(e) => patch({ taskId: e.target.value })} className="nm-input">
+              <option value="">{t("— bez vazby —")}</option>
+              {tasks.map((task) => <option key={task.id} value={task.id}>{task.done ? "✓ " : ""}{task.title}</option>)}
+            </select>
+          </label>
+          <label>
+            {t("Propojit na týden")}
+            <select value={weekId} onChange={(e) => patch({ weekId: e.target.value })} className="nm-input">
+              <option value="">{t("— bez vazby —")}</option>
+              {weeks.map((week) => <option key={week.id} value={week.id}>W{week.number} · {week.title}</option>)}
+            </select>
+          </label>
+          <div className="notebook-save">
+            <NeuButton variant="primary" icon={FloppyDisk} onClick={save}>{t("Uložit záznam")}</NeuButton>
+          </div>
+        </section>
+      </div>
+
+      <DiaryArchive />
     </div>
   );
 }
 
-function safeFmt(iso: string, locale: DateLocale): string {
-  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), "d. MMMM yyyy", { locale }); }
-  catch { return iso; }
+// Keep the saved ledger independent of each keystroke or scale adjustment.
+const DiaryArchive = memo(function DiaryArchive() {
+  const diary = useDashboard((s) => s.diary);
+  const deleteDiary = useDashboard((s) => s.deleteDiary);
+  const tasks = useDashboard((s) => s.tasks);
+  const weeks = useDashboard((s) => s.weeks);
+  const { t, language } = useI18n();
+  const en = language === "en";
+  const dateLocale = dateLocaleFor(language);
+  const [search, setSearch] = useState("");
 
+  const entries = useMemo(() => {
+    const taskIndex = new Map(tasks.map((task) => [task.id, task]));
+    const weekIndex = new Map(weeks.map((week) => [week.id, week]));
+    return [...diary].sort((a, b) => b.date.localeCompare(a.date)).map((item) => {
+      const links: string[] = [];
+      for (const id of item.taskIds) {
+        const task = taskIndex.get(id);
+        if (task) links.push((task.done ? "✓ " : "") + task.title);
+      }
+      for (const id of item.weekIds) {
+        const week = weekIndex.get(id);
+        if (week) links.push("W" + week.number + " · " + week.title);
+      }
+      return { item, links, label: safeFmt(item.date, dateLocale) };
+    });
+  }, [diary, tasks, weeks, dateLocale]);
+
+  const needle = search.toLowerCase().trim();
+  const visible = needle ? entries.filter(({ item, links, label }) =>
+    [item.date, label, item.text, ...links].some((field) => field.toLowerCase().includes(needle)),
+  ) : entries;
+
+  return (
+    <section className="notebook-archive" aria-labelledby="diary-archive">
+      <div className="notebook-title">
+        <h2 id="diary-archive" tabIndex={-1}>{en ? "Diary entries" : "Deníkové záznamy"}</h2>
+        <p role="status">{en ? "Showing" : "Zobrazeno"} {visible.length} / {diary.length}</p>
+      </div>
+      {diary.length > 0 && (
+        <div className="notebook-search">
+          <NeuInput id="diary-search" icon={MagnifyingGlass} ariaLabel={en ? "Search diary" : "Hledat v deníku"}
+            placeholder={en ? "Search text, dates, tasks or weeks…" : "Hledat v textu, datech, úkolech nebo týdnech…"}
+            value={search} onChange={setSearch} />
+          {search && (
+            <button type="button" className="notebook-clear" onClick={() => {
+              setSearch("");
+              document.getElementById("diary-search")?.focus();
+            }}>{en ? "Clear search" : "Vymazat hledání"}</button>
+          )}
+        </div>
+      )}
+      {diary.length === 0 ? (
+        <EmptyState icon={Calendar} text={t("Zatím žádný deníkový záznam. První ulož výše.")} />
+      ) : visible.length === 0 ? (
+        <p className="notebook-tip">{en ? "No entries match this search." : "Nenašel se žádný odpovídající záznam."}</p>
+      ) : (
+        <div className="diary-ledger">
+          {visible.map(({ item, label, links }) => (
+            <article key={item.id} className="diary-entry" aria-label={label}>
+              <header>
+                <h3><time dateTime={item.date}>{label}</time></h3>
+                <p>{t("Nálada: {mood}/5", { mood: String(item.mood) })}</p>
+                <p>{t("Soustředění: {focus}/5", { focus: String(item.focus) })}</p>
+              </header>
+              <div className="notebook-prose">
+                <MathText text={item.text} />
+                {links.length > 0 && <div className="record-links">
+                  {links.map((link, index) => <span key={index}>{link}</span>)}
+                </div>}
+              </div>
+              <button type="button" title={t("Smazat")} className="nm-btn diary-delete"
+                aria-label={t("Smazat deníkový záznam {date}", { date: label })}
+                onClick={() => { if (window.confirm(t("Smazat záznam?"))) deleteDiary(item.id); }}>
+                <Trash size={17} aria-hidden="true" />
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+});
+
+function safeFmt(iso: string, locale: DateLocale): string {
+  try { return format(parseISO(iso.length === 10 ? iso + "T12:00:00" : iso), locale.code.startsWith("en") ? "d MMMM yyyy" : "d. MMMM yyyy", { locale }); }
+  catch { return iso; }
 }
 
 export default memo(DiaryPanelInner);

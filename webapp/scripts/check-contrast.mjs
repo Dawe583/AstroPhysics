@@ -1,10 +1,9 @@
-// Deterministicky gate: tonove tokeny (light + dark/void) musi splnit WCAG AA na surface i vlastnim softu; ring jako netextovy indikator >= 3.
+// WCAG AA text and non-text checks for the paper and graphite palettes.
 import { readFileSync } from "node:fs";
 
 const root = new URL("../src/styles/", import.meta.url).pathname;
 const tokens = readFileSync(root + "tokens.css", "utf8");
 const hc = readFileSync(root + "high-contrast.css", "utf8");
-const voidCss = readFileSync(root + "void.css", "utf8");
 
 const token = (css, name) => {
   const m = css.match(new RegExp(`${name}:\\s*([^;]+);`));
@@ -15,10 +14,10 @@ const rgb = (hex) => {
   const h = hex.replace("#", "");
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 };
-const rgba = (value) => {
-  const m = value.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
-  if (!m) throw new Error(`rgba nenalezen: ${value}`);
-  return [[+m[1], +m[2], +m[3]], +m[4]];
+const alpha = (name) => {
+  const match = token(tokens, name).match(/(\d+)%\s*,\s*transparent/);
+  if (!match) throw new Error(`Missing color-mix opacity in ${name}`);
+  return Number(match[1]) / 100;
 };
 const lum = ([r, g, b]) =>
   [r, g, b]
@@ -33,29 +32,29 @@ const contrast = (a, b) => {
 };
 const over = (fg, alpha, bg) => fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha)));
 
-const surface = rgb(token(tokens, "--nm-surface"));
 const pairs = [];
-for (const name of ["--nm-orange", "--nm-red", "--nm-green"]) {
-  const color = rgb(token(tokens, name));
-  pairs.push([`${name} na surface`, contrast(color, surface), 4.5]);
-  pairs.push([`${name} na vlastnim softu 16%`, contrast(color, over(color, 0.16, surface)), 4.5]);
+for (const [theme, selector] of [["paper", /:root\s*\{([^}]*)\}/], ["graphite", /\[data-theme="dark"\]\s*\{([^}]*)\}/]]) {
+  const block = tokens.match(selector)[1];
+  const get = name => rgb(token(block, name));
+  const surfaces = ["--nm-bg", "--nm-surface", "--nm-surface-2", "--plate"];
+  const colors = ["--nm-text", "--nm-muted", "--nm-accent", "--nm-accent-strong", "--nm-green", "--nm-orange", "--nm-red", "--nm-blue", "--nm-violet", "--trace"];
+  for (const surface of surfaces) {
+    for (const name of colors) {
+      pairs.push([`${name} ${theme} on ${surface}`, contrast(get(name), get(surface)), 4.5]);
+    }
+    const ring = over(get("--nm-accent"), alpha("--nm-ring"), get(surface));
+    pairs.push([`ring ${theme} on ${surface}`, contrast(ring, get(surface)), 3]);
+  }
+  for (const tone of ["accent", "green", "orange", "red", "blue", "violet"]) {
+    const color = get(`--nm-${tone}`);
+    const opacity = alpha(tone === "accent" ? "--nm-accent-soft" : `--nm-tone-${tone}-soft`);
+    // Also cover the historical 16% tint used in local card styles.
+    for (const a of [opacity, 0.16]) {
+      pairs.push([`${tone} ${theme} on tint ${a}`, contrast(color, over(color, a, get("--nm-surface"))), 4.5]);
+    }
+  }
 }
-pairs.push(["HC orange na bile", contrast(rgb(token(hc, "--nm-orange")), [255, 255, 255]), 4.5]);
-
-const darkBlock = voidCss.match(/\[data-theme="dark"\]\s*\{([^}]*)\}/)[1];
-const darkSurface = rgb(token(darkBlock, "--nm-surface"));
-const darkSurfaces = ["--nm-bg", "--nm-surface", "--nm-surface-2"].map((name) => [name, rgb(token(darkBlock, name))]);
-for (const name of ["--nm-text", "--nm-muted", "--nm-accent", "--nm-accent-strong", "--nm-green", "--nm-orange", "--nm-red"]) {
-  const color = rgb(token(darkBlock, name));
-  for (const [surfaceName, darkBg] of darkSurfaces) pairs.push([`${name} dark na ${surfaceName}`, contrast(color, darkBg), 4.5]);
-}
-for (const [name, softName] of [["--nm-accent", "--nm-accent-soft"], ["--nm-green", "--nm-tone-green-soft"], ["--nm-orange", "--nm-tone-orange-soft"], ["--nm-red", "--nm-tone-red-soft"]]) {
-  const color = rgb(token(darkBlock, name));
-  const [, alpha] = rgba(token(darkBlock, softName));
-  pairs.push([`${name} dark na vlastnim softu ${alpha}`, contrast(color, over(color, alpha, darkSurface)), 4.5]);
-}
-const [ringColor, ringAlpha] = rgba(token(darkBlock, "--nm-ring"));
-for (const [surfaceName, darkBg] of darkSurfaces) pairs.push([`--nm-ring dark na ${surfaceName} (netext)`, contrast(over(ringColor, ringAlpha, darkBg), darkBg), 3]);
+pairs.push(["HC orange on white", contrast(rgb(token(hc, "--nm-orange")), [255, 255, 255]), 4.5]);
 
 let failed = 0;
 for (const [label, ratio, required] of pairs) {

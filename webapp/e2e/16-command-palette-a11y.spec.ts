@@ -102,12 +102,17 @@ test("guard: Ctrl+K otevre paletu a fokus se vraci na otviraci tlacitko", async 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
   const opener = page.getByRole("button", { name: "Hledat", exact: true });
+  await expect(opener).toHaveAttribute("aria-keyshortcuts", "Control+k Meta+k");
   await opener.focus();
   await page.keyboard.press("Control+K");
   const input = page.locator('input[placeholder^="Hledat akce"]');
   await expect(input).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(input).toBeHidden({ timeout: 5000 });
+  await expect(opener).toBeFocused();
+  await page.keyboard.press("Meta+K");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
 });
 

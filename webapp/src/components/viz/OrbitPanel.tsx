@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { elementsOf, sampleConic, speedAtRadius, type Elements2D, type Vec2 } from "@/lib/astro/kepler2d";
+import { EtchedRange } from "@/components/ui/EtchedRange";
+import "@/styles/orbit-desk.css";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
 import { localeTagFor } from "@/lib/utils";
@@ -19,12 +21,12 @@ interface Scene {
   focus: Vec2;
   periapsis: Vec2;
   apoapsis: Vec2 | null;
-  rings: { rPx: number; rKm: number; label: string }[];
+  rings: number[];
   table: { nuDeg: number; rKm: number; vKmS: number }[];
   clipped: boolean;
 }
 
-function buildScene(el: Elements2D, rMax: number, language: string, tableRows = 12): Scene {
+function buildScene(el: Elements2D, rMax: number, tableRows = 12): Scene {
   const sampled = sampleConic(el, rMax, 361);
   const xs = sampled.map((p) => p.x);
   const ys = sampled.map((p) => p.y);
@@ -44,9 +46,9 @@ function buildScene(el: Elements2D, rMax: number, language: string, tableRows = 
       return `${i === 0 ? "M" : "L"}${m.x.toFixed(2)},${m.y.toFixed(2)}`;
     })
     .join(" ");
-  const rings = [el.rp, el.ra]
-    .filter((r) => Number.isFinite(r) && r > 0)
-    .map((r) => ({ rPx: r * scale, rKm: r / 1000, label: `${formatNum(language, r / 1000, 0)}\u00A0km` }));
+  const rings = (el.kind === "circular" ? [el.rp] : [el.rp, el.ra])
+    .filter(r => Number.isFinite(r) && r > 0 && r <= rMax)
+    .map(r => r * scale);
   const table = Array.from({ length: tableRows }, (_, i) => {
     const nu = -Math.PI + (2 * Math.PI * i) / tableRows;
     const rr = el.p / (1 + el.e * Math.cos(nu));
@@ -72,8 +74,9 @@ const KIND_LABEL: Record<Elements2D["kind"], string> = {
 };
 
 export default function OrbitPanel() {
-  const { t } = useI18n();
-  const language = useI18n((s) => s.language);
+  const { t, language } = useI18n();
+  const en = language === "en";
+  const id = useId();
   const fmt = (v: number, digits = 1): string => formatNum(language, v, digits);
   const [r0Km, setR0Km] = useState(6778);
   const [vFactor, setVFactor] = useState(1.15);
@@ -85,7 +88,7 @@ export default function OrbitPanel() {
   }, [r0Km, vFactor]);
 
   const rMax = Math.max(el.rp * 8, el.r * 1.5);
-  const scene = useMemo(() => buildScene(el, rMax, language), [el, rMax, language]);
+  const scene = useMemo(() => buildScene(el, rMax), [el, rMax]);
 
   const periodText = el.periodS === null ? "—" : el.periodS >= 3600 ? `${fmt(el.periodS / 3600, 2)}\u00A0h` : `${fmt(el.periodS / 60)}\u00A0min`;
 
@@ -98,61 +101,119 @@ export default function OrbitPanel() {
     { label: "v", tex: "v", value: `${fmt(speedAtRadius(el.mu, el.a, el.r) / 1000, 3)}\u00A0km/s` },
   ];
 
+  const circular = el.kind === "circular";
+  const belowSurface = el.rp / 1000 < R_EARTH_KM;
+  // Choose a 1, 2 or 5 × 10ⁿ km reference length, at most a quarter of the plot.
+  const targetKm = W / (4 * scene.scale * 1000);
+  const unitKm = 10 ** Math.floor(Math.log10(targetKm));
+  const scaleKm = (targetKm >= 5 * unitKm ? 5 : targetKm >= 2 * unitKm ? 2 : 1) * unitKm;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs font-medium">
-          <span className="flex items-center justify-between text-[var(--nm-muted)]">
-            <span>{t("Počáteční vzdálenost r₀")}</span>
-            <span className="font-semibold text-[var(--nm-text)]">{fmt(r0Km, 0)}&nbsp;km</span>
-          </span>
-          <input type="range" min={R_EARTH_KM + 200} max={50000} step={1} value={r0Km} onChange={(e) => setR0Km(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={t("{km} kilometrů", { km: fmt(r0Km, 0) })} />
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium">
-          <span className="flex items-center justify-between text-[var(--nm-muted)]">
-            <span>{t("Rychlost / kruhová")}</span>
-            <span className="font-semibold text-[var(--nm-text)]">{fmt(vFactor, 2)}×</span>
-          </span>
-          <input type="range" min={0.4} max={1.6} step={0.01} value={vFactor} onChange={(e) => setVFactor(Number(e.target.value))} className="w-full accent-[var(--nm-accent)]" aria-valuetext={t("{factor} násobek kruhové rychlosti", { factor: fmt(vFactor, 2) })} />
-        </label>
-      </div>
-
-      <figure className="m-0">
-        <figcaption className="sr-only left-0 top-0">
-          <p>{t("Vzorky dráhy ({kind}) kolem Země:", { kind: t(KIND_LABEL[el.kind]) })}</p>
-          <ul>
-            {scene.table.map((row) => (
-              <li key={row.nuDeg}>{t("ν {nu}°: r {r}\u00A0km, v {v}\u00A0km/s", { nu: fmt(row.nuDeg, 0), r: fmt(row.rKm, 0), v: fmt(row.vKmS, 3) })}</li>
-            ))}
-          </ul>
-        </figcaption>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("{kind}: e = {e}, {aPart}, {periodLabel} {period}; Země v ohnisku", { kind: t(KIND_LABEL[el.kind]), e: fmt(el.e, 2), aPart: el.a < 0 ? t("|a| = {km}\u00A0km (hyperbola)", { km: fmt(-el.a / 1000, 0) }) : t("a = {a}", { a: Number.isFinite(el.a) ? `${fmt(el.a / 1000, 0)}\u00A0km` : "∞" }), periodLabel: t("perioda"), period: periodText })} className="obs-chart-svg">
-          {scene.rings.map((ring) => (
-            <g key={ring.rKm}>
-              <circle cx={scene.focus.x} cy={scene.focus.y} r={ring.rPx} fill="none" stroke="var(--nm-glass-border)" strokeDasharray="3 5" />
-              <text x={scene.focus.x + ring.rPx + 4} y={scene.focus.y} fontSize={10} fill="var(--nm-muted)">{ring.label}</text>
-            </g>
-          ))}
-          <path d={scene.path} fill="none" stroke="var(--nm-accent)" strokeWidth={2} />
-          <circle cx={scene.focus.x} cy={scene.focus.y} r={8} fill="var(--nm-accent)" />
-          <circle cx={scene.periapsis.x} cy={scene.periapsis.y} r={4} fill="var(--nm-green)" />
-          {scene.apoapsis && <circle cx={scene.apoapsis.x} cy={scene.apoapsis.y} r={4} fill="var(--nm-orange)" />}
-        </svg>
-        <div className="obs-chart-axis">
-          <span>r_p {chips[3].value}</span>
-          <span>{t(KIND_LABEL[el.kind])}</span>
-          <span>r_a {chips[4].value}</span>
+    <section className="orbit-desk" aria-labelledby={id + "-title"}>
+      <header>
+        <div>
+          <span className="atlas-kicker"><span className="atlas-index">01</span>{en ? "Analytical model" : "Analytický model"}</span>
+          <h2 id={id + "-title"}>{en ? "Orbit around Earth" : "Dráha kolem Země"}</h2>
         </div>
-      </figure>
+        <strong className="orbit-kind" aria-live="polite">{t(KIND_LABEL[el.kind])}</strong>
+      </header>
 
-      <div className="flex flex-wrap gap-2">
-        {chips.map((chip) => (
-          <span key={chip.label} className="nm-pill mono px-3 py-1 text-xs text-[var(--nm-text)]">
-            <MathFormula tex={chip.tex} /> = {chip.value}
-          </span>
-        ))}
+      <div className="orbit-console">
+        <figure>
+            <figcaption className="sr-only left-0 top-0">
+              <p>{t("Vzorky dráhy ({kind}) kolem Země:", { kind: t(KIND_LABEL[el.kind]) })}</p>
+              <ul>
+                {scene.table.map((row) => (
+                  <li key={row.nuDeg}>{t("ν {nu}°: r {r}\u00A0km, v {v}\u00A0km/s", { nu: fmt(row.nuDeg, 0), r: fmt(row.rKm, 0), v: fmt(row.vKmS, 3) })}</li>
+                ))}
+              </ul>
+            </figcaption>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("{kind}: e = {e}, {aPart}, {periodLabel} {period}; Země v ohnisku", { kind: t(KIND_LABEL[el.kind]), e: fmt(el.e, 2), aPart: el.a < 0 ? t("|a| = {km}\u00A0km (hyperbola)", { km: fmt(-el.a / 1000, 0) }) : t("a = {a}", { a: Number.isFinite(el.a) ? `${fmt(el.a / 1000, 0)}\u00A0km` : "∞" }), periodLabel: t("perioda"), period: periodText })} className="orbit-board">
+            <defs>
+              <pattern id={id + "-grid"} patternUnits="userSpaceOnUse" width="40" height="40">
+                <path d="M40 0H0V40" fill="none" stroke="#293e50" strokeWidth="1.25" />
+              </pattern>
+              <radialGradient id={id + "-earth"} cx=".35" cy=".35" r=".65">
+                <stop stopColor="#d9f6ff" />
+                <stop offset=".55" stopColor="#58b9f1" />
+                <stop offset=".96" stopColor="#205b9f" />
+                <stop offset="1" stopColor="#acebff" />
+              </radialGradient>
+            </defs>
+            <rect width={W} height={H} fill={"url(#" + id + "-grid)"} />
+            <g stroke="#668097" strokeDasharray="2 6" fill="none">
+              <path d={`M0 ${scene.focus.y}h${W}M${scene.focus.x} 0v${H}`} />
+              {scene.rings.map(r => <circle key={r} cx={scene.focus.x} cy={scene.focus.y} r={r} strokeDasharray="5 6" />)}
+            </g>
+            <g fill="none" strokeLinecap="round">
+              <path d={scene.path + (scene.clipped ? "" : "Z")} stroke="#f4c18a" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <path d={`M${scene.focus.x} ${scene.focus.y}h${r0Km * 1000 * scene.scale}`} stroke="#9ab4c8" strokeDasharray="4 5" />
+            </g>
+            <circle cx={scene.focus.x} cy={scene.focus.y} r={11} fill={"url(#" + id + "-earth)"} />
+            {!circular && <circle cx={scene.periapsis.x} cy={scene.periapsis.y} r="7" stroke="#12212d" strokeWidth="2" fill="#6fe0b0" />}
+            {!scene.clipped && !circular && scene.apoapsis && (
+              <path d="M0 -9 9 0 0 9 -9 0Z" fill="#ff9a61" stroke="#12212d" strokeWidth="2"
+                transform={`translate(${scene.apoapsis.x} ${scene.apoapsis.y})`} />
+            )}
+          </svg>
+          <div className="orbit-scale" aria-hidden="true">
+            <span style={{ width: (100 * scaleKm * 1000 * scene.scale / W) + "%" }} />
+            {fmt(scaleKm, 0)} km
+          </div>
+          <div className="orbit-key">
+            <span>{en ? "Earth · symbol" : "Země · značka"}</span>
+            {!circular && <span>{en ? "Periapsis" : "Periapsida"}</span>}
+            {!circular && !scene.clipped && <span>{en ? "Apoapsis" : "Apoapsida"}</span>}
+          </div>
+        </figure>
+
+        <div className="orbit-controls">
+          <label>
+            <span>{t("Počáteční vzdálenost r₀")}</span>
+            <b>{fmt(r0Km, 0)}&nbsp;km</b>
+            <EtchedRange min={Math.ceil(R_EARTH_KM + 200)} max={50000} step={1} value={r0Km}
+              onChange={(e) => setR0Km(e.currentTarget.valueAsNumber)}
+              aria-valuetext={t("{km} kilometrů", { km: fmt(r0Km, 0) })} />
+          </label>
+          <label>
+            <span>{t("Rychlost / kruhová")}</span>
+            <b>{fmt(vFactor, 2)}×</b>
+            <EtchedRange min={0.4} max={1.6} step={0.01} value={vFactor}
+              onChange={(e) => setVFactor(e.currentTarget.valueAsNumber)}
+              aria-valuetext={t("{factor} násobek kruhové rychlosti", { factor: fmt(vFactor, 2) })} />
+          </label>
+          <div className="orbit-presets">
+            <button type="button" className="atlas-action" onClick={() => setVFactor(1)}>
+              {en ? "Circular orbit" : "Kruhová dráha"}
+            </button>
+            <button type="button" className="atlas-action" onClick={() => { setVFactor(1.15); setR0Km(6778); }}>
+              {en ? "Reset" : "Obnovit"}
+            </button>
+          </div>
+          <p>
+            {en ? "Tangential launch. Distance is measured from Earth's centre; the Earth marker is not to scale."
+              : "Start v tečném směru. Vzdálenost měříme od středu Země, její značka není v měřítku."}
+          </p>
+        </div>
       </div>
-
+      {belowSurface && (
+        <p className="orbit-warning" role="status">{en
+          ? "The pericentre lies below Earth's surface. This is a mathematical trajectory, not a viable satellite orbit."
+          : "Pericentrum leží pod povrchem Země. Jde o matematickou křivku, ne o možnou dráhu družice."}</p>
+      )}
+      <dl className="orbit-values">
+        {chips.map(chip => (
+          <div key={chip.label}>
+            <dt><MathFormula tex={chip.tex} /></dt>
+            <dd>{chip.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="obs-caption">
+        {scene.clipped
+          ? t("Otevřená dráha / dráha přesahuje zobrazený rozsah — křivka je oříznutá, ne zkreslená.")
+          : t("Uzavřená dráha vykreslena celá; měřítko je ve všech směrech stejné.")}
+      </p>
       <details className="obs-details">
         <summary>{t("Tabulka vzorků dráhy")}</summary>
         <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka vzorků dráhy")}>
@@ -169,13 +230,6 @@ export default function OrbitPanel() {
           </table>
         </div>
       </details>
-
-      <p className="obs-caption">
-        {scene.clipped
-          ? t("Otevřená dráha / dráha přesahuje zobrazený rozsah — křivka je oříznutá, ne zkreslená.")
-          : t("Uzavřená dráha vykreslena celá; měřítko je ve všech směrech stejné.")}
-        {" "}{t("Zelený bod = periapsis, oranžový = apoapsis, modrý = Země v ohnisku.")}
-      </p>
-    </div>
+    </section>
   );
 }

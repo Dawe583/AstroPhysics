@@ -1,5 +1,7 @@
 # AstroLab Math, Layout and Install Implementation Plan
 
+> **Historical web design, not current directions.** Use the [Observatory atlas](../../design/OBSERVATORY-ATLAS.md) for the active web interface. The original record below is retained for reference. This notice does not supersede mathematics, data, accessibility or distribution requirements.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Render authored science notation with accessible LaTeX, eliminate component overflow, unify precise 3D controls, add permanent iPhone PWA guidance, and ship a reproducible macOS DMG.

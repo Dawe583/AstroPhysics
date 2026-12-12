@@ -111,6 +111,55 @@ test("math: lab authored relations outside calculators render with KaTeX", async
   await expect(page.locator('[aria-label="Planckův zákon černého tělesa"] .katex')).toBeVisible();
   await expect(page.locator('[aria-label="Planckova funkce"] .katex')).toBeVisible();
   await expect(page.locator('[aria-label="Wienův posun"] .katex')).toBeVisible();
+
+  const panel = page.locator("#lab-panel-spektrum");
+  const temp = panel.getByRole("slider", { name: "Teplota [K]", exact: true });
+  const reader = panel.getByRole("slider", { name: "Vzorek záření", exact: true });
+  await expect(temp).toHaveValue("5772");
+  for (const [key, kelvin, peak] of [["", 5772, 502], ["Home", 500, 5796], ["End", 40000, 72]] as const) {
+    if (key) await temp.press(key);
+    await expect(panel.getByRole("img", { name: new RegExp("Graf Planckovy křivky.*" + kelvin + ".*" + peak) })).toBeVisible();
+    await expect(panel.locator(".lab-wien")).toHaveCount(kelvin === 500 ? 0 : 1);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 880 });
+      const ticks = panel.locator(".lab-tick-x:visible");
+      await expect(ticks.first()).toHaveText("50");
+      await expect(ticks.last()).toHaveText("5000");
+      const bounds = await ticks.evaluateAll(nodes => nodes.map(n => {
+        const { left, right } = n.getBoundingClientRect();
+        return [left, right];
+      }));
+      expect(bounds.length).toBeGreaterThanOrEqual(3);
+      for (let i = 0; i < bounds.length; i++) {
+        expect(bounds[i][0]).toBeGreaterThan(i ? bounds[i - 1][1] : 0);
+        expect(bounds[i][1]).toBeLessThanOrEqual(width);
+      }
+    }
+    await reader.press("Home");
+    await expect(reader).toHaveAttribute("aria-valuetext", /1 \/ 120.*50 nm.*W·sr⁻¹·m⁻³/);
+    await reader.press("End");
+    await expect(reader).toHaveAttribute("aria-valuetext", /120 \/ 120.*5000 nm/);
+  }
+  await panel.locator("summary").click();
+  await expect(panel.getByRole("table", { name: /Planckova křivka/ })).toBeVisible();
+  await expect(panel.locator("tbody tr")).toHaveCount(120);
+  const active = panel.locator("tr[aria-current]");
+  const currentRowIsInView = () => active.evaluate(el => {
+    const port = el.closest(".ap-table-scroll")!.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    const header = el.closest("table")!.querySelector("thead")!.getBoundingClientRect();
+    return row.top >= port.top + header.height - 1 && row.bottom <= port.bottom + 1;
+  });
+  await expect.poll(currentRowIsInView).toBe(true);
+  await reader.press("Home");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(active.locator("th")).toHaveText("1");
+  const follow = panel.getByRole("button", { name: "Sledovat maximum" });
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await follow.click();
+  await expect(follow).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(currentRowIsInView).toBe(true);
+  await expect(panel.locator(".lab-probe")).toHaveJSProperty("offsetLeft", await panel.locator(".lab-wien").evaluate(n => (n as HTMLElement).offsetLeft));
 });
 
 test("math: visualization authored relations render with KaTeX", async ({ page }) => {
@@ -163,6 +212,7 @@ test.describe("install", () => {
     await waitForApp(page, "/install");
     await expect(page.locator("#main-content h1").first()).toHaveText(/Instalace AstroLab/);
     await expect(page.getByText(/permanentní Safari PWA/i)).toBeVisible();
+    await expect(page.getByRole("region", { name: /permanentní Safari PWA/i }).getByRole("listitem")).toHaveCount(4);
     await expect(page.getByText(/Sdílet/)).toBeVisible();
     await expect(page.getByText(/Přidat na plochu/)).toBeVisible();
     await expect(page.getByText(/nativní Swift|automatick/i)).toHaveCount(0);
@@ -257,7 +307,13 @@ test.describe("install", () => {
 
   test("published DMG exposes the verified live download anchor", async ({ page }) => {
     await waitForApp(page, "/install");
+    const options = page.getByRole("navigation", { name: "Možnosti instalace" });
+    await options.getByRole("link", { name: "macOS DMG" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "macOS DMG" })).toBeFocused();
+    await page.keyboard.press("Tab");
     const dmgLink = page.locator(`a[href="${DMG_URL}"]`);
+    await expect(dmgLink).toBeFocused();
+    await expect(dmgLink).toHaveAccessibleDescription(/Gatekeeper/);
     await expect(dmgLink).toHaveCount(1);
     await expect(dmgLink).toBeVisible();
     await expect(page.getByRole("button", { name: /AstroLab-macOS\.dmg čeká na publikaci/i })).toHaveCount(0);
@@ -286,6 +342,7 @@ test.describe("install", () => {
 const CURRENT_ROUTES = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
   "/roadmap", "/lab", "/viz", "/ladder", "/learn", "/settings", "/install",
+  "/systems", "/gw", "/prehled", "/research?tab=nicer", "/lab?tab=star", "/missing",
 ] as const;
 const VIEWPORT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440] as const;
 
@@ -386,7 +443,7 @@ async function auditLayout(page: import("@playwright/test").Page) {
   });
 }
 
-test.describe("layout: current 13-route responsive matrix", () => {
+test.describe("layout: 16 routes, fallback and instruments responsive matrix", () => {
   for (const route of CURRENT_ROUTES) {
     test(`${route} has no page escape and keeps action targets at 44px`, async ({ page }) => {
       test.setTimeout(60_000);

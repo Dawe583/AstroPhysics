@@ -4,6 +4,36 @@ import { useI18n } from "@/lib/i18n/store";
 import GwEventsPage from "../GwEventsPage";
 
 describe("GwEventsPage a11y", () => {
+  it("preserves reported precision and computed endpoints without confusing them with offsets", () => {
+    const { container } = render(<GwEventsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "GW170817" }));
+    const detail = container.querySelector("#gw-detail");
+    expect(detail?.querySelector(".obs-kpi-value")).toHaveTextContent("1,186");
+    expect(detail?.querySelector(".obs-intervals")).toHaveTextContent("1,185 – 1,187 M☉");
+    expect(detail?.querySelector(".obs-intervals")).toHaveTextContent("25 – 47 Mpc");
+    expect(screen.getByRole("row", { name: /GW170817/ })).toHaveTextContent("1,186");
+    fireEvent.click(screen.getByRole("button", { name: "GW190521" }));
+    expect(detail).toHaveTextContent("0,99989");
+  });
+
+  it("steps in the active table order and keeps the selected record across sorts", () => {
+    const { container } = render(<GwEventsPage />);
+    const picker = screen.getByRole("combobox", { name: "Vybraná událost" });
+    const sort = screen.getByRole("button", { name: /primární hmotnost ve slunečních hmotnostech/ });
+    fireEvent.click(sort);
+    expect(picker).toHaveValue("GW150914");
+    fireEvent.change(picker, { target: { value: "GW170817" } });
+    expect(screen.getByRole("button", { name: "Předchozí událost" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Další událost" }));
+    expect(picker).toHaveValue("GW190425");
+    expect(container.querySelector("tbody tr:nth-child(2) button")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(sort);
+    expect(picker).toHaveValue("GW190425");
+    fireEvent.click(screen.getByRole("button", { name: "Další událost" }));
+    expect(picker).toHaveValue("GW170817");
+    expect(screen.getByRole("button", { name: "Další událost" })).toBeDisabled();
+  });
+
   it("announces the selected event, labels sorts in full words and hides the quoted badge when remnant mass is null", () => {
     const { container } = render(<GwEventsPage />);
 
@@ -33,6 +63,10 @@ describe("GwEventsPage a11y", () => {
 
       expect(screen.getByRole("status")).toHaveTextContent("Event GW170817");
       expect(container.querySelector("#gw-detail")?.textContent).toContain("Catalogue intervals");
+      expect(container.querySelector("#gw-detail .obs-intervals")).toHaveTextContent("1.185 – 1.187 M☉");
+      expect(container.querySelector("#gw-detail")).toHaveTextContent("source frame");
+      expect(screen.getByRole("combobox", { name: "Selected event" })).toHaveValue("GW170817");
+      expect(screen.getByRole("link", { name: "arXiv:1811.12907" })).toHaveAttribute("href", "https://arxiv.org/abs/1811.12907");
       const remnantKpi = container.querySelector("#gw-detail")?.querySelectorAll(".obs-kpi")[3];
       expect(remnantKpi?.textContent).toContain("not issued");
     } finally {

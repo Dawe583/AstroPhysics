@@ -1,0 +1,100 @@
+/* Only the reference and generated datasets are drawn here. No decorative stars. */
+.stellar-field {
+  position: relative; height: clamp(16rem, 55cqw, 25rem); margin: 1.65rem 1.35rem 2.6rem 3.2rem;
+  font: .74rem/1.2 var(--font-mono);
+}
+.stellar-map, .stellar-pointer { position: absolute; inset: 0; }
+.stellar-map { pointer-events: none; }
+.stellar-preview { font-size: .79rem; }
+.stellar-preview[data-active=true] { color: var(--nm-text); font-variant-numeric: tabular-nums; }
+.stellar-pointer { cursor: crosshair; touch-action: manipulation; outline-offset: 6px; }
+.stellar-field sup { top: -.45em; font-size: .73em; }
+.stellar-field .trace-row > span { white-space: nowrap; }
+.stellar-field .trace-column > span { top: calc(100% + .65rem); }
+.stellar-dot { display: block; width: .44rem; height: .44rem; background: var(--nm-accent); border-radius: 100%; }
+.stellar-dot[data-class=giant] { border-radius: 1px; rotate: 45deg; background: var(--nm-red); }
+.stellar-dot[data-class=dwarf] { border-radius: 1px; background: var(--trace); }
+.stellar-dot[data-class=all] { background: transparent; border: 1px solid currentColor; }
+.stellar-map .stellar-dot { position: absolute; width: 5px; height: 5px; translate: -50% -50%; opacity: .73; }
+.stellar-map .stellar-dot[data-named=true] {
+  width: 10px; height: 10px; opacity: 1; background-clip: padding-box;
+  border: 1px solid var(--nm-text); box-shadow: 0 0 0 2px var(--plate); z-index: 1;
+}
+.stellar-pin, .stellar-hover, .stellar-sight {
+  position: absolute; width: 20px; height: 20px; transform: translate(-50%,-50%); z-index: 2;
+  border: 1.5px solid var(--nm-muted); border-radius: 50%;
+}
+.stellar-pin { border: 2px dashed var(--nm-text); border-radius: 3px; }
+.stellar-sight { border: 2px solid var(--nm-text); }
+.stellar-sight::before, .stellar-sight::after, .stellar-sight i::before, .stellar-sight i::after {
+  content: ""; position: absolute; width: 1px; height: 5px; top: -9px; left: 50%; background: var(--nm-text);
+}
+.stellar-sight::after { top: auto; bottom: -9px; }
+.stellar-sight i::before, .stellar-sight i::after { width: 5px; height: 1px; top: 50%; left: -9px; }
+.stellar-sight i::after { left: auto; right: -9px; }
+.stellar-inspect, .stellar-inspect dl, .stellar-record {
+  display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .55rem 1.2rem;
+}
+.stellar-inspect { border-block: 1px solid var(--hairline); padding-block: .9rem; }
+.stellar-inspect label { min-width: 0; flex: 1 1 11rem; }
+.stellar-inspect select {
+  max-width: 100%; width: 100%; background: var(--nm-surface); border: 1px solid var(--edge);
+  border-radius: var(--r-sm); min-height: 44px; padding-inline: .5rem; cursor: pointer; color: var(--nm-text);
+}
+.stellar-inspect dl { flex: 1 1 18rem; }
+.stellar-inspect dt { color: var(--nm-muted); font-size: .82rem; }
+.stellar-inspect dd { font: 500 clamp(.89rem, .73rem + .65cqw, 1.1rem)/1.6 var(--font-mono); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.stellar-inspect dl > div:first-child dd { color: var(--nm-accent); }
+.stellar-record { color: var(--nm-muted); font-size: .85rem; padding-block: .4rem; }
+.stellar-record button { font-size: .85rem; }
+.stellar-comparison { padding: .8rem 1rem; border-left: 2px solid var(--trace); margin-bottom: .85rem; background: var(--nm-surface); }
+.stellar-comparison b { font: 500 .9rem/1.6 var(--font-mono); }
+.stellar-comparison p { line-height: 1.6; margin-top: .35rem; font-size: .9rem; }
+.stellar-controls { gap: .75rem; }
+.stellar-filters { display: grid; gap: .15rem; }
+.stellar-filters button { justify-content: flex-start; padding-inline: .65rem; gap: .85rem; color: var(--nm-muted); }
+.stellar-filters .stellar-dot { flex: none; width: .55rem; height: .55rem; }
+.stellar-filters b { margin-inline-start: auto; font: 500 .84rem/1.5 var(--font-mono); }
+.stellar-filters button[aria-pressed=true], .stellar-references button[aria-pressed=true] {
+  color: var(--nm-accent); background: var(--nm-accent-soft); box-shadow: inset 0 0 0 1px var(--nm-ring);
+}
+.stellar-synth { display: flex; align-items: center; gap: .75rem; font-size: .88rem; cursor: pointer; min-height: 44px; }
+.stellar-synth input { width: 1.1rem; height: 1.1rem; }
+.stellar-controls h3 { padding-top: 1rem; border-top: 1px solid var(--hairline); }
+.stellar-references { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .25rem .4rem; }
+.stellar-references button { color: var(--nm-text); justify-content: flex-start; padding: .25rem .45rem; font-size: .87rem; text-align: left; }
+.stellar-glance { border-top: 1px solid var(--hairline); padding-top: .88rem; font-size: .87rem; color: var(--nm-muted); }
+.stellar-plate .trace-table th, .stellar-plate .trace-table td { min-width: max-content; white-space: nowrap; padding-inline: .75rem; }
+.stellar-plate .trace-table th:first-child { position: sticky; left: 0; text-align: left; background: var(--plate); }
+.stellar-plate .trace-table thead th:first-child { z-index: 1; background: var(--nm-surface-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .stellar-sight { animation: stellar-focus .36s ease-out; }
+  @keyframes stellar-focus { from { opacity: 0; scale: 1.25; } to { opacity: 1; scale: 1; } }
+}
+@media (forced-colors: active) {
+  .stellar-dot { forced-color-adjust: none; background: CanvasText !important; }
+  .stellar-map .stellar-dot[data-named=true] { border-color: CanvasText; background: Canvas !important; }
+}
+@container instrument (max-width: 47rem) {
+  .stellar-filters { grid-template-columns: repeat(auto-fit,minmax(min(13.5rem,100%),1fr)); }
+  .stellar-references { grid-template-columns: repeat(auto-fit,minmax(min(7.5rem,100%),1fr)); }
+}
+@container plot (max-width: 33rem) {
+  .stellar-preview { display: none; }
+}
+@container plot (max-width: 28rem) {
+  .stellar-field { font-size: .69rem; height: clamp(11.5rem, 24svh, 15rem); margin: 1.3rem 1.12rem 2.2rem 2.7rem; }
+  .stellar-map .stellar-dot { width: 3px; height: 3px; }
+  .stellar-map .stellar-dot[data-named=true] { width: 7px; height: 7px; }
+  .stellar-inspect { gap: .6rem; }
+  .stellar-record { gap: 0; padding-block: .65rem 0; }
+  .stellar-inspect dl { column-gap: .3rem; }
+  .stellar-inspect dd { font-size: .845rem; }
+  .stellar-comparison { padding-inline: .6rem; overflow-wrap: anywhere; }
+  .stellar-sight { height: 16px; width: 16px; }
+}
+@container plot (max-width: 18rem) {
+  .stellar-field { height: clamp(11rem, 21.5svh, 12.5rem); margin-block: 1rem 2.1rem; }
+  .stellar-inspect { padding-block: .52rem; }
+  .stellar-record { font-size: .78rem; }
+}

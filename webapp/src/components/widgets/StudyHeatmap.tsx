@@ -24,7 +24,7 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
   };
   return (
     <motion.div
-      className="grid snap-x snap-proximity grid-flow-col auto-cols-[minmax(2.75rem,1fr)] gap-2 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth"
+      className="week-keys"
       variants={stagger}
       initial="hidden"
       animate="show"
@@ -36,7 +36,7 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
           variants={itemVariants}
           whileTap={reduceMotion ? undefined : { scale: 0.92 }}
           transition={springTap}
-          className="nm-inset-sm flex h-11 snap-start flex-col items-center justify-center gap-0.5 rounded-xl"
+          className="nm-inset-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl"
           style={
             week.status === "done"
               ? { backgroundColor: "color-mix(in srgb, var(--nm-accent) 22%, transparent)" }
@@ -44,6 +44,7 @@ export function StudyHeatmap({ weeks, onToggle }: StudyHeatmapProps) {
                 ? { backgroundColor: "color-mix(in srgb, var(--nm-orange) 18%, transparent)" }
                 : undefined
           }
+          aria-label={t("Týden {number} — {title} ({status})", { number: week.number, title: week.title, status: statusLabels[week.status] })}
           title={t("Týden {number} — {title} ({status})", { number: week.number, title: week.title, status: statusLabels[week.status] })}
           onClick={() => onToggle?.(week.id)}
         >

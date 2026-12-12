@@ -116,6 +116,8 @@ test("focus: focus stays in the quiz card after reveal and after grade", async (
     };
   });
 
+  const ledger = panel.getByRole("progressbar", { name: "Ohodnocené karty" });
+  await expect(ledger).toHaveAttribute("aria-valuenow", "0");
   const reveal = panel.getByRole("button", { name: "Ukázat odpověď" });
   await reveal.focus();
   await page.keyboard.press("Enter");
@@ -125,12 +127,29 @@ test("focus: focus stays in the quiz card after reveal and after grade", async (
   expect(afterReveal.inQuiz, `fokus po odhalení není v kvízové kartě (${afterReveal.tag})`).toBe(true);
 
   const grade = panel.getByRole("button", { name: "Dobře", exact: true });
+  await expect(grade).toHaveAccessibleDescription(/\+1 d/);
+  expect(await page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"))).toBeNull();
   await grade.focus();
   await page.keyboard.press("Enter");
+  await expect(ledger).toHaveAttribute("aria-valuenow", "1");
   await expect(panel.getByRole("button", { name: "Ukázat odpověď" })).toBeVisible();
   const afterGrade = await focusState();
   expect(afterGrade.isBody, "po hodnocení fokus spadl na body").toBe(false);
   expect(afterGrade.inQuiz, `fokus po hodnocení není v kvízové kartě (${afterGrade.tag})`).toBe(true);
+
+  // The single-card deck goes straight back to the same card after “again”.
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await panel.getByRole("button", { name: /^Fermi/ }).click();
+  await expect(ledger).toHaveAttribute("aria-valuenow", "0");
+  await reveal.press("Enter");
+  await expect(panel.getByRole("button", { name: "Znovu", exact: true })).toHaveAccessibleDescription(/Na konec/);
+  await page.keyboard.press("1");
+  await expect(ledger).toHaveAttribute("aria-valuenow", "1");
+  await reveal.press("Enter");
+  await page.keyboard.press("3");
+  await expect(panel.getByRole("heading", { name: /Hotovo/ })).toBeFocused();
+  await expect(ledger).toHaveAttribute("aria-valuenow", "1");
 });
 
 test("live regions: quiz answer and grade are announced through persistent status spans", async ({ page }) => {

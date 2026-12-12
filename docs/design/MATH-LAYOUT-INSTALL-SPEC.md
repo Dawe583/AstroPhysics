@@ -1,5 +1,7 @@
 # AstroLab Math, Layout and Distribution Specification
 
+> **Historical web design, not current directions.** Use the [Observatory atlas](OBSERVATORY-ATLAS.md) for the active web interface. The original record below is retained for reference. This notice does not supersede mathematics, data, accessibility or distribution requirements.
+
 **Status:** Approved 2026-09-16
 **Scope:** AstroLab React/PWA interface, permanent iPhone PWA installation, and downloadable macOS DMG.
 

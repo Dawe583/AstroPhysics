@@ -132,6 +132,8 @@ export const enW6GwLadder: Record<string, string> = {
   "· vyzářeno {value}\u00A0M☉": "· radiated {value}\u00A0M☉",
 
   // --- LadderPage chrome ---
+  "Žebříček": "Distance ladder",
+  "Žebříček vzdáleností": "Distance ladder",
   "Vztah: {title}": "Relation: {title}",
   "Co to rozbije: ": "What breaks it: ",
   "Kalibrace: ": "Calibration: ",

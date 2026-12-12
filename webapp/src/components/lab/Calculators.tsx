@@ -55,7 +55,7 @@ export function EscapeCalc() {
   }, [m, r, t]);
   return (
     <CalcCard title={t("Úniková rychlost")} formula={"v_{\\mathrm{esc}} = \\sqrt{\\frac{2GM}{R}}"}
-      explanation="Zadej hmotnost v M☉ a poloměr v R☉. Pro Zemi (3,0e-6\u00A0M☉; 0,00916\u00A0R☉) vyjde ≈ 11,2\u00A0km/s."
+      explanation={"Zadej hmotnost v M☉ a poloměr v R☉. Pro Zemi (3,0e-6\u00A0M☉; 0,00916\u00A0R☉) vyjde ≈ 11,2\u00A0km/s."}
       resultText={res} noteText={`M=${m}\u00A0M☉, R=${r}\u00A0R☉`}>
       <NumField label={t("Hmotnost M")} unit="M☉" value={m} onChange={setM} min={0} />
       <NumField label={t("Poloměr R")} unit="R☉" value={r} onChange={setR} min={0} />
@@ -80,7 +80,7 @@ export function RedshiftCalc() {
   }, [z, h0, t]);
   return (
     <CalcCard title={t("Rudý posuv ↔ vzdálenost")} formula={"d \\simeq \\frac{cz}{H_0},\\quad z\\ll1,\\quad D_C = \\frac{c}{H_0}\\int_0^z\\frac{dz\\prime}{E(z\\prime)},\\quad D_L = (1+z)D_C"}
-      explanation="Lineární Hubbleův zákon platí do z ≪ 1. Pro větší z použij numerickou ΛCDM integraci (Ωm = 0,315, ΩΛ = 0,685, lichoběžníky N=1000). H₀ nastavitelná 60–80\u00A0km/s/Mpc."
+      explanation={"Lineární Hubbleův zákon platí do z ≪ 1. Pro větší z použij numerickou ΛCDM integraci (Ωm = 0,315, ΩΛ = 0,685, lichoběžníky N=1000). H₀ nastavitelná 60–80\u00A0km/s/Mpc."}
       resultText={res} noteText={`z=${z}, H0=${h0}`}>
       <NumField label={t("Rudý posuv z")} value={z} onChange={setZ} min={0} step="0.001" />
       <NumField label={t("Hubbleova konstanta")} unit="km/s/Mpc" value={h0} onChange={setH0} min={1} />
@@ -163,7 +163,7 @@ export function WienCalc() {
   }, [tK, t]);
   return (
     <CalcCard title={t("Wien + Stefan–Boltzmann")} formula={"\\lambda_{\\max} = \\frac{b}{T},\\quad F = \\sigma T^4"}
-      explanation="Rychlý odhad barvy hvězdy (Wien) a vyzařovaného toku z jednotky plochy (Stefan–Boltzmann). Slunce 5778\u00A0K → ~500\u00A0nm."
+      explanation={"Rychlý odhad barvy hvězdy (Wien) a vyzařovaného toku z jednotky plochy (Stefan–Boltzmann). Slunce 5778\u00A0K → ~500\u00A0nm."}
       resultText={res} noteText={`T=${tK}\u00A0K`}>
       <NumField label={t("Teplota T")} unit="K" value={tK} onChange={setTK} min={0} />
     </CalcCard>

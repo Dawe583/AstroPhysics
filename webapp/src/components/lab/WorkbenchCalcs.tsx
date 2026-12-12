@@ -80,7 +80,7 @@ export function NeutronStarCalc() {
   }, [logM, rKm, t]);
   return (
     <CalcCard title={t("Neutronová hvězda — test stlačení")} formula={"\\mathrm{kompaktnost}=\\frac{r_s}{R},\\quad \\langle\\rho\\rangle = \\frac{3M}{4\\pi R^3},\\quad p_F = \\hbar\\left(\\frac{3\\pi^2\\rho}{m_n}\\right)^{1/3}"}
-      explanation="Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop ~2,0–2,3\u00A0M☉ podle EOS rozhodnou verdikt."
+      explanation={"Z hmotnosti a poloměru spočte kompaktnost, hustotu a Fermiho hybnost; horizont i TOV strop ~2,0–2,3\u00A0M☉ podle EOS rozhodnou verdikt."}
       resultText={res} noteText={`logM=${logM}, R=${rKm}\u00A0km`}>
       <NumField label={t("log₁₀(M/M☉)")} value={logM} onChange={setLogM} step="0.01" />
       <NumField label={t("Poloměr R")} unit="km" value={rKm} onChange={setRKm} min={0} step="0.1" />
@@ -160,7 +160,7 @@ export function GwCalc() {
   }, [m1, m2, f, t]);
   return (
     <CalcCard title={t("Gravitační vlny — chirp a strain")} formula={"\\mathcal{M} = \\frac{(m_1m_2)^{3/5}}{(m_1+m_2)^{1/5}},\\quad \\tau \\propto \\frac{a^4}{m^2\\mu},\\quad h \\propto \\frac{\\mathcal{M}^{5/6}f^{2/3}}{D}"}
-      explanation="Dvojhvězda černých děr třídy GW150914 ve 410\u00A0Mpc (objevový článek); křížová kotva je stáčení periastra Hulseova–Taylorova pulzaru."
+      explanation={"Dvojhvězda černých děr třídy GW150914 ve 410\u00A0Mpc (objevový článek); křížová kotva je stáčení periastra Hulseova–Taylorova pulzaru."}
       resultText={res} noteText={`m1=${m1}, m2=${m2}\u00A0M☉, f=${f}\u00A0Hz`}>
       <NumField label={t("m₁")} unit="M☉" value={m1} onChange={setM1} min={0} step="0.1" />
       <NumField label={t("m₂")} unit="M☉" value={m2} onChange={setM2} min={0} step="0.1" />
@@ -242,7 +242,7 @@ export function HohmannCalc() {
   }, [r1, r2, t]);
   return (
     <CalcCard title={t("Dráha — Hohmannův přenos")} formula={"\\Delta v_{1,2}\\;\\text{z vis-viva},\\quad \\mathrm{TOF} = \\pi\\sqrt{\\frac{a_t^3}{\\mu}}"}
-      explanation="Dvoupulzní minimum mezi kruhovými drahami kolem Země; předvolba LEO 6678\u00A0km → GEO 42164\u00A0km."
+      explanation={"Dvoupulzní minimum mezi kruhovými drahami kolem Země; předvolba LEO 6678\u00A0km → GEO 42164\u00A0km."}
       resultText={res} noteText={`r1=${r1}, r2=${r2}\u00A0km`}>
       <NumField label={t("Vnitřní poloměr r₁")} unit="km" value={r1} onChange={setR1} min={0} step="10" />
       <NumField label={t("Vnější poloměr r₂")} unit="km" value={r2} onChange={setR2} min={0} step="100" />
@@ -270,7 +270,7 @@ export function DilationCalc() {
   }, [beta, x, t]);
   return (
     <CalcCard title={t("Dilatace — účetnictví dvojčat")} formula={"\\gamma = \\frac{1}{\\sqrt{1-\\beta^2}},\\quad t_{\\mathrm{zeme}} = \\gamma t_{\\mathrm{lod}},\\quad \\mathrm{skok}=2\\beta x"}
-      explanation="Zpáteční cesta s okamžitým obratem; preset β=0,6 a x=4\u00A0ly dává přesné zlomky 40/3, 32/3 a 8/3 roku."
+      explanation={"Zpáteční cesta s okamžitým obratem; preset β=0,6 a x=4\u00A0ly dává přesné zlomky 40/3, 32/3 a 8/3 roku."}
       resultText={res} noteText={`β=${beta}, x=${x}\u00A0ly`}>
       <NumField label={t("β = v/c")} value={beta} onChange={setBeta} min={0} step="0.001" />
       <NumField label={t("Vzdálenost x")} unit="ly" value={x} onChange={setX} min={0} step="0.1" />

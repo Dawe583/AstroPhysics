@@ -26,6 +26,7 @@ import { useI18n } from "@/lib/i18n/store";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { MathText } from "@/components/ui/MathText";
 import { ScientificAtlas } from "./ScientificAtlas";
+import "@/styles/study-atlas.css";
 const KIND_LABEL: Record<QuizCardKind, string> = {
   definition: "Definice",
   formula: "Vzorec",
@@ -55,11 +56,22 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
   return due.map((c) => c.id);
 }
 
+const topicNames: Record<string, string> = {
+  "Glosář": "Glossary", "Žebříček": "Distance ladder", "Kvantování": "Quantization",
+  "Kritická dimenze": "Critical dimension", "Amplitudy": "Amplitudes", "Spektrum": "Spectrum",
+  "Hyperpohon": "Warp drive", "Černé díry": "Black holes", "Akrece": "Accretion",
+  "Gravitační vlny": "Gravitational waves", "Vakuum": "Vacuum", "Exoplanety": "Exoplanets",
+  "Dynamika": "Dynamics", "Hvězdy": "Stars", "Pozorování": "Observing", "Relativita": "Relativity",
+  "Kosmologie": "Cosmology", "Atmosféry": "Atmospheres", "Sluneční soustava": "Solar system", "Koncepty": "Concepts",
+};
+const topicLabel = (topic: string, language: string) => language === "en" ? topicNames[topic] ?? topic : topic;
+
 function QuizTab() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
   const [topic, setTopic] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -96,7 +108,7 @@ function QuizTab() {
     const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
     const dueCount = countDue(storeRef.current, topicIds);
     const cardWord = pluralWord(language, dueCount, language === "en" ? { one: "card", other: "cards" } : { one: "karta", few: "karty", other: "karet" });
-    setTopicAnnounce(t("Téma {topic}: {count} {word} ke zopakování.", { topic: topic ?? t("Vše"), count: String(dueCount), word: cardWord }));
+    setTopicAnnounce(t("Téma {topic}: {count} {word} ke zopakování.", { topic: topic ? topicLabel(topic, language) : t("Vše"), count: String(dueCount), word: cardWord }));
   }, [topic, language, t]);
 
   const total = queue.length;
@@ -104,6 +116,8 @@ function QuizTab() {
   const topics = useMemo(() => quizTopics(), []);
   const allIds = useMemo(() => QUIZ_CARDS.map((c) => c.id), []);
   const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
+  const reviewed = ids.filter(id => store.cards[id]).length;
+  const reviewedLabel = language === "en" ? "Cards rated" : "Ohodnocené karty";
   const due = countDue(store, ids);
   const mastered = masteredCount(store, ids);
   const streak = currentStreak(store);
@@ -141,7 +155,8 @@ function QuizTab() {
     if (!revealed) return;
     const onKey = (e: KeyboardEvent): void => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.closest('[role="dialog"]') || t.isContentEditable)) return;
       const i = ["1", "2", "3", "4"].indexOf(e.key);
       if (i >= 0) { e.preventDefault(); grade(GRADES[i].id); }
     };
@@ -166,82 +181,115 @@ function QuizTab() {
 
   return (
     <div className="space-y-4" ref={quizRef}>
-      <div className="obs-kpi-grid">
-        {[
-          { l: t("Ke zopakování"), v: `${due}`, s: topic ?? t("Vše") },
-          { l: t("Série"), v: `${streak}`, s: streakLabel },
-          { l: t("Zvládnuto"), v: `${mastered}`, s: t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) }) },
-        ].map((s) => (
-          <div key={s.l} className="obs-kpi">
-            <div className="obs-kpi-label">{s.l}</div>
-            <div className="obs-kpi-value tnum">{s.v}</div>
-            <div className="obs-kpi-note">{s.s}</div>
-          </div>
-        ))}
-      </div>
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
       {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Téma")}>
+      <div className="topic-head">
+        <span className="atlas-kicker">{t("Téma")}</span>
+        <button type="button" aria-expanded={expanded} aria-controls="topic-index" onClick={() => setExpanded(!expanded)}>
+          {expanded ? (language === "en" ? "Collapse topics" : "Sbalit témata") : (language === "en" ? "All topics" : "Všechna témata")}
+          <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        </button>
+      </div>
+      <div id="topic-index" className="study-topics" data-expanded={expanded} data-local-scroll role="group" aria-label={t("Téma")}>
         <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
           {t("Vše ({count})", { count: String(countDue(store, allIds)) })}
         </NeuButton>
         {topics.map((t) => (
           <NeuButton key={t} size="sm" variant={topic === t ? "primary" : "default"} aria-pressed={topic === t} onClick={() => setTopic(t)}>
-            {t} ({countDue(store, QUIZ_CARDS.filter((c) => c.topic === t).map((c) => c.id))})
+            {topicLabel(t, language)} ({countDue(store, QUIZ_CARDS.filter((c) => c.topic === t).map((c) => c.id))})
           </NeuButton>
         ))}
       </div>
       <span className="sr-only" role="status" aria-atomic="true">{topicAnnounce}</span>
 
-      {current ? (
-        <NeuCard className="p-5 sm:p-6">
-          <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
-            <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
-            <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
-          </div>
-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
-          <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
-          <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
-          {!revealed ? (
-            <>
-              <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Definuj / napiš vztah, pak se zkontroluj.")}</p>
-              <div data-focus="reveal">
-                <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
-                  {t("Ukázat odpověď")}
-                </NeuButton>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" lang={current.lang ?? "cs"}>
-                <MathText text={current.back} lang={current.lang ?? "cs"} />
-              </p>
-              {current.equation && (
-                <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
-              )}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
-                {GRADES.map((g, i) => (
-                  <div key={g.id}>
-                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
-                      {t(g.label)}
-                    </NeuButton>
-                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{i + 1} · {t(g.hint)}</div>
+      <div className="study-desk">
+        {current ? (
+          <NeuCard className="active-question study-card">
+            <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
+              <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{topicLabel(current.topic, language)}</span></span>
+              <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
+            </div>
+            <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
+            <span className="sr-only" role="status" aria-atomic="true">{revealed && <>{language === "en" ? "Answer: " : "Odpověď: "}<MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
+            <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
+            {!revealed ? (
+              <>
+                <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Definuj / napiš vztah, pak se zkontroluj.")}</p>
+                <div data-focus="reveal">
+                  <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
+                    {t("Ukázat odpověď")}
+                  </NeuButton>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="study-answer" lang={current.lang ?? "cs"}>
+                  <MathText text={current.back} lang={current.lang ?? "cs"} />
+                </p>
+                {current.equation && (
+                  <MathFormula tex={current.equation} display className="mt-2 text-base" label={`${language === "en" ? "Formula" : "Vzorec"}: ${current.front}`} />
+                )}
+                <div className="study-rating">
+                  <p className="atlas-kicker">{language === "en" ? "Rate recall · next review" : "Hodnocení · další opakování"}</p>
+                  <div data-focus="grades">
+                    {GRADES.map((g, index) => {
+                      // Simulate the grade with the same pure scheduler, never writing a preview.
+                      const days = gradeCard(store, current.id, g.id, 0).cards[current.id].intervalDays;
+                      const interval = g.id === "again"
+                        ? (language === "en" ? "Back of deck" : "Na konec")
+                        : `+${days} d`;
+                      return (
+                        <div key={g.id}>
+                          <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
+                            <kbd aria-hidden="true">{index + 1}</kbd>{t(g.label)}
+                          </NeuButton>
+                          <div id={`grade-${g.id}`}>
+                            <span className="study-grade-hint">{index + 1} · {t(g.hint)}</span>{interval}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            </>
-          )}
-        </NeuCard>
-      ) : (
-        <NeuCard className="p-6 text-center">
-          <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
-          <p className="mt-2 font-medium text-[var(--nm-text)]">{t("Hotovo — nic není splatného.")}</p>
-          <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
-        </NeuCard>
-      )}
+                </div>
+              </>
+            )}
+          </NeuCard>
+        ) : (
+          <NeuCard className="p-6 text-center">
+            <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
+            <h3 className="mt-2 text-xl font-medium text-[var(--nm-text)]" tabIndex={-1}>{t("Hotovo — nic není splatného.")}</h3>
+            <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
+          </NeuCard>
+        )}
 
-      <div className="flex items-center justify-between" ref={resetRef}>
+        <aside className="study-readout" aria-label={language === "en" ? "Review record" : "Záznam opakování"}>
+          <div>
+            <span className="atlas-kicker">{reviewedLabel}</span>
+            <strong>{reviewed} / {ids.length}</strong>
+          </div>
+          <div className="study-scale" role="progressbar" aria-label={reviewedLabel}
+            aria-valuemin={0} aria-valuemax={ids.length} aria-valuenow={reviewed}>
+            <div style={{ width: (100 * reviewed / ids.length) + "%" }} />
+          </div>
+          <dl className="study-stats">
+            <div>
+              <dt>{t("Ke zopakování")}<small>{topic ? topicLabel(topic, language) : t("Vše")}</small></dt>
+              <dd>{due}</dd>
+            </div>
+            <div>
+              <dt>{t("Zvládnuto")}<small>{t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) })}</small></dt>
+              <dd>{mastered}</dd>
+            </div>
+            <div>
+              <dt>{t("Série")}<small>{streakLabel}</small></dt>
+              <dd>{streak}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div className="study-reset" ref={resetRef}>
         <p className="text-xs text-[var(--nm-muted)]">{t("Opakování podle SM-2 se ukládá do prohlížeče. Karty samotné zůstanou.")}</p>
         {confirmReset ? (
           <div className="flex gap-2">
@@ -484,7 +532,7 @@ function ConceptsTab() {
 // ---------- Stránka ----------
 
 export default function LearnPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "quiz";
   const setTab = (id: string): void => { setParams((p) => { p.set("tab", id); return p; }, { replace: true }); };
@@ -498,12 +546,14 @@ export default function LearnPage() {
   ];
   const activeTab = panels.some((pn) => pn.id === tab) ? tab : "quiz";
   return (
-    <section className="obs-page mx-auto w-full max-w-5xl space-y-6 pb-24">
+    <section className="instrument-page field-guide mx-auto w-full max-w-5xl">
       <SectionHeader
         level={1}
         eyebrow={t("Výuka")}
         title={t("Učení")}
-        subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · SRS lokálně.`}
+        subtitle={language === "en"
+          ? `${QUIZ_CARDS.length} cards · ${GLOSSARY_TERMS.length} terms · PDG 2024 · local spaced repetition.`
+          : `${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · lokální opakování.`}
         icon={GraduationCapIcon}
       />
       <NeuTabs
@@ -525,8 +575,12 @@ export default function LearnPage() {
           {activeTab === pn.id && pn.render()}
         </div>
       ))}
-      <p className="obs-opinion">Co nevíme: koncepty a karty jsou shrnutí, ne důkaz; vzorce a čísla mají zdroj, nejistota není nahrazena nulou.</p>
-      <p className="obs-source">Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace.</p>
+      <p className="reader-note">{language === "en"
+        ? "Concepts and cards are summaries, not proofs. Formulas and values are sourced; missing uncertainties are not zero."
+        : "Koncepty a karty jsou shrnutí, ne důkaz. Vzorce a čísla mají zdroj, nejistota není nahrazena nulou."}</p>
+      <p className="obs-source">{language === "en"
+        ? "Sources: PDG 2024 · Planck 2018 · SM-2 · progress is stored only in this browser (localStorage), without sync."
+        : "Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace."}</p>
     </section>
   );
 }

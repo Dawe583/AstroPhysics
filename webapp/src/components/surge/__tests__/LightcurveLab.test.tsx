@@ -3,17 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { LightcurveLab } from "../LightcurveLab";
 import { SAMPLE_CSV } from "@/lib/surge";
 
-// jsdom rendering fails in recharts ResponsiveContainer (ResizeObserver mock is
-// not a constructor), so stub recharts minimally; this test only covers file IO.
-vi.mock("recharts", () => ({
-  ResponsiveContainer: () => null,
-  LineChart: () => null,
-  Line: () => null,
-  XAxis: () => null,
-  YAxis: () => null,
-  Tooltip: () => null,
-}));
-
 const ERROR_TEXT = "Soubor se nepodařilo načíst. Zkus jiný soubor.";
 
 function failingFile() {

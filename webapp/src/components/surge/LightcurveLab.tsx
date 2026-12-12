@@ -1,11 +1,12 @@
-import { memo, useId, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { NeuCard, NeuButton } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { springTap } from "@/lib/motion";
 import { downloadTextFile, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "@/lib/surge";
 import { useI18n } from "@/lib/i18n";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { LabPlot } from "@/components/lab/LabPlot";
+import { observations } from "@/components/lab/labAxes";
 
 function TactileValue({ value }: { value: string }) {
   const reduce = useReducedMotion();
@@ -23,9 +24,10 @@ function TactileValue({ value }: { value: string }) {
 }
 
 function LightcurveLabInner() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const en = language === "en";
   const reduce = useReducedMotion();
-  const chartId = useId();
+  const [index, setIndex] = useState(0);
   const chartDescription = t("Měřená magnituda v čase; čas používá jednotky vstupních dat. Nižší magnituda znamená jasnější objekt. Šipkami lze procházet body.");
   const upload = useRef<HTMLInputElement>(null);
   const [csv, setCsv] = useState(SAMPLE_CSV);
@@ -33,12 +35,13 @@ function LightcurveLabInner() {
   const [status, setStatus] = useState("");
   const updateCsv = (value: string) => {
     setCsv(value);
+    setIndex(0);
     setFileError(false);
     setStatus("");
   };
   const pts = useMemo(() => parseLightcurveCsv(csv), [csv]);
-  const stats = lightStats(pts);
-  const data = useMemo(() => pts.map((p) => ({ t: p.t, mag: p.mag })), [pts]);
+  const stats = useMemo(() => lightStats(pts), [pts]);
+  const plot = useMemo(() => pts.length ? observations(pts) : null, [pts]);
   const loadFile = async (file: File) => {
     try {
       updateCsv(await file.text());
@@ -53,10 +56,12 @@ function LightcurveLabInner() {
   };
 
   return (
-    <NeuCard className="p-6">
-      <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("FITS-LITE · SVĚTELNÉ KŘIVKY")}</p>
-      <h2 className="mt-1 text-xl font-extrabold">{t("CSV → graf + statistika")}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+    <NeuCard className="lab-csv">
+      <header>
+        <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("FITS-LITE · SVĚTELNÉ KŘIVKY")}</p>
+        <h2 className="mt-1">{t("CSV → graf + statistika")}</h2>
+      </header>
+      <div className="flex flex-wrap gap-2">
         <input ref={upload} type="file" accept=".csv,.txt" hidden onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -66,41 +71,30 @@ function LightcurveLabInner() {
         <NeuButton size="sm" onClick={() => updateCsv(SAMPLE_CSV)}>{t("Vzorová data")}</NeuButton>
         <NeuButton size="sm" disabled={!stats} onClick={downloadReadme}>{t("Stáhnout podklady k reprodukci")}</NeuButton>
       </div>
-      {(fileError || status) && <p role="status" className="mt-2 text-sm text-[var(--nm-muted)]">{fileError ? t("Soubor se nepodařilo načíst. Zkus jiný soubor.") : status}</p>}
-      {csv === SAMPLE_CSV && <p className="mt-3 text-xs text-[var(--nm-muted)]">{t("Zobrazena jsou vzorová data — nahraj vlastní CSV nebo data uprav.")}</p>}
-      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_260px]">
-        <div className="nm-inset rounded-2xl p-3" style={{ height: 280 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              id={`${chartId}-chart`}
-              data={data}
-              title={t("Graf světelné křivky")}
-              desc={chartDescription}
-              aria-describedby={`${chartId}-description`}
-              margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
-            >
-              <XAxis dataKey="t" tick={{ fontSize: 11 }} />
-              <YAxis domain={["auto", "auto"]} reversed tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} />
-              <Line type="monotone" dataKey="mag" stroke="var(--nm-accent)" strokeWidth={2} dot={false} isAnimationActive={false} />
-            </LineChart>
-          </ResponsiveContainer>
-          <p id={`${chartId}-description`} className="sr-only">{chartDescription}</p>
-        </div>
-        <div className="nm-inset rounded-2xl p-4 text-sm">
-          {stats ? (
-            <ul className="space-y-1">
-              <li><b>{t("Bodů")}:</b> <TactileValue value={String(stats.n)} /></li>
-              <li><b>{t("Průměr")}:</b> <TactileValue value={stats.mean.toFixed(3)} />&nbsp;mag</li>
-              <li><b>{t("Medián")}:</b> <TactileValue value={stats.median.toFixed(3)} />&nbsp;mag</li>
-              <li><b><MathFormula tex="\\sigma" />:</b> <TactileValue value={stats.std.toFixed(3)} />&nbsp;mag</li>
-              <li><b>{t("Min–max")}:</b> <TactileValue value={`${stats.min.toFixed(2)} – ${stats.max.toFixed(2)}`} /></li>
-              <li><b>{t("Amplituda")}:</b> <TactileValue value={stats.amplitude.toFixed(3)} />&nbsp;mag</li>
-            </ul>
-          ) : <p>{t("Žádná platná data. Formát:")} <code>time,mag</code> {t("na řádek")}.</p>}
-        </div>
-      </div>
-      <textarea aria-label={t("CSV data světelné křivky")} className={`nm-inset mt-3 h-28 w-full rounded-2xl p-3 mono text-xs${reduce ? "" : " transition-transform duration-150 ease-out focus:scale-[1.005]"}`} value={csv} onChange={(event) => updateCsv(event.currentTarget.value)} />
+      {(fileError || status) && <p role="status" className="lab-curve-note">{fileError ? t("Soubor se nepodařilo načíst. Zkus jiný soubor.") : status}</p>}
+      {csv === SAMPLE_CSV && <p className="lab-curve-note">{t("Zobrazena jsou vzorová data — nahraj vlastní CSV nebo data uprav.")}</p>}
+      {plot && <>
+        <LabPlot kind="magnitude" plot={plot} index={index} onSelect={setIndex}
+          name={t("Graf světelné křivky")} description={chartDescription}
+          table={en ? "Measured magnitudes in time order" : "Naměřené magnitudy v pořadí podle času"}
+          values={i => [String(pts[i].t), String(pts[i].mag)]} />
+        <p className="lab-curve-note">{en
+          ? "Each dot is an observation. Tap a dot to read it. The slider follows row order, including repeated times."
+          : "Každý bod je jedno měření. Klepnutím ho vybereš. Posuvník prochází řádky včetně shodných časů."}</p>
+      </>}
+      {stats ? (
+        <ul className="lab-statistics">
+          <li><b>{t("Bodů")}:</b> <TactileValue value={String(stats.n)} /></li>
+          <li><b>{t("Průměr")}:</b> <TactileValue value={stats.mean.toFixed(3)} />&nbsp;mag</li>
+          <li><b>{t("Medián")}:</b> <TactileValue value={stats.median.toFixed(3)} />&nbsp;mag</li>
+          <li><b><MathFormula tex="\\sigma" />:</b> <TactileValue value={stats.std.toFixed(3)} />&nbsp;mag</li>
+          <li><b>{t("Min–max")}:</b> <TactileValue value={`${stats.min.toFixed(2)} – ${stats.max.toFixed(2)}`} />&nbsp;mag</li>
+          <li><b>{t("Amplituda")}:</b> <TactileValue value={stats.amplitude.toFixed(3)} />&nbsp;mag</li>
+        </ul>
+      ) : <p>{t("Žádná platná data. Formát:")} <code>time,mag</code> {t("na řádek")}.</p>}
+      <label className="lab-curve-note">{t("CSV data světelné křivky")}
+        <textarea spellCheck={false} aria-label={t("CSV data světelné křivky")} className={`nm-inset mt-2 rounded-2xl p-3${reduce ? "" : " transition-transform duration-150 ease-out focus:scale-[1.005]"}`} value={csv} onChange={(event) => updateCsv(event.target.value)} />
+      </label>
     </NeuCard>
   );
 }

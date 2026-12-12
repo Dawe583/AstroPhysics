@@ -15,8 +15,8 @@ AstroPhysics webapp je offline-first PWA pro stránky a assety načtené při p�
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05080f",
-  "theme_color": "#05080f",
+  "background_color": "#0e151d",
+  "theme_color": "#0e151d",
   "icons": [
     {
       "src": "/icon-192.png",

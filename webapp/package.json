@@ -16,9 +16,9 @@
     "qa:screenshots:update": "playwright test e2e/05-screenshots.spec.ts --update-snapshots"
   },
   "dependencies": {
-    "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/sora": "^5.3.0",
     "@number-flow/react": "^0.6.2",
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",

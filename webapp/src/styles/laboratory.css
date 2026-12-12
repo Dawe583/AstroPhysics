@@ -1,0 +1,12 @@
+.calc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1.3rem; counter-reset: calc; }
+.calc-card { display: flex; flex-direction: column; min-width: 0; gap: .9rem; padding: clamp(1.05rem, 2.1vw, 1.65rem); counter-increment: calc; }
+.calc-card h3 { display: flex; align-items: baseline; gap: .85rem; font: 520 clamp(1.25rem, 1rem + .55vw, 1.55rem)/1.23 var(--font-display); letter-spacing: -.025em; }
+.calc-card h3::before { content: counter(calc, decimal-leading-zero); font: 500 .78rem var(--font-mono); color: var(--nm-accent); letter-spacing: 0; }
+.calc-card .math-formula--display { padding-block: 1.1rem; border-inline-start: 1px solid var(--hairline); background: var(--plate); }
+.calc-caption { font-size: .9rem; color: var(--nm-muted); line-height: 1.6; }
+.calc-inputs { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.calc-field { display: grid; gap: .35rem; min-width: 0; font-size: .84rem; font-weight: 500; }
+.calc-field input { font: 500 1rem var(--font-mono); width: 100%; min-width: 0; }
+.calc-result { padding-top: 1rem; border-top: 1px solid var(--hairline); margin-top: auto; font: 500 .9rem/1.65 var(--font-mono); color: var(--trace); overflow-wrap: anywhere; }
+.calc-save { display: inline-flex; gap: .5rem; align-self: flex-start; align-items: center; padding: .5rem .85rem; font-size: .88rem; font-weight: 500; border-radius: var(--r-sm); }
+@media (max-width: 420px) { .calc-card .math-formula--display { font-size: .95rem; padding-inline: .5rem; } }

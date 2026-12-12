@@ -1,8 +1,11 @@
 import { Suspense, lazy, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio/presets";
-import { cn } from "@/lib/cn";
+import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useI18n } from "@/lib/i18n/store";
+import "@/styles/trace-reader.css";
 
 const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
 const OrbitPanel = lazy(() => import("@/components/viz/OrbitPanel"));
@@ -36,7 +39,14 @@ function ChartFallback() {
 
 export default function VizPage() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<TabId>("orbits");
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find(item => item.id === params.get("tab"))?.id ?? "orbits";
+  const setTab = (next: TabId) => {
+    const updated = new URLSearchParams(params);
+    if (next === "orbits") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { replace: true, preventScrollReset: true });
+  };
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
     if (e.key === "ArrowRight") nextIndex = (idx + 1) % TABS.length;
@@ -50,12 +60,10 @@ export default function VizPage() {
     document.getElementById(`viz-tab-${next.id}`)?.focus();
   };
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="display text-2xl font-bold">{t("Vizualizační laboratoř")}</h1>
-        <p className="text-sm text-[var(--nm-muted)]">{t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")}</p>
-      </div>
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label={t("Vizualizace")}>
+    <div className="instrument-page viz-page">
+      <SectionHeader level={1} title={t("Vizualizační laboratoř")}
+        sub={t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")} />
+      <InstrumentTabs label={t("Vizualizace")} active={tab}>
         {TABS.map((tabDef, i) => (
           <button
             key={tabDef.id}
@@ -66,12 +74,12 @@ export default function VizPage() {
             tabIndex={tab === tabDef.id ? 0 : -1}
             onClick={() => setTab(tabDef.id)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={cn("nm-btn px-4 py-2 text-sm", tab === tabDef.id && "nm-inset font-bold")}
+            type="button"
           >
             {t(tabDef.label)}
           </button>
         ))}
-      </div>
+      </InstrumentTabs>
       <Suspense fallback={<ChartFallback />}>
         <div role="tabpanel" id="viz-panel-orbits" aria-labelledby="viz-tab-orbits" hidden={tab !== "orbits"} tabIndex={0}>
           <h2 className="sr-only">{t("Dráhy")}</h2>

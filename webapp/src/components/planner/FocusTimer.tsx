@@ -126,24 +126,22 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         <div className="mono tnum text-center text-4xl font-extrabold tracking-tight">{mm}:{ss}</div>
         <SuccessBurst active={celebrate} className="right-0 top-1/2 -translate-y-1/2" />
       </div>
-      <div className="flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain pb-1 motion-safe:scroll-smooth">
-        <div className="mx-auto flex w-max flex-none gap-2">
-          <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} className="snap-start" onClick={() => {
-            if ("Notification" in window && Notification.permission === "default") {
-              // Rejection ignored: the finish-time alert fallback remains.
-              try { void Notification.requestPermission().catch(() => {}); } catch { /* noop */ }
-            }
-            setRunning((r) => !r);
-          }}>
-            {running ? t("Pozastavit") : t("Spustit")}
-          </NeuButton>
-          <NeuButton size="sm" icon={ArrowClockwise} className="snap-start" onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
-            {t("Vynulovat")}
-          </NeuButton>
-          <NeuButton size="sm" className="snap-start" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
-            {mode === "focus" ? t("Pauza") : t("Fokus")}
-          </NeuButton>
-        </div>
+      <div className="flex flex-wrap justify-center gap-2 pb-1">
+        <NeuButton size="sm" variant="primary" icon={running ? Pause : Play} onClick={() => {
+          if ("Notification" in window && Notification.permission === "default") {
+            // Rejection ignored: the finish-time alert fallback remains.
+            try { void Notification.requestPermission().catch(() => {}); } catch { /* noop */ }
+          }
+          setRunning((r) => !r);
+        }}>
+          {running ? t("Pozastavit") : t("Spustit")}
+        </NeuButton>
+        <NeuButton size="sm" icon={ArrowClockwise} onClick={() => { setRunning(false); setLeft(mode === "focus" ? FOCUS_LEN : BREAK_LEN); }}>
+          {t("Vynulovat")}
+        </NeuButton>
+        <NeuButton size="sm" onClick={() => { setRunning(false); setMode((m) => (m === "focus" ? "break" : "focus")); setLeft(mode === "focus" ? BREAK_LEN : FOCUS_LEN); }}>
+          {mode === "focus" ? t("Pauza") : t("Fokus")}
+        </NeuButton>
       </div>
     </>
   );

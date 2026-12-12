@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TasksPage from "../TasksPage";
@@ -25,7 +26,7 @@ describe("TasksPage import failure", () => {
     vi.stubGlobal("alert", alertSpy);
     vi.stubGlobal("FileReader", FailingFileReader);
 
-    const { container } = render(<TasksPage />);
+    const { container } = render(<MemoryRouter initialEntries={["/tasks"]}><TasksPage /></MemoryRouter>);
     const input = container.querySelector<HTMLInputElement>('input[type="file"]');
     expect(input).not.toBeNull();
 

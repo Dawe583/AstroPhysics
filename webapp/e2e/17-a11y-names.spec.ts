@@ -110,12 +110,19 @@ test("AX21 lab + research tablists wired", async ({ page }) => {
 test("AX42 NeuTooltip describedby on the button itself", async ({ page }) => {
   await gotoMain(page, "/");
   const search = page.getByRole("button", { name: "Hledat", exact: true });
+  await expect(search).toHaveText("Hledat");
+  await expect(search).not.toHaveAttribute("aria-describedby", /.+/);
+  const shortcut = page.locator("header kbd").filter({ hasText: "Ctrl K" });
+  await expect(shortcut).toBeVisible();
+  await expect(shortcut).toHaveAttribute("aria-hidden", "true");
   await search.focus();
+  await expect(search).toHaveAttribute("aria-describedby", /.+/);
   const describedBy = await search.getAttribute("aria-describedby");
   expect(describedBy).toBeTruthy();
   await expect(page.locator(`#${describedBy}`)).toHaveText("Hledat (Ctrl+K)");
   const theme = page.getByRole("button", { name: /Přepnout na/ });
   await theme.focus();
+  await expect(search).not.toHaveAttribute("aria-describedby", /.+/);
   const themeDesc = await theme.getAttribute("aria-describedby");
   expect(themeDesc).toBeTruthy();
   await expect(page.locator(`#${themeDesc}`)).toBeVisible();
