@@ -13,7 +13,7 @@ Lokální gate: při FAIL vrací nenulový kód. Repo CI (`.github/workflows/bac
 
 ## Playwright Matrix
 
-`webapp/e2e/` - 260 testů v 34 souborech (playwright --list; 260 je počet sebraných testů, ne provedených v jediném běhu; offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a spouští se zvlášť nad preview buildem):
+`webapp/e2e/` - 266 testů v 35 souborech (playwright --list; 266 je počet sebraných testů, ne provedených v jediném běhu; offline spec 09 je v plném lokálním běhu bez PWA_PREVIEW_URL přeskočen záměrně (skipped by design) a spouští se zvlášť nad preview buildem):
 
 | Spec | Popis |
 |---|---|
