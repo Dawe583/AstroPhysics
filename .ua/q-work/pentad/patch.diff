@@ -1,0 +1,16 @@
+diff --git a/papers/astrophysics-roadmap.tex b/papers/astrophysics-roadmap.tex
+index 084cd12..1dd9bef 100644
+--- a/papers/astrophysics-roadmap.tex
++++ b/papers/astrophysics-roadmap.tex
+@@ -77,6 +77,11 @@ Further user decisions (2026-12-11):
+   \item Q-COPY, policy adopted: the copy, licensing and wording policy is recorded as named rules (a)--(x) in \texttt{docs/guides/copy-policy.md}; rule (c) keeps the 2026-12-09 decision (minimal change, verified facts win over wording). Rule index: (a) Czech is the UI language; (b) content keeps its language and is marked with \texttt{lang}; (c) minimal change; (d) scientific qualifiers survive; (e) never invent numbers; (f) numbers, units and Czech typography; (g) errors state what failed and what is safe, never server internals; (h) aria-only strings are user copy; (i) gated states are named as gates; (j) contested items are labelled; (k) hypothetical constructs name model, observation status and required physics; (l) tense follows evidence status; (m) source status is preserved; (n) provenance labels only what the data supports; (o) no hype or invented confidence; (p) Czech plurals; (q) counts state what and scope; (r) empty and no-match states are distinct and actionable; (s) shortening never drops qualifiers; (t) terminology is established or explained; (u) table units and sort names; (v) dates use calendar-day semantics; (w) accessible names are unique and match visible labels; (x) licensing and source reuse. Consequence: a copy fix cites the rule it satisfies; a specific string still passes normal test and review.
+   \item Q-COPY1--Q-COPY6, numbering retired: no source ever defined the six-way mapping (only the range endpoints occur as tokens), so any mapping would be invention; the named rules and the node sub-IDs (\texttt{Q-COPY-HEADING}, \texttt{Q-COPY-ANNOTATION}, \dots) replace it.
+ \end{itemize}
++
++Further delegated decisions (2026-12-11):
++\begin{itemize}
++  \item Q-PENTAD, T1 display deferred: the 2026-12-09 scope decision stands (six curated systems), and Rp/Mp uncertainties and \texttt{dur} stay out of the T1 systems table until a science review decides the display format; no value is invented in the meantime. Consequence: N25's T1 findings are limited to the columns rendered today; the column format decision remains open.
++\end{itemize}
+ Visual and rendered items (motion, typography, font subsetting, sheet caps) remain deferred until a rendered check exists; Supabase go-live remains last.
+ 
+ \section{Execution model}
