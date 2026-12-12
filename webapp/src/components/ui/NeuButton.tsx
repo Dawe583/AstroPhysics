@@ -1,7 +1,5 @@
-import type { ReactNode, PointerEvent } from "react";
-import { memo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { springTap, useCanHover } from "@/lib/motion";
+import type { ReactNode } from "react";
+import { memo } from "react";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/store";
@@ -36,8 +34,6 @@ const sizeMap: Record<NonNullable<NeuButtonProps["size"]>, string> = {
   lg: "px-7 py-4 text-base gap-3 min-h-[3.5rem]",
 };
 
-const pressTarget = { y: 3, transition: { duration: 0 } };
-
 export function NeuButton({
   variant = "default",
   size = "md",
@@ -52,7 +48,6 @@ export function NeuButton({
   "aria-label": ariaLabelAttribute,
   type = "button",
   title,
-  magnetic,
   "aria-pressed": ariaPressed,
   "aria-expanded": ariaExpanded,
   "aria-controls": ariaControls,
@@ -60,26 +55,13 @@ export function NeuButton({
 }: NeuButtonProps) {
   const { t } = useI18n();
   const isDisabled = disabled || loading;
-  const canHover = useCanHover();
-  const reduceMotion = useReducedMotion();
-  const [magnet, setMagnet] = useState({ x: 0, y: 0 });
-  const hasMagnet = (magnetic ?? variant === "primary") && canHover && !isDisabled;
-  const tapTarget = isDisabled || reduceMotion ? undefined : pressTarget;
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!hasMagnet) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    setMagnet({
-      x: (event.clientX - rect.left - rect.width / 2) * 0.08,
-      y: (event.clientY - rect.top - rect.height / 2) * 0.08,
-    });
-  };
   const toneClass =
     variant === "primary" ? "nm-btn-primary font-semibold" : variant === "danger" ? "nm-btn-danger" : variant === "ghost" ? "nm-btn-ghost" : "text-[var(--nm-text)]";
-  const shapeClass = variant === "default" || variant === "primary" ? "rounded-nm-full" : "rounded-[12px]";
+  const shapeClass = "rounded-nm-sm";
   const iconSize = ICON_SIZE[size];
 
   return (
-    <motion.button
+    <button
       type={type}
       title={title}
       onClick={isDisabled ? undefined : onClick}
@@ -91,15 +73,8 @@ export function NeuButton({
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       aria-describedby={ariaDescribedBy}
-      animate={hasMagnet ? magnet : undefined}
-      transition={springTap}
-      whileTap={tapTarget}
-      transformTemplate={(_transform, generatedTransform) => generatedTransform}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setMagnet({ x: 0, y: 0 })}
       className={cn(
         "nm-btn group inline-flex items-center justify-center font-medium",
-        hasMagnet && "nm-magnetic",
         sizeMap[size], shapeClass, toneClass,
         className
       )}
@@ -111,12 +86,12 @@ export function NeuButton({
       )}
       {children && <span>{children}</span>}
       {!loading && IconRight && (
-        <span className={cn("flex shrink-0 items-center justify-center", variant === "primary" ? "ml-1.5 h-6 w-6 rounded-nm-full bg-[rgba(255,255,255,0.25)] transition-transform group-hover:translate-x-0.5" : "")}>
+        <span className={cn("flex shrink-0 items-center justify-center", variant === "primary" ? "transition-transform motion-safe:group-hover:translate-x-0.5" : "")}>
           <IconRight size={iconSize} weight="bold" aria-hidden="true" />
         </span>
       )}
       {loading && <span className="sr-only">{t("Načítání…")}</span>}
-    </motion.button>
+    </button>
   );
 }
 

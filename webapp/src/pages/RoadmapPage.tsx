@@ -30,7 +30,7 @@ export default function RoadmapPage() {
   const remainingWeeks = weeks.filter((w) => w.status !== "done").length;
   const activeProjects = projects.filter((p) => p.status === "active").length;
   const nextStage = roadmap.find((s) => !s.done);
-  // Stagger povolen jen >= 1024 px a bez reduced-motion (kap. 5.1).
+  // Keep the stage sequence still on small screens and with reduced motion.
   const allowStagger =
     typeof window !== "undefined" &&
     window.matchMedia("(min-width: 1024px)").matches &&
@@ -83,7 +83,7 @@ export default function RoadmapPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="study-roadmap flex flex-col gap-6">
       <SectionHeader level={1}
         eyebrow={t("DLOUHODOBÁ CESTA")}
         title={t("Roadmapa")}
@@ -92,14 +92,14 @@ export default function RoadmapPage() {
       />
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
-        <NeuCard variant="raised-lg" className="p-8">
+        <NeuCard variant="raised-lg" className="roadmap-intro">
           <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--nm-muted)]">
             {t("Warp-drive, červí díry a struny přicházejí až po zvládnutí relevantní matematiky a etablované fyziky.")}{" "}
             <span className="font-semibold text-[var(--nm-text)]">
               {t("Každá fáze staví na té předchozí.")}
             </span>
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-2">
             <span className="nm-pill inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--nm-text)]">
               <GraduationCapIcon className="size-4 text-[var(--nm-accent)]" weight="fill" />
               {t("Týdny splněny:")} <span className="tnum">{weeksPct}</span>&nbsp;%

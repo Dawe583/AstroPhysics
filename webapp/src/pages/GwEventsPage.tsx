@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import raw from "@/data/gw-events.json";
 import { deriveGw, type DerivedGw, type GwEvent } from "@/lib/astro/gwCatalog";
+import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
@@ -80,9 +81,12 @@ export default function GwEventsPage() {
         <a className="obs-link" href="https://arxiv.org/abs/1608.01940">LIGO a Virgo: fyzika signálu GW150914</a>
       </details>
 
-      <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Gravitační vlny")}>
+      <CatalogueTable label={t("Gravitační vlny")}
+        context={<a href="#gw-detail" className="catalogue-current">{selected.id} <span aria-hidden="true">↓</span>
+          <span className="sr-only">{t("Detail události {id}", { id: selected.id })}</span>
+        </a>}>
         <table className="obs-table">
-          <caption>{t("Detekce gravitačních vln: hmotnosti, vzdálenost, rudý posuv a poměr signálu k šumu. Kliknutím na hlavičku řadíš.")}</caption>
+          <caption className="sr-only">{t("Detekce gravitačních vln: hmotnosti, vzdálenost, rudý posuv a poměr signálu k šumu. Kliknutím na hlavičku řadíš.")}</caption>
           <thead>
             <tr>
               {COLUMNS.map((col) => (
@@ -125,9 +129,9 @@ export default function GwEventsPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </CatalogueTable>
 
-      <section id="gw-detail" className="obs-panel p-4 sm:p-6" aria-label={t("Detail události {id}", { id: selected.id })}>
+      <section id="gw-detail" tabIndex={-1} className="obs-panel p-4 sm:p-6" aria-label={t("Detail události {id}", { id: selected.id })}>
         <h2 className="obs-h2">{selected.id} · {selected.date} · {selected.cat}</h2>
         <div className="obs-kpi-grid">
           <div className="obs-kpi">

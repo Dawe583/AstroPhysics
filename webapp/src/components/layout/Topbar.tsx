@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Bell, DotsThree, MagnifyingGlass, Planet } from "@/lib/icons";
-import { NeuAvatar, ThemeToggle, NeuTooltip } from "@/components/ui";
+import { Link, useNavigate } from "react-router-dom";
+import { AtlasIcon } from "./AtlasIcon";
+import { ObservatoryMark } from "./ObservatoryMark";
+import { ThemeToggle, NeuTooltip } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 
 export function pageTitleFromPath(path: string): string {
@@ -59,38 +60,28 @@ export default function Topbar({ title }: TopbarProps) {
   }, [menuOpen]);
 
   return (
-    <header data-depth={3} style={{ zIndex: "var(--z-topbar)", paddingTop: "var(--sat)" }} className="nm-glass sticky top-0 border-b border-[color-mix(in_srgb,var(--nm-muted)_16%,transparent)]">
-      {/* Jeden nowrap radek — nikdy 2 radky. Mobil: logo + hledat + avatar.
-          Notifikace + motiv jsou na mobilu v overflow menu, od sm primo v liste. */}
-      <div className="ap-topbar-row pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] py-2.5 sm:pl-[calc(1.5rem+var(--sal))] sm:pr-[calc(1.5rem+var(--sar))] lg:pl-[calc(2.5rem+var(--sal))] lg:pr-[calc(2.5rem+var(--sar))] lg:py-3">
-        <div className="ap-truncate flex min-w-0 items-center gap-2.5">
-          <span className="nm-glow-card flex h-9 w-9 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
-            <Planet size={20} weight="bold" className="text-[var(--nm-accent)]" />
-          </span>
-          <span className="ap-truncate display text-lg font-bold leading-none">AstroPhysics</span>
-          <span className="mono hidden text-[10px] uppercase tracking-[0.2em] text-[var(--nm-muted)] md:block">{t("study lab")}</span>
-        </div>
-        <div className="display hidden shrink-0 text-sm font-semibold text-[var(--nm-muted)] lg:block">{title}</div>
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <NeuTooltip content={t("Hledat (Ctrl+K)")}>
-            <button type="button" onClick={openPalette} title={t("Hledat")} aria-label={t("Hledat")} className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
-              <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
+    <header className="atlas-topbar">
+      <div className="ap-topbar-row atlas-head-row">
+        <Link className="atlas-brand" to="/" aria-label="AstroPhysics">
+          <ObservatoryMark />
+          <span>AstroPhysics</span>
+        </Link>
+        <span className="atlas-crumb">{title}</span>
+        <div className="atlas-head-actions">
+          <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
+            <button type="button" onClick={openPalette} aria-label={t("Hledat")} className="atlas-search">
+              <AtlasIcon.search size={19} aria-hidden="true" />
+              <span>{t("Hledat")}</span><kbd>Ctrl K</kbd>
             </button>
           </NeuTooltip>
-          {/* Desktop: notifikace + motiv primo */}
-          <span className="hidden shrink-0 items-center gap-2 sm:contents">
-            <NeuTooltip content={t("Notifikace")}>
-              <button type="button" onClick={() => navigate("/settings")} title={t("Notifikace")} aria-label={t("Notifikace")} className="nm-btn min-h-[44px] min-w-[44px] p-2.5">
-                <Bell size={18} weight="bold" aria-hidden="true" />
+          <div className="hidden items-center gap-1 sm:flex">
+            <NeuTooltip content={t("Notifikace")} side="bottom">
+              <button type="button" onClick={() => navigate("/settings")} aria-label={t("Notifikace")} className="atlas-icon-button">
+                <AtlasIcon.bell size={20} aria-hidden="true" />
               </button>
             </NeuTooltip>
             <ThemeToggle />
-          </span>
-          <span className="flex shrink-0 items-center gap-2 pl-1">
-            <NeuAvatar name="Dawe Ervine" size="md" online className="h-10 w-10" />
-            <span className="hidden text-sm font-semibold sm:block">Dawe</span>
-          </span>
-          {/* Mobil: overflow menu pro notifikace + motiv */}
+          </div>
           <div ref={menuRef} className="relative shrink-0 sm:hidden">
             <button
               ref={triggerRef}
@@ -99,16 +90,16 @@ export default function Topbar({ title }: TopbarProps) {
               aria-label={t("Další akce")}
               aria-expanded={menuOpen}
               aria-controls="topbar-overflow-menu"
-              className="nm-btn min-h-[44px] min-w-[44px] p-2.5"
+              className="atlas-icon-button"
             >
-              <DotsThree size={18} weight="bold" aria-hidden="true" />
+              <AtlasIcon.more size={22} aria-hidden="true" />
             </button>
             {menuOpen && (
               <ul
                 ref={panelRef}
                 id="topbar-overflow-menu"
                 aria-label={t("Další akce")}
-                className="nm-raised absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
+                className="nm-raised rounded-nm-md absolute right-0 top-[calc(100%+8px)] flex w-56 flex-col gap-1 p-2"
               >
                 <li>
                   <button
@@ -116,7 +107,7 @@ export default function Topbar({ title }: TopbarProps) {
                     onClick={() => { setMenuOpen(false); navigate("/settings"); }}
                     className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold"
                   >
-                    <Bell size={17} aria-hidden="true" />
+                    <AtlasIcon.bell size={18} aria-hidden="true" />
                     {t("Notifikace")}
                   </button>
                 </li>

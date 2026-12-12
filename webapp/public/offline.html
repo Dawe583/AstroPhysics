@@ -1,1 +1,43 @@
-<!doctype html><html lang="cs"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05080f"><title>AstroLab — offline</title><style>body{font-family:system-ui,sans-serif;background:#05080f;color:#e8eef7;display:flex;min-height:100dvh;align-items:center;justify-content:center;margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px));text-align:center}main{max-width:420px}h1{font-size:28px}a{color:#a5b4fc}</style></head><body><main><h1>🛰 Jsi offline</h1><p>AstroPhysics Study Lab funguje offline — uložená data (rozcestník, lokální dashboard) jsou dostupná. Připoj se k síti pro plnou verzi.</p><p><a href="/">Zkusit znovu</a></p></main></body></html>
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0e151d">
+    <title>AstroLab · offline</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+        font: 1rem/1.6 system-ui, sans-serif; background: #0e151d; color: #f4f2e9;
+        padding: calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px))
+          calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px)); }
+      main { max-width: 28rem; }
+      h1 { font: 500 2.35rem/1.18 Georgia, serif; margin: .85rem 0; }
+      p { color: #bcc9d0; }
+      a { display: inline-flex; min-height: 44px; align-items: center; padding: .6rem 1rem; border-radius: 7px;
+        background: #f3c58f; color: #122335; font-weight: 600; text-decoration: none; }
+      a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon-192.png" alt="" width="58" height="58">
+      <h1>AstroLab je offline</h1>
+      <p>Tato stránka není uložená v zařízení. Připoj se k síti a zkus ji načíst znovu.</p>
+      <a href="/">Zkusit znovu</a>
+    </main>
+    <script>
+      try {
+        if (localStorage.getItem("astrophysics-language") === "en") {
+          document.documentElement.lang = "en";
+          document.querySelector("h1").textContent = "AstroLab is offline";
+          document.querySelector("p").textContent = "This page is not saved on your device. Reconnect and try loading it again.";
+          document.querySelector("a").textContent = "Try again";
+        }
+      } catch { /* The Czech fallback needs no persistent storage. */ }
+      document.querySelector("a").addEventListener("click", event => {
+        if (location.pathname !== "/offline.html") { event.preventDefault(); location.reload(); }
+      });
+    </script>
+  </body>
+</html>

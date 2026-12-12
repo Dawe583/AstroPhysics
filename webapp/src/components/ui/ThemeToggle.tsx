@@ -12,7 +12,7 @@ function ThemeToggleInner() {
   const { t } = useI18n();
   const modeLabel = dark ? t("Přepnout na světlý režim") : t("Přepnout na tmavý režim");
   return (
-    <NeuTooltip content={modeLabel}>
+    <NeuTooltip content={modeLabel} side="bottom">
       <motion.button
         type="button"
         onClick={toggleTheme}
@@ -21,10 +21,10 @@ function ThemeToggleInner() {
         aria-pressed={dark}
         whileTap={{ scale: 0.9, rotate: 12 }}
         transition={{ duration: 0.15, ease: easeOutExpo }}
-        className="nm-btn p-2.5 text-[var(--nm-text)]"
+        className="atlas-icon-button"
       >
         <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -60, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.2, ease: easeOutExpo }} className="block">
-          {dark ? <MoonStars size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+          {dark ? <MoonStars size={20} aria-hidden="true" /> : <Sun size={20} aria-hidden="true" />}
         </motion.span>
       </motion.button>
     </NeuTooltip>

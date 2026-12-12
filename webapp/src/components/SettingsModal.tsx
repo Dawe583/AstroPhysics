@@ -111,7 +111,7 @@ function NotificationsSection() {
 
   return (
     <div className="space-y-4">
-      <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+      <NeuCard variant="inset-sm" className="setting-row">
         <div className="min-w-0">
           <div className="text-sm font-semibold text-[var(--nm-text)]">
             {t("Notifikace")}
@@ -143,7 +143,7 @@ function NotificationsSection() {
 }
 
 export function SettingsBody() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -230,18 +230,18 @@ export function SettingsBody() {
           <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
           {t("Vzhled")}
         </div>
-        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <NeuCard variant="inset-sm" className="setting-row">
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Void")}</div>
+            <div className="text-sm font-semibold text-[var(--nm-text)]">{language === "en" ? "Dark mode" : "Tmavý režim"}</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              {t("Void je výchozí vzhled.")}
+              {language === "en" ? "Graphite at night, paper in daylight." : "Grafit na noc, papír na den."}
             </div>
           </div>
-          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={t("Void")} />
+          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={language === "en" ? "Dark mode" : "Tmavý režim"} />
         </NeuCard>
         <LanguageSelector />
         <HighContrastToggle />
-        <NeuCard variant="inset-sm" className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <NeuCard variant="inset-sm" className="setting-row">
           <div className="min-w-0">
             <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Zobrazit 3D hloubku")}</div>
             <div className="mt-0.5 text-xs text-[var(--nm-muted)]">

@@ -1,7 +1,8 @@
 import { Suspense, lazy, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getPreset, defaultRaw, mappedParams, type ParamMap } from "@/lib/studio/presets";
-import { cn } from "@/lib/cn";
+import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useI18n } from "@/lib/i18n/store";
 
 const OrbitSimulator = lazy(() => import("@/components/viz/OrbitSimulator"));
@@ -50,12 +51,10 @@ export default function VizPage() {
     document.getElementById(`viz-tab-${next.id}`)?.focus();
   };
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="display text-2xl font-bold">{t("Vizualizační laboratoř")}</h1>
-        <p className="text-sm text-[var(--nm-muted)]">{t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")}</p>
-      </div>
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label={t("Vizualizace")}>
+    <div className="instrument-page">
+      <SectionHeader level={1} title={t("Vizualizační laboratoř")}
+        sub={t("Interaktivní experimenty: dráhy, HR diagram, tranzity, spektra a expanze vesmíru.")} />
+      <InstrumentTabs label={t("Vizualizace")} active={tab}>
         {TABS.map((tabDef, i) => (
           <button
             key={tabDef.id}
@@ -66,12 +65,12 @@ export default function VizPage() {
             tabIndex={tab === tabDef.id ? 0 : -1}
             onClick={() => setTab(tabDef.id)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={cn("nm-btn px-4 py-2 text-sm", tab === tabDef.id && "nm-inset font-bold")}
+            type="button"
           >
             {t(tabDef.label)}
           </button>
         ))}
-      </div>
+      </InstrumentTabs>
       <Suspense fallback={<ChartFallback />}>
         <div role="tabpanel" id="viz-panel-orbits" aria-labelledby="viz-tab-orbits" hidden={tab !== "orbits"} tabIndex={0}>
           <h2 className="sr-only">{t("Dráhy")}</h2>

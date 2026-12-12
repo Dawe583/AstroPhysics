@@ -55,11 +55,22 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
   return due.map((c) => c.id);
 }
 
+const topicNames: Record<string, string> = {
+  "Glosář": "Glossary", "Žebříček": "Distance ladder", "Kvantování": "Quantization",
+  "Kritická dimenze": "Critical dimension", "Amplitudy": "Amplitudes", "Spektrum": "Spectrum",
+  "Hyperpohon": "Warp drive", "Černé díry": "Black holes", "Akrece": "Accretion",
+  "Gravitační vlny": "Gravitational waves", "Vakuum": "Vacuum", "Exoplanety": "Exoplanets",
+  "Dynamika": "Dynamics", "Hvězdy": "Stars", "Pozorování": "Observing", "Relativita": "Relativity",
+  "Kosmologie": "Cosmology", "Atmosféry": "Atmospheres", "Sluneční soustava": "Solar system", "Koncepty": "Concepts",
+};
+const topicLabel = (topic: string, language: string) => language === "en" ? topicNames[topic] ?? topic : topic;
+
 function QuizTab() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
   const [topic, setTopic] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -96,7 +107,7 @@ function QuizTab() {
     const topicIds = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : QUIZ_CARDS.map((c) => c.id);
     const dueCount = countDue(storeRef.current, topicIds);
     const cardWord = pluralWord(language, dueCount, language === "en" ? { one: "card", other: "cards" } : { one: "karta", few: "karty", other: "karet" });
-    setTopicAnnounce(t("Téma {topic}: {count} {word} ke zopakování.", { topic: topic ?? t("Vše"), count: String(dueCount), word: cardWord }));
+    setTopicAnnounce(t("Téma {topic}: {count} {word} ke zopakování.", { topic: topic ? topicLabel(topic, language) : t("Vše"), count: String(dueCount), word: cardWord }));
   }, [topic, language, t]);
 
   const total = queue.length;
@@ -166,9 +177,9 @@ function QuizTab() {
 
   return (
     <div className="space-y-4" ref={quizRef}>
-      <div className="obs-kpi-grid">
+      <div className="field-tally">
         {[
-          { l: t("Ke zopakování"), v: `${due}`, s: topic ?? t("Vše") },
+          { l: t("Ke zopakování"), v: `${due}`, s: topic ? topicLabel(topic, language) : t("Vše") },
           { l: t("Série"), v: `${streak}`, s: streakLabel },
           { l: t("Zvládnuto"), v: `${mastered}`, s: t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) }) },
         ].map((s) => (
@@ -182,22 +193,29 @@ function QuizTab() {
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
       {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Téma")}>
+      <div className="topic-head">
+        <span className="atlas-kicker">{t("Téma")}</span>
+        <button type="button" aria-expanded={expanded} aria-controls="topic-index" onClick={() => setExpanded(!expanded)}>
+          {expanded ? (language === "en" ? "Collapse topics" : "Sbalit témata") : (language === "en" ? "All topics" : "Všechna témata")}
+          <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        </button>
+      </div>
+      <div id="topic-index" className="study-topics" data-expanded={expanded} data-local-scroll role="group" aria-label={t("Téma")}>
         <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
           {t("Vše ({count})", { count: String(countDue(store, allIds)) })}
         </NeuButton>
         {topics.map((t) => (
           <NeuButton key={t} size="sm" variant={topic === t ? "primary" : "default"} aria-pressed={topic === t} onClick={() => setTopic(t)}>
-            {t} ({countDue(store, QUIZ_CARDS.filter((c) => c.topic === t).map((c) => c.id))})
+            {topicLabel(t, language)} ({countDue(store, QUIZ_CARDS.filter((c) => c.topic === t).map((c) => c.id))})
           </NeuButton>
         ))}
       </div>
       <span className="sr-only" role="status" aria-atomic="true">{topicAnnounce}</span>
 
       {current ? (
-        <NeuCard className="p-5 sm:p-6">
+        <NeuCard className="active-question">
           <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
-            <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{current.topic}</span></span>
+            <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{topicLabel(current.topic, language)}</span></span>
             <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
           </div>
           <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
@@ -484,7 +502,7 @@ function ConceptsTab() {
 // ---------- Stránka ----------
 
 export default function LearnPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "quiz";
   const setTab = (id: string): void => { setParams((p) => { p.set("tab", id); return p; }, { replace: true }); };
@@ -498,12 +516,14 @@ export default function LearnPage() {
   ];
   const activeTab = panels.some((pn) => pn.id === tab) ? tab : "quiz";
   return (
-    <section className="obs-page mx-auto w-full max-w-5xl space-y-6 pb-24">
+    <section className="instrument-page field-guide mx-auto w-full max-w-5xl">
       <SectionHeader
         level={1}
         eyebrow={t("Výuka")}
         title={t("Učení")}
-        subtitle={`${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · SRS lokálně.`}
+        subtitle={language === "en"
+          ? `${QUIZ_CARDS.length} cards · ${GLOSSARY_TERMS.length} terms · PDG 2024 · local spaced repetition.`
+          : `${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · lokální opakování.`}
         icon={GraduationCapIcon}
       />
       <NeuTabs
@@ -525,8 +545,12 @@ export default function LearnPage() {
           {activeTab === pn.id && pn.render()}
         </div>
       ))}
-      <p className="obs-opinion">Co nevíme: koncepty a karty jsou shrnutí, ne důkaz; vzorce a čísla mají zdroj, nejistota není nahrazena nulou.</p>
-      <p className="obs-source">Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace.</p>
+      <p className="reader-note">{language === "en"
+        ? "Concepts and cards are summaries, not proofs. Formulas and values are sourced; missing uncertainties are not zero."
+        : "Koncepty a karty jsou shrnutí, ne důkaz. Vzorce a čísla mají zdroj, nejistota není nahrazena nulou."}</p>
+      <p className="obs-source">{language === "en"
+        ? "Sources: PDG 2024 · Planck 2018 · SM-2 · progress is stored only in this browser (localStorage), without sync."
+        : "Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace."}</p>
     </section>
   );
 }

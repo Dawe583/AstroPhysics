@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import systems from "@/data/target-systems.json";
+import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { ReportedOrbitUncertainty } from "@/components/viz/ReportedOrbitUncertainty";
@@ -86,14 +87,14 @@ export default function SystemsPage() {
     { label: `${t("Největší Rₚ ve výběru")}${radiusMarker(maxRow?.radiusStatus ?? "measured", estimated)}`, value: maxRp.toFixed(2), unit: "R⊕", prov: "derived" as const },
   ];
   return (
-    <div className="obs-page">
+    <div className="obs-page systems-index">
       <SectionHeader level={1}
         eyebrow={t("KATALOG · LOKÁLNÍ ARCHIV")}
         title={t("Systémy")}
         sub={t("Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem")}
       />
 
-      <div className="obs-kpi-grid">
+      <div className="obs-kpi-grid systems-tally">
         {kpi.map((k) => (
           <div key={k.label} className="obs-kpi">
             <div className="obs-kpi-label">{k.label}</div>
@@ -110,7 +111,7 @@ export default function SystemsPage() {
 
       <div className="obs-panel" style={{ padding: 20 }}>
         <h2 className="obs-h2">{t("Parametry planet")}</h2>
-        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Parametry planet")}>
+        <CatalogueTable label={t("Parametry planet")}>
           <table className="obs-table">
             <caption className="sr-only">{t("Reálné katalogové parametry vybraných exoplanet")}</caption>
             <thead>
@@ -150,7 +151,7 @@ export default function SystemsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CatalogueTable>
         <p className="obs-caption">
           „nevydáno“ = hodnota v lokálním archivu chybí (u δ), nikdy nula. „(odhad)“ za Rₚ = v archivu je, ale není změřené tranzitem – archiv ho odvozuje z hmotnosti (mass–radius). Bez „(odhad)“ je Rₚ změřené tranzitem. PS = exoplanets_pscomp.ecsv, EPH = target_citation_ephemeris.ecsv, TC = transiting_confirmed.ecsv, N3 = notes/target-systems/03-proxima-centauri.md. „m sin i“ za Mₚ = dolní mez skutečné hmotnosti (RV planety bez tranzitu: Proxima Cen b, GJ 887 b/c); u ostatních archiv v lokálním snapshotu metodu hmotnosti neuvádí.
         </p>

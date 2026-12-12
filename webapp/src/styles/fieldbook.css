@@ -1,0 +1,146 @@
+/* The study tools use compact ledgers; preserve every count and source label. */
+.field-meter, .field-tally > .obs-kpi, .semester-tally > div {
+  padding: clamp(.85rem, 1.4vw, 1.25rem); min-width: 0;
+  background: var(--nm-surface); border: 1px solid var(--hairline); border-radius: var(--r-md);
+}
+.field-meter-label, .field-tally .obs-kpi-label {
+  display: flex; gap: .45rem; align-items: center;
+  font: 500 .9rem/1.35 var(--font-ui); color: var(--nm-text);
+}
+.field-meter-label svg { flex: none; }
+.field-meter-value, .field-tally .obs-kpi-value {
+  margin-block: .4rem .1rem;
+  font: 500 clamp(1.45rem, 1.1rem + 1vw, 2rem)/1.28 var(--font-mono);
+  letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.field-meter-value > span { margin-left: .5rem; font-size: .85rem; }
+.field-meter-caption, .field-tally .obs-kpi-note { font-size: .82rem; line-height: 1.45; color: var(--nm-muted); }
+.week-keys { display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); gap: .5rem; }
+.week-keys button { cursor: pointer; border-radius: var(--r-sm); }
+.week-keys button:hover { border-color: var(--nm-accent); }
+.semester-tally, .field-tally { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
+.semester-tally > div > :first-child { font: 500 1.55rem/1.35 var(--font-mono); }
+.semester-tally > div > :last-child { font-size: .85rem; }
+.setting-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .8rem;
+  padding: 1rem 1.15rem; min-width: 0; border-radius: var(--r-md); background: var(--nm-surface); box-shadow: none;
+}
+.setting-row > :first-child { min-width: 0; }
+.setting-row > :first-child svg { display: none; }
+.setting-row .text-sm { font-size: 1rem; }
+.setting-row .text-xs { font-size: .87rem; line-height: 1.45; }
+.instrument-switch { min-width: 48px; min-height: 44px; cursor: pointer; border-radius: var(--r-sm); display: inline-grid; place-items: center; }
+.instrument-switch:disabled { opacity: .58; cursor: not-allowed; }
+.nm-toggle-track {
+  display: flex; width: 48px; height: 27px; align-items: center; padding-inline: 3px; border-radius: 24px;
+  background: var(--plate); border: 1px solid var(--nm-muted); box-shadow: var(--shadow-inset);
+}
+.nm-toggle-thumb { width: 19px; height: 19px; border-radius: 50%; background: var(--nm-muted); box-shadow: var(--nm-btn-shadow); }
+.instrument-switch[aria-checked=true] .nm-toggle-track { background: var(--nm-accent); border-color: var(--nm-accent); }
+.instrument-switch[aria-checked=true] .nm-toggle-thumb { transform: translateX(21px); background: var(--nm-bg); }
+.language-choice { display: flex; gap: .25rem; }
+.language-choice button { min-width: 44px; min-height: 44px; font-size: .88rem; font-weight: 500; border-radius: var(--r-sm); border: 1px solid transparent; cursor: pointer; padding-inline: .55rem; }
+.language-choice [aria-pressed=true] { border-color: var(--nm-ring); color: var(--nm-accent); background: var(--nm-accent-soft); }
+.language-choice button:hover { border-color: var(--nm-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .nm-toggle-track { transition: background-color .18s; }
+  .nm-toggle-thumb { transition: transform .2s var(--ease-out-expo); }
+}
+@media (max-width: 639px) {
+  .field-tally { gap: .45rem; }
+  .field-tally .obs-kpi { padding: .8rem; }
+  .field-tally .obs-kpi-value { font-size: 1.3rem; }
+  .field-tally .obs-kpi-label { font-size: .84rem; }
+  .field-tally .obs-kpi-note { font-size: .77rem; }
+  .semester-tally { gap: .4rem; }
+  .semester-tally > div { padding: .65rem .5rem; }
+  .semester-tally > div > :last-child { font-size: .76rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 435px) {
+  .field-tally { grid-template-columns: minmax(0,1fr); gap: 0; padding-block: .3rem; border-block: 1px solid var(--hairline); }
+  .field-tally .obs-kpi {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+    align-items: baseline; gap: .65rem; padding: .45rem 0; background: transparent; border: 0;
+  }
+  .field-tally .obs-kpi-note { grid-column: 2; grid-row: 1; }
+  .field-tally .obs-kpi-value { grid-column: 3; grid-row: 1; margin: 0; font-size: 1.05rem; }
+}
+
+.field-filter, .study-topics button.nm-btn {
+  display: inline-flex; gap: .45rem; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: .55rem .8rem; cursor: pointer;
+  font: 500 .9rem/1.35 var(--font-ui); color: var(--nm-muted);
+  border: 1px solid var(--hairline); border-radius: var(--r-sm); background: transparent; box-shadow: none;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+.field-filter:hover, .study-topics button.nm-btn:hover { border-color: var(--edge); color: var(--nm-text); }
+.field-filter[aria-pressed=true], .study-topics button.nm-btn[aria-pressed=true] {
+  background: var(--nm-accent-soft); color: var(--nm-accent); border-color: var(--nm-ring); box-shadow: var(--shadow-inset-sm);
+}
+.field-filter .tnum { font: .78rem var(--font-mono); }
+.project-index { background: var(--plate); border-radius: var(--r-md); }
+.reference-entry { display: flex; flex-direction: column; height: 100%; gap: .9rem; padding: clamp(1.05rem, 2vw, 1.5rem); }
+.reference-entry h2 { font: 540 1.4rem/1.22 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.reference-entry p { font-size: .95rem; line-height: 1.6; }
+.reference-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border-top: 1px solid var(--hairline); margin-top: auto; padding-top: .9rem; }
+.reference-delete { width: 44px; height: 44px; display: grid; place-items: center; margin-left: auto; border-radius: var(--r-sm); color: var(--nm-muted); cursor: pointer; }
+.reference-delete:hover, .reference-delete:focus-visible { color: var(--nm-red); background: var(--nm-tone-red-soft); }
+.overview-lead { border-bottom: 1px solid var(--hairline); padding-block: .5rem 1.4rem; }
+.overview-lead h1 { font-weight: 480; letter-spacing: -.04em; }
+.study-roadmap > .section-heading--page { margin-bottom: 0; }
+.roadmap-intro { padding: clamp(1rem, 2.5vw, 1.9rem); }
+.roadmap-intro > p { font: 440 clamp(1rem, .9rem + .35vw, 1.22rem)/1.58 var(--font-display); }
+.study-topics { display: flex; flex-wrap: wrap; gap: .4rem; }
+.active-question { padding: clamp(1.05rem, 3.4vw, 2.65rem); }
+.active-question h3 { font: 500 clamp(1.35rem, 1.15rem + 1vw, 2.05rem)/1.34 var(--font-display); letter-spacing: -.024em; }
+.active-question [data-focus=reveal] button { width: auto; }
+.active-question [data-focus=grades] button { max-width: 100%; }
+.reader-note { color: var(--nm-muted); line-height: 1.65; margin-block: 1.6rem .65rem; border-top: 1px solid var(--hairline); padding-top: 1rem; font-size: .95rem; }
+@media (max-width: 640px) {
+  .field-filter, .study-topics button.nm-btn { padding-inline: .62rem; font-size: .86rem; }
+  .field-meter-caption { font-size: .77rem; }
+  .field-meter-label { font-size: .82rem; gap: .35rem; }
+}
+
+.topic-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .35rem; }
+.topic-head button { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; cursor: pointer; color: var(--nm-accent); font-size: .9rem; }
+.topic-head button span { font-size: 1.25rem; }
+.study-topics[data-expanded=false] {
+  flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; gap: .5rem;
+  padding-bottom: .55rem; scrollbar-width: thin; scrollbar-color: var(--edge) transparent;
+}
+.study-topics[data-expanded=false] button { flex: none; }
+.study-topics[data-expanded=false] button:focus-visible { outline-offset: -3px; }
+
+.install-lead { border-bottom: 1px solid var(--hairline); padding-bottom: 1.15rem; }
+.install-lead > .atlas-kicker { flex-wrap: wrap; }
+.install-lead h1 { margin-block: .7rem 1rem; font-size: clamp(2.1rem, 1.5rem + 2.8vw, 3.8rem); line-height: 1.08; letter-spacing: -.042em; }
+.install-lead p { max-width: 67ch; font-size: 1rem; line-height: 1.65; color: var(--nm-muted); }
+.install-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.2rem .75rem; }
+.install-actions a { background: var(--nm-surface); }
+.install-actions a:first-child { color: var(--nm-bg); background: var(--nm-accent); }
+.install-actions a:first-child:hover { background: var(--nm-accent-strong); }
+@media (max-width: 435px) { .install-actions a { width: 100%; } }
+
+/* Author before managing files. The edit and pin controls do not depend on hover. */
+.note-authoring { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items: start; gap: 1.4rem; margin-bottom: 1.75rem; }
+.note-authoring h2 { margin-bottom: 1.05rem; font-size: 1.55rem; line-height: 1.16; }
+.note-composer, .note-file-actions { padding: clamp(1rem, 2vw, 1.65rem); min-width: 0; }
+.note-file-actions { border-top: 1px solid var(--hairline); padding-inline: .5rem; }
+.note-tools { display: grid; grid-template-columns: minmax(0,1fr); gap: .9rem; }
+.note-tools > * { min-width: 0; overflow-wrap: anywhere; }
+.note-tools .kh-tex-block > .katex-display { width: max-content; min-width: 100%; }
+.note-tools button { max-width: 100%; overflow-wrap: anywhere; }
+.note-tools > :first-child .nm-btn { font-size: .88rem; line-height: 1.4; }
+.research-note { display: flex; flex-direction: column; height: 100%; padding: 1.2rem; gap: .75rem; }
+.research-note h2 { font-size: 1.4rem; letter-spacing: -.025em; }
+.note-stamp, .note-actions { display: flex; align-items: center; justify-content: space-between; gap: .55rem; color: var(--nm-muted); font-size: .85rem; }
+.note-stamp button, .note-actions .nm-btn {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  cursor: pointer; border: 0; border-radius: var(--r-sm); box-shadow: none; background: transparent; gap: .45rem;
+}
+.note-actions { border-top: 1px solid var(--hairline); margin-top: auto; padding-top: .55rem; }
+.note-pin[aria-pressed=true], .note-actions button:first-child { color: var(--nm-accent); }
+.note-pin[aria-pressed=true], .note-pin:hover, .note-actions button:hover { background: var(--nm-accent-soft); }
+.note-actions button:last-child:hover { background: var(--nm-tone-red-soft); color: var(--nm-red); }
+@media (max-width: 870px) { .note-authoring { grid-template-columns: minmax(0,1fr); } .note-file-actions { padding-inline: 0; } }

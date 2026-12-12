@@ -286,6 +286,7 @@ test.describe("install", () => {
 const CURRENT_ROUTES = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
   "/roadmap", "/lab", "/viz", "/ladder", "/learn", "/settings", "/install",
+  "/systems", "/gw", "/prehled", "/research?tab=nicer", "/lab?tab=star", "/missing",
 ] as const;
 const VIEWPORT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440] as const;
 
@@ -386,7 +387,7 @@ async function auditLayout(page: import("@playwright/test").Page) {
   });
 }
 
-test.describe("layout: current 13-route responsive matrix", () => {
+test.describe("layout: 16 routes, fallback and instruments responsive matrix", () => {
   for (const route of CURRENT_ROUTES) {
     test(`${route} has no page escape and keeps action targets at 44px`, async ({ page }) => {
       test.setTimeout(60_000);

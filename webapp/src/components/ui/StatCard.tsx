@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
-import { fadeUp, transitionHover, useCanHover } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import NumberFlow from "@number-flow/react";
 
@@ -23,41 +21,23 @@ const toneColor: Record<NonNullable<StatCardProps["tone"]>, string> = {
   orange: "text-[var(--nm-tone-orange)]",
 };
 
-const toneBg: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  indigo: "bg-[var(--nm-tone-indigo-soft)]",
-  green: "bg-[var(--nm-tone-green-soft)]",
-  blue: "bg-[var(--nm-tone-blue-soft)]",
-  orange: "bg-[var(--nm-tone-orange-soft)]",
-};
-
-export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", delay = 0, className, trend, glow = false }: StatCardProps) {
-  const canHover = useCanHover();
+export function StatCard({ label, value, sub, icon: IconCmp, tone = "indigo", className, trend, glow = false }: StatCardProps) {
   return (
-    <motion.div
-      variants={fadeUp} initial="hidden" animate="show" custom={delay}
-      whileHover={canHover ? { y: -3 } : undefined}
-      transition={transitionHover}
-      role="group" aria-label={`${label}: ${value}`}
-      data-depth={glow ? 2 : 1}
-      className={cn(glow ? "nm-glow-card" : "nm-raised", "nm-card-hover flex flex-col gap-5 p-6 sm:p-7", className)}
-    >
-      <div className="flex items-center justify-between">
-        <div className={cn("nm-raised-sm flex h-11 w-11 items-center justify-center rounded-[12px]", toneBg[tone])}>
-          <IconCmp size={20} weight="light" aria-hidden="true" className={toneColor[tone]} />
-        </div>
+    <div role="group" aria-label={`${label}: ${value}`} data-depth={glow ? 2 : 1}
+      className={cn("field-meter", className)}>
+      <div className="field-meter-label">
+        <IconCmp size={17} aria-hidden="true" className={toneColor[tone]} />
+        {label}
+      </div>
+      <div className="field-meter-value">
+        {typeof value === "number" ? <NumberFlow value={value} /> : value}
         {trend && (
-          <span className={cn("tnum mono rounded-nm-full px-2.5 py-1 text-[11px] font-bold", trend.up ? "bg-[var(--nm-tone-green-soft)] text-[var(--nm-tone-green)]" : "bg-[var(--nm-tone-red-soft)] text-[var(--nm-red)]")} aria-label={`Trend ${trend.value}`}>
+          <span className={trend.up ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]"} aria-label={`Trend ${trend.value}`}>
             {trend.up ? "▲ " : "▼ "}{trend.value}
           </span>
         )}
       </div>
-      <div>
-        <div className="display tnum text-3xl font-bold tracking-tight text-[var(--nm-text)]">
-          {typeof value === "number" ? <NumberFlow value={value} /> : value}
-        </div>
-        <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--nm-muted)]">{label}</div>
-        {sub && <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{sub}</div>}
-      </div>
-    </motion.div>
+      {sub && <div className="field-meter-caption">{sub}</div>}
+    </div>
   );
 }

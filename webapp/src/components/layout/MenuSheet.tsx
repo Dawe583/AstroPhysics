@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
-import { X } from "@/lib/icons";
-import { cn } from "@/lib/cn";
+import { AtlasIcon } from "./AtlasIcon";
 import { ALL_SECTIONS, recordDockUsage } from "./DockBar";
 import { useI18n } from "@/lib/i18n";
 
@@ -37,6 +36,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
           id="mobile-menu-sheet"
           data-testid="menu-sheet"
           aria-label={t("Menu")}
+          aria-describedby={undefined}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             document.querySelector<HTMLElement>('[aria-controls="mobile-menu-sheet"]')?.focus();
@@ -55,30 +55,26 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
                 aria-label={t("Zavřít menu")}
                 className="nm-btn nm-btn-ghost flex size-12 items-center justify-center rounded-full text-[var(--nm-muted)]"
               >
-                <X size={22} weight="bold" aria-hidden="true" />
+                <AtlasIcon.close size={22} aria-hidden="true" />
               </button>
             </Drawer.Close>
           </div>
           <nav aria-label={t("Všechny sekce")} className="min-h-0 overflow-y-auto">
-            <ul className="grid grid-cols-3 gap-2 pb-1">
+            <ul className="atlas-sheet-links">
               {ALL_SECTIONS.map((item) => {
                 const active = pathname === item.to;
                 const Icon = item.icon;
                 return (
-                  <li key={item.to} className="min-w-0 last:col-span-3">
+                  <li key={item.to} className="min-w-0">
                     <NavLink
                       to={item.to}
                       onClick={onClose}
                       aria-label={t(item.label)}
                       aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-[88px] min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-2 py-3 text-xs font-semibold leading-tight transition-[color,background-color,box-shadow,transform] duration-150",
-                        active ? "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]" : "nm-raised-sm text-[var(--nm-muted)] hover:-translate-y-0.5"
-                      )}
+                      className="atlas-sheet-link"
                     >
-                      <Icon size={28} weight={active ? "bold" : "regular"} aria-hidden="true" />
-                      <span className="text-center">{t(item.label)}</span>
-                      <span aria-hidden="true" className={cn("h-1 w-1 rounded-full bg-[var(--nm-accent)]", active ? "opacity-100" : "opacity-0")} />
+                      <Icon size={21} aria-hidden="true" />
+                      <span>{t(item.label)}</span>
                     </NavLink>
                   </li>
                 );

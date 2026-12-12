@@ -1,0 +1,54 @@
+# Observatory atlas
+
+The approved direction pairs an editorial astronomy atlas with a tactile measuring instrument. The object and its data lead; navigation, tools and provenance follow. Three reference views are the TRAPPIST-1 b observation, an adjustable neutron-star model in the lab, and the NICER methods reader.
+
+Matte ink and warm paper support both themes, with one warm brass signal for navigation, distinct scientific traces, quiet rules and sharply drawn instrument icons. Use slight relief only where an action can be taken. Use an editorial serif for reading and display, a sans for controls and tabular digits for measured values. State changes should explain movement or measurement, never drift behind text. No external fonts or data calls are needed to draw the core experience.
+
+Responsive priorities: legible values before decoration; visible destinations before mystery icons; local scroll for genuinely wide mathematics, tables and plots, never page-level clipping. Expose keyboard and touch alternatives and honor reduced-motion and high-contrast preferences.
+
+Preserve all routes and study records, scientific inputs, quoted vs calculated distinctions, the original photometry, downloadable research notes, source links, and Czech and English choices. Never conflate an illustrative model with a fit to observational data. User-facing study plans remain part of the application.
+
+
+This is the current web direction. Older visual studies, including `papers/astrophysics-design-system.tex`, the September Apple-quality audit and the earlier UI library research, are archival context, not active implementation rules. Numerical work, study plans and platform requirements remain separate.
+
+## Components and references
+
+- [NASA Eyes](https://science.nasa.gov/eyes/) informs the relationship between the object and its controls; the orbital and stellar plates are original SVG, not NASA imagery.
+- [Webb First Images](https://science.nasa.gov/mission/webb/webbs-first-images/) separates a subject from its provenance. Here the transit illustration is explicitly separate from the TESS series.
+- [Observable Plot examples](https://observablehq.com/@observablehq/collection/plot-examples) informed the compact radius scale. Its axis stays fixed when changing the cut; numbers remain available as text, not color alone.
+- [shadcn dashboard blocks](https://ui.shadcn.com/blocks/dashboard) and [Radix accessibility](https://www.radix-ui.com/primitives/docs/overview/accessibility) are structural references, not imported templates. Existing native controls and Vaul handle interaction.
+- [Lucide](https://github.com/lucide-icons/lucide) supplies the common action vocabulary through the existing `lucide-react` package. [Tabler Icons](https://github.com/tabler/tabler-icons) was reviewed as an alternative, not added as a second dependency. There is no copied template, remote icon service or bundled icon repository.
+
+## Route inventory
+
+Every route uses the new frame, light/dark materials, typography, focus treatment and compact-screen navigation. The rail and sheet keep thirteen primary sections; the three contextual pages are reached from the observation and the command palette. The distinction below describes what changed beyond the shared frame. It is not a claim that every nested editor was reimplemented.
+
+| Route | Treatment | Retained behavior |
+| --- | --- | --- |
+| `/` | Bespoke stellar plate, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
+| `/lab` | Numbered calculator desk, instrument selector, new `?tab=star` with radius/mass gauges and redshift profile | Existing calculators, constants, workbench, blackbody, conversions and note storage |
+| `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters | Notes, journal, source archive, other tools, math and Markdown download |
+| `/viz` | Drawn conic desk, labeled markers and scale, etched inputs, sample table and grouped numerical controls | Two-body solver, integration and existing secondary chart tools |
+| `/systems` | Summary grid, responsive browse controls, frozen row identifiers | Real catalog, transit-only filters, uncertainty and TESS detail |
+| `/gw` | Same catalog interaction plus jump to selected event | Published limits and source distinctions |
+| `/learn` | Topic strip and expandable index, progress ledger and restyled two-sided study card | Existing card corpus, grading and linked modules |
+| `/ladder` | Indexed rungs and readable demonstration anchors | Live distance calculations and learning text |
+| `/studies` | Wrapping week controls, semester tallies and timer controls | Coursework, lesson modals and progress state |
+| `/prehled` | Editorial day header and common metric group | Study flow, activity history and timer |
+| `/tasks` | Common metrics, accessible filters and task surfaces | Task CRUD and persistence |
+| `/projects` | Shared project index, toolbar and controls | Project status, editing and progress |
+| `/resources` | New reference cards and dedicated action row | Links, categories and library operations |
+| `/roadmap` | Reading header and spacing on shared surfaces | Original study timeline and curriculum; not an internal UI plan |
+| `/settings` | Preference rows, language choices, switches and contrast restoration | Local preferences, explicit connection, backup and import/export |
+| `/install` | Platform jump links, version and state panels, matching install icons and offline fallback | Feature detection and published-asset conditions |
+| Unknown route | Branded recovery and direct return action | Original catch-all route |
+
+## Scientific boundaries
+
+The neutron-star panel uses the Schwarzschild exterior at a specified mass and circumferential radius. Its reference circle is not a second surface or an internal event horizon. The optional presets are stored model points, not a continuous equation of state. Changing the inputs is not a new TOV run or a NICER fit. See [the compact-star redshift relation, Eq. 3.8](https://arxiv.org/pdf/2101.00415#page=16). In the reader, the common cutoff is a sensitivity comparison, not a shared prior or independent likelihood. Only the application's previously approved study summaries are used.
+
+## Review protocol
+
+- Inspect the default and altered state, not just a static hero. Verify both themes, Czech and English controls, keyboard movement, contrast, safe area and reduced motion.
+- Check every route and the two science deep links at 320, 360, 390, 768, 1024, 1280 and 1440 px. Long formulae and data tables can scroll within labeled regions.
+- Compare the 40 full-page reference images, four interaction states and six mobile/desktop instrument views independently before updating visual expectations. Use the real production bundle for offline and cold-start checks.

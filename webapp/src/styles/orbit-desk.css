@@ -1,0 +1,62 @@
+.orbit-desk, .nbody-console { min-width: 0; }
+.orbit-desk header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem; margin-bottom: 1.15rem; }
+.orbit-desk h2 { margin-top: .5rem; font: 520 clamp(1.75rem, 1.2rem + 1.5vw, 2.45rem)/1.12 var(--font-display); letter-spacing: -.032em; }
+.orbit-kind { font: 500 1rem/1.5 var(--font-mono); color: var(--trace); }
+.orbit-console {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+  contain: inline-size; border: 1px solid var(--hairline); border-radius: var(--r-lg);
+  background: var(--nm-surface);
+}
+.orbit-console figure {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  margin: 0; background: #0c1823; color: #d3e2ec; overflow: hidden;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+.orbit-board { display: block; width: 100%; height: auto; overflow: hidden; }
+.orbit-scale {
+  width: 100%; display: flex; gap: .8rem; align-items: center;
+  margin-block: .6rem .3rem; font: .76rem/1.35 var(--font-mono);
+}
+.orbit-scale span { margin-left: 5%; height: 7px; border: 1px solid currentColor; border-top: 0; }
+.orbit-key { display: flex; gap: .35rem 1.1rem; flex-wrap: wrap; padding: .6rem 5% 1rem; font-size: .835rem; }
+.orbit-key span { display: inline-flex; gap: .46rem; align-items: center; }
+.orbit-key span::before { content: ""; width: .66rem; height: .66rem; border-radius: 50%; background: #58b9f1; }
+.orbit-key span:nth-child(2)::before { background: #6fe0b0; }
+.orbit-key span:nth-child(3)::before { background: #ff9a61; border-radius: 0; transform: rotate(45deg); }
+.orbit-controls {
+  min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  gap: 1rem; padding: clamp(1rem, 2vw, 2rem);
+}
+.orbit-controls label { display: flex; flex-direction: column; gap: .25rem; font-size: .93rem; }
+.orbit-controls b { font: 500 clamp(1.25rem, 1rem + .8vw, 1.6rem)/1.3 var(--font-mono); }
+.orbit-controls p { font-size: .89rem; line-height: 1.6; color: var(--nm-muted); }
+.orbit-presets { display: flex; gap: .6rem; flex-wrap: wrap; }
+.orbit-presets button { cursor: pointer; }
+.orbit-presets button:nth-child(2) { color: var(--nm-text); }
+.orbit-values { display: grid; gap: .9rem; grid-template-columns: repeat(6,minmax(0,1fr)); margin-block: 1.2rem; }
+.orbit-values > div { border-top: 1px solid var(--hairline); padding-top: .6rem; }
+.orbit-values dt { color: var(--nm-muted); }
+.orbit-values dd {
+  font: 500 clamp(.87rem, .7rem + .32vw, 1.01rem)/1.55 var(--font-mono);
+  letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+.orbit-warning { margin-top: 1rem; line-height: 1.55; border-left: 2px solid currentColor; padding-left: .95rem; color: var(--nm-orange); }
+.nbody-console { border-top: 1px solid var(--hairline); padding-top: 1.25rem; }
+.nbody-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .9rem 1.3rem; margin-bottom: 1rem; align-items: end; font-size: .9rem; }
+.nbody-controls label { display: flex; flex-direction: column; align-items: stretch; gap: .4rem; min-width: 0; }
+.nbody-controls label:last-child { flex-direction: row; align-items: center; min-height: 44px; }
+.nbody-controls .nm-btn { min-height: 44px; max-width: 100%; border-radius: var(--r-sm); }
+@media (max-width: 1199px) { .orbit-values { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 800px) {
+  .orbit-console { grid-template-columns: minmax(0,1fr); }
+  .orbit-console figure { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .orbit-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .orbit-controls p, .orbit-presets { grid-column: 1 / -1; }
+  .nbody-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .orbit-controls, .nbody-controls { grid-template-columns: minmax(0,1fr); gap: .7rem; }
+  .orbit-controls label { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+  .orbit-controls b { font-size: 1rem; }
+  .orbit-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

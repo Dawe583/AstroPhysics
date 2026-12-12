@@ -1,36 +1,38 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import type { IconType } from "@/lib/icons";
-import {
-  BookIcon, FolderIcon, NotePencilIcon,
-  CrosshairIcon, Gauge, Spiral, GearIcon,
-  Flask, ChartScatter, ListChecks, GraduationCapIcon, DownloadSimple, SquaresFour, X,
-} from "@/lib/icons";
-import { dockMorph, dockMorphClosed, dockMorphOpen, springPill } from "@/lib/motion";
-import { cn } from "@/lib/cn";
+import { AtlasIcon } from "./AtlasIcon";
 import { useI18n } from "@/lib/i18n";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
 /** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
-  { to: "/", label: "Pozorování", icon: CrosshairIcon },
-  { to: "/lab", label: "Laboratoř", icon: Flask },
-  { to: "/viz", label: "Vizualizace", icon: ChartScatter },
-  { to: "/research", label: "Výzkum", icon: NotePencilIcon },
-  { to: "/learn", label: "Učení", icon: GraduationCapIcon },
-  { to: "/ladder", label: "Žebříček", icon: ListChecks },
-  { to: "/studies", label: "Studium", icon: BookIcon },
-  { to: "/projects", label: "Projekty", icon: FolderIcon },
-  { to: "/tasks", label: "Úkoly", icon: Gauge },
-  { to: "/resources", label: "Zdroje", icon: Spiral },
-  { to: "/roadmap", label: "Roadmapa", icon: Spiral },
-  { to: "/settings", label: "Nastavení", icon: GearIcon },
-  { to: "/install", label: "Instalace", icon: DownloadSimple },
+  { to: "/", label: "Pozorování", icon: AtlasIcon.scope },
+  { to: "/lab", label: "Laboratoř", icon: AtlasIcon.prism },
+  { to: "/viz", label: "Vizualizace", icon: AtlasIcon.wave },
+  { to: "/research", label: "Výzkum", icon: AtlasIcon.paper },
+  { to: "/learn", label: "Učení", icon: AtlasIcon.learn },
+  { to: "/ladder", label: "Žebříček", icon: AtlasIcon.ladder },
+  { to: "/studies", label: "Studium", icon: AtlasIcon.study },
+  { to: "/projects", label: "Projekty", icon: AtlasIcon.projects },
+  { to: "/tasks", label: "Úkoly", icon: AtlasIcon.tasks },
+  { to: "/resources", label: "Zdroje", icon: AtlasIcon.resources },
+  { to: "/roadmap", label: "Roadmapa", icon: AtlasIcon.roadmap },
+  { to: "/settings", label: "Nastavení", icon: AtlasIcon.settings },
+  { to: "/install", label: "Instalace", icon: AtlasIcon.install },
 ];
 
 const DEFAULT_DOCK = ["/", "/studies", "/tasks", "/lab"];
+const SHORT_LABELS: Record<string, { cs: string; en: string }> = {
+  "/": { cs: "Obloha", en: "Sky" },
+  "/lab": { cs: "Lab", en: "Lab" },
+  "/viz": { cs: "Modely", en: "Models" },
+  "/ladder": { cs: "Žebřík", en: "Ladder" },
+  "/resources": { cs: "Zdroje", en: "Library" },
+  "/roadmap": { cs: "Plán", en: "Plan" },
+  "/install": { cs: "Instalace", en: "Install" },
+};
 const USAGE_KEY = "astrophysics-dock-usage";
 const PICKS_KEY = "astrophysics-dock-picks";
 
@@ -118,11 +120,8 @@ interface DockBarProps {
 }
 
 export default function DockBar({ open, onToggle, randomMode = false }: DockBarProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { pathname } = useLocation();
-  const pillId = useId();
-  const reduceMotion = useReducedMotion();
-  const pillTransition = reduceMotion ? { duration: 0 } : springPill;
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
   // Vypocet max 1x denne (cache + pouze pri mountu / zmene dne / randomMode).
@@ -143,70 +142,23 @@ export default function DockBar({ open, onToggle, randomMode = false }: DockBarP
   const left = items.slice(0, 2);
   const right = items.slice(2, 4);
 
-  const renderItem = (item: DockNavItem) => {
-    const active = pathname === item.to;
-    const Icon = item.icon;
-    return (
-      <NavLink
-        key={item.to}
-        to={item.to}
-        aria-label={t(item.label)}
-        aria-current={active ? "page" : undefined}
-        title={t(item.label)}
-        className={cn(
-          "relative flex h-12 w-12 min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-full transition-colors duration-150",
-          active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
-        )}
-      >
-        {active && (
-          <motion.span
-            layoutId={`dock-active-pill-${pillId}`}
-            aria-hidden="true"
-            className="nm-inset absolute inset-0 rounded-full ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_24%,transparent)]"
-            transition={pillTransition}
-          />
-        )}
-        <span className="relative flex flex-col items-center">
-          <Icon size={22} weight={active ? "bold" : "regular"} aria-hidden="true" />
-          <span
-            aria-hidden="true"
-            className={cn(
-              "mt-0.5 h-1 w-1 rounded-full transition-opacity duration-150 motion-reduce:transition-none",
-              active ? "bg-[var(--nm-accent)] opacity-100" : "opacity-0"
-            )}
-          />
-        </span>
-      </NavLink>
-    );
-  };
+  const renderItem = ({ to, label, icon: Icon }: DockNavItem) => (
+    <NavLink key={to} to={to} end aria-label={t(label)} title={t(label)}>
+      <Icon size={21} aria-hidden="true" />
+      <span>{SHORT_LABELS[to]?.[language] ?? t(label)}</span>
+    </NavLink>
+  );
 
   return (
-    <nav
-      aria-label={t("Mobilní navigace")}
-      data-testid="dock-bar"
-      className="nm-glass nm-liquid-nav fixed bottom-[calc(var(--sp-3)+var(--sab))] left-1/2 flex w-[max-content] max-w-[calc(100vw-var(--sp-4)-var(--sal)-var(--sar))] -translate-x-1/2 items-center justify-center gap-1 rounded-full px-2.5 py-2 lg:hidden"
-      style={{ zIndex: "var(--z-dock)", boxShadow: "var(--shadow-l3), var(--nm-glow-soft)" }}
-    >
+    <nav aria-label={t("Mobilní navigace")} data-testid="dock-bar" className="atlas-dock">
       {left.map(renderItem)}
-      {/* Středový otvírač — dominantní dostupný FAB. */}
       <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
+        type="button" onClick={onToggle} aria-expanded={open}
         aria-label={open ? t("Zavřít menu") : t("Otevřít menu")}
-        aria-controls="mobile-menu-sheet"
-        data-testid="dock-opener"
-        className="nm-btn nm-btn-primary relative -top-2 mx-1 flex h-[60px] w-[60px] items-center justify-center rounded-full"
+        aria-controls="mobile-menu-sheet" data-testid="dock-opener"
       >
-        <motion.span
-          aria-hidden="true"
-          className="flex items-center justify-center"
-          initial={false}
-          animate={open ? dockMorphOpen : dockMorphClosed}
-          transition={dockMorph}
-        >
-          {open ? <X size={24} weight="bold" /> : <SquaresFour size={24} weight="fill" />}
-        </motion.span>
+        {open ? <AtlasIcon.close size={21} /> : <AtlasIcon.menu size={21} />}
+        <span>{t("Menu")}</span>
       </button>
       {right.map(renderItem)}
     </nav>

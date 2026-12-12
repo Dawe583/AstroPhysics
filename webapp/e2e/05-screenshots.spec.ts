@@ -64,6 +64,9 @@ for (const theme of THEMES) {
           await page.getByRole("button", { name: /^Žebříček/ }).click();
           await page.getByRole("button", { name: "Ukázat odpověď" }).click();
           await expect(page.locator(".math-formula .katex").first()).toBeVisible();
+          // Return from the answer automatically focused below the fold. A full-page
+          // capture otherwise freezes the fixed header in the middle of the image.
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
           await waitForStablePage(page);
         }
 
@@ -74,6 +77,25 @@ for (const theme of THEMES) {
         await context.close();
       });
     }
+  }
+}
+
+for (const viewport of [MATRIX[1], MATRIX[4]]) {
+  for (const [name, route] of [
+    ["surface", "/lab?tab=star"],
+    ["nicer", "/research?tab=nicer"],
+    ["orbit", "/viz"],
+  ] as const) {
+    test(`visual matrix: instrument ${name} ${viewport.width}px`, async ({ isolatedBrowser: browser }) => {
+      const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      await installStableState(page, "dark");
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await setExplicitTheme(page, "dark");
+      await waitForStablePage(page);
+      await expect(page).toHaveScreenshot(`instrument-${name}-${viewport.width}.png`, SCREENSHOT_OPTIONS);
+      await context.close();
+    });
   }
 }
 

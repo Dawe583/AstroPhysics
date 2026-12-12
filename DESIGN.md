@@ -1,5 +1,7 @@
 # AstroLab DESIGN.md —宇宙 / vesmírný instrument
 
+> **Historical web design, not current directions.** Use the [Observatory atlas](docs/design/OBSERVATORY-ATLAS.md) for the active web interface. The original record below is retained for reference. This notice does not supersede mathematics, data, accessibility or distribution requirements.
+
 Claim: AstroLab je profesionální astrofyzikální nástroj v prohlížeči — tmavá, přesná, tichá observatoř pro reálná data, ne studijní dashboard s časovačem.
 
 Design read: deep-space instrument pro výzkumníky a studenty; futuristicky/minimalisticky; jediný signální akcent; hairline místo stínů; data jako protagonista.

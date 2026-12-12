@@ -179,12 +179,17 @@ test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 3
   await page.locator("#tab-start").evaluate((el) => el.remove());
 });
 
+// Vite serves the JSON module during development; the production build splits one hashed JS chunk.
+function isMassRadiusData(url: string) {
+  return /\/(?:src\/data\/exo-mass-radius\.json|assets\/exo-mass-radius-[\w-]+\.js)$/.test(new URL(url).pathname);
+}
+
 test("mass-radius catalog loads near the viewport and remains keyboard readable on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const dataRequests: string[] = [];
   page.on("request", (request) => {
-    if (/exo-mass-radius-.*\.js/.test(request.url())) dataRequests.push(request.url());
+    if (isMassRadiusData(request.url())) dataRequests.push(request.url());
   });
 
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
@@ -216,7 +221,7 @@ test("mass-radius catalog is deferred on desktop until the panel is approached",
   await page.emulateMedia({ reducedMotion: "reduce" });
   const dataRequests: string[] = [];
   page.on("request", (request) => {
-    if (/exo-mass-radius-.*\.js/.test(request.url())) dataRequests.push(request.url());
+    if (isMassRadiusData(request.url())) dataRequests.push(request.url());
   });
 
   await page.goto("/systems", { waitUntil: "domcontentloaded" });

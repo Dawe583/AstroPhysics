@@ -1,5 +1,7 @@
 # AstroPhysics — Plán obřího upgradu v2 (jednotný design + 60 FPS + 3D hloubka + mobilní menu + Swift + download page)
 
+> **Historical web design, not current directions.** Use the [Observatory atlas](design/OBSERVATORY-ATLAS.md) for the active web interface. The original record below is retained for reference. This notice does not supersede mathematics, data, accessibility or distribution requirements.
+
 > Stav k 15. 9. 2026. Zdroj: audit `webapp/` (React 19 + Vite + Tailwind 4 + Framer Motion + Recharts + Zustand + Phosphor Icons + Cosmic Neumorphism Pro).
 > Cíl: sjednotit design, odstranit překryvy, vše smooth/clean na 60 FPS, viditelná 3D hloubka, perfektní layout na PC i mobilu v prohlížeči, prioritně předělat mobilní menu na **přesně 5 ikonek (4 sekce + 1 středový otvírač)**, pak přepsat do Swiftu (iOS + macOS) a postavit GitHub download page pro testery.
 

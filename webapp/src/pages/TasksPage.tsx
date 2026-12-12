@@ -35,7 +35,7 @@ import { useI18n } from "@/lib/i18n/store";
 type FilterValue = "all" | "open" | "done" | "overdue";
 
 export default function TasksPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const filterPills: { value: FilterValue; label: string }[] = [
     { value: "all", label: t("Vše") },
@@ -162,7 +162,7 @@ export default function TasksPage() {
   return (
     <div>
       <SectionHeader level={1}
-        eyebrow="PRODUCTIVITY"
+        eyebrow={language === "en" ? "Study log" : "Studijní záznamy"}
         title={t("Úkoly")}
         sub={t("Malé kroky každý den — velké skoky každý týden")}
         icon={CrosshairIcon}
@@ -172,7 +172,7 @@ export default function TasksPage() {
         <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Obsahuje ukázkové úkoly — smaž je a přidej vlastní.")}</p>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-4">
         <StatCard label={t("Splněno")} value={doneCount} sub={t("hotovo")} icon={CheckCircle} tone="green" delay={0} />
         <StatCard label={t("Otevřené")} value={openCount} sub={t("k vyřešení")} icon={CrosshairIcon} tone="orange" delay={0.05} />
         <StatCard label={t("Po termínu")} value={overdueCount} sub={t("zpožděné")} icon={Lightning} tone="orange" delay={0.1} />
@@ -193,9 +193,7 @@ export default function TasksPage() {
               key={p.value}
               type="button"
               onClick={() => setPriority(p.value)} aria-pressed={priority === p.value}
-              className={`nm-btn flex items-center gap-1.5 rounded-nm-full px-3 py-1.5 text-xs ${
-                priority === p.value ? "pressed" : ""
-              }`}
+              className="field-filter"
             >
               <span className={`size-2 rounded-nm-full ${p.dot}`} />
               {p.label}
@@ -259,9 +257,7 @@ export default function TasksPage() {
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
-            className={`nm-btn rounded-nm-full px-4 py-1.5 text-xs font-semibold ${
-              filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
-            }`}
+            className="field-filter"
           >
             {f.label}
           </button>
@@ -278,8 +274,8 @@ export default function TasksPage() {
           {t("Smazat splněné")}
         </NeuButton>
         <div className="flex gap-1.5" role="group" aria-label={t("Zobrazení úkolů")}>
-          <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`nm-btn rounded-nm-full px-3 py-1.5 text-xs font-semibold ${view === "list" ? "pressed text-[var(--nm-accent)]" : ""}`}>{t("Seznam")}</button>
-          <button type="button" aria-pressed={view === "kanban"} onClick={() => setView("kanban")} className={`nm-btn rounded-nm-full px-3 py-1.5 text-xs font-semibold ${view === "kanban" ? "pressed text-[var(--nm-accent)]" : ""}`}>{t("Kanban")}</button>
+          <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className="field-filter">{t("Seznam")}</button>
+          <button type="button" aria-pressed={view === "kanban"} onClick={() => setView("kanban")} className="field-filter">{t("Kanban")}</button>
         </div>
         <select value={weekFilter} onChange={(e) => setWeekFilter(e.target.value)} className="nm-btn min-h-[44px] w-full bg-transparent px-2 py-1.5 text-xs sm:w-auto" title={t("Filtr: týden")} aria-label={t("Filtrovat podle týdne")}>
           <option value="">{t("Všechny týdny")}</option>
