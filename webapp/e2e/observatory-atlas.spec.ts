@@ -137,10 +137,21 @@ test("at 320px, resource actions leave their category readable", async ({ page }
   expect(a!.x >= b!.x + b!.width || a!.y >= b!.y + b!.height).toBe(true);
 });
 
-test("mobile settings: one visible label per switch and persistent contrast", async ({ page }) => {
+test("mobile settings: labels, contrast, keyboard jumps and restore warnings", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
+  // Only the isolated test profile sees this synthetic snapshot. Never accept a restore.
+  await page.addInitScript(() => localStorage.setItem("astrophysics-dashboard-v3.pre-restore", '{"tasks":[]}'));
   await page.goto("/settings");
   const main = page.locator("main");
+  const restoreWarning = async (label: string) => {
+    const prompt = page.waitForEvent("dialog").then(async (dialog) => {
+      await dialog.dismiss();
+      return dialog.message();
+    });
+    await main.getByRole("button", { name: label, exact: true }).click();
+    return prompt;
+  };
+  expect(await restoreWarning("Obnovit ze zálohy")).toMatch(/nahradí místní data.+Exportovat data/i);
   await expect(main.getByText("Vysoký kontrast", { exact: true })).toHaveCount(1);
   const control = main.getByRole("switch", { name: "Vysoký kontrast" });
   await control.click();
@@ -149,6 +160,23 @@ test("mobile settings: one visible label per switch and persistent contrast", as
   await expect(control).toBeChecked();
   await main.getByRole("button", { name: "English", exact: true }).click();
   await expect(main.getByRole("switch", { name: "High contrast" })).toBeVisible();
+
+  // Jump from the live English index to the local backup controls by keyboard.
+  await page.evaluate(() => document.documentElement.style.setProperty("--sab", "24px"));
+  const jump = main.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Data" });
+  await jump.press("Enter");
+  await expect(main.getByRole("heading", { name: "Data", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const download = main.getByRole("button", { name: "Export data" });
+  await expect(download).toBeFocused();
+  await expect(download).toHaveAccessibleDescription(/JSON/);
+  const dock = await page.getByTestId("dock-bar").boundingBox();
+  const top = await page.locator(".atlas-topbar").boundingBox();
+  const hit = await download.boundingBox();
+  expect(hit!.y).toBeGreaterThanOrEqual(top!.y + top!.height);
+  expect(hit!.y + hit!.height).toBeLessThanOrEqual(dock!.y);
+  await expect(main.getByRole("button", { name: "Reset everything" })).toHaveAccessibleDescription(/sample|default/i);
+  expect(await restoreWarning("Restore from backup")).toMatch(/replaces your local data.+Export data/i);
 });
 
 test("keyboard tab changes keep both edges of an offscreen learning tab visible", async ({ page }) => {
