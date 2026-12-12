@@ -48,7 +48,7 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
           <h3 className="mb-1 font-semibold text-[var(--nm-text)]">{t("Postup studia")}</h3>
           <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Kumulativní počet dokončených týdnů")}</p>
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }}>
+            <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }} role="img" title={t("Postup studia")} desc={t("Kumulativní počet dokončených týdnů")}>
               <defs>
                 <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
@@ -114,7 +114,7 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
             <>
               <div className="relative">
                 <ResponsiveContainer width="100%" height={220}>
-                  <PieChart>
+                  <PieChart role="img" title={t("Stav projektů")} desc={t("Rozdělení podle stavu")}>
                     <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="78%" paddingAngle={5} stroke="none" isAnimationActive={false} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                   </PieChart>

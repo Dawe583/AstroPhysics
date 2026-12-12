@@ -1,0 +1,309 @@
+diff --git a/webapp/src/components/viz/HrDiagram.tsx b/webapp/src/components/viz/HrDiagram.tsx
+index d73df89..7069c4f 100644
+--- a/webapp/src/components/viz/HrDiagram.tsx
++++ b/webapp/src/components/viz/HrDiagram.tsx
+@@ -1,6 +1,6 @@
+ import { memo, useMemo, useState } from "react";
+ import { useReducedMotion } from "framer-motion";
+-import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid, matchByDataKey } from "recharts";
++import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, matchByDataKey } from "recharts";
+ import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
+ import { easeOutExpo } from "@/lib/motion";
+ import { useI18n } from "@/lib/i18n/store";
+@@ -50,6 +50,7 @@ function HrDiagramInner() {
+               formatter={(v, name) => [String(v), name === "tempK" ? t("Teplota (K)") : t("Svítivost (L☉)")]}
+               labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as StarDatum & { named?: boolean }).name) : "")}
+             />
++            <Legend wrapperStyle={{ fontSize: 11 }} />
+             {(["main", "giant", "dwarf"] as const).map((c) => (
+               <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} isAnimationActive={!reduceMotion} animationDuration={MORPH_DURATION} animationEasing={MORPH_EASING} animationMatchBy={matchByName} />
+             ))}
+diff --git a/webapp/src/components/viz/LightCurveAnalyzer.tsx b/webapp/src/components/viz/LightCurveAnalyzer.tsx
+index 4fa4980..83422d2 100644
+--- a/webapp/src/components/viz/LightCurveAnalyzer.tsx
++++ b/webapp/src/components/viz/LightCurveAnalyzer.tsx
+@@ -3,6 +3,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
+ import { synthLightCurve, detectDips, fitDepth, estimatePeriod } from "@/lib/viz/lightcurve";
+ import { useI18n } from "@/lib/i18n/store";
+ 
++const TABLE_MAX = 60;
++
+ function LightCurveAnalyzerInner() {
+   const { t } = useI18n();
+   const [depth, setDepth] = useState(0.02);
+@@ -13,10 +15,13 @@ function LightCurveAnalyzerInner() {
+   const fit = useMemo(() => fitDepth(data, dips), [data, dips]);
+   const estPeriod = useMemo(() => estimatePeriod(dips), [dips]);
+   const dipDots = useMemo(() => dips.filter((_, i) => i % 3 === 0).map((i) => data[i]), [dips, data]);
++  const title = t("Analyzér světelných křivek (tranzit exoplanety)");
++  const tableStep = Math.max(1, Math.ceil(data.length / TABLE_MAX));
++  const tableRows = data.filter((_, i) => i % tableStep === 0);
+ 
+   return (
+     <div className="nm-card p-5">
+-      <h3 className="font-bold mb-1">{t("Analyzér světelných křivek (tranzit exoplanety)")}</h3>
++      <h3 className="font-bold mb-1">{title}</h3>
+       <p className="text-sm text-[var(--nm-muted)] mb-4">{t("Syntetická křivka · detekce poklesů · fit hloubky tranzitu.")}</p>
+       <div className="flex flex-wrap gap-4 mb-3 text-sm">
+         <label>{t("Hloubka: {pct}\u00A0%", { pct: (depth * 100).toFixed(1) })} <input type="range" min={0.005} max={0.08} step={0.005} value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-valuetext={`${(depth * 100).toFixed(1)}\u00A0%`} /></label>
+@@ -25,7 +30,7 @@ function LightCurveAnalyzerInner() {
+       </div>
+       <div style={{ height: 280 }}>
+         <ResponsiveContainer>
+-          <LineChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
++          <LineChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }} role="img" title={title} desc={t("Syntetická křivka · detekce poklesů · fit hloubky tranzitu.")}>
+             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
+             <XAxis dataKey="t" tick={{ fontSize: 11 }} label={{ value: t("čas"), position: "insideBottomRight", fontSize: 11 }} />
+             <YAxis domain={[1 - depth * 2.5, 1 + depth]} tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(3)} />
+@@ -37,12 +42,38 @@ function LightCurveAnalyzerInner() {
+           </LineChart>
+         </ResponsiveContainer>
+       </div>
++      <p className="mt-2 text-xs text-[var(--nm-muted)]">
++        <span aria-hidden="true" style={{ color: "var(--nm-red)" }}>●</span> {t("Detekováno bodů")}
++        <span aria-hidden="true" className="mx-2">·</span>
++        <span aria-hidden="true" style={{ color: "var(--nm-accent)" }}>─</span> {t("tok")}
++      </p>
+       <div className="grid sm:grid-cols-4 gap-3 mt-3 text-sm">
+         <div className="nm-inset rounded-xl p-3">{t("Detekováno bodů")} <b>{dips.length}</b></div>
+         <div className="nm-inset rounded-xl p-3">{t("Fit hloubky")} <b className="mono">{(fit.depth * 100).toFixed(2)}&nbsp;%</b></div>
+         <div className="nm-inset rounded-xl p-3">{t("Základna")} <b className="mono">{fit.baseline.toFixed(4)}</b></div>
+         <div className="nm-inset rounded-xl p-3">{t("Odhad periody")} <b className="mono">{estPeriod ?? "—"}</b> {t("(skutečná {period})", { period: String(period) })}</div>
+       </div>
++      <details className="obs-details">
++        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot: {title}", { title })}>
++          <table className="obs-table">
++            <caption>
++              {title}.{" "}
++              {tableStep > 1
++                ? t("Vzorkováno: každý {step}. bod, {shown} z {total} bodů; tabulka omezena na {max} řádků.", { step: String(tableStep), shown: String(tableRows.length), total: String(data.length), max: String(TABLE_MAX) })
++                : t("Všech {total} bodů.", { total: String(data.length) })}
++            </caption>
++            <thead>
++              <tr><th scope="col">{t("čas")}</th><th scope="col">{t("tok")}</th></tr>
++            </thead>
++            <tbody>
++              {tableRows.map((p) => (
++                <tr key={p.t}><td className="mono">{p.t}</td><td className="mono">{p.flux.toFixed(5)}</td></tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </details>
+     </div>
+   );
+ }
+diff --git a/webapp/src/components/viz/SpectrumExplorer.tsx b/webapp/src/components/viz/SpectrumExplorer.tsx
+index 5a7a263..22dcbe3 100644
+--- a/webapp/src/components/viz/SpectrumExplorer.tsx
++++ b/webapp/src/components/viz/SpectrumExplorer.tsx
+@@ -4,16 +4,22 @@ import { SPEC_LINES, synthSpectrum } from "@/lib/viz/spectrum";
+ 
+ import { MathFormula } from "@/components/ui/MathFormula";
+ import { useI18n } from "@/lib/i18n/store";
++
++const TABLE_MAX = 60;
++
+ export default function SpectrumExplorer() {
+   const { t } = useI18n();
+   const [T, setT] = useState(5778);
+   const [enabled, setEnabled] = useState<string[]>(SPEC_LINES.map((l) => l.name));
+   const lines = useMemo(() => SPEC_LINES.filter((l) => enabled.includes(l.name)), [enabled]);
+   const data = useMemo(() => synthSpectrum(T, lines), [T, lines]);
++  const title = t("Průzkumník spektra (Planck + čáry)");
++  const tableStep = Math.max(1, Math.ceil(data.length / TABLE_MAX));
++  const tableRows = data.filter((_, i) => i % tableStep === 0);
+ 
+   return (
+     <div className="nm-card p-5">
+-      <h3 className="font-bold mb-1">{t("Průzkumník spektra (Planck + čáry)")}</h3>
++      <h3 className="font-bold mb-1">{title}</h3>
+       <p className="text-sm text-[var(--nm-muted)] mb-4">{t("Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.")}</p>
+       <div className="flex flex-wrap gap-4 mb-3 text-sm items-center">
+         <label>{t("Teplota:")} <b>{t("{temp}\u00A0K", { temp: String(T) })}</b> <input type="range" min={3000} max={12000} step={100} value={T} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={t("{temp} kelvinů", { temp: String(T) })} /></label>
+@@ -29,18 +35,39 @@ export default function SpectrumExplorer() {
+       </div>
+       <div style={{ height: 280 }}>
+         <ResponsiveContainer>
+-          <AreaChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
++          <AreaChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }} role="img" title={title} desc={t("Posuvník teploty · emisní / absorpční čáry H-α, Ca II a další.")}>
+             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
+             <XAxis dataKey="nm" tick={{ fontSize: 11 }} unit=" nm" domain={[350, 750]} type="number" />
+             <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => v.toFixed(2)} />
+             <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => [(v as number).toFixed(3), t("intenzita")]} labelFormatter={(l) => `${l}\u00A0nm`} />
+             <Area type="monotone" dataKey="intensity" stroke="var(--nm-orange)" fill="var(--nm-accent-soft)" strokeWidth={2} dot={false} isAnimationActive={false} />
+             {lines.map((l) => (
+-              <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "var(--nm-violet)" : "var(--nm-red)"} strokeDasharray="4 3" label={{ value: l.name, fontSize: 10, position: "insideTop" }} />
++              <ReferenceLine key={l.name} x={l.nm} stroke={l.kind === "emission" ? "var(--nm-violet)" : "var(--nm-red)"} strokeDasharray="4 3" label={{ value: `${l.name} · ${l.kind === "emission" ? t("emise") : t("absorpce")}`, fontSize: 10, position: "insideTop" }} />
+             ))}
+           </AreaChart>
+         </ResponsiveContainer>
+       </div>
++      <details className="obs-details">
++        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
++        <div className="ap-table-scroll" tabIndex={0} role="region" aria-label={t("Tabulka hodnot: {title}", { title })}>
++          <table className="obs-table">
++            <caption>
++              {title}.{" "}
++              {tableStep > 1
++                ? t("Vzorkováno: každý {step}. bod, {shown} z {total} bodů; tabulka omezena na {max} řádků.", { step: String(tableStep), shown: String(tableRows.length), total: String(data.length), max: String(TABLE_MAX) })
++                : t("Všech {total} bodů.", { total: String(data.length) })}
++            </caption>
++            <thead>
++              <tr><th scope="col">λ [nm]</th><th scope="col">{t("intenzita")}</th></tr>
++            </thead>
++            <tbody>
++              {tableRows.map((p) => (
++                <tr key={p.nm}><td className="mono">{p.nm}</td><td className="mono">{p.intensity.toFixed(3)}</td></tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </details>
+     </div>
+   );
+ }
+diff --git a/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx b/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx
+new file mode 100644
+index 0000000..0f838ee
+--- /dev/null
++++ b/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx
+@@ -0,0 +1,71 @@
++import { cloneElement, type ReactElement } from "react";
++import { fireEvent, render, screen, within } from "@testing-library/react";
++import { describe, expect, it, vi } from "vitest";
++
++vi.mock("recharts", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("recharts")>();
++  return {
++    ...actual,
++    ResponsiveContainer: ({ children }: { children: ReactElement }) => cloneElement(children, { width: 640, height: 320 } as Record<string, number>),
++  };
++});
++
++import HrDiagram from "../HrDiagram";
++import LightCurveAnalyzer from "../LightCurveAnalyzer";
++import MassRadiusPanel from "../MassRadiusPanel";
++import OrbitPanel from "../OrbitPanel";
++import SpectrumExplorer from "../SpectrumExplorer";
++import TessLightCurvePanel from "../TessLightCurvePanel";
++
++describe("chart accessibility", () => {
++  it("names the mass-radius chart and exposes its data table", () => {
++    render(<MassRadiusPanel />);
++    expect(screen.getByRole("img", { name: /Diagram hmotnost–poloměr/ })).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Vybrané řádky (textová alternativa)" });
++    expect(within(region).getAllByRole("row").length).toBeGreaterThan(1);
++  });
++
++  it("names the orbit chart and exposes its data table", () => {
++    render(<OrbitPanel />);
++    expect(screen.getByRole("img", { name: /Země v ohnisku/ })).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Tabulka vzorků dráhy" });
++    expect(within(region).getAllByRole("row").length).toBeGreaterThan(5);
++  });
++
++  it("names the TESS light curve and exposes its sampled data table", () => {
++    render(<TessLightCurvePanel />);
++    expect(screen.getByRole("img", { name: /Světelná křivka L 98-59/ })).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Tabulka hodnot (textová alternativa)" });
++    expect(within(region).getAllByRole("row").length).toBeGreaterThan(10);
++  });
++
++  it("names the spectrum chart and exposes a sampled data table", () => {
++    render(<SpectrumExplorer />);
++    expect(screen.getByRole("img", { name: "Průzkumník spektra (Planck + čáry)" })).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Tabulka hodnot: Průzkumník spektra (Planck + čáry)" });
++    expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["λ [nm]", "intenzita"]);
++    expect(within(region).getAllByRole("row")).toHaveLength(61);
++  });
++
++  it("names the light curve analyzer chart and exposes a sampled data table", () => {
++    render(<LightCurveAnalyzer />);
++    expect(screen.getByRole("img", { name: "Analyzér světelných křivek (tranzit exoplanety)" })).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Tabulka hodnot: Analyzér světelných křivek (tranzit exoplanety)" });
++    expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["čas", "tok"]);
++    expect(within(region).getAllByRole("row")).toHaveLength(61);
++  });
++
++  it("names the HR diagram, exposes filter state and legends every class", () => {
++    render(<HrDiagram />);
++    expect(screen.getByRole("img", { name: /HR diagram/ })).toBeInTheDocument();
++    const all = screen.getByRole("button", { name: "Vše" });
++    expect(all).toHaveAttribute("aria-pressed", "true");
++    fireEvent.click(screen.getByRole("button", { name: "Červení obři" }));
++    expect(screen.getByRole("button", { name: "Červení obři" })).toHaveAttribute("aria-pressed", "true");
++    expect(all).toHaveAttribute("aria-pressed", "false");
++    expect(screen.getAllByText("Hlavní posloupnost").length).toBeGreaterThan(0);
++    expect(screen.getAllByText("Bílí trpaslíci").length).toBeGreaterThan(0);
++    const region = screen.getByRole("region", { name: "Tabulka hodnot HR diagramu" });
++    expect(within(region).getAllByRole("row").length).toBeGreaterThan(1);
++  });
++});
+diff --git a/webapp/src/components/widgets/OverviewCharts.tsx b/webapp/src/components/widgets/OverviewCharts.tsx
+index 8f1e20c..3a92083 100644
+--- a/webapp/src/components/widgets/OverviewCharts.tsx
++++ b/webapp/src/components/widgets/OverviewCharts.tsx
+@@ -48,7 +48,7 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
+           <h3 className="mb-1 font-semibold text-[var(--nm-text)]">{t("Postup studia")}</h3>
+           <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Kumulativní počet dokončených týdnů")}</p>
+           <ResponsiveContainer width="100%" height={220}>
+-            <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }}>
++            <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }} role="img" title={t("Postup studia")} desc={t("Kumulativní počet dokončených týdnů")}>
+               <defs>
+                 <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">
+                   <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
+@@ -114,7 +114,7 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
+             <>
+               <div className="relative">
+                 <ResponsiveContainer width="100%" height={220}>
+-                  <PieChart>
++                  <PieChart role="img" title={t("Stav projektů")} desc={t("Rozdělení podle stavu")}>
+                     <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="78%" paddingAngle={5} stroke="none" isAnimationActive={false} />
+                     <Legend wrapperStyle={{ fontSize: 12 }} />
+                   </PieChart>
+diff --git a/webapp/src/components/widgets/__tests__/OverviewChartsAccessibility.test.tsx b/webapp/src/components/widgets/__tests__/OverviewChartsAccessibility.test.tsx
+new file mode 100644
+index 0000000..50b757e
+--- /dev/null
++++ b/webapp/src/components/widgets/__tests__/OverviewChartsAccessibility.test.tsx
+@@ -0,0 +1,38 @@
++import { cloneElement, type ReactElement } from "react";
++import { render, screen, within } from "@testing-library/react";
++import { describe, expect, it, vi } from "vitest";
++
++vi.mock("recharts", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("recharts")>();
++  return {
++    ...actual,
++    ResponsiveContainer: ({ children }: { children: ReactElement }) => cloneElement(children, { width: 640, height: 320 } as Record<string, number>),
++  };
++});
++
++import OverviewCharts from "../OverviewCharts";
++
++const areaData = [{ name: "T1", hodnota: 1 }, { name: "T2", hodnota: 2 }];
++const pieData = [
++  { name: "Aktivní", value: 3, fill: "#111111" },
++  { name: "Hotovo", value: 1, fill: "#222222" },
++];
++
++describe("overview charts accessibility", () => {
++  it("names both charts and keeps a text alternative for their values", () => {
++    render(<OverviewCharts areaData={areaData} pieData={pieData} total={4} />);
++    expect(screen.getByRole("img", { name: "Postup studia" })).toBeInTheDocument();
++    expect(screen.getByRole("img", { name: "Stav projektů" })).toBeInTheDocument();
++    const areaRegion = screen.getByRole("region", { name: "Tabulka hodnot Postup studia" });
++    expect(within(areaRegion).getAllByRole("row")).toHaveLength(3);
++    const pieRegion = screen.getByRole("region", { name: "Tabulka hodnot Stav projektů" });
++    expect(within(pieRegion).getAllByRole("row")).toHaveLength(3);
++    expect(within(pieRegion).getAllByRole("cell")).toHaveLength(4);
++  });
++
++  it("shows an empty state instead of an empty pie", () => {
++    render(<OverviewCharts areaData={[]} pieData={[]} total={0} />);
++    expect(screen.getByRole("status")).toHaveTextContent("Žádné projekty k zobrazení.");
++    expect(screen.getByRole("img", { name: "Postup studia" })).toBeInTheDocument();
++  });
++});

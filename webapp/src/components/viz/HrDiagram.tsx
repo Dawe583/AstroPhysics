@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, CartesianGrid, matchByDataKey } from "recharts";
+import { ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, matchByDataKey } from "recharts";
 import { STAR_PRESETS, mainSequence, giants, dwarfs, CLS_LABEL, CLS_COLOR, type StarDatum } from "@/lib/viz/hr";
 import { easeOutExpo } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n/store";
@@ -50,6 +50,7 @@ function HrDiagramInner() {
               formatter={(v, name) => [String(v), name === "tempK" ? t("Teplota (K)") : t("Svítivost (L☉)")]}
               labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as StarDatum & { named?: boolean }).name) : "")}
             />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
             {(["main", "giant", "dwarf"] as const).map((c) => (
               <Scatter key={c} name={CLS_LABEL[c]} data={filtered.filter((d) => d.cls === c)} fill={CLS_COLOR[c]} opacity={c === "main" ? 0.55 : 0.9} isAnimationActive={!reduceMotion} animationDuration={MORPH_DURATION} animationEasing={MORPH_EASING} animationMatchBy={matchByName} />
             ))}
