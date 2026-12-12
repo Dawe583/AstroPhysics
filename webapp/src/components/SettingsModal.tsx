@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useDashboard, exportState, importState, resetAll, hasRestoreBackup, restoreBackup } from "@/store";
-import { NeuButton, NeuCard, NeuToggle } from "@/components/ui";
+import { NeuButton, NeuToggle } from "@/components/ui";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { HighContrastToggle } from "@/components/ui/HighContrastToggle";
+import { SupportSection } from "./SupportDesk";
 import { AccountSection } from "@/components/AccountSection";
 import {
   DownloadSimple,
@@ -14,6 +15,7 @@ import {
   Database,
   Bell,
   Sparkle,
+  ArrowSquareOut,
   type Icon,
 } from "@/lib/icons";
 import { useI18n } from "@/lib/i18n";
@@ -36,24 +38,25 @@ const ActionRow = ({
   title,
   description,
   onClick,
-  danger,
+  variant = "default",
 }: {
   icon: Icon;
   title: string;
   description: string;
   onClick: () => void;
-  danger?: boolean;
-}) => (
-  <div className="flex items-center justify-between gap-4">
-    <div>
-      <div className="text-sm font-semibold text-[var(--nm-text)]">{title}</div>
-      <div className="mt-0.5 text-xs text-[var(--nm-muted)]">{description}</div>
+  variant?: "default" | "primary" | "danger";
+}) => {
+  const hintId = useId();
+  return (
+    <div className={variant === "danger" ? "settings-action settings-reset" : "settings-action"}>
+      <p id={hintId}>{description}</p>
+      <NeuButton size="sm" variant={variant} icon={IconCmp}
+        onClick={onClick} aria-describedby={hintId}>
+        {title}
+      </NeuButton>
     </div>
-    <NeuButton size="sm" variant={danger ? "danger" : "default"} icon={IconCmp} onClick={onClick}>
-      {title}
-    </NeuButton>
-  </div>
-);
+  );
+};
 
 function NotificationsSection() {
   const { t } = useI18n();
@@ -110,29 +113,25 @@ function NotificationsSection() {
   const denied = permission === "denied";
 
   return (
-    <div className="space-y-4">
-      <NeuCard variant="inset-sm" className="setting-row">
-        <div className="min-w-0">
-          <div className="text-sm font-semibold text-[var(--nm-text)]">
-            {t("Notifikace")}
-          </div>
-          <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-            {!supported
-              ? t("Push notifikace nejsou v tomto prohlížeči podporovány.")
-              : denied
-                ? t("Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče.")
-                : !configured
-                  ? t("Push notifikace zatím nejsou nastavené na serveru, takže nemohou chodit.")
-                  : t("Dostávejte upozornění na nové úlohy a události.")}
-          </div>
-        </div>
+    <div className="settings-notice">
+      <div className="setting-row">
+        <p id="settings-notification-hint">
+          {!supported
+            ? t("Push notifikace nejsou v tomto prohlížeči podporovány.")
+            : denied
+              ? t("Oprávnění k notifikacím bylo odmítnuto. Povolte je v nastavení prohlížeče.")
+              : !configured
+                ? t("Push notifikace zatím nejsou nastavené na serveru, takže nemohou chodit.")
+                : t("Dostávejte upozornění na nové úlohy a události.")}
+        </p>
         <NeuToggle
           checked={supported && permission === "granted" && subscribed}
           onChange={handleToggle}
           disabled={!supported || denied || busy || !configured}
           label={t("Notifikace")}
+          describedBy="settings-notification-hint"
         />
-      </NeuCard>
+      </div>
       {status?.key && (
         <p role="status" className="nm-inset rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--nm-muted)]">
           {t(status.key, status.params)}
@@ -211,7 +210,9 @@ export function SettingsBody() {
   };
 
   const handleRestore = () => {
-    if (!window.confirm(t("Opravdu obnovit data ze zálohy? Aktuální stav bude nejdřív zálohován."))) return;
+    if (!window.confirm(language === "en"
+      ? "Restore from backup? This replaces your local data. To keep a copy, cancel and choose “Export data” first."
+      : "Obnovit ze zálohy? Obnova nahradí místní data. Pokud si chceš uchovat kopii, zruš obnovu a nejdřív zvol „Exportovat data“.")) return;
     const result = restoreBackup();
     if (result.ok && result.dropped?.length) {
       setRestoreStatus({ key: "Data byla obnovena, ale část dat byla přeskočena: {dropped}.", params: { dropped: result.dropped.join(", ") } });
@@ -224,74 +225,72 @@ export function SettingsBody() {
   };
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Sun className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          {t("Vzhled")}
-        </div>
-        <NeuCard variant="inset-sm" className="setting-row">
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--nm-text)]">{language === "en" ? "Dark mode" : "Tmavý režim"}</div>
-            <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              {language === "en" ? "Graphite at night, paper in daylight." : "Grafit na noc, papír na den."}
+    <div className="support-folio">
+      <div>
+        <SupportSection id="settings-appearance" title={t("Vzhled")} icon={Sun}>
+          <div className="settings-rows">
+            <div className="setting-row">
+              <div>
+                <div className="text-sm font-semibold">{language === "en" ? "Dark mode" : "Tmavý režim"}</div>
+                <div id="settings-theme-hint" className="text-xs text-[var(--nm-muted)]">
+                  {language === "en" ? "Graphite at night, paper in daylight." : "Grafit na noc, papír na den."}
+                </div>
+              </div>
+              <NeuToggle checked={dark} onChange={() => toggleTheme()} describedBy="settings-theme-hint"
+                label={language === "en" ? "Dark mode" : "Tmavý režim"} />
+            </div>
+            <LanguageSelector />
+            <HighContrastToggle />
+            <div className="setting-row">
+              <div>
+                <div className="text-sm font-semibold">{t("Zobrazit 3D hloubku")}</div>
+                <div id="settings-depth-hint" className="text-xs text-[var(--nm-muted)]">
+                  {t("Zvýrazní vrstvy barevným obrysem a štítkem 3D hloubky. Změna se projeví okamžitě.")}
+                </div>
+              </div>
+              <NeuToggle checked={showDepth} onChange={handleDepthChange}
+                label={t("Zobrazit 3D hloubku")} describedBy="settings-depth-hint" />
             </div>
           </div>
-          <NeuToggle checked={dark} onChange={() => toggleTheme()} label={language === "en" ? "Dark mode" : "Tmavý režim"} />
-        </NeuCard>
-        <LanguageSelector />
-        <HighContrastToggle />
-        <NeuCard variant="inset-sm" className="setting-row">
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--nm-text)]">{t("Zobrazit 3D hloubku")}</div>
-            <div className="mt-0.5 text-xs text-[var(--nm-muted)]">
-              {t("Zvýrazní vrstvy barevným obrysem a štítkem 3D hloubky. Změna se projeví okamžitě.")}
-            </div>
+        </SupportSection>
+
+        <SupportSection id="settings-notifications" title={t("Notifikace")} icon={Bell}>
+          <NotificationsSection />
+        </SupportSection>
+
+        <SupportSection id="settings-account" title={t("Účet")} icon={Planet}>
+          <div className="settings-account">
+            <AccountSection
+              user={user}
+              sessionChecked={sessionChecked}
+              onUserChange={setUser}
+              onConnect={handleConnect}
+            />
           </div>
-          <NeuToggle checked={showDepth} onChange={handleDepthChange} label={t("Zobrazit 3D hloubku")} />
-        </NeuCard>
-      </section>
+        </SupportSection>
+      </div>
 
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Bell className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          {t("Notifikace")}
-        </div>
-        <NotificationsSection />
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Planet className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          {t("Účet")}
-        </div>
-        <AccountSection
-          user={user}
-          sessionChecked={sessionChecked}
-          onUserChange={setUser}
-          onConnect={handleConnect}
-        />
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Database className="size-3.5 text-[var(--nm-accent)]" weight="bold" />
-          {t("Data")}
-        </div>
-        <NeuCard className="space-y-5 px-5 py-5">
+      <div>
+        <SupportSection id="settings-data" title={t("Data")} icon={Database}>
+          <p className="support-hint">
+            {language === "en"
+              ? "Download a backup before clearing browser data or importing a file. Imports can replace entire lists."
+              : "Před vymazáním dat prohlížeče nebo importem si stáhni zálohu. Import může nahradit celé seznamy."}
+          </p>
           <ActionRow
             icon={DownloadSimple}
             title={t("Exportovat data")}
             description={t("Stáhne soubor JSON se všemi daty dashboardu")}
+            variant="primary"
             onClick={handleExport}
           />
           <ActionRow
             icon={UploadSimple}
             title={t("Importovat data")}
-            description={t("Nahraje data z předchozího exportu")}
+            description={language === "en" ? "Reads a JSON export on this device." : "Načte soubor JSON z tohoto zařízení."}
             onClick={() => fileRef.current?.click()}
           />
-          {importStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(importStatus.key, importStatus.params)}</p>}
+          {importStatus?.key && <p role="status" className="support-feedback">{t(importStatus.key, importStatus.params)}</p>}
           <input
             ref={fileRef}
             type="file"
@@ -303,14 +302,6 @@ export function SettingsBody() {
               e.target.value = "";
             }}
           />
-          <ActionRow
-            icon={ArrowClockwise}
-            title={t("Resetovat vše")}
-            description={t("Reset obnoví ukázkový výchozí plán (včetně předvyplněných úkolů a pokroku).")}
-            onClick={handleReset}
-            danger
-          />
-          {resetStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(resetStatus.key, resetStatus.params)}</p>}
           {restoreAvailable && (
             <ActionRow
               icon={Clock}
@@ -319,35 +310,25 @@ export function SettingsBody() {
               onClick={handleRestore}
             />
           )}
-          {restoreStatus?.key && <p role="status" className="text-sm text-[var(--nm-muted)]">{t(restoreStatus.key, restoreStatus.params)}</p>}
-        </NeuCard>
-      </section>
+          {restoreStatus?.key && <p role="status" className="support-feedback">{t(restoreStatus.key, restoreStatus.params)}</p>}
+          <ActionRow
+            icon={ArrowClockwise}
+            title={t("Resetovat vše")}
+            description={t("Reset obnoví ukázkový výchozí plán (včetně předvyplněných úkolů a pokroku).")}
+            onClick={handleReset}
+            variant="danger"
+          />
+          {resetStatus?.key && <p role="status" className="support-feedback">{t(resetStatus.key, resetStatus.params)}</p>}
+        </SupportSection>
 
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--nm-muted)]">
-          <Sparkle className="size-3.5 text-[var(--nm-accent)]" weight="fill" />
-          {t("O aplikaci")}
-        </div>
-        <NeuCard className="space-y-4 px-5 py-5">
-          <div className="flex items-center justify-between gap-4">
-            <div className="text-sm text-[var(--nm-text)]">
-              {t("Offline-first astrofyzikální dashboard. Data jsou uložena lokálně (localStorage); volitelná synchronizace účtu používá server.")}
-            </div>
-          </div>
-        </NeuCard>
-      </section>
-
-      <footer className="flex justify-center border-t border-[rgba(163,177,198,0.35)] pt-6">
-        <a
-          href="https://github.com/Dawe583/AstroPhysics"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 px-2 text-xs font-medium text-[var(--nm-accent)] transition-opacity hover:opacity-80"
-        >
-          <Planet className="size-4" weight="bold" />
-          github.com/Dawe583/AstroPhysics
-        </a>
-      </footer>
+        <SupportSection id="settings-about" title={t("O aplikaci")} icon={Sparkle}>
+          <p>{t("Offline-first astrofyzikální dashboard. Data jsou uložena lokálně (localStorage); volitelná synchronizace účtu používá server.")}</p>
+          <a className="settings-source" href="https://github.com/Dawe583/AstroPhysics" target="_blank" rel="noreferrer">
+            <ArrowSquareOut size={17} aria-hidden="true" />
+            <span>github.com/<wbr />Dawe583/<wbr />AstroPhysics</span>
+          </a>
+        </SupportSection>
+      </div>
     </div>
   );
 }
