@@ -1,6 +1,7 @@
 import { StudyDerivativeExercise } from "@/components/planner/StudyDerivativeExercise";
 import { lazy, Suspense, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { flushSync } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   GraduationCapIcon,
   PlayCircle,
@@ -18,13 +19,15 @@ import {
   SectionHeader,
   EmptyState,
 } from "@/components/ui";
-import { ProgressRing, FocusTimer, StreakHeatmap } from "@/components/planner";
+import { FocusTimer, StreakHeatmap } from "@/components/planner";
 import { MonteCarloPiLab } from "@/components/planner/MonteCarloPiLab";
 import { WeeklyReflection } from "@/components/planner/WeeklyReflection";
 import { logStudyActivity } from "@/lib/planner/activity";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import { NeuModal } from "@/components/ui/NeuModal";
 import { ElectricFieldLab } from "@/components/studies/ElectricFieldLab";
+import { StudyWeekIndex } from "@/components/studies/StudyWeekIndex";
+import "@/styles/study-atlas.css";
 import type { WeekStatus } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/store";
 import { StudyOrbitExercise } from "@/components/planner/StudyOrbitExercise";
@@ -75,7 +78,7 @@ export default function StudiesPage() {
   const moveWeek = useDashboard((s) => s.moveWeek);
   const weekProgress = useDashboard(selectWeekProgress);
   const toggleTask = useDashboard((s) => s.toggleTask);
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   useKeyboardShortcut("alt+arrowright", () => {
     const cur = weeks.find((w) => w.status === "in-progress") ?? weeks.find((w) => w.status === "todo");
     if (cur) moveWeek(cur.id, 1);
@@ -88,10 +91,7 @@ export default function StudiesPage() {
   const [electricLabOpen, setElectricLabOpen] = useState(false);
   const [pcaOpen, setPcaOpen] = useState(false);
 
-  const doneCount = weeks.filter((w) => w.status === "done").length;
-  const activeCount = weeks.filter((w) => w.status === "in-progress").length;
-  const todoCount = weeks.filter((w) => w.status === "todo").length;
-
+  const reduceMotion = useReducedMotion();
   const visibleWeeks =
     filter === "all" ? weeks : weeks.filter((w) => w.status === filter);
 
@@ -111,30 +111,32 @@ export default function StudiesPage() {
         </p>
       )}
 
-      <div className="semester-tally mb-6">
-        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
-          <div className="tnum mono text-3xl font-bold text-[var(--nm-green)]">{doneCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">{t("Dokončeno")}</div>
-        </NeuCard>
-        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
-          <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-orange)]">{activeCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">{t("V běhu")}</div>
-        </NeuCard>
-        <NeuCard variant="raised-sm" className="p-4 sm:p-5">
-          <div className="tnum mono text-3xl font-bold text-[var(--nm-tone-blue)]">{todoCount}</div>
-          <div className="text-xs text-[var(--nm-muted)]">{t("K zahájení")}</div>
-        </NeuCard>
-      </div>
+      <StudyWeekIndex
+        weeks={weeks}
+        progress={weekProgress}
+        labels={{
+          done: t(statusBadge.done.label),
+          "in-progress": t(statusBadge["in-progress"].label),
+          todo: t(statusBadge.todo.label),
+        }}
+        onOpen={week => {
+          // A filtered-out card must mount before we can move keyboard focus to it.
+          if (filter !== "all" && filter !== week.status) flushSync(() => setFilter("all"));
+          const heading = document.getElementById("study-week-" + week.id);
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView({ block: "start", behavior: "instant" });
+        }}
+      />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_1fr]">
-        <NeuCard variant="raised" className="flex items-center justify-center p-6">
-          <ProgressRing value={weekProgress} label={t("celkový pokrok bloku")} />
-        </NeuCard>
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <FocusTimer />
-        <NeuCard variant="raised" className="p-5 md:col-span-2 xl:col-span-1">
-          <h2 className="mb-1 font-semibold">{t("Drag-free posun stavu")}</h2>
-          <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.")}</p>
-          <p className="text-xs text-[var(--nm-muted)]">{t("Dokončení týdne zapíše aktivitu do streaku.")}</p>
+        <NeuCard variant="raised" className="study-help">
+          <h2>{language === "en" ? "Moving through the plan" : "Jak procházet plán"}</h2>
+          <p>{language === "en"
+            ? "Use ← and → in the week selector to preview a lesson without changing its status."
+            : "Šipkami ← a → ve výběru týdnů si prohlédneš náplň týdne beze změny stavu."}</p>
+          <p>{t("Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.")}</p>
+          <p>{t("Dokončení týdne zapíše aktivitu do streaku.")}</p>
         </NeuCard>
       </div>
 
@@ -169,23 +171,19 @@ export default function StudiesPage() {
               return (
                 <motion.div
                   key={week.id}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
+                  layout={!reduceMotion}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.95 }}
                 >
-                  <NeuCard variant="raised" className="flex h-full flex-col gap-3 p-6">
-                    <div className="flex items-start gap-3">
-                      <div className="mono nm-raised-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold">
-                        {week.number}
-                      </div>
-                      <div className="min-w-0">
-                        <h2 className="font-semibold">{week.title}</h2>
-                        <p className="text-xs text-[var(--nm-muted)]">{week.topic}</p>
-                      </div>
-                      <NeuBadge tone={badge.tone} className="ml-auto shrink-0">
-                        {t(badge.label)}
-                      </NeuBadge>
+                  <NeuCard variant="raised" className="study-leaf flex h-full flex-col gap-3">
+                    <div className="study-leaf-head">
+                      <span className="mono">{week.number}</span>
+                      <NeuBadge tone={badge.tone}>{t(badge.label)}</NeuBadge>
+                    </div>
+                    <div>
+                      <h2 tabIndex={-1} id={`study-week-${week.id}`}>{week.title}</h2>
+                      <p className="mt-1 text-sm text-[var(--nm-muted)]">{week.topic}</p>
                     </div>
 
                     <p className="text-sm text-[var(--nm-muted)]">{t("Cíl: {goal}", { goal: week.goal })}</p>
@@ -216,9 +214,9 @@ export default function StudiesPage() {
                             <button
                               type="button"
                               aria-label={task.done ? t("Znovu otevřít úkol {title}", { title: task.title }) : t("Splnit úkol {title}", { title: task.title })} aria-pressed={task.done} onClick={() => toggleTask(task.id)}
-                              className="nm-inset-sm flex h-5 w-5 shrink-0 items-center justify-center rounded"
+                              className="study-task flex shrink-0 items-center justify-center rounded"
                             >
-                              {task.done && <Check size={12} className="text-[var(--nm-accent)]" weight="bold" />}
+                              {task.done && <Check size={17} className="text-[var(--nm-accent)]" weight="bold" />}
                             </button>
                             <span
                               className={`text-xs ${

@@ -5,12 +5,34 @@ test.use({ serviceWorkers: "block" });
 for (const width of [320, 390]) {
   test(`study metrics do not cause horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/studies", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "12týdenní plán" })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.getByText("Dokončeno", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("V běhu", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("K zahájení", { exact: true }).first()).toBeVisible();
+
+    // Previewing moves focus, not progress; opening a hidden week clears the filter.
+    const index = page.getByRole("group", { name: "Náhled týdne" });
+    const first = index.getByRole("button").first();
+    const last = index.getByRole("button").last();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    const original = await last.getAttribute("aria-label");
+    await first.press("End");
+    await expect(last).toBeFocused();
+    await expect(last).toHaveAttribute("aria-pressed", "true");
+    await expect(last).toHaveAttribute("aria-label", original!);
+    const title = await page.locator(".study-preview h2").innerText();
+    const filters = page.getByRole("group", { name: "Filtrovat týdny podle stavu" });
+    await filters.getByRole("button", { name: "Dokončeno" }).click();
+    await expect(page.getByText("Žádné týdny neodpovídají filtru")).toBeVisible();
+    await page.getByRole("button", { name: "Přejít na týden 12" }).press("Enter");
+    await expect(filters.getByRole("button", { name: "Vše" })).toHaveAttribute("aria-pressed", "true");
+    const heading = page.locator("#study-week-12");
+    await expect(heading).toBeFocused();
+    await expect(heading).toHaveText(title);
+    await expect(heading).toBeInViewport({ ratio: 1 });
   });
 
   test(`project controls fit at ${width}px`, async ({ page }) => {

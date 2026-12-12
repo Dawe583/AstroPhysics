@@ -26,6 +26,7 @@ import { useI18n } from "@/lib/i18n/store";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { MathText } from "@/components/ui/MathText";
 import { ScientificAtlas } from "./ScientificAtlas";
+import "@/styles/study-atlas.css";
 const KIND_LABEL: Record<QuizCardKind, string> = {
   definition: "Definice",
   formula: "Vzorec",
@@ -115,6 +116,8 @@ function QuizTab() {
   const topics = useMemo(() => quizTopics(), []);
   const allIds = useMemo(() => QUIZ_CARDS.map((c) => c.id), []);
   const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
+  const reviewed = ids.filter(id => store.cards[id]).length;
+  const reviewedLabel = language === "en" ? "Cards rated" : "Ohodnocené karty";
   const due = countDue(store, ids);
   const mastered = masteredCount(store, ids);
   const streak = currentStreak(store);
@@ -152,7 +155,8 @@ function QuizTab() {
     if (!revealed) return;
     const onKey = (e: KeyboardEvent): void => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.closest('[role="dialog"]') || t.isContentEditable)) return;
       const i = ["1", "2", "3", "4"].indexOf(e.key);
       if (i >= 0) { e.preventDefault(); grade(GRADES[i].id); }
     };
@@ -177,19 +181,6 @@ function QuizTab() {
 
   return (
     <div className="space-y-4" ref={quizRef}>
-      <div className="field-tally">
-        {[
-          { l: t("Ke zopakování"), v: `${due}`, s: topic ? topicLabel(topic, language) : t("Vše") },
-          { l: t("Série"), v: `${streak}`, s: streakLabel },
-          { l: t("Zvládnuto"), v: `${mastered}`, s: t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) }) },
-        ].map((s) => (
-          <div key={s.l} className="obs-kpi">
-            <div className="obs-kpi-label">{s.l}</div>
-            <div className="obs-kpi-value tnum">{s.v}</div>
-            <div className="obs-kpi-note">{s.s}</div>
-          </div>
-        ))}
-      </div>
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
       {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
@@ -212,54 +203,93 @@ function QuizTab() {
       </div>
       <span className="sr-only" role="status" aria-atomic="true">{topicAnnounce}</span>
 
-      {current ? (
-        <NeuCard className="active-question">
-          <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
-            <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{topicLabel(current.topic, language)}</span></span>
-            <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
-          </div>
-          <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
-          <span className="sr-only" role="status" aria-atomic="true">{revealed && <>Odpověď: <MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
-          <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
-          {!revealed ? (
-            <>
-              <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Definuj / napiš vztah, pak se zkontroluj.")}</p>
-              <div data-focus="reveal">
-                <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
-                  {t("Ukázat odpověď")}
-                </NeuButton>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 border-t border-[color-mix(in_srgb,var(--nm-text)_10%,transparent)] pt-3 text-base leading-relaxed text-[var(--nm-text)]" lang={current.lang ?? "cs"}>
-                <MathText text={current.back} lang={current.lang ?? "cs"} />
-              </p>
-              {current.equation && (
-                <MathFormula tex={current.equation} display className="mt-2 text-base" label={`Vzorec: ${current.front}`} />
-              )}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-focus="grades">
-                {GRADES.map((g) => (
-                  <div key={g.id}>
-                    <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
-                      {t(g.label)}
-                    </NeuButton>
-                    <div className="mt-1 text-xs text-[var(--nm-muted)]" id={`grade-${g.id}`}>{t(g.hint)}</div>
+      <div className="study-desk">
+        {current ? (
+          <NeuCard className="active-question study-card">
+            <div className="mb-1 flex items-center justify-between text-xs text-[var(--nm-muted)]">
+              <span><NeuBadge tone="neutral">{t(KIND_LABEL[current.kind])}</NeuBadge> <span className="ml-1">{topicLabel(current.topic, language)}</span></span>
+              <span className="tnum">{t("zbývá {total}", { total: String(total) })}</span>
+            </div>
+            <h3 className="mt-3 text-xl font-medium text-[var(--nm-text)]" lang={current.lang ?? "cs"} tabIndex={-1}><MathText text={current.front} lang={current.lang ?? "cs"} /></h3>
+            <span className="sr-only" role="status" aria-atomic="true">{revealed && <>{language === "en" ? "Answer: " : "Odpověď: "}<MathText text={current.back} lang={current.lang ?? "cs"} /></>}</span>
+            <span className="sr-only" role="status" aria-atomic="true">{gradeAnnounce}</span>
+            {!revealed ? (
+              <>
+                <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Definuj / napiš vztah, pak se zkontroluj.")}</p>
+                <div data-focus="reveal">
+                  <NeuButton variant="primary" className="mt-4 w-full" icon={Eye} onClick={() => { pendingFocus.current = "grades"; setRevealed(true); }}>
+                    {t("Ukázat odpověď")}
+                  </NeuButton>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="study-answer" lang={current.lang ?? "cs"}>
+                  <MathText text={current.back} lang={current.lang ?? "cs"} />
+                </p>
+                {current.equation && (
+                  <MathFormula tex={current.equation} display className="mt-2 text-base" label={`${language === "en" ? "Formula" : "Vzorec"}: ${current.front}`} />
+                )}
+                <div className="study-rating">
+                  <p className="atlas-kicker">{language === "en" ? "Rate recall · next review" : "Hodnocení · další opakování"}</p>
+                  <div data-focus="grades">
+                    {GRADES.map((g, index) => {
+                      // Simulate the grade with the same pure scheduler, never writing a preview.
+                      const days = gradeCard(store, current.id, g.id, 0).cards[current.id].intervalDays;
+                      const interval = g.id === "again"
+                        ? (language === "en" ? "Back of deck" : "Na konec")
+                        : `+${days} d`;
+                      return (
+                        <div key={g.id}>
+                          <NeuButton size="sm" onClick={() => grade(g.id)} ariaLabel={t(g.label)} aria-describedby={`grade-${g.id}`}>
+                            <kbd aria-hidden="true">{index + 1}</kbd>{t(g.label)}
+                          </NeuButton>
+                          <div id={`grade-${g.id}`}>
+                            <span className="study-grade-hint">{t(g.hint)}</span>{interval}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            </>
-          )}
-        </NeuCard>
-      ) : (
-        <NeuCard className="p-6 text-center">
-          <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
-          <p className="mt-2 font-medium text-[var(--nm-text)]">{t("Hotovo — nic není splatného.")}</p>
-          <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
-        </NeuCard>
-      )}
+                </div>
+              </>
+            )}
+          </NeuCard>
+        ) : (
+          <NeuCard className="p-6 text-center">
+            <CheckCircle size={28} className="mx-auto text-[var(--nm-green)]" aria-hidden="true" />
+            <h3 className="mt-2 text-xl font-medium text-[var(--nm-text)]" tabIndex={-1}>{t("Hotovo — nic není splatného.")}</h3>
+            <p className="mt-1 text-sm text-[var(--nm-muted)]">{t("Zkus jiné téma, nebo se vrať zítra. Série roste s každým dnem hodnocení.")}</p>
+          </NeuCard>
+        )}
 
-      <div className="flex items-center justify-between" ref={resetRef}>
+        <aside className="study-readout" aria-label={language === "en" ? "Review record" : "Záznam opakování"}>
+          <div>
+            <span className="atlas-kicker">{reviewedLabel}</span>
+            <strong>{reviewed} / {ids.length}</strong>
+          </div>
+          <div className="study-scale" role="progressbar" aria-label={reviewedLabel}
+            aria-valuemin={0} aria-valuemax={ids.length} aria-valuenow={reviewed}>
+            <div style={{ width: (100 * reviewed / ids.length) + "%" }} />
+          </div>
+          <dl className="study-stats">
+            <div>
+              <dt>{t("Ke zopakování")}<small>{topic ? topicLabel(topic, language) : t("Vše")}</small></dt>
+              <dd>{due}</dd>
+            </div>
+            <div>
+              <dt>{t("Zvládnuto")}<small>{t("z {count}, interval ≥ {days}\u00A0d", { count: String(ids.length), days: String(MASTERED_INTERVAL_DAYS) })}</small></dt>
+              <dd>{mastered}</dd>
+            </div>
+            <div>
+              <dt>{t("Série")}<small>{streakLabel}</small></dt>
+              <dd>{streak}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div className="study-reset" ref={resetRef}>
         <p className="text-xs text-[var(--nm-muted)]">{t("Opakování podle SM-2 se ukládá do prohlížeče. Karty samotné zůstanou.")}</p>
         {confirmReset ? (
           <div className="flex gap-2">
