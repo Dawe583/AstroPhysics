@@ -1,5 +1,5 @@
-import {memo, useMemo, useState} from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { memo, useMemo, useState } from "react";
+import { CatalogueDesk } from "@/components/catalogue/CatalogueDesk";
 import {
   BookIcon,
   NotePencilIcon,
@@ -7,7 +7,6 @@ import {
   Database,
   Lightning,
   Globe,
-  MagnifyingGlass,
   ArrowSquareOut,
   CaretDown,
   FloppyDisk,
@@ -25,7 +24,6 @@ import {
   EmptyState,
 } from "@/components/ui";
 import type { Resource } from "@/lib/types";
-import { easeOutExpo, fade200 } from "@/lib/motion";
 import { useI18n } from "@/lib/i18n/store";
 
 type KindFilter = "all" | Resource["kind"];
@@ -59,6 +57,15 @@ const tabs: { key: KindFilter; label: string; icon: Icon }[] = [
   { key: "link", label: "Odkazy", icon: Globe },
 ];
 
+function sourceHost(link?: string) {
+  if (!link) return "";
+  try {
+    return new URL(link).hostname;
+  } catch {
+    return "";
+  }
+}
+
 function ResourcesPage() {
   const resources = useDashboard((s) => s.resources);
   const addResource = useDashboard((s) => s.addResource);
@@ -67,37 +74,25 @@ function ResourcesPage() {
 
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<Resource["kind"]>("book");
   const [url, setUrl] = useState("");
   const [note, setNote] = useState("");
 
-  const counts = useMemo(() => {
-    const c: Record<KindFilter, number> = {
-      all: resources.length,
-      book: 0,
-      paper: 0,
-      course: 0,
-      dataset: 0,
-      tool: 0,
-      link: 0,
-    };
-    for (const r of resources) c[r.kind] += 1;
-    return c;
-  }, [resources]);
-
-  const filtered = useMemo(() => {
+  const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return resources.filter((r) => {
-      if (kindFilter !== "all" && r.kind !== kindFilter) return false;
-      if (!q) return true;
-      return (
-        r.title.toLowerCase().includes(q) ||
-        (r.note ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [resources, kindFilter, query]);
+    return q ? resources.filter(r =>
+      r.title.toLowerCase().includes(q) ||
+      r.note?.toLowerCase().includes(q) ||
+      sourceHost(r.url).toLowerCase().includes(q)
+    ) : resources;
+  }, [resources, query]);
+  const filtered = kindFilter === "all" ? matches : matches.filter(r => r.kind === kindFilter);
+
+  function resetFilters() {
+    setQuery("");
+    setKindFilter("all");
+  }
 
   const handleSave = () => {
     if (!title.trim()) return;
@@ -112,7 +107,7 @@ function ResourcesPage() {
     setKind("book");
     setUrl("");
     setNote("");
-    setOpen(false);
+    resetFilters();
   };
 
   return (
@@ -124,168 +119,113 @@ function ResourcesPage() {
         icon={BookIcon}
       />
 
-      <div className="mb-5 flex flex-wrap gap-2 sm:mb-6" role="group" aria-label={t("Filtrovat zdroje podle druhu")}>
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = kindFilter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setKindFilter(tab.key)} aria-pressed={active}
-              className="field-filter"
-            >
-              <Icon className="size-3.5 shrink-0" weight={active ? "fill" : "light"} />
-              {t(tab.label)} <span className="tnum">{counts[tab.key]}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <NeuInput
-        value={query}
-        onChange={setQuery}
-        icon={MagnifyingGlass}
-        placeholder={t("Hledat zdroj…")} ariaLabel={t("Hledat zdroj")}
-        className="mb-6 w-full sm:max-w-md"
-      />
-
-      {filtered.length === 0 ? (
-        <EmptyState icon={BookIcon} text={t("Žádné zdroje neodpovídají filtrům")} />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((r) => {
+      <CatalogueDesk
+        query={query}
+        onQuery={setQuery}
+        searchLabel={t("Hledat zdroj")}
+        placeholder={t("Hledat zdroj…")}
+        total={resources.length}
+        shown={filtered.length}
+        filtered={Boolean(query) || kindFilter !== "all"}
+        onReset={resetFilters}
+        addLabel={t("Přidat nový zdroj")}
+        editor={close => (
+          <form className="catalogue-editor" onSubmit={event => {
+            event.preventDefault();
+            if (!title.trim()) return;
+            handleSave();
+            close();
+          }}>
+            <NeuInput autoFocus value={title} onChange={setTitle} label={t("Název zdroje")} />
+            <label>
+              <span>{t("Druh zdroje")}</span>
+              <span className="catalogue-sort">
+                <select className="nm-btn" value={kind}
+                  onChange={e => setKind(e.target.value as Resource["kind"])}>
+                  {tabs.map(({ key }) => key !== "all" && (
+                    <option key={key} value={key}>{t(kindBadges[key].label)}</option>
+                  ))}
+                </select>
+                <CaretDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+            <NeuInput value={url} onChange={setUrl}
+              label={t("URL odkazu (nepovinné)")} placeholder="https://" />
+            <NeuInput value={note} onChange={setNote} label={t("Poznámka (nepovinná)")} />
+            <div className="catalogue-submit">
+              <NeuButton type="submit" variant="primary" icon={FloppyDisk} disabled={!title.trim()}>
+                {t("Uložit zdroj")}
+              </NeuButton>
+              <NeuButton onClick={() => {
+                setTitle("");
+                setUrl("");
+                setKind("book");
+                setNote("");
+                close();
+              }}>{t("Zrušit")}</NeuButton>
+            </div>
+          </form>
+        )}
+        filters={(
+          <div className="catalogue-filters" role="group" aria-label={t("Filtrovat zdroje podle druhu")}>
+            {tabs.map(({ key, label, icon: Icon }) => (
+              <button key={key} type="button" onClick={() => setKindFilter(key)}
+                aria-pressed={kindFilter === key} className="field-filter">
+                <Icon size={16} aria-hidden="true" />
+                {t(label)} <span className="tnum">{key === "all" ? matches.length : matches.filter(r => r.kind === key).length}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      >
+        {filtered.length === 0 ? (
+          <EmptyState icon={BookIcon} text={t("Žádné zdroje neodpovídají filtrům")} />
+        ) : (
+          <div className="catalogue-shelf">
+            {filtered.map((r, index) => {
               const KindIcon = kindIcons[r.kind];
               const badge = kindBadges[r.kind];
+              const host = sourceHost(r.url);
               return (
-                <motion.div
-                  key={r.id}
-                  layout
-                  initial={{ y: 14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2, ease: easeOutExpo }}
-                >
-                  <NeuCard
-                    variant="raised"
-                    className="reference-entry"
-                  >
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center justify-center">
-                        <KindIcon className="text-[var(--nm-accent)]" size={26} weight="light" />
-                      </div>
-                      <NeuBadge tone={badge.tone} dot={false}>
-                        {t(badge.label)}
-                      </NeuBadge>
-                    </div>
-                    <h2 className="text-lg font-semibold text-[var(--nm-text)]">
-                      {r.title}
-                    </h2>
-                    {r.note && (
-                      <p className="text-sm text-[var(--nm-muted)] break-words">
-                        {r.note}
-                      </p>
+                <NeuCard key={r.id} className="catalogue-source">
+                  <div className="catalogue-kind">
+                    <KindIcon size={22} aria-hidden="true" />
+                    <NeuBadge tone={badge.tone} dot={false}>{t(badge.label)}</NeuBadge>
+                  </div>
+                  <div className="catalogue-copy">
+                    <h2 tabIndex={-1}>{r.title}</h2>
+                    {r.note && <p>{r.note}</p>}
+                    {host && <span className="catalogue-site">{host}</span>}
+                  </div>
+                  <div className="reference-actions">
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="atlas-action">
+                        <ArrowSquareOut size={15} aria-hidden="true" />
+                        {t("Otevřít zdroj")}<span className="sr-only">: {r.title}</span>
+                      </a>
+                    ) : (
+                      <span className="text-sm text-[var(--nm-muted)]">{t("Bez odkazu")}</span>
                     )}
-                    <div className="reference-actions">
-                      {r.url ? (
-                        <a
-                          href={r.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="atlas-action"
-                        >
-                          <ArrowSquareOut size={13} weight="light" />
-                          {t("Otevřít zdroj")}
-                        </a>
-                      ) : (
-                        <span className="text-[11px] text-[var(--nm-muted)]">
-                          {t("Bez odkazu")}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        title={t("Odebrat")} aria-label={t("Odebrat zdroj {title}", { title: r.title })}
-                        onClick={() => {
-                          if (window.confirm(t("Odebrat zdroj?"))) deleteResource(r.id);
-                        }}
-                        className="reference-delete"
-                      >
-                        <Trash size={17} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </NeuCard>
-                </motion.div>
+                    <button type="button" title={t("Odebrat")}
+                      aria-label={t("Odebrat zdroj {title}", { title: r.title })}
+                      onClick={event => {
+                        if (!window.confirm(t("Odebrat zdroj?"))) return;
+                        const scope = event.currentTarget.closest(".catalogue");
+                        const rows = scope?.querySelectorAll<HTMLElement>(".catalogue-source h2");
+                        const next = rows?.[index + 1] ?? rows?.[index - 1] ?? scope?.querySelector("input");
+                        deleteResource(r.id);
+                        next?.focus();
+                      }}
+                      className="reference-delete">
+                      <Trash size={17} aria-hidden="true" />
+                    </button>
+                  </div>
+                </NeuCard>
               );
             })}
-          </AnimatePresence>
-        </div>
-      )}
-
-      <NeuCard variant="raised-lg" className="mt-8">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="resources-add-panel"
-          className="w-full flex items-center justify-between p-5"
-        >
-          <span className="font-semibold text-[var(--nm-text)]">
-            {t("Přidat nový zdroj")}
-          </span>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={fade200} className="flex items-center">
-            <CaretDown className="size-4 text-[var(--nm-muted)]" weight="light" />
-          </motion.span>
-        </button>
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              id="resources-add-panel"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2, ease: easeOutExpo }}
-              className="overflow-hidden"
-            >
-              <div className="p-5 pt-0 flex flex-col gap-3">
-                <NeuInput
-                  value={title}
-                  onChange={setTitle}
-                  placeholder={t("Název zdroje")} ariaLabel={t("Název zdroje")}
-                />
-                <div className="relative">
-                  <select
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value as Resource["kind"])} aria-label={t("Druh zdroje")}
-                    className="nm-btn w-full px-4 py-2 text-sm bg-transparent appearance-none cursor-pointer"
-                  >
-                    <option value="book">{t("Kniha")}</option>
-                    <option value="paper">{t("Publikace")}</option>
-                    <option value="course">{t("Kurz")}</option>
-                    <option value="dataset">{t("Dataset")}</option>
-                    <option value="tool">{t("Nástroj")}</option>
-                    <option value="link">{t("Odkaz")}</option>
-                  </select>
-                  <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-[var(--nm-muted)] pointer-events-none" weight="light" />
-                </div>
-                <NeuInput
-                  value={url}
-                  onChange={setUrl}
-                  placeholder={t("URL odkaz (nepovinné)")} ariaLabel={t("URL odkazu (nepovinné)")}
-                />
-                <NeuInput
-                  value={note}
-                  onChange={setNote}
-                  placeholder={t("Poznámka (nepovinná)")} ariaLabel={t("Poznámka (nepovinná)")}
-                />
-                <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave} className="self-start">
-                  {t("Uložit zdroj")}
-                </NeuButton>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </NeuCard>
+          </div>
+        )}
+      </CatalogueDesk>
     </div>
   );
 }
