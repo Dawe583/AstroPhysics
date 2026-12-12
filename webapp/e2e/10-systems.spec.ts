@@ -40,6 +40,7 @@ test("reported orbit uncertainty is keyboard-readable on mobile and preserves as
   await expect(picker).toHaveValue("HD 219134 b");
   await expect(panel.getByRole("heading", { name: "Epocha tranzitu" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Další planeta" })).toBeDisabled();
+  await expect(picker).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -61,7 +62,7 @@ test("missing source errors stay unreported and English copy is available", asyn
   await picker.selectOption("L 98-59 b");
   await expect(period.locator(".katex-mathml annotation")).toContainText("\\Delta P=\\pm 0.0000004\\,\\mathrm{d}");
   await expect(page.getByRole("row", { name: /L 98-59 b/ }).first()).toContainText("0.0000004");
-  await page.getByRole("button", { name: "Inspect radius: GJ 887 b" }).click();
+  await page.getByRole("button", { name: /Inspect radius: GJ 887 b\s+1\.8\s+R⊕/ }).click();
   await expect(picker).toHaveValue("GJ 887 b");
   await expect(panel).toContainText("minimum mass");
   await expect(page.getByText(/never zero/)).toBeVisible();
@@ -243,6 +244,25 @@ test("mass-radius catalog loads near the viewport and remains keyboard readable 
   const formula = deferred.getByRole("img", { name: "Poloměr a hmotnost v jednotkách Země" });
   await expect(formula).toBeVisible();
   await expect(formula.locator(".katex-mathml")).toBeAttached();
+  const reader = deferred.getByRole("slider", { name: "Bod diagramu" });
+  await expect(reader).toHaveAttribute("max", "1067");
+  await reader.press("Home");
+  await expect(reader).toHaveAttribute("aria-valuetext", /PSR B1257\+12 b.*0,338.*0,02.*Pulsar Timing/);
+  await reader.press("ArrowRight");
+  await expect(reader).toHaveAttribute("aria-valuetext", /Kepler-444 c.*0,497.*0,0793.*Transit/);
+  await reader.press("End");
+  await expect(reader).toHaveAttribute("aria-valuetext", /2MASS J22501512\+2325342 b.*11,9.*9534,85221.*Imaging/);
+  await expect(deferred.getByText("Astrometry: 1", { exact: true })).toBeVisible();
+  const diagram = deferred.getByRole("img", { name: /Diagram hmotnost–poloměr/ });
+  await expect(diagram.locator("circle")).toHaveCount(1067);
+  const firstDot = await diagram.locator("circle").first().boundingBox();
+  const figure = await diagram.boundingBox();
+  if (!firstDot || !figure) throw new Error("Missing mass–radius diagram geometry");
+  await diagram.click({ position: { x: firstDot.x + firstDot.width / 2 - figure.x, y: firstDot.y + firstDot.height / 2 - figure.y } });
+  await expect(reader).toHaveValue("1");
+  const ticks = deferred.locator(".mass-axis span");
+  await expect(ticks).toHaveCount(11);
+  expect(await ticks.evaluateAll(nodes => Math.min(...nodes.map(n => parseFloat(getComputedStyle(n).fontSize))))).toBeGreaterThanOrEqual(12);
 
   const summary = deferred.getByText("Vybrané řádky (textová alternativa)");
   await summary.focus();
