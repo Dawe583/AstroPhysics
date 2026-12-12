@@ -12,6 +12,8 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
   await expect(page.locator('table.obs-table thead th[aria-sort="ascending"]')).toHaveCount(1);
   const firstMass = await rows.first().locator("td").first().textContent();
   const massHeader = page.getByRole("columnheader").filter({ has: page.getByRole("button", { name: /Řadit podle: primární hmotnost ve slunečních hmotnostech/ }) });
+  await expect(massHeader.getByRole("button")).toHaveAccessibleName(/m1 \[M⊙\]/);
+  await expect(page.getByRole("button", { name: /SNR.*poměr signálu k šumu/ })).toBeVisible();
   await massHeader.getByRole("button").click();
   await expect(massHeader).toHaveAttribute("aria-sort", "ascending");
   await expect(page.locator("table.obs-table thead th[aria-sort]")).toHaveCount(1);
@@ -27,6 +29,7 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
 });
 
 test("GW uncertainty intervals follow the selected event", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/gw", { waitUntil: "domcontentloaded" });
   const detail = page.getByRole("region", { name: /Detail události/ });
   const picker = detail.getByRole("combobox", { name: "Vybraná událost" });
@@ -50,6 +53,21 @@ test("GW uncertainty intervals follow the selected event", async ({ page }) => {
   await picker.selectOption("GW190521");
   await expect(detail).toContainText("0,99989");
   await expect(page.getByRole("button", { name: "GW190521" })).toHaveAttribute("aria-pressed", "true");
+  await picker.selectOption("GW231123_135430");
+  await page.evaluate(() => document.fonts.ready);
+  const space = await picker.evaluate((select: HTMLSelectElement) => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const css = getComputedStyle(select);
+    ctx.font = [css.fontWeight, css.fontSize, css.fontFamily].join(" ");
+    return select.clientWidth - parseFloat(css.paddingLeft) - ctx.measureText(select.value).width;
+  });
+  expect(space, "leave space for the native select arrow").toBeGreaterThanOrEqual(24);
+  const date = page.getByRole("button", { name: "GW190521" });
+  expect(await date.evaluate(n => {
+    const text = document.createRange();
+    text.selectNodeContents(n);
+    return text.getClientRects().length;
+  }), "keep the date together in the sticky column").toBe(1);
 });
 
 test("GW170817 remnant is unpublished and FAR unit yr⁻¹", async ({ page }) => {

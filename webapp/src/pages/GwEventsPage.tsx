@@ -16,16 +16,21 @@ type SortKey = "id" | "m1" | "m2" | "totalMass" | "snr" | "dl" | "z";
 
 const COLUMNS: { key: SortKey; label: string; spoken: string; tex?: string }[] = [
   { key: "id", label: "Událost", spoken: "událost" },
-  { key: "m1", label: "m1", spoken: "primární hmotnost ve slunečních hmotnostech", tex: "m_1\\,[M_\\odot]" },
-  { key: "m2", label: "m2", spoken: "sekundární hmotnost ve slunečních hmotnostech", tex: "m_2\\,[M_\\odot]" },
-  { key: "totalMass", label: "M", spoken: "celková hmotnost ve slunečních hmotnostech", tex: "M\\,[M_\\odot]" },
+  { key: "m1", label: "m1 [M⊙]", spoken: "primární hmotnost ve slunečních hmotnostech", tex: "m_1\\,[M_\\odot]" },
+  { key: "m2", label: "m2 [M⊙]", spoken: "sekundární hmotnost ve slunečních hmotnostech", tex: "m_2\\,[M_\\odot]" },
+  { key: "totalMass", label: "M [M⊙]", spoken: "celková hmotnost ve slunečních hmotnostech", tex: "M\\,[M_\\odot]" },
   { key: "snr", label: "SNR", spoken: "poměr signálu k šumu" },
-  { key: "dl", label: "D_L", spoken: "zářivá vzdálenost v megaparsekech", tex: "D_L\\,[\\mathrm{Mpc}]" },
+  { key: "dl", label: "DL [Mpc]", spoken: "zářivá vzdálenost v megaparsekech", tex: "D_L\\,[\\mathrm{Mpc}]" },
   { key: "z", label: "z", spoken: "rudý posuv", tex: "z" },
 ];
 
 function value(row: DerivedGw, key: SortKey): number | string {
   return row[key];
+}
+
+function eventName(id: string) {
+  const split = id.indexOf("_");
+  return split < 0 ? id : <>{id.slice(0, split)}<wbr />{id.slice(split)}</>;
 }
 
 export default function GwEventsPage() {
@@ -97,7 +102,8 @@ export default function GwEventsPage() {
                     scope="col"
                     aria-sort={sort.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
                   >
-                    <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)} aria-label={t("Řadit podle: {name}", { name: t(col.spoken) })}>
+                    <button type="button" className="obs-sort-btn" onClick={() => toggle(col.key)}
+                      aria-label={(col.key === "id" ? "" : col.label + " · ") + t("Řadit podle: {name}", { name: t(col.spoken) })}>
                       {col.tex ? <MathFormula tex={col.tex} /> : t(col.label)}
                       {sort.key === col.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
                     </button>
@@ -116,7 +122,7 @@ export default function GwEventsPage() {
                     <button type="button" className="obs-row-btn" id={recordRowId("event", row.id)}
                       aria-pressed={row.id === selectedId} aria-controls="gw-detail"
                       onClick={() => { setSelectedId(row.id); focusRecord("gw-detail"); }}>
-                      {row.id}
+                      {eventName(row.id)}
                     </button>
                   </th>
                   <td>{nf.format(row.m1)}</td>

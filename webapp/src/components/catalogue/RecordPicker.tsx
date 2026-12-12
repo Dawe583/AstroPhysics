@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
 import "@/styles/source-ledgers.css";
@@ -23,7 +24,13 @@ export function focusRecord(id: string) {
 export function RecordPicker({ kind, rows, value, onSelect }: RecordPickerProps) {
   const { t, language } = useI18n();
   const en = language === "en";
+  const select = useRef<HTMLSelectElement>(null);
   const index = rows.findIndex(row => row.id === value);
+  const step = (to: number) => {
+    // At either end the pressed button becomes disabled; keep keyboard focus in this record.
+    if (to === 0 || to === rows.length - 1) select.current?.focus({ preventScroll: true });
+    onSelect(rows[to].id);
+  };
   const planet = kind === "planet";
   const label = planet ? t("Planeta k interpretaci") : en ? "Selected event" : "Vybraná událost";
   const previous = planet ? (en ? "Previous planet" : "Předchozí planeta") : (en ? "Previous event" : "Předchozí událost");
@@ -34,19 +41,19 @@ export function RecordPicker({ kind, rows, value, onSelect }: RecordPickerProps)
       <label htmlFor={kind + "-select"}>{label}</label>
       <span className="record-counter">{index + 1} / {rows.length}</span>
       <div className="record-controls">
-        <button type="button" aria-label={previous} disabled={index <= 0} onClick={() => onSelect(rows[index - 1].id)}>
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
-        <select id={kind + "-select"} value={value} onChange={event => onSelect(event.target.value)}>
+        <select ref={select} id={kind + "-select"} value={value} onChange={event => onSelect(event.target.value)}>
           {rows.map(row => <option key={row.id} value={row.id}>{row.id}</option>)}
         </select>
-        <button type="button" aria-label={next} disabled={index === rows.length - 1} onClick={() => onSelect(rows[index + 1].id)}>
+        <button type="button" aria-label={previous} disabled={index <= 0} onClick={() => step(index - 1)}>
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label={next} disabled={index === rows.length - 1} onClick={() => step(index + 1)}>
           <ChevronRight size={18} aria-hidden="true" />
         </button>
+        <a href={"#" + recordRowId(kind, value)} className="record-return">
+          {en ? "View row" : "Zobrazit řádek"} <ArrowDown size={16} aria-hidden="true" />
+        </a>
       </div>
-      <a href={"#" + recordRowId(kind, value)} className="record-return">
-        {en ? "View row" : "Zobrazit řádek"} <ArrowDown size={16} aria-hidden="true" />
-      </a>
     </div>
   );
 }

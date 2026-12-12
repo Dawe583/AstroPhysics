@@ -129,10 +129,11 @@ export default function SystemsPage() {
             {rows.map(r => (
               <li key={r.id}>
                 <button type="button" className="obs-bar-row" aria-pressed={selected.id === r.id}
-                  aria-controls="orbit-record" aria-label={(en ? "Inspect radius: " : "Prozkoumat poloměr: ") + r.id}
-                  aria-describedby={"radius-" + recordRowId("planet", r.id)} onClick={() => inspect(r.id)}>
-                  <span className="obs-bar-label">{r.id}</span>
-                  <span id={"radius-" + recordRowId("planet", r.id)} className="obs-bar-value">
+                  aria-controls="orbit-record" onClick={() => inspect(r.id)}>
+                  <span className="obs-bar-label">
+                    <span className="sr-only">{en ? "Inspect radius: " : "Prozkoumat poloměr: "}</span>{r.id}
+                  </span>
+                  <span className="obs-bar-value">
                     {r.Rp}&nbsp;R⊕<span>{radiusMarker(r.radiusStatus, estimated)}</span>
                   </span>
                   <span className="obs-bar-track" aria-hidden="true">

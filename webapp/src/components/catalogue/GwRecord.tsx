@@ -42,8 +42,8 @@ function GwIntervals({ selected }: { selected: DerivedGw }) {
           ? (en ? "The catalogue excerpt does not specify the interval level." : "Hladina intervalu není v tomto výřezu uvedena.")
           : (en ? `${selected.ci_level} % credible intervals.` : `Věrohodnostní intervaly: ${selected.ci_level} %.`)}
         {" "}{en
-          ? "The point marks the central estimate. Superscripts and subscripts are offsets; the numbers on the right give the bounds."
-          : "Bod značí centrální odhad. Indexy ukazují odchylky od něj, vpravo jsou dopočítané meze."}
+          ? "The point marks the central estimate. The indices show offsets; the range gives the calculated bounds."
+          : "Bod značí centrální odhad, indexy odchylky od něj. Číselný rozsah uvádí dopočítané meze."}
       </p>
       <div className="gw-scale">
         <span>0</span>
@@ -150,6 +150,10 @@ export function GwRecord({ selected, rows, onSelect }: GwRecordProps) {
             {en ? `${selected.gwClass} is derived from a 3 M☉ component-mass cut, not a measurement of composition.`
               : `Třída ${selected.gwClass} vychází z hranice 3 M☉ pro jednotlivé složky, nikoli z měření složení.`}
           </p>
+          {selected.far != null && <p className="record-note">
+            {en ? "This excerpt stores only the numeric FAR. Check the source to see whether it is an upper limit."
+              : "Výřez ukládá u FAR jen číslo. Zda jde o horní mez, ověř v původním zdroji."}
+          </p>}
           {selected.remnantExceedsTotal && (
             <p className="record-note">
               {en ? "The catalogue remnant mass" : "Katalogové"} <MathFormula tex="m_f" /> ({quoted(selected.remnantMass ?? 0)} M☉)
@@ -166,7 +170,7 @@ export function GwRecord({ selected, rows, onSelect }: GwRecordProps) {
         </div>
       </div>
       <div className="gw-note">
-        <span>{en ? "Catalogue note" : "Poznámka k záznamu"}</span>
+        <span>{en ? "Local record note" : "Poznámka k místnímu záznamu"}</span>
         <p lang="en">{selected.note}</p>
       </div>
     </section>

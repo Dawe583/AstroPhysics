@@ -27,28 +27,42 @@
 .source-ledger .record-tally .obs-kpi-foot { margin-top: auto; }
 .source-ledger .record-tally .obs-badge { border: 0; padding: 0; font-size: .7rem; }
 .source-ledger .record-picker {
+  container: record-picker / inline-size;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .85rem; align-items: center;
   font: 530 .89rem/1.4 var(--font-ui);
 }
 .source-ledger .record-counter { justify-self: end; font: .8rem var(--font-mono); color: var(--nm-muted); }
 .source-ledger .record-controls {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
-  background: var(--nm-btn-face); border: 1px solid var(--edge); border-radius: var(--r-md); box-shadow: var(--shadow-l1);
+  display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 46px 46px auto;
+  row-gap: .35rem; align-items: center;
 }
 .source-ledger .record-controls :is(select, button) {
-  width: 100%; min-width: 0; min-height: 46px; background: transparent; color: var(--nm-text); border: 0;
-  border-radius: var(--r-sm); cursor: pointer;
+  width: 100%; min-width: 0; min-height: 46px; background: var(--nm-btn-face); color: var(--nm-text);
+  border: 1px solid var(--edge); border-radius: 0; cursor: pointer;
 }
-.source-ledger .record-controls button { display: grid; place-items: center; }
+.source-ledger .record-controls button { display: grid; place-items: center; border-inline-start: 0; }
+.source-ledger .record-controls button:last-of-type { border-radius: 0 var(--r-md) var(--r-md) 0; }
 .source-ledger .record-controls select {
-  border-inline: 1px solid var(--hairline); border-radius: 0; padding-left: .55rem;
+  border-radius: var(--r-md) 0 0 var(--r-md); padding-left: .65rem;
   font: 540 1rem/1.3 var(--font-ui); font-variant-numeric: tabular-nums;
 }
 .source-ledger .record-controls option { background: var(--nm-btn-face); color: var(--nm-text); }
 .source-ledger .record-controls button:disabled { color: var(--nm-muted); opacity: .46; cursor: default; }
 .source-ledger .record-return {
   display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; color: var(--nm-accent);
-  justify-self: end; text-underline-offset: .22em; text-decoration: underline;
+  justify-self: end; margin-inline-start: .85rem; text-underline-offset: .22em; text-decoration: underline;
+}
+@container record-picker (max-width: 27rem) {
+  .source-ledger .record-controls { grid-template-columns: minmax(0, 1fr) 46px 46px; }
+  .source-ledger .record-return { grid-column: 1 / -1; }
+}
+@container record-picker (max-width: 19rem) {
+  .source-ledger .record-controls { grid-template-columns: 46px 46px minmax(0, 1fr); }
+  .source-ledger .record-controls select { grid-column: 1 / -1; border-radius: var(--r-md); }
+  .source-ledger .record-controls button:first-of-type {
+    border-inline-start: 1px solid var(--edge); border-radius: var(--r-md) 0 0 var(--r-md);
+  }
+  .source-ledger .record-return { grid-column: 3; }
 }
 .source-ledger .record-citation { display: grid; gap: .4rem; border-top: 1px solid var(--hairline); padding-top: 1rem; }
 .source-ledger .record-citation strong { font-weight: 580; }
@@ -111,8 +125,6 @@
   .source-ledger .record-tally .obs-kpi-unit { display: block; margin-inline-start: 0; }
 }
 @media (max-width: 520px) {
-  .source-ledger .record-controls { grid-column: 1 / -1; }
-  .source-ledger .record-return { grid-column: 1 / -1; margin-top: -.25rem; }
   .source-ledger .record-values { margin-top: .25rem; }
   .source-ledger .obs-bar-row { padding-inline: .5rem; }
   .source-ledger .record-values .math-formula--display { font-size: .92rem; }
@@ -228,6 +240,7 @@
 .gw-ledger .gw-facts dt { flex: 1 1 7rem; font: .89rem/1.43 var(--font-ui); color: var(--nm-muted); }
 .gw-ledger .gw-facts dd { font: .89rem/1.45 var(--font-mono); margin: 0 0 0 auto; }
 .gw-ledger .record-citation { margin-top: 1.1rem; gap: 0; }
+.gw-ledger .record-note + .record-note { margin-top: .7rem; }
 .gw-ledger .record-citation a {
   display: inline-flex; gap: .4rem; width: fit-content; min-height: 44px; align-items: center;
   font-weight: 560; color: var(--nm-accent); text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere;
@@ -244,7 +257,7 @@
 }
 @media (max-width: 520px) {
   .gw-ledger .gw-head { margin-bottom: .35rem; }
-  .gw-ledger .obs-row-btn { max-width: 7.7rem; overflow-wrap: anywhere; white-space: normal; }
+  .gw-ledger .obs-row-btn { width: min-content; min-width: min-content; white-space: normal; overflow-wrap: normal; }
   .gw-ledger .gw-head .obs-h2 { font-size: clamp(1.35rem, 5.85vw, 1.8rem); }
   .gw-ledger .obs-intervals dd { font-size: .94rem; }
 }
