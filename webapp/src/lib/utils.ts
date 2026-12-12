@@ -9,6 +9,11 @@ export function dateLocaleFor(language: string) {
   return language === "en" ? enGB : cs;
 }
 
+/** Kalendářní den zařízení pro datumová pole, nikoli datum okamžiku v UTC. */
+export function localToday(): string {
+  return format(new Date(), "yyyy-MM-dd");
+}
+
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(Math.max(n, min), max);
 }

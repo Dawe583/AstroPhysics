@@ -5,16 +5,12 @@ import { FloppyDisk, Trash, Crosshair } from "@/lib/icons";
 import type { ObsResult } from "@/lib/research/types";
 import { format, parseISO } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
-import { dateLocaleFor } from "@/lib/utils";
+import { dateLocaleFor, localToday } from "@/lib/utils";
 
 type DateLocale = ReturnType<typeof dateLocaleFor>;
 
 const results: ObsResult[] = ["úspěch", "částečně", "neúspěch"];
 const tone: Record<ObsResult, "green" | "orange" | "red"> = { "úspěch": "green", "částečně": "orange", "neúspěch": "red" };
-
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function ObsLogPanelInner() {
   const obs = useDashboard((s) => s.observations);
@@ -23,7 +19,7 @@ function ObsLogPanelInner() {
   const { t, language } = useI18n();
   const dateLocale = dateLocaleFor(language);
 
-  const [date, setDate] = useState(todayStr());
+  const [date, setDate] = useState(localToday);
   const [object, setObject] = useState("");
   const [telescope, setTelescope] = useState("");
   const [conditions, setConditions] = useState("");

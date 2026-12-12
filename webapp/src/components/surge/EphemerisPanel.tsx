@@ -3,10 +3,11 @@ import { useMemo, useState } from "react";
 import { NeuCard, NeuInput, NeuButton } from "@/components/ui";
 import { sunRiseSet, moonRiseSet, planetVisibility } from "@/lib/surge";
 import { useI18n } from "@/lib/i18n";
+import { localToday } from "@/lib/utils";
 
 function EphemerisPanelInner() {
   const { t } = useI18n();
-  const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [dateStr, setDateStr] = useState(localToday);
   const [lat, setLat] = useState("50.08");
   const [lon, setLon] = useState("14.44");
   const date = useMemo(() => new Date(dateStr + "T12:00:00Z"), [dateStr]);
