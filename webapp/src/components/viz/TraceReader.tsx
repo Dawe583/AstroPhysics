@@ -1,8 +1,10 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, TableProperties } from "lucide-react";
+import { useId, useMemo, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
 import type { SpecLine } from "@/lib/viz/spectrum";
 import { fluxTicks } from "./traceProjection";
+import { SampleCursor } from "./SampleCursor";
+import { SampleLedger } from "./SampleLedger";
 
 type Sample = { x: number; y: number; flagged?: boolean };
 type TraceProps = {
@@ -27,19 +29,6 @@ export function TraceReader(props: TraceProps) {
   const { samples, index, onSelect, children } = props;
   const en = useI18n(s => s.language === "en");
   const uid = useId();
-  const [expanded, setExpanded] = useState(false);
-  const scrollport = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const box = scrollport.current;
-    const row = box?.querySelector<HTMLElement>("tr[aria-current]");
-    if (!box || !row) return;
-    // Follow the cursor inside this locally scrolling table; never jump the page.
-    const offset = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
-    const header = box.querySelector("thead")?.clientHeight ?? 0;
-    if (offset < header || offset + row.clientHeight > box.clientHeight) {
-      box.scrollTop += offset - (box.clientHeight - row.clientHeight) / 2;
-    }
-  }, [expanded, index]);
   const spectrum = props.kind === "spectrum";
   const xTicks = spectrum ? NM_TICKS : TIME_TICKS;
   const { x, y, yTicks, trace } = useMemo(() => {
@@ -64,7 +53,6 @@ export function TraceReader(props: TraceProps) {
   const flagText = selected.flagged ? " · " + flag : "";
   const valueLabel = selected.flagged ? (en ? "Flux · dip" : "Tok · pokles") : ordinate;
   const value = abscissa + " " + xValue(selected.x) + ", " + ordinate + " " + decimal(selected.y, 6) + flagText;
-  const table = en ? "Sample table" : "Tabulka vzorků";
 
   return (
     <figure className="trace-reader" data-kind={props.kind} aria-label={reader}>
@@ -97,15 +85,7 @@ export function TraceReader(props: TraceProps) {
             <i style={{ top: y(selected.y) + "%" }} />
           </div>
         </div>
-        <input aria-label={reader} aria-valuetext={value} aria-describedby={uid + "-hint"}
-          type="range" min={0} max={samples.length - 1} step={1} value={index}
-          onChange={event => onSelect(event.currentTarget.valueAsNumber)}
-          onPointerMove={event => {
-            if (event.pointerType !== "mouse" || event.buttons || event.currentTarget.matches(":focus-visible")) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            const t = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            onSelect(Math.round(t * (samples.length - 1)));
-          }} />
+        <SampleCursor label={reader} valueText={value} index={index} last={samples.length - 1} onSelect={onSelect} />
       </div>
       <div className="trace-sample">
         <button type="button" disabled={index === 0} onClick={() => onSelect(index - 1)}
@@ -117,16 +97,10 @@ export function TraceReader(props: TraceProps) {
         <button type="button" disabled={index === samples.length - 1} onClick={() => onSelect(index + 1)}
           aria-label={en ? "Next sample" : "Další vzorek"}><ChevronRight aria-hidden="true" size={18} /></button>
       </div>
-      <p className="sr-only" id={uid + "-hint"}>
-        {en ? "Choose a point on the plot or use the arrow keys. Home and End go to the first and last samples."
-          : "Vyber bod v grafu nebo použij šipky. Klávesy Home a End přejdou na první a poslední vzorek."}
-      </p>
       <figcaption>
         <div id={uid + "-key"}>{children}</div>
-        <details onToggle={event => setExpanded(event.currentTarget.open)}>
-          <summary><TableProperties size={16} aria-hidden="true" />{table} · {samples.length}</summary>
-          {expanded && <div className="trace-table" ref={scrollport} tabIndex={0} role="region" aria-label={table}>
-            <table aria-label={label + " · " + table}>
+        <SampleLedger count={samples.length} index={index} label={label}>
+          {() => <>
               <thead><tr>
                 <th scope="col">{abscissa}</th><th scope="col">{ordinate}</th>
                 {!spectrum && <th scope="col">{en ? "Flag" : "Detekce"}</th>}
@@ -137,9 +111,8 @@ export function TraceReader(props: TraceProps) {
                   {!spectrum && <td>{p.flagged ? flag : "–"}</td>}
                 </tr>
               ))}</tbody>
-            </table>
-          </div>}
-        </details>
+          </>}
+        </SampleLedger>
       </figcaption>
     </figure>
   );
