@@ -186,7 +186,7 @@ function ProjectsPage() {
         <p className="mb-4 text-xs text-[var(--nm-muted)]">{t("Toto je ukázkový studijní plán s předvyplněnými položkami — uprav ho nebo smaž. Procenta, splněné úkoly a milníky nejsou tvůj skutečný pokrok.")}</p>
       )}
 
-      <NeuCard variant="raised-sm" className="mb-6 flex flex-wrap items-center gap-3 p-3 sm:p-4">
+      <NeuCard variant="raised-sm" className="project-index mb-6 flex flex-wrap items-center gap-3 p-3 sm:p-4">
         <NeuInput
           className="w-full min-w-0 sm:w-56"
           value={query}
@@ -200,9 +200,7 @@ function ProjectsPage() {
               key={f.value}
               type="button"
               onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
-              className={`nm-btn rounded-nm-full px-4 py-1.5 text-xs font-semibold ${
-                filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
-              }`}
+              className="field-filter"
             >
               {t(f.label)}
             </button>
@@ -212,7 +210,7 @@ function ProjectsPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)} aria-label={t("Seřadit projekty")}
-            className="nm-btn appearance-none bg-transparent px-4 py-1.5 text-xs"
+            className="nm-btn appearance-none rounded-lg py-2 pl-4 pr-9 text-sm"
           >
             <option value="number">{t("Podle čísla")}</option>
             <option value="progress">{t("Podle pokroku")}</option>

@@ -59,9 +59,6 @@ const tabs: { key: KindFilter; label: string; icon: Icon }[] = [
   { key: "link", label: "Odkazy", icon: Globe },
 ];
 
-const pressedShadow =
-  "inset 3px 3px 6px var(--nm-shadow-dark), inset -3px -3px 6px var(--nm-shadow-light)";
-
 function ResourcesPage() {
   const resources = useDashboard((s) => s.resources);
   const addResource = useDashboard((s) => s.addResource);
@@ -136,13 +133,10 @@ function ResourcesPage() {
               key={tab.key}
               type="button"
               onClick={() => setKindFilter(tab.key)} aria-pressed={active}
-              className={`nm-btn min-h-11 rounded-nm-full px-3 py-2 text-xs font-semibold flex items-center gap-1.5 sm:px-4 ${
-                active ? "text-[var(--nm-accent)]" : ""
-              }`}
-              style={active ? { boxShadow: pressedShadow } : undefined}
+              className="field-filter"
             >
               <Icon className="size-3.5 shrink-0" weight={active ? "fill" : "light"} />
-              {t(tab.label)} (<span className="tnum">{counts[tab.key]}</span>)
+              {t(tab.label)} <span className="tnum">{counts[tab.key]}</span>
             </button>
           );
         })}
@@ -175,13 +169,13 @@ function ResourcesPage() {
                 >
                   <NeuCard
                     variant="raised"
-                    className="p-4 flex flex-col gap-3 group relative sm:p-5 lg:p-6"
+                    className="reference-entry"
                   >
-                    <div className="flex items-start">
-                      <div className="nm-raised-sm w-14 h-14 rounded-2xl flex items-center justify-center">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center justify-center">
                         <KindIcon className="text-[var(--nm-accent)]" size={26} weight="light" />
                       </div>
-                      <NeuBadge tone={badge.tone} className="ml-auto">
+                      <NeuBadge tone={badge.tone} dot={false}>
                         {t(badge.label)}
                       </NeuBadge>
                     </div>
@@ -193,31 +187,33 @@ function ResourcesPage() {
                         {r.note}
                       </p>
                     )}
-                    {r.url ? (
-                      <a
-                        href={r.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="nm-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-[var(--nm-accent)]"
+                    <div className="reference-actions">
+                      {r.url ? (
+                        <a
+                          href={r.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="atlas-action"
+                        >
+                          <ArrowSquareOut size={13} weight="light" />
+                          {t("Otevřít zdroj")}
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-[var(--nm-muted)]">
+                          {t("Bez odkazu")}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        title={t("Odebrat")} aria-label={t("Odebrat zdroj {title}", { title: r.title })}
+                        onClick={() => {
+                          if (window.confirm(t("Odebrat zdroj?"))) deleteResource(r.id);
+                        }}
+                        className="reference-delete"
                       >
-                        <ArrowSquareOut size={13} weight="light" />
-                        {t("Otevřít zdroj")}
-                      </a>
-                    ) : (
-                      <span className="text-[11px] text-[var(--nm-muted)]">
-                        {t("Bez odkazu")}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      title={t("Odebrat")} aria-label={t("Odebrat zdroj {title}", { title: r.title })}
-                      onClick={() => {
-                        if (window.confirm(t("Odebrat zdroj?"))) deleteResource(r.id);
-                      }}
-                      className="nm-btn min-h-11 min-w-11 rounded-lg absolute right-3 top-3 opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nm-accent)] [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                    >
-                      <Trash size={14} className="text-[var(--nm-tone-red)]" weight="light" />
-                    </button>
+                        <Trash size={17} aria-hidden="true" />
+                      </button>
+                    </div>
                   </NeuCard>
                 </motion.div>
               );

@@ -80,8 +80,8 @@ export function OverviewPage() {
   return (
     <div className="min-w-0">
       {/* HERO - text-forward, bez ilustrace, moderni minimalismus (Linear/Vercel) */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="pt-3 sm:pt-6">
-        <p className="mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--nm-muted)]">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="overview-lead">
+        <p className="atlas-kicker">
           {t("Studie · Výpočty · Pozorování")}
         </p>
         <h1 className="display mt-3 max-w-3xl text-[clamp(2rem,4.8vw,3.6rem)] font-bold leading-[1.05] tracking-[-0.02em] text-[var(--nm-text)]">
@@ -93,7 +93,7 @@ export function OverviewPage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             to="/studies"
-            className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-nm-full px-7 py-3.5 text-sm font-semibold"
+            className="nm-btn nm-btn-primary inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-lg px-5 py-3 text-sm font-semibold"
           >
             {t("Pokračovat ve studiu")}
             <ArrowRight className="size-5 shrink-0" weight="bold" aria-hidden="true" />
@@ -115,8 +115,8 @@ export function OverviewPage() {
       )}
 
       {/* METRIKY - hned pod headline */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-10">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1} className="mt-7">
+        <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           <StatCard
             label={t("Dokončené týdny")}
             value={`${doneWeeks}/12`}
@@ -153,7 +153,7 @@ export function OverviewPage() {
       </motion.div>
 
       {/* DNES */}
-      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-12 min-w-0 space-y-6">
+      <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-7 min-w-0 space-y-6">
         <div className="today-panel"><TodayPanel /></div>
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
           <WeatherScoringWidget />

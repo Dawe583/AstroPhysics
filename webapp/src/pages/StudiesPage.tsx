@@ -111,7 +111,7 @@ export default function StudiesPage() {
         </p>
       )}
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="semester-tally mb-6">
         <NeuCard variant="raised-sm" className="p-4 sm:p-5">
           <div className="tnum mono text-3xl font-bold text-[var(--nm-green)]">{doneCount}</div>
           <div className="text-xs text-[var(--nm-muted)]">{t("Dokončeno")}</div>
@@ -126,12 +126,12 @@ export default function StudiesPage() {
         </NeuCard>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr_1fr]">
+      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_1fr]">
         <NeuCard variant="raised" className="flex items-center justify-center p-6">
           <ProgressRing value={weekProgress} label={t("celkový pokrok bloku")} />
         </NeuCard>
         <FocusTimer />
-        <NeuCard variant="raised" className="p-6">
+        <NeuCard variant="raised" className="p-5 md:col-span-2 xl:col-span-1">
           <h2 className="mb-1 font-semibold">{t("Drag-free posun stavu")}</h2>
           <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Bez tahání: tlačítka ← / → na kartě týdne, nebo Alt + ← / → pro aktuální týden.")}</p>
           <p className="text-xs text-[var(--nm-muted)]">{t("Dokončení týdne zapíše aktivitu do streaku.")}</p>
@@ -151,9 +151,7 @@ export default function StudiesPage() {
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
-            className={`nm-btn px-4 py-2 rounded-nm-full text-xs font-semibold ${
-              filter === f.value ? "pressed text-[var(--nm-accent)]" : ""
-            }`}
+            className="field-filter"
           >
             {t(f.label)}
           </button>

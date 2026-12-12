@@ -45,12 +45,12 @@ function NumField({ label, value, onChange, unit }: { label: string; value: stri
 function RungShell({ n, title, range, relationTex, children }: { n: number; title: string; range: string; relationTex: string; children: React.ReactNode }) {
   const t = useI18n((s) => s.t);
   return (
-    <NeuCard className="p-5 sm:p-6">
+    <NeuCard className="ladder-rung p-5 sm:p-6">
       <div className="mb-1 flex items-center gap-3">
-        <span className="nm-inset flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-[var(--nm-accent)]">{n}</span>
+        <span className="atlas-kicker atlas-index">{String(n).padStart(2, "0")}</span>
         <div>
-          <h3 className="text-base font-semibold text-[var(--nm-text)]" lang="cs">{title}</h3>
-          <p className="text-xs text-[var(--nm-muted)]" lang="cs">{range}</p>
+          <h3 className="display text-2xl font-medium text-[var(--nm-text)]" lang="cs">{title}</h3>
+          <p className="text-sm text-[var(--nm-muted)]" lang="cs">{range}</p>
         </div>
       </div>
       <MathFormula tex={relationTex} display className="my-3 text-[15px]" label={t("Vztah: {title}", { title })} />
@@ -62,7 +62,7 @@ function RungShell({ n, title, range, relationTex, children }: { n: number; titl
 function Breaks({ text }: { text: string }) {
   const t = useI18n((s) => s.t);
   return (
-    <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-[var(--nm-muted)]">
+    <p className="mt-3 flex gap-2 text-sm leading-relaxed text-[var(--nm-muted)]">
       <Eye size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span><strong className="text-[var(--nm-text)]">{t("Co to rozbije: ")}</strong><span lang="cs">{text}</span></span>
     </p>
@@ -72,7 +72,7 @@ function Breaks({ text }: { text: string }) {
 function Handoff({ text }: { text: string }) {
   const t = useI18n((s) => s.t);
   return (
-    <p className="mt-1.5 flex gap-2 text-[13px] leading-relaxed text-[var(--nm-muted)]">
+    <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-[var(--nm-muted)]">
       <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span><strong className="text-[var(--nm-text)]">{t("Kalibrace: ")}</strong><span lang="cs">{text}</span></span>
     </p>
@@ -133,26 +133,26 @@ export default function LadderPage() {
       />
       <h2 className="sr-only">{t("Žebříček vzdáleností")}</h2>
 
-      <RungShell n={1} title="Radar a paralaxa" range="AU až po ~5\u00A0kpc (Gaia 10% horizont)" relationTex="d\,[\mathrm{pc}] = 1 / p\,[^{\prime\prime}]">
+      <RungShell n={1} title="Radar a paralaxa" range={"AU až po ~5\u00A0kpc (Gaia 10% horizont)"} relationTex="d\,[\mathrm{pc}] = 1 / p\,[^{\prime\prime}]">
         <div className="flex flex-wrap gap-3">
           <NumField label={t("Paralaxa")} unit="mas" value={parMas} onChange={setParMas} />
         </div>
         <div className="mt-2 space-y-1">
-          <ResultLine label={t("Vzdálenost")} value={`${fmt(parD)}\u00A0pc`} check={Math.abs(parD - 10) < 1e-9 ? "10\u00A0mas ⇒ 100\u00A0pc" : undefined} />
+          <ResultLine label={t("Vzdálenost")} value={`${fmt(parD)}\u00A0pc`} check={Number(parMas) === 100 ? "100\u00A0mas ⇒ 10\u00A0pc" : Number(parMas) === 10 ? "10\u00A0mas ⇒ 100\u00A0pc" : undefined} />
           <ResultLine label={t("Gaia 10% horizont")} value={`${fmt(gaiaTenPercentHorizonParsec())}\u00A0pc`} />
         </div>
-        <Breaks text="Pod ~0,02\u00A0mas je paralaxa neměřitelná (i záporná měření jsou jen šum) — pak musí nastoupit cefeidy." />
-        <Handoff text="Žádná: definice parsecu z 1\u00A0AU. Základ, o který se opírá vše ostatní." />
+        <Breaks text={"Pod ~0,02\u00A0mas je paralaxa neměřitelná (i záporná měření jsou jen šum) — pak musí nastoupit cefeidy."} />
+        <Handoff text={"Žádná: definice parsecu z 1\u00A0AU. Základ, o který se opírá vše ostatní."} />
       </RungShell>
 
-      <RungShell n={2} title="Cefeidy" range="10² pc až ~40\u00A0Mpc (HST)" relationTex="M_V = -2.81\log_{10}(P/\mathrm{den}) - 1.43">
+      <RungShell n={2} title="Cefeidy" range={"10² pc až ~40\u00A0Mpc (HST)"} relationTex="M_V = -2.81\log_{10}(P/\mathrm{den}) - 1.43">
         <div className="flex flex-wrap gap-3">
           <NumField label={t("Perioda")} unit={t("dny")} value={cepP} onChange={setCepP} />
         </div>
         <div className="mt-2 space-y-1">
           <ResultLine label={t("Absolutní magnituda")} value={Number.isFinite(cepM) ? cepM.toFixed(2) + " mag" : "—"} check={Math.abs(cepM + 4.24) < 0.005 ? t("P = 10\u00A0d ⇒ M = −4,24") : undefined} />
         </div>
-        <Breaks text="Bez metalicity a extinkce; jen klasické (populace I) cefeidy ~1–100\u00A0d. Rozptyl desetiny magnitudy." />
+        <Breaks text={"Bez metalicity a extinkce; jen klasické (populace I) cefeidy ~1–100\u00A0d. Rozptyl desetiny magnitudy."} />
         <Handoff text="Nulový bod z Hipparcos trigonometrických paralax — kalibrace příčkou 1 (Feast & Catchpole 1997)." />
       </RungShell>
 
@@ -177,7 +177,7 @@ export default function LadderPage() {
           <ResultLine label={t("Absolutní magnituda (α = 4)")} value={Number.isFinite(tfM) ? tfM.toFixed(2) + " mag" : "—"} />
           <ResultLine label={t("Rozptyl 0,4\u00A0mag")} value={t("≈ {pct}\u00A0% vzdálenosti", { pct: (distanceUncertaintyFraction(TULLY_FISHER_SCATTER_MAGNITUDES) * 100).toFixed(0) })} check={t("20% odhad")} />
         </div>
-        <Breaks text="Jen rotačně podpírané disky ~50–400\u00A0km/s; eliptické galaxie potřebují Faber-Jackson. Nutná korekce na sklon." />
+        <Breaks text={"Jen rotačně podpírané disky ~50–400\u00A0km/s; eliptické galaxie potřebují Faber-Jackson. Nutná korekce na sklon."} />
         <Handoff text="Kotva na fotometrii jedné galaxie — Mléčné dráhy (M_MW ≈ −20,94 z M_☉ a L). V tom je síla i slabina žebříčku." />
       </RungShell>
 
@@ -195,7 +195,7 @@ export default function LadderPage() {
           <ResultLine label="D_L (z = 1)" value={`${fmt(luminosityDistanceMpc(1, h0), 0)}\u00A0Mpc`} />
           <ResultLine label="Lookback (z = 1)" value={`${fmt(lookbackTimeGyr(1, h0), 2)}\u00A0Gyr`} />
         </div>
-        <Breaks text="Pod ~70\u00A0Mpc přehluší tok pekuliární rychlosti; nad z ≈ 0,1 lineární zákon neplatí — jen plný integrál (Hogg)." />
+        <Breaks text={"Pod ~70\u00A0Mpc přehluší tok pekuliární rychlosti; nad z ≈ 0,1 lineární zákon neplatí — jen plný integrál (Hogg)."} />
         <Handoff text="Kalibrace supernovami Ia — a právě zde se Planck a SH0ES rozcházejí: Hubble tension." />
       </RungShell>
 
