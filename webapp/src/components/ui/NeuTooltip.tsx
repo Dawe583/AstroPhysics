@@ -14,7 +14,7 @@ export interface NeuTooltipProps {
 function NeuTooltipInner({ content, children, className, side = "top" }: NeuTooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const child = isValidElement<{ "aria-describedby"?: string }>(children)
+  const child = open && isValidElement<{ "aria-describedby"?: string }>(children)
     ? cloneElement(children, {
         "aria-describedby": [children.props["aria-describedby"], id].filter(Boolean).join(" "),
       })
