@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeLightcurveCsv, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "../lightcurve";
+import { analyzeLightcurveCsv, lightcurveReadme, lightStats, parseLightcurveCsv, SAMPLE_CSV } from "../lightcurve";
 
 describe("light-curve CSV", () => {
   it.each([";", "\t"])("keeps decimal commas with separator %j", (delimiter) => {
@@ -11,12 +11,14 @@ describe("light-curve CSV", () => {
   });
 
   it("keeps genuine zeroes but not empty cells or malformed numbers", () => {
-    const input = "time,mag\n,12.5\n2,\n , \n0,0\n1,NaN\n0x10,12\n2,Infinity\n1,2.4e999\n3,4,5";
+    const input = "time,mag\n,12.5\n2,\n , \n0,0\n1,NaN\n0x10,12\n2,Infinity\n1,2.4e999\n2,1.2e-999\n3,4,5";
     expect(parseLightcurveCsv(input)).toEqual([{ t: 0, mag: 0 }]);
   });
 
   it("preserves empty tab-separated columns before trimming whitespace", () => {
-    expect(parseLightcurveCsv("time\tmag\n\t1,25\n2,5\t\n0\t0")).toEqual([{ t: 0, mag: 0 }]);
+    const input = analyzeLightcurveCsv("time\tmag\n\t1,25\n2,5\t\n\t\n0\t0e-5");
+    expect(input.points).toEqual([{ t: 0, mag: 0 }]);
+    expect(input.invalidRows).toBe(3);
   });
 
   it("sorts repeated times stably without a header and supports signed exponents", () => {
@@ -61,5 +63,17 @@ describe("light-curve CSV", () => {
     const parsed = analyzeLightcurveCsv(SAMPLE_CSV);
     expect(parsed).toMatchObject({ invalidRows: 0, firstInvalidLine: null, overLimit: 0 });
     expect(lightStats(parsed.points)).toMatchObject({ n: 11, min: 12.38, median: 12.47, max: 12.62 });
+  });
+});
+
+describe("light-curve provenance", () => {
+  it("exports omission counts but neither rejected row contents nor out-of-limit values", () => {
+    const imported = analyzeLightcurveCsv("time,mag\nbad,sensitive\n" + "0,12\n".repeat(20000) + "1,42");
+    const stats = lightStats(imported.points)!;
+    const report = lightcurveReadme(imported, stats, false, "cs");
+    expect(report).toContain("Vynecháno chybných řádků: 1. První chyba na řádku 2.");
+    expect(report).toContain("Použito prvních 20\u00a0000 platných měření. Další vynechaná měření: 1.");
+    expect(report).not.toMatch(/sensitive|1,42/);
+    expect(report.match(/^0,12$/gm)).toHaveLength(20000);
   });
 });
