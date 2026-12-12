@@ -1,0 +1,49 @@
+diff --git a/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx b/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx
+index 0f838ee..fc43024 100644
+--- a/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx
++++ b/webapp/src/components/viz/__tests__/ChartAccessibility.test.tsx
+@@ -41,31 +41,33 @@ describe("chart accessibility", () => {
+ 
+   it("names the spectrum chart and exposes a sampled data table", () => {
+     render(<SpectrumExplorer />);
+-    expect(screen.getByRole("img", { name: "Průzkumník spektra (Planck + čáry)" })).toBeInTheDocument();
++    expect(screen.getByRole("img", { name: "Syntetické spektrum" })).toBeInTheDocument();
+     const region = screen.getByRole("region", { name: "Tabulka hodnot: Průzkumník spektra (Planck + čáry)" });
+     expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["λ [nm]", "intenzita"]);
+     expect(within(region).getAllByRole("row")).toHaveLength(61);
+   });
+ 
+-  it("names the light curve analyzer chart and exposes a sampled data table", () => {
++  it("names the light curve analyzer chart and exposes a sampled data table", async () => {
+     render(<LightCurveAnalyzer />);
+-    expect(screen.getByRole("img", { name: "Analyzér světelných křivek (tranzit exoplanety)" })).toBeInTheDocument();
+-    const region = screen.getByRole("region", { name: "Tabulka hodnot: Analyzér světelných křivek (tranzit exoplanety)" });
+-    expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["čas", "tok"]);
+-    expect(within(region).getAllByRole("row")).toHaveLength(61);
++    expect(screen.getByRole("img", { name: "Syntetická světelná křivka" })).toBeInTheDocument();
++    fireEvent.click(screen.getByText(/Tabulka vzorků/));
++    const region = await screen.findByRole("region", { name: "Tabulka vzorků" });
++    expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Časový krok", "Rel. tok", "Detekce"]);
++    expect(within(region).getAllByRole("row")).toHaveLength(301);
+   });
+ 
+-  it("names the HR diagram, exposes filter state and legends every class", () => {
++  it("names the HR diagram, exposes filter state and legends every class", async () => {
+     render(<HrDiagram />);
+     expect(screen.getByRole("img", { name: /HR diagram/ })).toBeInTheDocument();
+-    const all = screen.getByRole("button", { name: "Vše" });
++    const all = screen.getByRole("button", { name: /Všechny hvězdy/ });
+     expect(all).toHaveAttribute("aria-pressed", "true");
+-    fireEvent.click(screen.getByRole("button", { name: "Červení obři" }));
+-    expect(screen.getByRole("button", { name: "Červení obři" })).toHaveAttribute("aria-pressed", "true");
++    fireEvent.click(screen.getByRole("button", { name: /Červení obři/ }));
++    expect(screen.getByRole("button", { name: /Červení obři/ })).toHaveAttribute("aria-pressed", "true");
+     expect(all).toHaveAttribute("aria-pressed", "false");
+     expect(screen.getAllByText("Hlavní posloupnost").length).toBeGreaterThan(0);
+     expect(screen.getAllByText("Bílí trpaslíci").length).toBeGreaterThan(0);
+-    const region = screen.getByRole("region", { name: "Tabulka hodnot HR diagramu" });
++    fireEvent.click(screen.getByText(/Tabulka vzorků/));
++    const region = await screen.findByRole("region", { name: "Tabulka vzorků" });
+     expect(within(region).getAllByRole("row").length).toBeGreaterThan(1);
+   });
+ });
