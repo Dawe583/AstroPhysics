@@ -1,3 +1,4 @@
+import { fixedMassModels, commonMassComparison } from "./nicerData";
 import type { Language } from "@/lib/i18n/types";
 
 type Source = [name: string, url: string];
@@ -42,7 +43,9 @@ export function nicerChapters(language: Language): Chapter[] {
         : "For each equation of state (EOS), set the central pressure and integrate from the centre to zero surface pressure. In geometric units G and c equal one. The table gives radii in km at two fixed masses and the stable branch maximum in solar units.",
       equations: [String.raw`\frac{dm}{dr}=4\pi r^2\varepsilon`, String.raw`\frac{dP}{dr}=-\frac{(\varepsilon+P)(m+4\pi r^3P)}{r(r-2m)}`],
       columns: ["EOS", "R (1.418)", "R (2.073)", "M max"],
-      rows: [["SLy", "11.7122", "—", "2.0490"], ["APR4 EPP", "11.3166", "10.6977", "2.1590"], ["H4", "13.6828", "—", "2.0314"]],
+      rows: fixedMassModels.map(({ name, radiusKm, massiveRadiusKm, maximumMass }) => [
+        name, radiusKm.toFixed(4), massiveRadiusKm?.toFixed(4) ?? "—", maximumMass.toFixed(4),
+      ]),
       limit: cs
         ? "Pomlčka znamená, že model nemá při dané hmotnosti stabilní řešení. Nejde o vyloučení EOS: hmotnost pulsaru má nejistotu a statický model zanedbává rotaci."
         : "A dash means no stable solution at that mass. It does not rule out an EOS: pulsar masses are uncertain and this calculation neglects rotation.",
@@ -74,7 +77,9 @@ export function nicerChapters(language: Language): Chapter[] {
         : "Select the same mass window in each J0437 release. Compare the initial count and median radii in km before and after the radius cut. The ceiling removes about 7% of the selected Miller draws.",
       equations: [String.raw`|M/M_\odot-1.418|\le0.011,\qquad R\le16\,\mathrm{km}`],
       columns: [cs ? "Analýza" : "Analysis", "N", cs ? "Před" : "Before", cs ? "Po" : "After"],
-      rows: [["Choudhury", "22629", "11.3251", "11.3251"], ["Stammler", "12370", "11.4528", "11.4527"], ["Miller", "18748", "14.1786", "14.0438"]],
+      rows: commonMassComparison.map(({ analysis, count, median, clipped }) => [
+        analysis, String(count), median.toFixed(4), clipped.toFixed(4),
+      ]),
       limit: cs
         ? "Rozdíl mezi Millerem a Choudhury zůstává 2,72 km. Ořez pouze podmiňuje existující vzorky. Neopakujeme analýzu fotonů s jednotným apriorním rozdělením."
         : "The Miller–Choudhury gap remains 2.72 km. Clipping only conditions the existing samples. It does not refit the photon data under a common prior.",

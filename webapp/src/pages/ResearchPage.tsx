@@ -1,3 +1,4 @@
+import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
 import { lazy, Suspense, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -170,16 +171,10 @@ export default function ResearchPage() {
   };
 
   return (
-    <div className="min-w-0">
-      <SectionHeader
-        level={1}
-        eyebrow={t("LABORATOŘ POZNÁMEK")}
-        title={t("Výzkum")}
-        sub={t("Poznámky, myšlenky a zdroje na jednom místě")}
-        icon={NotePencilIcon}
-      />
+    <div className="instrument-page">
+      <SectionHeader level={1} title={t("Výzkum")} />
 
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label={t("Výzkumné prostředí")}>
+      <InstrumentTabs label={t("Výzkumné prostředí")} active={tab}>
         {tabs.map((tb, i) => (
           <button
             key={tb.value}
@@ -191,15 +186,12 @@ export default function ResearchPage() {
             tabIndex={tab === tb.value ? 0 : -1}
             onClick={() => setTab(tb.value)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={`nm-btn min-h-11 shrink-0 rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-1.5 ${
-              tab === tb.value ? "pressed text-[var(--nm-accent)]" : ""
-            }`}
           >
-            <tb.icon size={14} weight="light" aria-hidden="true" />
+            <tb.icon size={17} weight="regular" aria-hidden="true" />
             {t(tb.label)}
           </button>
         ))}
-      </div>
+      </InstrumentTabs>
 
       <div role="tabpanel" id="research-panel-denik" aria-labelledby="research-tab-denik" hidden={tab !== "denik"} tabIndex={0}>
         {tab === "denik" && (
@@ -261,35 +253,41 @@ export default function ResearchPage() {
       <div role="tabpanel" id="research-panel-poznamky" aria-labelledby="research-tab-poznamky" hidden={tab !== "poznamky"} tabIndex={0}>
         {tab === "poznamky" && (
       <>
-      <Suspense fallback={<Skeleton className="h-16 w-full" label={t("Načítání nástrojů poznámek")} />}>
-        <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
-      </Suspense>
-      <NeuCard variant="raised-lg" className="mb-6 p-4 sm:p-6">
-        <div className="flex flex-col gap-3">
-          <NeuInput placeholder={t("Název poznámky")} value={title} onChange={setTitle} ariaLabel={t("Název poznámky")} />
-          <textarea
-            aria-label={t("Obsah poznámky")}
-            className="nm-input p-4 w-full resize-none"
-            rows={3}
-            placeholder={t("Obsah poznámky…")}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-          <NeuInput
-            placeholder={t("tagy, oddělené čárkou")} ariaLabel={t("Tagy, oddělené čárkou")}
-            value={tagsInput}
-            onChange={setTagsInput}
-          />
-          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-            <span className="text-xs text-[var(--nm-muted)]">
-              {t("Tip: poznámky se ukládají lokálně")}
-            </span>
-            <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave}>
-              {t("Uložit poznámku")}
-            </NeuButton>
+      <div className="note-authoring">
+        <NeuCard variant="raised-lg" className="note-composer">
+          <h2>{language === "en" ? "New note" : "Nová poznámka"}</h2>
+          <div className="flex flex-col gap-3">
+            <NeuInput placeholder={t("Název poznámky")} value={title} onChange={setTitle} ariaLabel={t("Název poznámky")} />
+            <textarea
+              aria-label={t("Obsah poznámky")}
+              className="nm-input p-4 w-full resize-none"
+              rows={3}
+              placeholder={t("Obsah poznámky…")}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+            <NeuInput
+              placeholder={t("tagy, oddělené čárkou")} ariaLabel={t("Tagy, oddělené čárkou")}
+              value={tagsInput}
+              onChange={setTagsInput}
+            />
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+              <span className="text-xs text-[var(--nm-muted)]">
+                {t("Tip: poznámky se ukládají lokálně")}
+              </span>
+              <NeuButton variant="primary" icon={FloppyDisk} onClick={handleSave}>
+                {t("Uložit poznámku")}
+              </NeuButton>
+            </div>
           </div>
-        </div>
-      </NeuCard>
+        </NeuCard>
+        <section className="note-file-actions">
+          <h2>{language === "en" ? "Files and tags" : "Soubory a štítky"}</h2>
+          <Suspense fallback={<Skeleton className="h-16 w-full" label={t("Načítání nástrojů poznámek")} />}>
+            <NotesTools tagFilter={tagFilter} onTagFilter={setTagFilter} />
+          </Suspense>
+        </section>
+      </div>
 
       <div className="flex flex-wrap gap-3 mb-6">
         <NeuInput
@@ -305,9 +303,7 @@ export default function ResearchPage() {
               key={opt.value}
               type="button"
               onClick={() => setSortMode(opt.value)} aria-pressed={sortMode === opt.value}
-              className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${
-                sortMode === opt.value ? "pressed text-[var(--nm-accent)]" : ""
-              }`}
+              className="field-filter"
             >
               {t(opt.label)}
             </button>
@@ -330,24 +326,18 @@ export default function ResearchPage() {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ scale: 0.95, opacity: 0 }}
                 >
-                  <NeuCard variant="raised" className="group relative flex min-w-0 flex-col gap-3 p-4 sm:p-5">
-                    <div className="flex items-center">
-                      {note.pinned ? (
-                        <Bookmark size={16} className="text-[var(--nm-accent)]" weight="fill" />
-                      ) : (
-                        <Bookmark size={16} className="text-[var(--nm-muted)]" weight="light" />
-                      )}
+                  <NeuCard variant="raised" className="research-note">
+                    <div className="note-stamp">
+                      <time dateTime={note.date}>
+                        {format(parseISO(note.date), "d. MMMM yyyy", { locale: dateLocaleFor(language) })}
+                      </time>
                       <button
                         type="button"
                         title={t("Připnout/Odepnout")} aria-label={note.pinned ? t("Odepnout poznámku {title}", { title: note.title }) : t("Připnout poznámku {title}", { title: note.title })} aria-pressed={note.pinned}
                         onClick={() => togglePin(note.id)}
-                        className="nm-btn p-1.5 rounded-lg ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100"
+                        className="note-pin"
                       >
-                        {note.pinned ? (
-                          <Bookmark size={14} weight="fill" />
-                        ) : (
-                          <Bookmark size={14} weight="light" />
-                        )}
+                        <Bookmark size={18} weight={note.pinned ? "fill" : "regular"} aria-hidden="true" />
                       </button>
                     </div>
 
@@ -391,9 +381,6 @@ export default function ResearchPage() {
                         <div className="min-w-0 break-words text-sm leading-6 text-[var(--nm-muted)]">
                           <MathText text={note.content} />
                         </div>
-                        <p className="text-[10px] text-[var(--nm-muted)]">
-                          {format(parseISO(note.date), "d. MMMM yyyy", { locale: dateLocaleFor(language) })}
-                        </p>
                         {note.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1">
                             {note.tags.map((tag) => (
@@ -409,13 +396,13 @@ export default function ResearchPage() {
                       </>
                     )}
 
-                    <div className="absolute top-3 right-12 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100">
+                    <div className="note-actions">
                       <button
                         type="button"
                         aria-label={t("Upravit poznámku {title}", { title: note.title })} onClick={() => startEdit(note)}
                         className="nm-btn p-1.5 rounded-lg"
                       >
-                        <Pencil size={13} weight="light" />
+                        <Pencil size={16} aria-hidden="true" /> {language === "en" ? "Edit" : "Upravit"}
                       </button>
                       <button
                         type="button"
@@ -425,7 +412,7 @@ export default function ResearchPage() {
                         }}
                         className="nm-btn p-1.5 rounded-lg"
                       >
-                        <Trash size={13} weight="light" />
+                        <Trash size={17} aria-hidden="true" />
                       </button>
                     </div>
                   </NeuCard>

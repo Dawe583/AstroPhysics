@@ -1,4 +1,8 @@
-import { NeuButton, NeuCard } from "@/components/ui";
+import { Link } from "react-router-dom";
+import { AtlasIcon } from "@/components/layout/AtlasIcon";
+import { NeuButton } from "@/components/ui";
+import RadiusComparison from "./RadiusComparison";
+import "@/styles/nicer-reader.css";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
 import { nicerChapters, nicerCredit, nicerMarkdown } from "@/lib/research/nicer";
@@ -10,38 +14,46 @@ export default function NicerPanel() {
   const chapters = nicerChapters(language);
 
   return (
-    <section aria-labelledby="nicer-title" lang={language} className="space-y-4 pb-6">
-      <NeuCard className="p-5 sm:p-7">
-        <p className="font-mono text-xs tracking-wider text-[var(--nm-accent)]">NICER / PSR J0437−4715 · J0740+6620</p>
-        <h2 id="nicer-title" className="mt-2 text-xl font-semibold sm:text-2xl">
+    <section aria-labelledby="nicer-title" lang={language} className="nicer-reader">
+      <div className="nicer-lead">
+        <div className="nicer-abstract">
+        <p className="atlas-kicker">NICER / PSR J0437−4715 · J0740+6620</p>
+        <h2 id="nicer-title">
           {cs ? "Neutronové hvězdy: co určuje poloměr?" : "Neutron stars: what sets the radius?"}
         </h2>
-        <p className="mt-2 text-xs text-[var(--nm-muted)]">{nicerCredit(language)}</p>
-        <p className="my-4 max-w-prose text-sm leading-relaxed">
+        <p className="nicer-credit">{nicerCredit(language)}</p>
+        <p className="nicer-intro">
           {cs
             ? "U stejného pulsaru se mediány poloměru ve společném hmotnostním okně liší i po ořezu o 2,72 km. Dokáže to vysvětlit numerika? Porovnejte analýzy v oddílech 02 a 03 s kontrolou výpočtu v oddílu 04."
             : "For one pulsar the median radii in a common mass window still differ by 2.72 km after clipping. Can numerics explain it? Compare the analyses in sections 02 and 03 with the solver check in section 04."}
         </p>
-        <NeuButton onClick={() => downloadTextFile("David-Sak_NICER_Methods_01_" + language + ".md", nicerMarkdown(language))}>
-          {cs ? "Stáhnout jeden soubor .md se vzorci LaTeX" : "Download one .md file with LaTeX equations"}
-        </NeuButton>
-      </NeuCard>
+        <div className="nicer-actions">
+          <NeuButton icon={AtlasIcon.install} size="sm" onClick={() => downloadTextFile("David-Sak_NICER_Methods_01_" + language + ".md", nicerMarkdown(language))}>
+            {cs ? "Stáhnout .md s LaTeXem" : "Download .md with LaTeX"}
+          </NeuButton>
+          <Link className="atlas-action" to="/lab?tab=star">{cs ? "Do laboratoře" : "Open laboratory"} <AtlasIcon.arrow size={17} /></Link>
+        </div>
+        </div>
+        <RadiusComparison />
+      </div>
+      <div className="nicer-contents">
+        <h3>{cs ? "Metody a výsledky" : "Methods and results"}</h3>
+        <span>{String(chapters.length).padStart(2, "0")} {cs ? "oddílů" : "sections"}</span>
+      </div>
       {chapters.map((chapter, i) => (
-        <NeuCard key={i} className="min-w-0 px-4 sm:px-6">
-          <details open={i === 0}>
-            <summary className="cursor-pointer py-4 text-sm font-semibold sm:text-base">
-              <span className="ml-1 mr-3 font-mono text-xs text-[var(--nm-accent)]">{String(i + 1).padStart(2, "0")}</span>
-              {chapter.title}
-              <span className="mt-1 block text-xs font-normal text-[var(--nm-muted)]">{chapter.kind}</span>
+          <details key={i} open={i === 0} className="nicer-chapter">
+            <summary>
+              <span className="nicer-chapter-index">{String(i + 1).padStart(2, "0")}</span>
+              <span>{chapter.title}<small>{chapter.kind}</small></span>
             </summary>
-            <div className="min-w-0 space-y-4 pb-5 text-sm leading-relaxed">
+            <div className="nicer-chapter-body">
               <p className="max-w-prose">{chapter.body}</p>
               {chapter.equations.map(eq => <MathFormula key={eq} display tex={eq} />)}
-              <div role="region" tabIndex={0} aria-label={chapter.title} className="overflow-x-auto rounded-nm-sm">
-                <table className="w-full text-right text-xs tabular-nums sm:text-sm">
+              <div role="region" tabIndex={0} aria-label={chapter.title} className="ap-table-scroll">
+                <table className="w-full text-right tabular-nums">
                   <caption className="sr-only">{chapter.title}</caption>
                   <thead>
-                    <tr className="bg-[var(--nm-surface)] text-[var(--nm-accent)]">
+                    <tr className="text-[var(--nm-muted)]">
                       {chapter.columns.map(label => <th key={label} scope="col" className="p-2 first:text-left">{label}</th>)}
                     </tr>
                   </thead>
@@ -55,19 +67,18 @@ export default function NicerPanel() {
                   </tbody>
                 </table>
               </div>
-              <p className="max-w-prose border-l-2 border-[var(--nm-accent)] pl-3">{chapter.limit}</p>
+              <p className="nicer-limit">{chapter.limit}</p>
               {chapter.sources.length > 0 && (
-                <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                <ul className="nicer-sources">
                   {chapter.sources.map(([label, url]) => (
                     <li key={url}>
-                      <a target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-4" href={url}>{label} ↗</a>
+                      <a target="_blank" rel="noopener noreferrer" className="nicer-cite" href={url}>{label} ↗</a>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
           </details>
-        </NeuCard>
       ))}
     </section>
   );

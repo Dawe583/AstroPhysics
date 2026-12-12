@@ -34,15 +34,15 @@ export default function CalcCard({ title, formula, explanation, resultText, note
   };
 
   return (
-    <NeuCard className="p-5 flex flex-col gap-3">
-      <h3 className="display font-bold text-base">{title}</h3>
+    <NeuCard className="calc-card">
+      <h3>{title}</h3>
       <MathFormula tex={formula} display className="text-xs" label={t("Vzorec: {title}", { title })} />
-      <p className="text-xs text-[var(--nm-muted)] leading-relaxed" lang="cs">{explanation}</p>
-      <div className="flex flex-col gap-2.5">{children}</div>
+      <p className="calc-caption" lang="cs">{explanation}</p>
+      <div className="calc-inputs">{children}</div>
       {resultText && (
-        <p className="text-sm font-semibold text-[var(--nm-accent)]" aria-live="polite">{resultText}</p>
+        <p className="calc-result" aria-live="polite">{resultText}</p>
       )}
-      <button onClick={save} className="nm-btn px-3 py-2 text-xs font-semibold flex items-center gap-2 self-start">
+      <button onClick={save} type="button" className="nm-btn nm-btn-ghost calc-save" disabled={!resultText || resultText.startsWith("Chyba")}>
         {saved ? <Check size={15} /> : <FloppyDisk size={15} />}
         {saved ? t("Uloženo do poznámek") : t("Uložit do poznámky")}
       </button>
@@ -55,7 +55,7 @@ export function NumField(props: {
   unit?: string; min?: number; step?: string; placeholder?: string;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium">
+    <label className="calc-field">
       <span className="text-[var(--nm-muted)]">{props.label}{props.unit ? ` [${props.unit}]` : ""}</span>
       <input
         type="number"
@@ -64,7 +64,7 @@ export function NumField(props: {
         step={props.step ?? "any"}
         placeholder={props.placeholder}
         onChange={(e) => props.onChange(e.target.value)}
-        className="nm-inset rounded-lg px-3 py-2 text-sm bg-transparent"
+        className="nm-input px-3 py-2"
       />
     </label>
   );

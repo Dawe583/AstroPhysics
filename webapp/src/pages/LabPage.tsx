@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Suspense, lazy, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Atom, ArrowsLeftRight, Calculator, MoonStars, ChartLine } from "@/lib/icons";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -15,15 +15,20 @@ import { SpectralLinesPanel } from "@/components/surge/SpectralLinesPanel";
 const LightcurveLab = lazy(() => import("@/components/surge/LightcurveLab").then((m) => ({ default: m.LightcurveLab })));
 import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc, KeplerEquationCalc, PlanckSynodicCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
-import { cn } from "@/lib/cn";
+import { useSearchParams } from "react-router-dom";
+import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
+import { AtlasIcon } from "@/components/layout/AtlasIcon";
+import "@/styles/laboratory.css";
+const SurfaceLab = lazy(() => import("@/components/lab/SurfaceLab"));
 import { useI18n } from "@/lib/i18n/store";
 
-type Tab = "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "pozorovani" | "analyza" | "spektrum";
+type Tab = "star" | "konstanty" | "prevodnik" | "kalkulacky" | "workbench" | "pozorovani" | "analyza" | "spektrum";
 
 const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
+  { id: "kalkulacky", label: "Kalkulačky", icon: Calculator },
+  { id: "star", label: "Neutronová hvězda", icon: AtlasIcon.scope },
   { id: "konstanty", label: "Konstanty", icon: Atom },
   { id: "prevodnik", label: "Převodník", icon: ArrowsLeftRight },
-  { id: "kalkulacky", label: "Kalkulačky", icon: Calculator },
   { id: "workbench", label: "Workbench", icon: Calculator },
   { id: "pozorovani", label: "Pozorování", icon: MoonStars },
   { id: "analyza", label: "Analýza dat", icon: ChartLine },
@@ -31,8 +36,15 @@ const TABS: { id: Tab; label: string; icon: typeof Atom }[] = [
 ];
 
 export default function LabPage() {
-  const { t } = useI18n();
-  const [tab, setTab] = useState<Tab>("kalkulacky");
+  const { t, language } = useI18n();
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find(item => item.id === params.get("tab"))?.id ?? "kalkulacky";
+  const setTab = (next: Tab) => {
+    const updated = new URLSearchParams(params);
+    if (next === "kalkulacky") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { replace: true, preventScrollReset: true });
+  };
   const onTabKey = (e: ReactKeyboardEvent, idx: number) => {
     let nextIndex: number | null = null;
     if (e.key === "ArrowRight") nextIndex = (idx + 1) % TABS.length;
@@ -46,12 +58,9 @@ export default function LabPage() {
     document.getElementById(`lab-tab-${next.id}`)?.focus();
   };
   return (
-    <div className="page-stack">
-      <SectionHeader level={1}
-        title={t("Laboratoř")}
-        sub={t("Denní nástroje astrofyzika — konstanty, převody jednotek, orbitální a kosmologické kalkulačky, Planckův zákon.")}
-      />
-      <div className="flex gap-2 flex-wrap" role="tablist" aria-label={t("Sekce laboratoře")}>
+    <div className="instrument-page">
+      <SectionHeader level={1} title={t("Laboratoř")} />
+      <InstrumentTabs label={t("Sekce laboratoře")} active={tab}>
         {TABS.map((tabDef, idx) => {
           const Icon = tabDef.icon;
           const active = tab === tabDef.id;
@@ -59,15 +68,20 @@ export default function LabPage() {
             <button
               key={tabDef.id} id={`lab-tab-${tabDef.id}`} role="tab" aria-selected={active} aria-controls={`lab-panel-${tabDef.id}`} tabIndex={active ? 0 : -1}
               onClick={() => setTab(tabDef.id)} onKeyDown={(e) => onTabKey(e, idx)}
-              className={cn("nm-btn px-4 py-2 text-sm font-semibold flex items-center gap-2",
-                active && "nm-inset text-[var(--nm-accent)] ring-1 ring-[color-mix(in_srgb,var(--nm-accent)_28%,transparent)]")}
             >
-              <Icon size={16} aria-hidden="true" /> {t(tabDef.label)}
+              <Icon size={17} aria-hidden="true" /> {tabDef.id === "star" && language === "en" ? "Neutron star" : t(tabDef.label)}
             </button>
           );
         })}
-      </div>
+      </InstrumentTabs>
 
+      <div role="tabpanel" id="lab-panel-star" aria-labelledby="lab-tab-star" hidden={tab !== "star"} tabIndex={0}>
+        {tab === "star" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání…")} />}>
+            <SurfaceLab />
+          </Suspense>
+        )}
+      </div>
       <div role="tabpanel" id="lab-panel-konstanty" aria-labelledby="lab-tab-konstanty" hidden={tab !== "konstanty"} tabIndex={0}>
         <h2 className="sr-only">{t("Konstanty")}</h2>
         {tab === "konstanty" && (
@@ -83,7 +97,7 @@ export default function LabPage() {
       <div role="tabpanel" id="lab-panel-kalkulacky" aria-labelledby="lab-tab-kalkulacky" hidden={tab !== "kalkulacky"} tabIndex={0}>
         <h2 className="sr-only">{t("Kalkulačky")}</h2>
         {tab === "kalkulacky" && (
-        <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="calc-grid content-grid">
           <KeplerCalc />
           <KeplerEquationCalc />
           <PlanckSynodicCalc />

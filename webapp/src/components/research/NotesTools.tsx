@@ -31,7 +31,7 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
   };
 
   return (
-    <div className="nm-raised-sm rounded-2xl p-4 mb-6 flex flex-col gap-3">
+    <div className="note-tools">
       <div className="flex flex-wrap items-center gap-2">
         <NeuButton size="sm" icon={DownloadSimple} onClick={() => exportNotes(`poznamky-${new Date().toISOString().slice(0, 10)}.md`, notes)}>
           {t("Exportovat poznámky .md ({count})", { count: String(notes.length) })}
@@ -44,17 +44,17 @@ function NotesToolsInner({ tagFilter, onTagFilter }: { tagFilter: string; onTagF
         <NeuButton size="sm" variant={showPreview ? "primary" : "default"} icon={Sparkle} aria-pressed={showPreview} onClick={() => setShowPreview((v) => !v)}>
           {showPreview ? t("Skrýt náhled") : t("Náhled Markdown")}
         </NeuButton>
-        <NeuInput placeholder={t("Filtr dle tagu…")} ariaLabel={t("Filtr poznámek podle tagu")} value={tagFilter} onChange={onTagFilter} className="w-44 ml-auto" />
+        <NeuInput placeholder={t("Filtr dle tagu…")} ariaLabel={t("Filtr poznámek podle tagu")} value={tagFilter} onChange={onTagFilter} className="w-full min-w-0" />
       </div>
       {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Filtrovat poznámky podle tagu")}>
           <button type="button" onClick={() => onTagFilter("")} aria-pressed={tagFilter === ""}
-            className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === "" ? "pressed text-[var(--nm-accent)]" : ""}`}>
+            className="field-filter">
             {t("Vše")}
           </button>
           {allTags.map((t) => (
             <button key={t} type="button" onClick={() => onTagFilter(tagFilter === t ? "" : t)} aria-pressed={tagFilter === t}
-              className={`nm-btn rounded-full px-3 py-1 text-[11px] font-semibold ${tagFilter === t ? "pressed text-[var(--nm-accent)]" : ""}`}>
+              className="field-filter">
               #{t}
             </button>
           ))}
