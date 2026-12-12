@@ -1,9 +1,15 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { useI18n } from "@/lib/i18n/store";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadEnDictionary, useI18n } from "@/lib/i18n/store";
+
+const eagerDictionary = useI18n.getState().dictionary;
 
 describe("i18n store t()", () => {
   beforeEach(() => {
-    useI18n.setState({ language: "en" });
+    useI18n.setState({ language: "en", dictionary: eagerDictionary });
+  });
+
+  afterEach(() => {
+    useI18n.setState({ language: "cs", dictionary: eagerDictionary });
   });
 
   it("substitutes params literally, including $ patterns", () => {
@@ -35,5 +41,37 @@ describe("i18n store t()", () => {
     useI18n.setState({ language: "cs" });
     const t = useI18n.getState().t;
     expect(t("Neexistující klíč.")).toBe("Neexistující klíč.");
+  });
+});
+
+describe("lazy EN dictionary", () => {
+  beforeEach(() => {
+    useI18n.setState({ language: "en" });
+  });
+
+  afterEach(() => {
+    useI18n.setState({ language: "cs", dictionary: eagerDictionary });
+  });
+
+  it("falls back to the key while the lazy dictionary is not loaded", () => {
+    useI18n.setState({ dictionary: null });
+    const t = useI18n.getState().t;
+    expect(t("Přehled")).toBe("Přehled");
+    expect(t("Klíč {n}", { n: "1" })).toBe("Klíč 1");
+  });
+
+  it("loads the EN dictionary on demand, including wave-6 keys", async () => {
+    useI18n.setState({ dictionary: null });
+    await loadEnDictionary();
+    const t = useI18n.getState().t;
+    expect(t("Přehled")).toBe("Overview");
+    expect(t("Žádné úkoly")).toBe("No tasks");
+  });
+
+  it("loads EN when setLanguage switches to English", async () => {
+    useI18n.setState({ dictionary: null });
+    useI18n.getState().setLanguage("en");
+    await loadEnDictionary();
+    expect(useI18n.getState().t("Přehled")).toBe("Overview");
   });
 });

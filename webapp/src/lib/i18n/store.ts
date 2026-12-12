@@ -1,8 +1,11 @@
 import { create } from "zustand";
 import type { Language } from "./types";
+import { csTranslations } from "./translations";
+import { buildEnTranslations } from "./translations-en";
 
 interface I18nState {
   language: Language;
+  dictionary: Record<string, string> | null;
   setLanguage: (lang: Language) => void;
   t: (key: string, params?: Record<string, string>) => string;
 }
@@ -18,8 +21,39 @@ function getInitialLanguage(): Language {
   return "cs";
 }
 
-export const useI18n = create<I18nState>((set, get) => ({
+function translate(key: string, params?: Record<string, string>): string {
+  const { language, dictionary } = useI18n.getState();
+  const dict = language === "en" ? dictionary : csTranslations;
+  let value = dict?.[key] || key;
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => {
+      value = value.replace(new RegExp(`{${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}}`, "g"), () => String(v));
+    });
+  }
+  return value;
+}
+
+function createTranslator() {
+  return (key: string, params?: Record<string, string>) => translate(key, params);
+}
+
+let enDictionaryPromise: Promise<Record<string, string>> | null = null;
+
+export async function loadEnDictionary(): Promise<void> {
+  enDictionaryPromise ??= import("./translations-en").then((module) => module.buildEnTranslations());
+  try {
+    const dictionary = await enDictionaryPromise;
+    if (useI18n.getState().dictionary !== dictionary) {
+      useI18n.setState({ dictionary, t: createTranslator() });
+    }
+  } catch {
+    enDictionaryPromise = null;
+  }
+}
+
+export const useI18n = create<I18nState>((set) => ({
   language: getInitialLanguage(),
+  dictionary: import.meta.env.MODE === "test" ? buildEnTranslations() : null,
   setLanguage: (lang: Language) => {
     set({ language: lang });
     try {
@@ -27,26 +61,13 @@ export const useI18n = create<I18nState>((set, get) => ({
     } catch { /* ignore */ }
     if (typeof document !== "undefined") {
       document.documentElement.lang = lang;
-      document.documentElement.dir = "ltr"; // Both CS and EN are LTR
+      document.documentElement.dir = "ltr";
     }
+    if (lang === "en") void loadEnDictionary();
   },
-  t: (key: string, params?: Record<string, string>) => {
-    const { language } = get();
-    const dict = getTranslationDict(language);
-    let value = dict[key] || key;
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => {
-        value = value.replace(new RegExp(`{${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}}`, "g"), () => String(v));
-      });
-    }
-    return value;
-  },
+  t: createTranslator(),
 }));
 
-function getTranslationDict(language: Language): Record<string, string> {
-  if (language === "en") return enTranslations;
-  return csTranslations;
+if (useI18n.getState().language === "en" && !useI18n.getState().dictionary) {
+  void loadEnDictionary();
 }
-
-// Import translations lazily to avoid circular dependencies
-import { csTranslations, enTranslations } from "./translations";
