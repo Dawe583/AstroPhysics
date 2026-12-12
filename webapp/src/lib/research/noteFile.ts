@@ -7,25 +7,35 @@ export function notesToMarkdown(notes: { title: string; content: string; date: s
     .join("\n---\n\n");
 }
 
+// Date.parse accepts bare numbers and rolls 29 February into March in non-leap years.
+function isNoteDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}(?:T\S+)?$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+  const day = value.slice(0, 10);
+  return new Date(day).toISOString().slice(0, 10) === day;
+}
+
 /** Jednoduchý import: rozseká .md dle úrovní `# ` nadpisů. */
 export function markdownToNotes(md: string): { title: string; content: string; date?: string; tags?: string[] }[] {
-  const parts = md.split(/^#\s+/m).map((p) => p.trim()).filter(Boolean);
-  if (parts.length === 0) return [{ title: "Import", content: md.trim() }];
-  return parts.map((p) => {
-    const nl = p.indexOf("\n");
-    if (nl === -1) return { title: p.slice(0, 80), content: "" };
-    const title = p.slice(0, nl).trim().slice(0, 120) || "Bez názvu";
-    let body = p.slice(nl + 1).trim().replace(/\n---$/, "");
-    let date: string | undefined;
-    let tags: string[] | undefined;
-    const meta = body.match(/^>\s*(\S+)(?:\s+·\s+tagy:\s*(.+?))?\s*(?:\n|$)/);
-    if (meta) {
-      date = meta[1];
-      tags = meta[2] ? meta[2].split(/,\s*/).filter(Boolean) : [];
-      body = body.slice(meta[0].length).trim();
-    }
-    const content = body.replace(/^\\#/gm, "#").replace(/^\\---$/gm, "---").replace(/^\\\\/gm, "\\");
-    return { title, content, ...(date ? { date, tags } : {}) };
+  const parts = md.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/^#[ \t]+/m);
+  return parts.flatMap((part, index) => {
+    const text = part.trim();
+    if (!text) return [];
+    // The first fragment has no heading. Its title is only a preview, not a replacement for the text.
+    if (index === 0) return [{ title: text.match(/^.{1,80}/u)?.[0] ?? "Import", content: text }];
+
+    const nl = text.indexOf("\n");
+    if (nl === -1) return [{ title: text, content: "" }];
+    const title = text.slice(0, nl).trim();
+    const body = text.slice(nl + 1).trim();
+    const header = body.split("\n", 1)[0];
+    const meta = header.match(/^>\s+(\S+)(?:\s+·\s+tagy:\s+(.+))?$/);
+    if (!meta || !isNoteDate(meta[1])) return [{ title, content: body }];
+
+    const tags = meta[2] ? meta[2].split(/,\s*/).filter(Boolean) : [];
+    const raw = body.slice(header.length);
+    const content = (index < parts.length - 1 ? raw.replace(/\n---$/, "") : raw)
+      .trim().replace(/^\\#/gm, "#").replace(/^\\---$/gm, "---").replace(/^\\\\/gm, "\\");
+    return [{ title, content, date: meta[1], tags }];
   });
 }
 
