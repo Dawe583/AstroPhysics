@@ -30,7 +30,7 @@ _MAX_BODY_BYTES = 1024 * 1024
 _MAX_JSON_DEPTH = 32
 _UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _CSP_REPORT_PATH = "/api/csp-report"
-_CSP_SCRIPT_HASH = "'sha256-SZMTzv0ydx4279zJ9bnY9/FcYbpBgS71HeN6vMDigao='"
+_CSP_SCRIPT_HASH = "'sha256-x/NJc0jykJi9nlokZTTDuT0nsD+7pZ3aSlNX3AH8irk='"
 _CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     f"script-src 'self' {_CSP_SCRIPT_HASH}; "
