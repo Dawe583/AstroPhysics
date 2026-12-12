@@ -1,0 +1,13 @@
+diff --git a/papers/astrophysics-provenance.tex b/papers/astrophysics-provenance.tex
+index 3f73a16..8b7127d 100644
+--- a/papers/astrophysics-provenance.tex
++++ b/papers/astrophysics-provenance.tex
+@@ -39,6 +39,8 @@ Every numeric, scientific, attributional, temporal or contested claim must decla
+   \item[unknown] Required when source or measurement does not exist. Required: what is missing, which single measurement would move the answer most, what currently can be said, and which claims must not be made.
+ \end{description}
+ 
++For the catalog flag, \texttt{contested} is set exactly when a record is one pole of a named two-sided dispute: its own annotation, or a counterpart's annotation that names it or shares its dispute code, states a specific competing claim, measurement or interpretation, and that opposing pole is present on another in-repo surface (catalog record, data file, glossary or timeline). Generic unresolvedness, conditional or candidate wording, or a review/anchor role with no counter-pole is not contested; a flag is cleared only when no counterpart states the other reading.
++
+ Provenance is not satisfied by a URL alone. A number needs source scope, population or physical conditions, unit, uncertainty, confidence level, extraction status and date. A page being reachable does not verify content. A field being absent locally does not prove absence in the source table. A generated seed being syntactically valid does not prove that its upstream artifact was verified.
+ 
+ \section{Field contract}
