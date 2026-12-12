@@ -98,3 +98,62 @@
   .transit-links a { padding-inline: .3rem; font-size: .81rem; }
   .transit-links a:first-child { padding-inline: .55rem; }
 }
+
+/* Keep the selected trial readable even while the graph is off screen. */
+.epoch-reader { margin-top: .5rem; color: var(--nm-text); }
+.epoch-selection, .epoch-tools, .epoch-selection p, .epoch-tools form, .epoch-pages {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
+}
+.epoch-selection, .epoch-tools { justify-content: space-between; }
+.epoch-selection {
+  padding: .6rem 1rem; border-inline-start: 3px solid var(--nm-accent);
+  background: var(--plate); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.epoch-selection p { font: 500 .9rem/1.6 var(--font-mono); }
+.epoch-selection strong { font: 600 .95rem var(--font-ui); color: var(--nm-accent); }
+.epoch-selection a, .epoch-tools button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-width: 44px; min-height: 44px; font-weight: 550; color: var(--nm-accent);
+}
+.epoch-selection a { text-decoration: underline; text-underline-offset: .22em; }
+.epoch-tools { margin-top: 1rem; }
+.epoch-tools form { gap: .5rem; }
+.epoch-tools input, .epoch-tools button {
+  border-radius: var(--r-sm); border: 1px solid var(--hairline); background: var(--nm-surface);
+}
+.epoch-tools input { min-height: 44px; padding: 0 .6rem; width: 6rem; font: 1rem var(--font-mono); }
+.epoch-tools input::placeholder { color: var(--nm-muted); }
+.epoch-tools button { cursor: pointer; }
+.epoch-tools button[aria-disabled=true] { color: var(--nm-muted); cursor: default; border-style: dashed; }
+.epoch-tools button:not([aria-disabled=true]):hover { border-color: var(--nm-accent); }
+.epoch-tools form button { padding-inline: .85rem; }
+.epoch-tools [role=alert] { flex-basis: 100%; color: var(--nm-red); }
+.epoch-pages { gap: .5rem; }
+.epoch-pages span { min-width: 9ch; text-align: center; font: .9rem var(--font-mono); }
+.epoch-reader .catalogue-frame { margin-top: .75rem; }
+.epoch-reader .ap-table-scroll { position: relative; }
+.epoch-reader .catalogue-frame .obs-table :is(td, th) { padding: .18rem .75rem; text-align: right; }
+.epoch-reader .catalogue-frame .obs-table thead th { padding-block: .7rem; }
+.epoch-reader .obs-table td { font: .9rem var(--font-mono); white-space: nowrap; }
+.epoch-reader .obs-row-btn { display: inline-flex; align-items: center; justify-content: end; gap: .4rem; min-width: 50px; font: 500 .9rem var(--font-mono); }
+@media (max-width: 680px) {
+  .epoch-selection { padding: .75rem .85rem .3rem; gap: .2rem; }
+  .epoch-selection p { display: grid; gap: .2rem; font-size: .85rem; }
+  .epoch-tools form, .epoch-pages { width: 100%; justify-content: space-between; }
+  .epoch-tools input { flex: 1; min-width: 5.5rem; }
+  .epoch-reader .catalogue-frame .obs-table :is(td, th) { padding-inline: .55rem; }
+}
+
+.epoch-error-short { display: none; }
+@media (max-width: 520px) {
+  /* All four columns fit at 320px. Zoomed text can still scroll inside the table. */
+  .epoch-reader .catalogue-frame .obs-table :is(td, th) { padding-inline: .2rem; }
+  .obs-chart .epoch-reader .catalogue-frame .obs-table tbody td:last-child { min-width: 0; }
+  .epoch-reader .catalogue-frame .obs-table thead th { white-space: normal; font-size: .75rem; vertical-align: bottom; }
+  .epoch-reader .math-formula--inline { display: block; }
+  .epoch-error-long { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .epoch-error-short { display: inline; }
+  .epoch-reader .obs-table td, .epoch-reader .obs-row-btn { font-size: clamp(.75rem, 3.55vw, .9rem); }
+  .epoch-reader .obs-row-btn { gap: .15rem; min-width: 44px; }
+  .epoch-reader .obs-row-btn svg { width: .75rem; }
+}
