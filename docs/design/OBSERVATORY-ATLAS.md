@@ -28,7 +28,7 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 | `/` | Bespoke stellar plate, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
 | `/lab` | Numbered calculator desk, instrument selector, new `?tab=star` with radius/mass gauges and redshift profile | Existing calculators, constants, workbench, blackbody, conversions and note storage |
 | `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters | Notes, journal, source archive, other tools, math and Markdown download |
-| `/viz` | Drawn conic desk, labeled markers and scale, etched inputs, sample table and grouped numerical controls | Two-body solver, integration and existing secondary chart tools |
+| `/viz` | Drawn conic desk; shareable tab URLs; full-sample readers for synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`), etched controls, keyboard cursors and tables | Two-body solver, integration, synthesis and detection algorithms; H–R, cosmology and Studio renderers |
 | `/systems` | Summary grid, responsive browse controls, frozen row identifiers | Real catalog, transit-only filters, uncertainty and TESS detail |
 | `/gw` | Same catalog interaction plus jump to selected event | Published limits and source distinctions |
 | `/learn` | Topic strip and expandable index, progress ledger and restyled two-sided study card | Existing card corpus, grading and linked modules |
