@@ -6,7 +6,7 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
 
 | Rozhraní | Soubor | Popis |
 |---|---|---|
-| **Server (FastAPI)** | `api/server.md` | Auth (register, login, logout, me), Workspace sync (PUT/GET/HISTORY), Health check |
+| **Server (FastAPI)** | `api/server.md` | Auth (register, login, logout, me, delete account), Workspace sync (PUT/GET/HISTORY/DELETE), Health check, CSP report |
 | **Client (TypeScript)** | `api/client.md` | `api` objekt, `syncStore`, `auth` funkce, chybové třídy |
 
 ## Topologie komunikace
@@ -36,7 +36,8 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
 │  │ register     │  │ GET /health  │  │ PUT /{slot}        │   │
 │  │ login        │  │              │  │ GET /{slot}/latest │   │
 │  │ logout       │  │              │  │ GET /{slot}/history│   │
-│  │ GET /me      │  │              │  │                  │   │
+│  │ GET /me      │  │              │  │ DELETE /{slot}     │   │
+│  │ DELETE account│ │              │  │                    │   │
 │  └──────────────┘  └──────────────┘  └────────────────────┘   │
 │         │              │                       │               │
 │         ▼              ▼                       ▼               │
@@ -51,31 +52,36 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
 
 - **Metoda:** cookie-based session (`astrolab_session`), HttpOnly, SameSite=Lax.
 - **Registrace:** povolena přes `REGISTRATION_ENABLED=true` (env).
-- **Expirace:** nastavitelná `SESSION_HOURS` (default 24h).
-- **CSRF:** ochrana přes SameSite cookie; žádný další token.
+- **Expirace:** nastavitelná `SESSION_HOURS` (default 24h, rozsah 1–168).
+- **CSRF:** SameSite cookie + Origin/Referer guard na `POST/PUT/PATCH/DELETE`; se session cookie a chybějící/nesedící hlavou vrací `403 {"detail": "Forbidden origin"}`. Žádný další token.
+- **Smazání účtu:** `DELETE /api/auth/account` s heslem v těle; smaže uživatele, všechny session a workspace data.
 
 ## Workspace Sync
 
-- **Slot:** logický název snapshotu (default `"main"`), validace `^[A-Za-z0-9._-]+$`.
-- **Verzování:** optimistický zámček (`base_version` v PUT), 409 Conflict při nesouladu.
-- **Limity:** 512 KB na payload (UTF-8); retence 100 nejnovějších verzí na slot (prořezává se při uložení), limit v GET /{slot}/history max 100 (výchozí 20).
+- **Slot:** logický název snapshotu (default `"main"`), validace `^[A-Za-z0-9._-]+$`, 1–64 znaků, až po autentizaci (401 má přednost; prázdný segment/lomítko → 404).
+- **Verzování:** optimistický zámek (`base_version` v PUT), 409 Conflict při nesouladu (`{"detail": "...", "current_version": N}`); nový slot s ne-null `base_version` → `{"detail": "Slot does not exist", "current_version": null}`.
+- **Limity:** 512 KiB (524 288 B) na payload po kompaktní UTF-8 serializaci; surové tělo max 1 MiB; JSON hloubka max 32; retence 100 nejnovějších verzí na slot (prořezává se při uložení), limit v GET /{slot}/history max 100 (výchozí 20, mimo rozsah se clampuje), max 100 slotů na uživatele (403 `Too many slots`).
 - `DELETE /api/workspace/{slot}` - smaže všechny verze slotu; idempotentní, vrací 204.
 - **Režim:** ruční (tlačítka Save/Restore v Settings), ne automatický.
+- **Idempotence:** DELETE slotu je idempotentní; PUT není (replay → 409). `Idempotency-Key` server nepodporuje (OPEN `Q-IDEMPOTENCY-KEY`).
 
 ## Chybové kódy
 
 | Kód | Kontext | Detaily v těle |
 |---|---|---|
-| 401 | neautentizováno / expirovaná session | `{detail: "..."}` |
-| 403 | registrace zakázaná | `{detail: "Registration is disabled"}` |
-| 404 | slot neexistuje | `{detail: "No snapshot found"}` |
-| 409 | konflikt verze | `{detail: "...", current_version: N}` |
-| 409 | email existuje | `{detail: "Email already registered"}` |
-| 413 | payload > 512 KB | `{detail: "Payload too large"}` |
-| 422 | neplatný slot / vstup | `{detail: "..."}` |
+| 401 | neautentizováno / expirovaná session / špatné heslo | `{detail: "..."}` |
+| 403 | registrace zakázaná, zakázaný origin, příliš mnoho slotů | `{detail: "..."}` |
+| 404 | neznámá route / slot neexistuje | `{detail: "..."}` |
+| 409 | konflikt verze (workspace) | `{detail: "...", current_version: N\|null}` |
+| 409 | email existuje (register) | `{detail: "Email already registered"}` |
+| 413 | surové tělo > 1 MiB / payload > 512 KiB | `{detail: "Request body too large"}` / `{detail: "Payload too large"}` |
+| 422 | validace vstupu (list) / neplatný slot / UTF-8 / hloubka | `{detail: [...]}` / `{detail: "..."}` |
+| 429 | rate limit (auth endpointy) | `{detail: "Too many attempts"}` + `Retry-After` |
 | 500 | server error | `{detail: "..."}` |
+
+Poznámka: `400` nevrací žádný endpoint; malformed JSON je `422` s validačním listem. Tvary 409/413/422 jsou otevřené otázky (`Q-API-409`, `Q-API-413MSG`, `Q-API-422`).
 
 ## Verze
 
 - Server: `astrophysics-server` verze z `Settings.version` (default `0.1.0`).
-- OpenAPI: vypnuté (`docs_url=None`, `redoc_url=None`, `openapi_url=None`) — reference je v této dokumentaci.
+- OpenAPI: vypnuté (`docs_url=None`, `redoc_url=None`, `openapi_url=None`) — reference je v této dokumentaci; spec lze vygenerovat jen in-process přes `app.openapi()` (OPEN `Q-API-OPENAPI`).

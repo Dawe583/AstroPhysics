@@ -1,0 +1,969 @@
+diff --git a/docs/api/backend-api.md b/docs/api/backend-api.md
+index ace3b62..d248eec 100644
+--- a/docs/api/backend-api.md
++++ b/docs/api/backend-api.md
+@@ -3,7 +3,7 @@
+ > **Location:** `server/`  
+ > **Framework:** FastAPI + SQLAlchemy  
+ > **Authentication:** Cookie-based sessions (argon2 password hashing)  
+-> **OpenAPI:** Disabled unconditionally (`server/app.py`)
++> **OpenAPI:** Disabled at runtime (`server/app.py`); the spec can still be generated in-process via `app.openapi()`.
+ 
+ ## Quick Start
+ 
+@@ -20,18 +20,41 @@ astrophysics-server
+ 
+ ## Environment Configuration
+ 
+-All settings via environment variables:
++All settings via environment variables (`server/settings.py`):
+ 
+ | Variable | Default | Description |
+ |----------|---------|-------------|
+ | `APP_HOST` | `127.0.0.1` | Bind address |
+-| `APP_PORT` | `8000` | Bind port |
+-| `CORS_ORIGINS` | *(empty)* | Comma-separated allowed origins |
+-| `DATABASE_URL` | `sqlite:///./astrolab.sqlite3` | Database URL |
+-| `COOKIE_SECURE` | `true` | Secure cookie flag |
+-| `SESSION_HOURS` | `24` | Session duration |
++| `APP_PORT` | `8000` | Bind port (1-65535) |
++| `CORS_ORIGINS` | *(empty)* | Comma-separated explicit HTTP(S) origins |
++| `DATABASE_URL` | `sqlite:///./astrolab.sqlite3` | `sqlite:///...` or `postgresql+psycopg://...` |
++| `COOKIE_SECURE` | `true` | Secure flag on the session cookie |
++| `SESSION_HOURS` | `24` | Session duration (1-168) |
+ | `REGISTRATION_ENABLED` | `false` | Allow self-registration |
+ 
++## Wire Conventions
++
++- Same origin as the webapp; request and response bodies are JSON
++  (`application/json`).
++- Session cookie `astrolab_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`,
++  `Max-Age=SESSION_HOURS*3600`, `Secure` unless `COOKIE_SECURE=false`. Set by
++  register/login, cleared by logout/account delete.
++- **Origin guard** (`RequestGuardMiddleware`, `server/app.py`): every
++  `POST/PUT/PATCH/DELETE` passes it *before routing*. When a session cookie is
++  present, a missing `Origin`/`Referer` or one that does not match the request
++  host (or `CORS_ORIGINS`) is rejected with `403 {"detail": "Forbidden origin"}`.
++  Without a session cookie, an absent `Origin`/`Referer` is allowed.
++- **Body guard:** raw request body above 1 MiB → `413`; JSON nesting deeper
++  than 32 → `422 {"detail": "Payload too deep"}`.
++- Every response carries `Cache-Control: no-store`,
++  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
++  `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy` and a
++  report-only Content-Security-Policy (`server/app.py`).
++- `created_at` fields are ISO 8601 strings produced by
++  `datetime.isoformat()`: SQLite (default) returns a naive value without an
++  offset (`2026-01-01T00:00:00`), PostgreSQL returns an offset
++  (`2026-01-01T00:00:00+00:00`). Clients must not assume an offset is present.
++
+ ## Authentication Flow
+ 
+ ### 1. Register (if enabled)
+@@ -46,24 +69,41 @@ Content-Type: application/json
+ }
+ ```
+ 
++Request model `RegisterRequest`: `email` is trimmed and lowercased, must match
++the server email regex and be ≤255 chars; `password` is 8-128 chars. Extra
++JSON fields are ignored (OPEN `Q-API-EXTRA`).
++
+ **Response (201 Created):**
+ ```json
+ {
+   "email": "user@example.com"
+ }
+ ```
++Sets the session cookie.
+ 
+-**Response (403 Forbidden):** Registration is disabled (`{"detail": "Registration is disabled"}`), or the request origin is not allowed (`{"detail": "Forbidden origin"}`).
++**Response (403 Forbidden):** Registration is disabled
++(`{"detail": "Registration is disabled"}`), or the request origin is not
++allowed (`{"detail": "Forbidden origin"}`).
+ 
+ **Response (409 Conflict):** Email already registered.
+-
+ ```json
+ {
+   "detail": "Email already registered"
+ }
+ ```
++This 409 uses the plain string shape; workspace 409s add a `current_version`
++sibling (OPEN `Q-API-409`).
+ 
+-**Response (429 Too Many Requests):** Attempt limit exceeded; the `Retry-After` header holds the seconds to wait.
++**Response (413 Content Too Large):** raw body above 1 MiB
++(`{"detail": "Request body too large"}`).
++
++**Response (422 Unprocessable Content):** validation list
++(`{"detail": [{"type", "loc", "msg"}]}`) for a bad email, short/long password,
++missing field or malformed JSON; `{"detail": "Payload too deep"}` for nesting
++deeper than 32 (OPEN `Q-API-422`).
++
++**Response (429 Too Many Requests):** IP attempt limit exceeded, or password
++hashing is saturated; the `Retry-After` header holds the seconds to wait.
+ 
+ ### 2. Login
+ 
+@@ -77,6 +117,9 @@ Content-Type: application/json
+ }
+ ```
+ 
++Request model `LoginRequest`: same email rules; `password` is 1-128 chars
++(shorter passwords are a `401`, not a `422`).
++
+ **Response (200 OK):**
+ ```json
+ {
+@@ -84,31 +127,40 @@ Content-Type: application/json
+ }
+ ```
+ 
+-Sets cookie: `astrolab_session` (HttpOnly, Secure, SameSite=Lax, Path=/).
++Sets cookie: `astrolab_session` (HttpOnly, Secure unless disabled,
++SameSite=Lax, Path=/). Each successful login creates a new session token;
++previous sessions stay valid.
+ 
+ **Response (401 Unauthorized):** Wrong credentials.
+-
+ ```json
+ {
+   "detail": "Invalid credentials"
+ }
+ ```
+ 
+-**Response (429 Too Many Requests):** Attempt limit exceeded; the `Retry-After` header holds the seconds to wait.
+-
++**Response (429 Too Many Requests):** IP (30/60 s) or email (5/900 s) attempt
++limit exceeded, or password hashing is saturated; the `Retry-After` header
++holds the seconds to wait.
+ ```json
+ {
+   "detail": "Too many attempts"
+ }
+ ```
+ 
++Also possible: `403` origin guard, `413` raw body, `422` validation list or
++depth string (see Wire Conventions).
++
+ ### 3. Logout
+ 
+ ```http
+ POST /api/auth/logout
+ ```
+ 
+-**Response (204 No Content):** Deletes session token and clears cookie.
++**Response (204 No Content):** Deletes the current session token and clears the
++cookie. Other sessions of the same user stay valid. A second logout is
++`401` (not idempotent from the client's point of view).
++
++**Response (401 Unauthorized):** Not authenticated.
+ 
+ ### 4. Get Current User
+ 
+@@ -123,13 +175,43 @@ GET /api/auth/me
+ }
+ ```
+ 
+-**Response (401 Unauthorized):** Not authenticated.
++**Response (401 Unauthorized):** Not authenticated. Three messages share the
++status: `"Not authenticated"` (no cookie), `"Invalid or expired session"`
++(unknown/expired token), `"Invalid session"` (token's user no longer exists).
++
++### 5. Delete Account
++
++```http
++DELETE /api/auth/account
++Content-Type: application/json
++
++{
++  "password": "longenough1"
++}
++```
++
++Request model `DeleteAccountRequest`: `password` is 1-128 chars.
++
++**Response (204 No Content):** Deletes the user (cascade: all session tokens and
++all workspace snapshots) and clears the cookie. Irreversible.
++
++**Response (401 Unauthorized):** Not authenticated, or wrong password
++(`{"detail": "Invalid credentials"}`; the account is kept).
++
++**Response (422 Unprocessable Content):** missing `password` (validation list).
++
++**Response (429 Too Many Requests):** password hashing is saturated; retry
++later (`Retry-After`).
+ 
+ ---
+ 
+ ## Workspace API
+ 
+-All endpoints require the session cookie (`401` otherwise). The slot is validated after authentication, so an unauthenticated request with an invalid slot still returns `401`; an empty slot segment or a slash inside the slot never reaches the handler and returns `404`.
++All endpoints require the session cookie (`401` otherwise). The slot is
++validated after authentication, so an unauthenticated request with an invalid
++slot still returns `401`; an empty slot segment or a slash inside the slot never
++reaches the handler and returns `404 {"detail": "Not Found"}`. Slot rules:
++1-64 chars, pattern `^[A-Za-z0-9._-]+$` (OPEN `Q-API-SLOT`).
+ 
+ ### Save Snapshot
+ 
+@@ -143,17 +225,25 @@ Content-Type: application/json
+ }
+ ```
+ 
++Request model `SnapshotSaveRequest`: `base_version` (`int | null`, default
++`null`) and `payload` (any JSON value, required).
++
+ **Response (201 Created):**
+ ```json
+ {
+   "slot": "main",
+   "version": 43,
+-  "created_at": "2026-01-01T00:00:00",
+-  "payload": {...}
++  "payload": {...},
++  "created_at": "2026-01-01T00:00:00"
+ }
+ ```
+ 
+-**Response (409 Conflict):** Two variants; `current_version` is always a sibling of `detail`:
++**Response (403 Forbidden):** `{"detail": "Too many slots"}`: creating a new
++slot when the user already has 100 distinct slots (abuse bound; existing slots
++are never blocked).
++
++**Response (409 Conflict):** Two variants; `current_version` is always a
++sibling of `detail`:
+ 
+ ```json
+ {
+@@ -169,25 +259,41 @@ Content-Type: application/json
+ }
+ ```
+ 
+-The second variant is returned when `base_version` is set but the slot has no snapshot yet.
++The second variant is returned when `base_version` is set but the slot has no
++snapshot yet. `base_version: null` on an existing slot is a `Version conflict`.
++A concurrent insert race also returns `Version conflict` with the current
++version (or `null`).
+ 
+ **Response (413 Content Too Large):** Two independent limits:
+ 
+-- `{"detail": "Request body too large"}`: the raw request body exceeds 1 MiB (enforced by the request guard before the handler runs).
+-- `{"detail": "Payload too large"}`: `payload` exceeds 512 KiB after compact UTF-8 serialization.
++- `{"detail": "Request body too large"}`: the raw request body exceeds 1 MiB
++  (request guard, before the handler runs).
++- `{"detail": "Payload too large"}`: `payload` exceeds 512 KiB (524 288 bytes)
++  after compact UTF-8 serialization (OPEN `Q-API-413MSG`).
+ 
+ **Response (422 Unprocessable Content):** Several shapes:
+ 
+-- `{"detail": [{"type": ..., "loc": ..., "msg": ...}]}`: request validation failed (missing `payload`, wrong field type, malformed JSON).
+-- `{"detail": "Invalid workspace slot"}`: the slot is empty, longer than 64 chars, or contains characters outside the pattern.
+-- `{"detail": "Payload is not valid UTF-8 text"}`: the payload cannot be encoded as UTF-8.
++- `{"detail": [{"type": ..., "loc": ..., "msg": ...}]}`: request validation
++  failed (missing `payload`, malformed JSON).
++- `{"detail": "Invalid workspace slot"}`: the slot is empty, longer than 64
++  chars, or contains characters outside the pattern.
++- `{"detail": "Payload is not valid UTF-8 text"}`: the payload cannot be
++  encoded as UTF-8.
++- `{"detail": "Payload too deep"}`: JSON nesting deeper than 32 (request
++  guard).
+ 
+-**Response (500 Internal Server Error):** Invariant violation after a successful commit (`{"detail": "Snapshot missing"}`).
++**Response (500 Internal Server Error):** `{"detail": "Snapshot missing"}`
++(invariant violation after a successful commit) or
++`{"detail": "Internal server error"}` (unhandled exception handler).
+ 
+-**Validation:**
++**Validation and idempotency:**
+ - `slot`: 1-64 chars, pattern `^[A-Za-z0-9._-]+$`
+ - `payload`: JSON serializable, max 512 KiB after compact UTF-8 serialization
+ - `base_version`: `null` for first save, must match current version for updates
++- Not idempotent: replaying a successful PUT with the same `base_version`
++  returns `409`. There is no `Idempotency-Key` support (OPEN
++  `Q-IDEMPOTENCY-KEY`).
++- Retention: after each save only the newest 100 versions of the slot are kept.
+ 
+ ### Get Latest Snapshot
+ 
+@@ -206,14 +312,14 @@ GET /api/workspace/{slot}/latest
+ ```
+ 
+ **Response (404 Not Found):** No snapshot for this slot.
+-
+ ```json
+ {
+   "detail": "No snapshot found"
+ }
+ ```
+ 
+-**Response (422 Unprocessable Content):** Invalid slot (`{"detail": "Invalid workspace slot"}`).
++**Response (422 Unprocessable Content):** Invalid slot
++(`{"detail": "Invalid workspace slot"}`).
+ 
+ ### Get Snapshot History
+ 
+@@ -235,8 +341,13 @@ GET /api/workspace/{slot}/history?limit=20
+ }
+ ```
+ 
++Newest version first; `size` is the stored payload length in bytes. No
++offset/cursor/total (the 100-version retention bounds the list anyway).
++
+ **Query parameters:**
+-- `limit`: default 20, silently clamped to 1-100 (values below 1 become 1, values above 100 become 100). A non-integer value returns `422` with the validation-list shape:
++- `limit`: default 20, silently clamped to 1-100 (values below 1 become 1,
++  values above 100 become 100). A non-integer value returns `422` with the
++  validation-list shape:
+ 
+ ```json
+ {
+@@ -244,17 +355,21 @@ GET /api/workspace/{slot}/history?limit=20
+ }
+ ```
+ 
++Clamp vs `ge=1, le=100` validation is OPEN `Q-API-PAGE`.
++
+ ### Delete Slot Snapshots
+ 
+ ```http
+ DELETE /api/workspace/{slot}
+ ```
+ 
+-**Response (204 No Content):** Deletes all snapshot versions of the slot. Idempotent: deleting a slot with no snapshots also returns `204`.
++**Response (204 No Content):** Deletes all snapshot versions of the slot.
++Idempotent: deleting a slot with no snapshots also returns `204` (no `404`).
+ 
+ **Response (401 Unauthorized):** Not authenticated.
+ 
+-**Response (422 Unprocessable Content):** Invalid slot (`{"detail": "Invalid workspace slot"}`).
++**Response (422 Unprocessable Content):** Invalid slot
++(`{"detail": "Invalid workspace slot"}`).
+ 
+ ---
+ 
+@@ -271,11 +386,26 @@ GET /health
+ }
+ ```
+ 
++## Internal Endpoints
++
++### CSP report
++
++```http
++POST /api/csp-report
++```
++
++Receives Content-Security-Policy violation reports (legacy
++`{"csp-report": {...}}` or the Reporting API array shape). The fields are
++sanitized and logged; malformed bodies are ignored. Responds
++`204 No Content` with an empty body (the shared request guard can still reject
++the POST with 403/413/422 first). Not part of the OpenAPI schema
++(`include_in_schema=False`); no authentication.
++
+ ---
+ 
+ ## Error Response Format
+ 
+-Error bodies have one of three shapes:
++Error bodies have one of these shapes:
+ 
+ ```json
+ {
+@@ -298,11 +428,16 @@ Error bodies have one of three shapes:
+ }
+ ```
+ 
+-- `{"detail": "<string>"}`: the common shape, used by `HTTPException` and request-guard rejections.
+-- `{"detail": [{"type", "loc", "msg"}]}`: request validation, including malformed JSON. Entries never echo the submitted value.
+-- `{"detail": "<string>", "current_version": <int|null>}`: workspace `409` conflicts only. The register `409` uses the plain string shape.
++- `{"detail": "<string>"}`: the common shape, used by `HTTPException` and
++  request-guard rejections.
++- `{"detail": [{"type", "loc", "msg"}]}`: request validation, including
++  malformed JSON. Entries never echo the submitted value.
++- `{"detail": "<string>", "current_version": <int|null>}`: workspace `409`
++  conflicts only. The register `409` uses the plain string shape (OPEN
++  `Q-API-409`).
+ 
+-`429` responses also carry a `Retry-After` header with the number of seconds to wait.
++`429` responses also carry a `Retry-After` header with the number of seconds to
++wait.
+ 
+ No endpoint returns `400`: malformed JSON is a `422`.
+ 
+@@ -313,16 +448,44 @@ No endpoint returns `400`: malformed JSON is a `422`.
+ | 200 | Success |
+ | 201 | Created |
+ | 204 | No Content |
+-| 401 | Unauthorized (missing, invalid or expired session; wrong login credentials) |
+-| 403 | Forbidden (registration disabled, or disallowed request origin) |
+-| 404 | Not Found (unknown route, or no snapshot for the slot) |
++| 401 | Unauthorized (missing, invalid or expired session; wrong login/delete password) |
++| 403 | Forbidden (registration disabled, disallowed request origin, too many slots) |
++| 404 | Not Found (unknown route, route miss, or no snapshot for the slot) |
+ | 405 | Method Not Allowed |
+ | 409 | Conflict: register uses `{detail}`; workspace uses `{detail, current_version}` |
+ | 413 | Content Too Large: 1 MiB raw request body, or 512 KiB serialized payload |
+-| 422 | Unprocessable Content: validation list, or a string `detail` for slot, UTF-8 or depth errors |
+-| 429 | Too Many Requests (auth endpoints; includes `Retry-After`) |
++| 422 | Unprocessable Content: validation list, or a string `detail` for slot, UTF-8, depth errors |
++| 429 | Too Many Requests (register/login/account delete; includes `Retry-After`) |
+ | 500 | Internal Server Error |
+ 
++## Rate Limiting
++
++`AttemptLimiter` (`server/auth.py`): IP bucket 30 attempts / 60 s, email bucket
++5 attempts / 900 s. Register uses the IP bucket; login uses both (email bucket
++cleared on success); account delete returns `429` only when Argon2 hashing is
++saturated. `429` always has `{"detail": "Too many attempts"}` and
++`Retry-After`.
++
++## Open API Questions
++
++These behaviors are documented as-is; changing them is a gated decision
++(see the Q decision sheet, not decided here):
++
++- **Q-API-422** - 422 `detail` is a list for Pydantic/malformed JSON but a
++  string for slot/UTF-8/depth errors.
++- **Q-API-409** - register 409 is `{detail}` while workspace 409 adds
++  `current_version`.
++- **Q-API-PUT** - PUT 409s bypass `HTTPException` (JSONResponse); the 201 schema
++  is declared via `responses=` only.
++- **Q-API-PAGE** - history `limit` is clamped, not validated.
++- **Q-API-SLOT** - slot is checked manually after auth (string 422) instead of a
++  `Path(pattern=...)` (list 422, before auth).
++- **Q-API-OPENAPI** - the spec is disabled at runtime; keep or serve it.
++- **Q-API-EXTRA** - unknown request fields are ignored (probed 201/200), not
++  forbidden.
++- **Q-API-413MSG** - two different 413 messages/limits coexist.
++- **Q-IDEMPOTENCY-KEY** - no server-side idempotency key for mutations.
++
+ ---
+ 
+ ## Security
+@@ -332,6 +495,7 @@ No endpoint returns `400`: malformed JSON is a `422`.
+ - **Sessions:** Time-limited (1-168 hours), revocable
+ - **CORS:** Explicit origin whitelist, no wildcards
+ - **Cookies:** HttpOnly, Secure, SameSite=Lax
++- **CSRF:** SameSite cookie plus the Origin/Referer guard on unsafe methods
+ 
+ ---
+ 
+diff --git a/docs/api/examples/server.md b/docs/api/examples/server.md
+index 09fda6f..721279f 100644
+--- a/docs/api/examples/server.md
++++ b/docs/api/examples/server.md
+@@ -2,6 +2,8 @@
+ 
+ Complete request/response examples for all server endpoints.
+ 
++`created_at` values are illustrative: the server returns `datetime.isoformat()` from the database, so SQLite yields a naive value (no offset) while PostgreSQL yields `+00:00`.
++
+ ---
+ 
+ ## Health Check
+@@ -37,9 +39,11 @@ curl -X POST http://localhost:8000/api/auth/register   -H "Content-Type: applica
+ ```
+ 
+ #### Errors
+-- **403** — Registration disabled (`REGISTRATION_ENABLED=false`)
+-- **409** — Email already exists
+-- **422** — Invalid email format or password < 8 chars
++- **403** — Registration disabled (`REGISTRATION_ENABLED=false`) or disallowed origin (`Forbidden origin`)
++- **409** — Email already exists (`{"detail": "Email already registered"}`)
++- **413** — Raw request body > 1 MiB (`Request body too large`)
++- **422** — Validation list (invalid email format, password < 8 or > 128 chars, missing field, malformed JSON) or `{"detail": "Payload too deep"}`
++- **429** — Attempt limit exceeded; `Retry-After` header holds the seconds to wait
+ 
+ ---
+ 
+@@ -56,11 +60,12 @@ curl -X POST http://localhost:8000/api/auth/login   -H "Content-Type: applicatio
+   "email": "user@example.com"
+ }
+ ```
+-*Sets cookie: `astrolab_session` (HttpOnly, Secure, SameSite=Lax)*
++*Sets cookie: `astrolab_session` (HttpOnly, SameSite=Lax, Path=/, Max-Age=SESSION_HOURS*3600, Secure unless `COOKIE_SECURE=false`)*
+ 
+ #### Errors
+ - **401** — Invalid credentials
+-- **422** — Invalid email format
++- **422** — Validation list (invalid email format, password > 128 chars, missing field) or `{"detail": "Payload too deep"}`
++- **429** — IP (30/60 s) or email (5/900 s) attempt limit; `Retry-After` header holds the seconds to wait
+ 
+ ---
+ 
+@@ -68,11 +73,11 @@ curl -X POST http://localhost:8000/api/auth/login   -H "Content-Type: applicatio
+ 
+ #### Request
+ ```bash
+-curl -X POST http://localhost:8000/api/auth/logout   -b cookies.txt
++curl -X POST http://localhost:8000/api/auth/logout   -H "Origin: http://localhost:8000"   -b cookies.txt
+ ```
+ 
+ #### Response (204)
+-*No content. Clears cookie and deletes session token.*
++*No content. Clears cookie and deletes the current session token. Other sessions stay valid; a second logout is `401`.*
+ 
+ ---
+ 
+@@ -91,14 +96,31 @@ curl -X GET http://localhost:8000/api/auth/me   -b cookies.txt
+ ```
+ 
+ #### Errors
+-- **401** — Not authenticated (missing/invalid/expired cookie)
++- **401** — Not authenticated (missing/invalid/expired cookie): `Not authenticated`, `Invalid or expired session` or `Invalid session`
++
++---
++
++### Delete Account
++
++#### Request
++```bash
++curl -X DELETE http://localhost:8000/api/auth/account   -H "Content-Type: application/json"   -H "Origin: http://localhost:8000"   -b cookies.txt   -d '{"password": "securepassword123"}'
++```
++
++#### Response (204)
++*No content. Deletes the user with all sessions and workspace snapshots, clears the cookie. Irreversible.*
++
++#### Errors
++- **401** — Not authenticated, or wrong password (`{"detail": "Invalid credentials"}`; account kept)
++- **422** — Missing `password` (validation list)
++- **429** — Password hashing saturated; `Retry-After` header
+ 
+ ---
+ 
+ ## Workspace Sync
+ 
+-Slot validation: `^[A-Za-z0-9._-]+$`, max 64 chars.
+-Payload limit: 512 KB JSON.
++Slot validation: `^[A-Za-z0-9._-]+$`, 1–64 chars, checked *after* authentication (`401` wins; an empty segment or a slash is a route miss → `404`).
++Payload limit: 512 KiB (524 288 B) after compact UTF-8 serialization; raw body limit 1 MiB. All endpoints require the session cookie.
+ 
+ ---
+ 
+@@ -106,7 +128,7 @@ Payload limit: 512 KB JSON.
+ 
+ #### Request
+ ```bash
+-curl -X PUT http://localhost:8000/api/workspace/main   -H "Content-Type: application/json"   -b cookies.txt   -d '{
++curl -X PUT http://localhost:8000/api/workspace/main   -H "Content-Type: application/json"   -H "Origin: http://localhost:8000"   -b cookies.txt   -d '{
+     "base_version": 42,
+     "payload": {
+       "weeks": [
+@@ -133,6 +155,7 @@ curl -X PUT http://localhost:8000/api/workspace/main   -H "Content-Type: applica
+ 
+ #### Errors
+ - **401** — Not authenticated
++- **403** — `{"detail": "Too many slots"}` (100 distinct slots already exist) or disallowed origin
+ - **409** — Version conflict
+ ```json
+ {
+@@ -140,8 +163,16 @@ curl -X PUT http://localhost:8000/api/workspace/main   -H "Content-Type: applica
+   "current_version": 45
+ }
+ ```
+-- **413** — Payload too large (> 512 KB)
+-- **422** — Invalid slot name
++  or slot does not exist yet (`base_version` set on a new slot):
++```json
++{
++  "detail": "Slot does not exist",
++  "current_version": null
++}
++```
++- **413** — Raw body > 1 MiB (`Request body too large`) or payload > 512 KiB (`Payload too large`)
++- **422** — Validation list (missing `payload`, ...), invalid slot name (`Invalid workspace slot`), non-UTF-8 payload, or `Payload too deep`
++- **500** — `Snapshot missing` (invariant) or `Internal server error`
+ 
+ ---
+ 
+@@ -165,9 +196,10 @@ curl -X GET http://localhost:8000/api/workspace/main/latest   -b cookies.txt
+ #### Response (404)
+ ```json
+ {
+-  "detail": "Snapshot not found"
++  "detail": "No snapshot found"
+ }
+ ```
++(An empty slot segment or a slash inside the slot is also a 404, but with `{"detail": "Not Found"}`.)
+ 
+ ---
+ 
+@@ -191,34 +223,82 @@ curl -X GET "http://localhost:8000/api/workspace/main/history?limit=10"   -b coo
+ ```
+ 
+ #### Parameters
+-| Param | Type | Default | Max |
++| Param | Type | Default | Range |
+ |---|---|---|---|
+-| `limit` | int | 20 | 100 |
++| `limit` | int | 20 | clamped to 1–100 (out-of-range values are clamped, not rejected; a non-integer is `422`) |
++
++Newest version first. No offset/cursor/total field.
++
++---
++
++### Delete Slot (DELETE)
++
++#### Request
++```bash
++curl -X DELETE http://localhost:8000/api/workspace/main   -H "Origin: http://localhost:8000"   -b cookies.txt
++```
++
++#### Response (204)
++*No content. Deletes every version of the slot. Idempotent: a slot with no snapshots also returns 204 (never 404).*
++
++#### Errors
++- **401** — Not authenticated
++- **422** — Invalid slot name
++
++---
++
++### CSP Report (internal)
++
++```bash
++curl -X POST http://localhost:8000/api/csp-report   -H "Content-Type: application/csp-report"   -d '{"csp-report": {"document-uri": "https://example.com/page"}}'
++```
++
++#### Response (204)
++*No content. Always. The report is sanitized and logged; malformed bodies are ignored. Not in the OpenAPI schema, no auth.*
+ 
+ ---
+ 
+ ## Error Responses
+ 
+-All errors follow this format:
++Errors use one of three body shapes:
+ 
+ ```json
+ {
+-  "detail": "Human-readable description",
+-  "current_version": 45    // only for 409 version conflict
++  "detail": "Human-readable description"
+ }
+ ```
+ 
++```json
++{
++  "detail": [
++    {"type": "missing", "loc": ["body", "password"], "msg": "Field required"}
++  ]
++}
++```
++
++```json
++{
++  "detail": "Version conflict",
++  "current_version": 45
++}
++```
++
++`current_version` (a sibling of `detail`, never nested) is workspace-409-only; the register 409 is the plain string shape.
++
+ | Status | When |
+ |---|---|
+-| 400 | Malformed JSON |
+-| 401 | Missing/invalid/expired session |
+-| 403 | Registration disabled |
+-| 404 | Snapshot not found |
+-| 409 | Version conflict (concurrent edit) |
+-| 413 | Payload > 512 KB |
+-| 422 | Validation failed (slot, email, etc.) |
++| 401 | Missing/invalid/expired session, wrong login/delete password |
++| 403 | Registration disabled, disallowed origin, too many slots |
++| 404 | Unknown route, route miss, snapshot not found |
++| 405 | Wrong method |
++| 409 | Email already registered (string) / version conflict or missing slot (with `current_version`) |
++| 413 | Raw body > 1 MiB or payload > 512 KiB |
++| 422 | Validation list, or string detail for slot/UTF-8/depth |
++| 429 | Attempt limit (auth endpoints); includes `Retry-After` |
+ | 500 | Internal server error |
+ 
++No endpoint returns `400`: malformed JSON is `422` with a validation list.
++
+ ---
+ 
+ ## Python Client Example
+@@ -227,7 +307,7 @@ All errors follow this format:
+ import httpx
+ 
+ BASE = "http://localhost:8000"
+-client = httpx.Client()
++client = httpx.Client(headers={"Origin": BASE})  # origin guard requires Origin/Referer once a session cookie is present
+ 
+ # Login
+ resp = client.post(f"{BASE}/api/auth/login", json={
+diff --git a/docs/api/index.md b/docs/api/index.md
+index 73d3f37..72f043a 100644
+--- a/docs/api/index.md
++++ b/docs/api/index.md
+@@ -6,7 +6,7 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
+ 
+ | Rozhraní | Soubor | Popis |
+ |---|---|---|
+-| **Server (FastAPI)** | `api/server.md` | Auth (register, login, logout, me), Workspace sync (PUT/GET/HISTORY), Health check |
++| **Server (FastAPI)** | `api/server.md` | Auth (register, login, logout, me, delete account), Workspace sync (PUT/GET/HISTORY/DELETE), Health check, CSP report |
+ | **Client (TypeScript)** | `api/client.md` | `api` objekt, `syncStore`, `auth` funkce, chybové třídy |
+ 
+ ## Topologie komunikace
+@@ -36,7 +36,8 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
+ │  │ register     │  │ GET /health  │  │ PUT /{slot}        │   │
+ │  │ login        │  │              │  │ GET /{slot}/latest │   │
+ │  │ logout       │  │              │  │ GET /{slot}/history│   │
+-│  │ GET /me      │  │              │  │                  │   │
++│  │ GET /me      │  │              │  │ DELETE /{slot}     │   │
++│  │ DELETE account│ │              │  │                    │   │
+ │  └──────────────┘  └──────────────┘  └────────────────────┘   │
+ │         │              │                       │               │
+ │         ▼              ▼                       ▼               │
+@@ -51,31 +52,36 @@ Tato sekce dokumentuje všechna veřejná rozhraní projektu AstroPhysics.
+ 
+ - **Metoda:** cookie-based session (`astrolab_session`), HttpOnly, SameSite=Lax.
+ - **Registrace:** povolena přes `REGISTRATION_ENABLED=true` (env).
+-- **Expirace:** nastavitelná `SESSION_HOURS` (default 24h).
+-- **CSRF:** ochrana přes SameSite cookie; žádný další token.
++- **Expirace:** nastavitelná `SESSION_HOURS` (default 24h, rozsah 1–168).
++- **CSRF:** SameSite cookie + Origin/Referer guard na `POST/PUT/PATCH/DELETE`; se session cookie a chybějící/nesedící hlavou vrací `403 {"detail": "Forbidden origin"}`. Žádný další token.
++- **Smazání účtu:** `DELETE /api/auth/account` s heslem v těle; smaže uživatele, všechny session a workspace data.
+ 
+ ## Workspace Sync
+ 
+-- **Slot:** logický název snapshotu (default `"main"`), validace `^[A-Za-z0-9._-]+$`.
+-- **Verzování:** optimistický zámček (`base_version` v PUT), 409 Conflict při nesouladu.
+-- **Limity:** 512 KB na payload (UTF-8); retence 100 nejnovějších verzí na slot (prořezává se při uložení), limit v GET /{slot}/history max 100 (výchozí 20).
++- **Slot:** logický název snapshotu (default `"main"`), validace `^[A-Za-z0-9._-]+$`, 1–64 znaků, až po autentizaci (401 má přednost; prázdný segment/lomítko → 404).
++- **Verzování:** optimistický zámek (`base_version` v PUT), 409 Conflict při nesouladu (`{"detail": "...", "current_version": N}`); nový slot s ne-null `base_version` → `{"detail": "Slot does not exist", "current_version": null}`.
++- **Limity:** 512 KiB (524 288 B) na payload po kompaktní UTF-8 serializaci; surové tělo max 1 MiB; JSON hloubka max 32; retence 100 nejnovějších verzí na slot (prořezává se při uložení), limit v GET /{slot}/history max 100 (výchozí 20, mimo rozsah se clampuje), max 100 slotů na uživatele (403 `Too many slots`).
+ - `DELETE /api/workspace/{slot}` - smaže všechny verze slotu; idempotentní, vrací 204.
+ - **Režim:** ruční (tlačítka Save/Restore v Settings), ne automatický.
++- **Idempotence:** DELETE slotu je idempotentní; PUT není (replay → 409). `Idempotency-Key` server nepodporuje (OPEN `Q-IDEMPOTENCY-KEY`).
+ 
+ ## Chybové kódy
+ 
+ | Kód | Kontext | Detaily v těle |
+ |---|---|---|
+-| 401 | neautentizováno / expirovaná session | `{detail: "..."}` |
+-| 403 | registrace zakázaná | `{detail: "Registration is disabled"}` |
+-| 404 | slot neexistuje | `{detail: "No snapshot found"}` |
+-| 409 | konflikt verze | `{detail: "...", current_version: N}` |
+-| 409 | email existuje | `{detail: "Email already registered"}` |
+-| 413 | payload > 512 KB | `{detail: "Payload too large"}` |
+-| 422 | neplatný slot / vstup | `{detail: "..."}` |
++| 401 | neautentizováno / expirovaná session / špatné heslo | `{detail: "..."}` |
++| 403 | registrace zakázaná, zakázaný origin, příliš mnoho slotů | `{detail: "..."}` |
++| 404 | neznámá route / slot neexistuje | `{detail: "..."}` |
++| 409 | konflikt verze (workspace) | `{detail: "...", current_version: N\|null}` |
++| 409 | email existuje (register) | `{detail: "Email already registered"}` |
++| 413 | surové tělo > 1 MiB / payload > 512 KiB | `{detail: "Request body too large"}` / `{detail: "Payload too large"}` |
++| 422 | validace vstupu (list) / neplatný slot / UTF-8 / hloubka | `{detail: [...]}` / `{detail: "..."}` |
++| 429 | rate limit (auth endpointy) | `{detail: "Too many attempts"}` + `Retry-After` |
+ | 500 | server error | `{detail: "..."}` |
+ 
++Poznámka: `400` nevrací žádný endpoint; malformed JSON je `422` s validačním listem. Tvary 409/413/422 jsou otevřené otázky (`Q-API-409`, `Q-API-413MSG`, `Q-API-422`).
++
+ ## Verze
+ 
+ - Server: `astrophysics-server` verze z `Settings.version` (default `0.1.0`).
+-- OpenAPI: vypnuté (`docs_url=None`, `redoc_url=None`, `openapi_url=None`) — reference je v této dokumentaci.
++- OpenAPI: vypnuté (`docs_url=None`, `redoc_url=None`, `openapi_url=None`) — reference je v této dokumentaci; spec lze vygenerovat jen in-process přes `app.openapi()` (OPEN `Q-API-OPENAPI`).
+diff --git a/docs/api/server.md b/docs/api/server.md
+index 95cc986..db976b9 100644
+--- a/docs/api/server.md
++++ b/docs/api/server.md
+@@ -17,13 +17,21 @@ astrophysics-server
+ | Proměnná | Default | Popis |
+ |---|---|---|
+ | `APP_HOST` | `127.0.0.1` | Bind adresa |
+-| `APP_PORT` | `8000` | Port |
++| `APP_PORT` | `8000` | Port (1–65535) |
+ | `CORS_ORIGINS` | — | Čárka-oddělené explicitní HTTP(S) originy |
+ | `DATABASE_URL` | `sqlite:///./astrolab.sqlite3` | `sqlite:///...` nebo `postgresql+psycopg://...` |
+ | `COOKIE_SECURE` | `true` | Secure flag na cookie |
+ | `SESSION_HOURS` | `24` | Expirace session (1–168) |
+ | `REGISTRATION_ENABLED` | `false` | Povolit registraci |
+ 
++## Společné chování
++
++- Všechna těla jsou JSON; session cookie `astrolab_session` (HttpOnly, SameSite=Lax, Path=/, `Max-Age=SESSION_HOURS*3600`, Secure pokud `COOKIE_SECURE`).
++- **Origin guard** (`server/app.py`): každý `POST/PUT/PATCH/DELETE` prochází před routingem kontrolou `Origin`/`Referer`. Pokud je přítomna session cookie a hlava chybí nebo nesedí na host ani `CORS_ORIGINS`, vrací `403 {"detail": "Forbidden origin"}`.
++- **Body guard:** surové tělo nad 1 MiB → `413 {"detail": "Request body too large"}`; JSON hloubka nad 32 → `422 {"detail": "Payload too deep"}`.
++- Každá odpověď nese `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, COOP `same-origin`, Permissions-Policy a report-only CSP.
++- `created_at` je ISO 8601 string z `datetime.isoformat()`: SQLite (default) vrací naivní hodnotu bez offsetu, PostgreSQL s offsetem (`+00:00`). Klient nesmí offset předpokládat.
++
+ ## Endpointy
+ 
+ ### Health Check
+@@ -55,14 +63,16 @@ Content-Type: application/json
+ }
+ ```
+ 
+-- Validace: email RFC 5322, heslo ≥ 8 znaků.
+-- `403` pokud `REGISTRATION_ENABLED=false`.
+-- `409` pokud email už existuje.
++- Validace: email se trimuje a lowercasuje, musí projít serverovým regexem a mít ≤ 255 znaků; heslo 8–128 znaků.
++- `403` pokud `REGISTRATION_ENABLED=false` (`{"detail": "Registration is disabled"}`) nebo zakázaný origin.
++- `409` pokud email už existuje (`{"detail": "Email already registered"}`; string tvar, bez `current_version`).
++- `422` validační list (`{"detail": [{type, loc, msg}]}`) nebo `{"detail": "Payload too deep"}`.
++- `429` při překročení IP limitu; hlavička `Retry-After` nese sekundy.
+ - **Response 201:**
+ ```json
+ {"email": "user@example.com"}
+ ```
+-- Cookie: `astrolab_session` (HttpOnly, Secure, SameSite=Lax, max-age = SESSION_HOURS).
++- Cookie: `astrolab_session` (HttpOnly, Secure dle nastavení, SameSite=Lax, max-age = SESSION_HOURS).
+ 
+ #### Přihlášení
+ 
+@@ -76,7 +86,10 @@ Content-Type: application/json
+ }
+ ```
+ 
+-- `401` při špatných přihlašovacích údajích.
++- Validace: stejná pravidla pro email; heslo 1–128 znaků (kratší heslo → `401`, ne `422`).
++- `401` při špatných přihlašovacích údajích (`{"detail": "Invalid credentials"}`).
++- `429` při překročení IP limitu (30/60 s) nebo e-mailového limitu (5/900 s); `Retry-After` nese sekundy, tělo `{"detail": "Too many attempts"}`.
++- Každé úspěšné přihlášení vytvoří nový session token; staré session zůstávají platné.
+ - **Response 200:** stejné jako registrace + cookie.
+ 
+ #### Odhlášení
+@@ -85,7 +98,8 @@ Content-Type: application/json
+ POST /api/auth/logout
+ ```
+ 
+-- **Response 204** (mazání cookie + smazání session tokenu v DB).
++- **Response 204** (mazání cookie + smazání aktuálního session tokenu v DB). Ostatní session stejného uživatele zůstávají platné; druhé odhlášení je `401`.
++- `401` bez session (`{"detail": "Not authenticated"}`).
+ 
+ #### Aktuální uživatel
+ 
+@@ -97,7 +111,24 @@ GET /api/auth/me
+ ```json
+ {"email": "user@example.com"}
+ ```
+-- **Response 401:** `{"detail": "Not authenticated"}` (vypršená/chybějící session: "Invalid or expired session"). Klient `fetchSession` 401 mapuje na `null`.
++- **Response 401:** tři zprávy dle příčiny: `{"detail": "Not authenticated"}` (chybí cookie), `{"detail": "Invalid or expired session"}` (neznámý/expirovaný token), `{"detail": "Invalid session"}` (uživatel tokenu už neexistuje). Klient `fetchSession` mapuje 401 na `null`.
++
++#### Smazání účtu
++
++```
++DELETE /api/auth/account
++Content-Type: application/json
++
++{
++  "password": "securepassword123"
++}
++```
++
++- Vyžaduje session cookie a potvrzení heslem (1–128 znaků).
++- **Response 204:** smaže uživatele včetně všech session tokenů a workspace snapshotů (cascade) a vymaže cookie. Nevratné.
++- `401` bez session, nebo špatné heslo (`{"detail": "Invalid credentials"}`; účet zůstává).
++- `422` chybějící `password` (validační list).
++- `429` když je Argon2 vytížený; `Retry-After` nese sekundy.
+ 
+ ---
+ 
+@@ -105,7 +136,7 @@ GET /api/auth/me
+ 
+ Base path: `/api/workspace`
+ 
+-Slot validace: `^[A-Za-z0-9._-]+$`, max 64 znaků.
++Slot validace: `^[A-Za-z0-9._-]+$`, 1–64 znaků. Validace probíhá až po autentizaci: neautentizovaný požadavek s neplatným slotem vrací `401`; prázdný segment nebo lomítko ve slotu je route miss → `404 {"detail": "Not Found"}`.
+ 
+ #### Uložení snapshotu (PUT /{slot})
+ 
+@@ -120,15 +151,24 @@ Content-Type: application/json
+ ```
+ 
+ - `base_version`: `null` pro nový slot, jinak očekávaná aktuální verze.
+-- Limit: 512 KB JSON (po serializaci, měřeno v UTF-8).
++- Limit: 512 KiB (524 288 B) JSON po kompaktní UTF-8 serializaci; surové tělo max 1 MiB (guard).
++- Retence: po uložení zůstává 100 nejnovějších verzí slotu; limit 100 různých slotů na uživatele.
+ - **Response 201:**
+ ```json
+-{"slot": "main", "version": 43, "created_at": "2026-01-01T00:00:00.000000+00:00", "payload": {...}}
++{"slot": "main", "version": 43, "created_at": "2026-01-01T00:00:00", "payload": {...}}
+ ```
+-- **Response 409:** verze konflikt
++- **Response 403:** `{"detail": "Too many slots"}` při vytvoření 101. slotu (existující sloty nejsou blokované).
++- **Response 409:** dva tvary, `current_version` je vždy sourozenec `detail`:
+ ```json
+ {"detail": "Version conflict", "current_version": 45}
+ ```
++```json
++{"detail": "Slot does not exist", "current_version": null}
++```
++- **Response 413:** `{"detail": "Request body too large"}` (surové tělo > 1 MiB, guard) nebo `{"detail": "Payload too large"}` (payload > 512 KiB).
++- **Response 422:** validační list; `{"detail": "Invalid workspace slot"}`; `{"detail": "Payload is not valid UTF-8 text"}`; `{"detail": "Payload too deep"}` (guard).
++- **Response 500:** `{"detail": "Snapshot missing"}` nebo `{"detail": "Internal server error"}`.
++- Není idempotentní: opakování úspěšného PUT se stejným `base_version` vrací `409`. `Idempotency-Key` server nepodporuje (OPEN `Q-IDEMPOTENCY-KEY`).
+ 
+ #### Nejnovější snapshot (GET /{slot}/latest)
+ 
+@@ -142,10 +182,11 @@ GET /api/workspace/main/latest
+   "slot": "main",
+   "version": 43,
+   "payload": { "weeks": [...], ... },
+-  "created_at": "2026-01-01T00:00:00.000000+00:00"
++  "created_at": "2026-01-01T00:00:00"
+ }
+ ```
+-- **Response 404:** slot neexistuje.
++- **Response 404:** slot neexistuje (`{"detail": "No snapshot found"}`).
++- **Response 422:** neplatný slot (`{"detail": "Invalid workspace slot"}`).
+ 
+ #### Historie (GET /{slot}/history)
+ 
+@@ -153,8 +194,8 @@ GET /api/workspace/main/latest
+ GET /api/workspace/main/history?limit=20
+ ```
+ 
+-- `limit`: 1–100 (default 20).
+-- **Response 200:**
++- `limit`: default 20, tiše se ořezává na 1–100 (mimo rozsah se clampuje, nevaliduje); neceločíselná hodnota → `422` s validačním listem. Zda ponechat clamp, nebo validovat (`ge=1, le=100`), je OPEN `Q-API-PAGE`.
++- **Response 200:** seznam od nejnovější verze, bez offset/cursor/total:
+ ```json
+ {
+   "slot": "main",
+@@ -164,6 +205,36 @@ GET /api/workspace/main/history?limit=20
+   ]
+ }
+ ```
++- **Response 422:** neplatný slot (string) nebo neceločíselný `limit` (list).
++
++#### Smazání slotu (DELETE /{slot})
++
++```
++DELETE /api/workspace/main
++```
++
++- **Response 204:** smaže všechny verze slotu; idempotentní (neexistující slot také `204`, žádné `404`).
++- `401` bez session; `422` neplatný slot.
++
++#### Poznámky k chování
++
++- Neznámá pole v JSON těle se ignorují (OPEN `Q-API-EXTRA`).
++- 422 má tři tvary: validační list, string pro slot/UTF-8/hloubku (OPEN `Q-API-422`).
++- Dvě různé 413 zprávy/limity (OPEN `Q-API-413MSG`).
++- Runtime OpenAPI je vypnuté; spec lze vygenerovat jen in-process přes `app.openapi()` (OPEN `Q-API-OPENAPI`).
++- PUT 201 je v OpenAPI deklarované přes `responses=`, 409/413/422-string/500 v něm nejsou (OPEN `Q-API-PUT`).
++
++---
++
++### Interní endpointy
++
++#### CSP report
++
++```
++POST /api/csp-report
++```
++
++Přijímá CSP violation reporty (legacy `{"csp-report": ...}` i Reporting API pole), pole sanitizuje a zaloguje; malformed tělo ignoruje. Odpovídá `204` s prázdným tělem (společný request guard může POST odmítnout 403/413/422 dřív), bez autentizace, mimo OpenAPI schéma (`include_in_schema=False`).
+ 
+ ---
+ 
+@@ -189,4 +260,5 @@ UNIQUE (user_id, slot, version)
+ - Session token: `secrets.token_urlsafe(32)` → SHA-256 hash uložen v DB.
+ - Cookie: HttpOnly, Secure, SameSite=Lax, path=/.
+ - CORS: explicitní originy z `CORS_ORIGINS`, credentials povoleny.
+-- Rate limiting: IP a e-mail `AttemptLimiter` (auth endpointy vrací 429 při překročení limitů).
++- CSRF: SameSite cookie + Origin/Referer guard na unsafe metodách.
++- Rate limiting: IP (30/60 s) a e-mail (5/900 s) `AttemptLimiter` (auth endpointy vrací 429 s `Retry-After`).
