@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import Shell from "../Shell";
@@ -39,6 +39,17 @@ describe("Shell document metadata", () => {
       .toBe("AstroLab — real TESS photometry, exoplanets and calculations in one offline-first application."));
   });
 
+  it("names the cosmic distance ladder consistently in the rail and page title", async () => {
+    render(<MemoryRouter initialEntries={["/ladder"]}><Shell /></MemoryRouter>);
+    await waitFor(() => expect(document.title).toBe("Distance ladder · AstroLab"));
+    const rail = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(rail).getByRole("link", { name: "Distance ladder", current: "page" })).toHaveAttribute("href", "/ladder");
+
+    act(() => useI18n.setState({ language: "cs" }));
+    await waitFor(() => expect(document.title).toBe("Žebříček vzdáleností · AstroLab"));
+    expect(within(rail).getByRole("link", { name: "Žebříček", current: "page" })).toHaveAttribute("href", "/ladder");
+  });
+
   it("switches chrome and document title to English after a language change", async () => {
     useI18n.setState({ language: "cs" });
     render(<MemoryRouter><Shell /></MemoryRouter>);
@@ -50,7 +61,7 @@ describe("Shell document metadata", () => {
     await waitFor(() => expect(document.title).toBe("Observations · AstroLab"));
     expect(screen.getByText("Skip to content")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute("aria-keyshortcuts", "Control+k Meta+k");
     expect(screen.getByRole("button", { name: "Notifications" })).toBeInTheDocument();
   });
 });

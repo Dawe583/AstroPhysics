@@ -68,12 +68,16 @@ export default function Topbar({ title }: TopbarProps) {
         </Link>
         <span className="atlas-crumb">{title}</span>
         <div className="atlas-head-actions">
-          <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
-            <button type="button" onClick={openPalette} aria-label={t("Hledat")} className="atlas-search">
-              <AtlasIcon.search size={19} aria-hidden="true" />
-              <span>{t("Hledat")}</span><kbd>Ctrl K</kbd>
-            </button>
-          </NeuTooltip>
+          <div className="atlas-search-control">
+            <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
+              <button type="button" onClick={openPalette} aria-label={t("Hledat")}
+                aria-keyshortcuts="Control+k Meta+k" className="atlas-search">
+                <AtlasIcon.search size={19} aria-hidden="true" />
+                <span>{t("Hledat")}</span>
+              </button>
+            </NeuTooltip>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </div>
           <div className="hidden items-center gap-1 sm:flex">
             <NeuTooltip content={t("Notifikace")} side="bottom">
               <button type="button" onClick={() => navigate("/settings")} aria-label={t("Notifikace")} className="atlas-icon-button">
