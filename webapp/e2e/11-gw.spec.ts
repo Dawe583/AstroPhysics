@@ -29,12 +29,27 @@ test("/gw renders the GWTC subset with a sortable table and derived chirp mass",
 test("GW uncertainty intervals follow the selected event", async ({ page }) => {
   await page.goto("/gw", { waitUntil: "domcontentloaded" });
   const detail = page.getByRole("region", { name: /Detail události/ });
+  const picker = detail.getByRole("combobox", { name: "Vybraná událost" });
+  await expect(picker.locator("option")).toHaveCount(17);
+  await expect(detail.getByRole("link", { name: "GWOSC GWTC-2.1 catalog table" }))
+    .toHaveAttribute("href", "https://gwosc.org/eventapi/html/GWTC-2.1-confident/");
   await expect(detail).toContainText("90 %");
   await expect(detail).toContainText("GWOSC GWTC-2.1 catalog table");
   await expect(detail.locator(".obs-intervals .katex-mathml")).toHaveCount(4);
   await page.getByRole("button", { name: "GW170817" }).click();
   await expect(detail).toContainText("arXiv:1811.12907");
   await expect(detail.locator(".obs-intervals")).toContainText("1,186");
+  await expect(picker).toHaveValue("GW170817");
+  await expect(detail).toBeFocused();
+  await expect(detail.locator(".obs-kpi-value").first()).toContainText("1,186");
+  await expect(detail.locator(".obs-intervals")).toContainText("1,185 – 1,187");
+  await expect(detail.locator(".obs-intervals")).toContainText("25 – 47 Mpc");
+  await expect(detail.getByRole("link", { name: "arXiv:1811.12907" })).toHaveAttribute("href", "https://arxiv.org/abs/1811.12907");
+  await detail.getByRole("link", { name: "Zobrazit řádek" }).press("Enter");
+  await expect(page.getByRole("button", { name: "GW170817" })).toBeFocused();
+  await picker.selectOption("GW190521");
+  await expect(detail).toContainText("0,99989");
+  await expect(page.getByRole("button", { name: "GW190521" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("GW170817 remnant is unpublished and FAR unit yr⁻¹", async ({ page }) => {
