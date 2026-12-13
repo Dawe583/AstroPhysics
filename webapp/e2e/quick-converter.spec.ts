@@ -28,5 +28,18 @@ for (const language of ["cs", "en"] as const) {
       ? ["energie fotonu (eV): 2,47968", "frekvence (Hz): 5,99585e+14"]
       : ["Photon energy (eV): 2.47968", "Frequency (Hz): 5.99585e+14"]);
     expect(await card.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+
+    // A native select can clip its selected label even when the card itself fits.
+    await page.setViewportSize({ width: 320, height: 900 });
+    const spareWidth = await quantity.evaluate(async (select) => {
+      await document.fonts.ready;
+      const natural = select.cloneNode(true) as HTMLSelectElement;
+      Object.assign(natural.style, { position: "fixed", visibility: "hidden", width: "max-content", maxWidth: "none" });
+      select.after(natural);
+      const spare = (select as HTMLSelectElement).offsetWidth - natural.offsetWidth;
+      natural.remove();
+      return spare;
+    });
+    expect(spareWidth).toBeGreaterThanOrEqual(0);
   });
 }

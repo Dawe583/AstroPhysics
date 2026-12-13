@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, BookIcon, ArrowSquareOut } from "@/lib/icons";
@@ -11,7 +11,7 @@ const statusLabels: Record<LibraryStatus, string> = { "to-read": "K přečtení"
 const statusTones: Record<LibraryStatus, "neutral" | "blue" | "green"> = { "to-read": "neutral", reading: "blue", done: "green" };
 
 function LibraryPanelInner() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const library = useDashboard((s) => s.library);
   const addLibraryItem = useDashboard((s) => s.addLibraryItem);
   const updateLibraryItem = useDashboard((s) => s.updateLibraryItem);
@@ -25,6 +25,8 @@ function LibraryPanelInner() {
   const [fStatus, setFStatus] = useState<LibraryStatus>("to-read");
   const [fRating, setFRating] = useState(0);
   const [filter, setFilter] = useState<"all" | LibraryStatus>("all");
+  const allFilter = useRef<HTMLButtonElement>(null);
+  const activeFilter = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
   const save = () => {
@@ -34,7 +36,15 @@ function LibraryPanelInner() {
       year: fYear.trim(), kind: fKind, doi: fDoi.trim() || undefined, arxiv: fArxiv.trim() || undefined,
       status: fStatus, rating: fRating,
     });
+    // A successful save should never hide the new entry behind a stale filter.
+    if (filter !== "all" && filter !== fStatus) setFilter("all");
     setFTitle(""); setFAuthors(""); setFYear(""); setFDoi(""); setFArxiv(""); setFRating(0);
+  };
+
+  const changeStatus = (id: string, status: LibraryStatus) => {
+    // Move focus before the current select disappears from the filtered list.
+    if (filter !== "all" && filter !== status) activeFilter.current?.focus();
+    updateLibraryItem(id, { status });
   };
 
   const copyBib = async (id: string, bib: string) => {
@@ -48,11 +58,11 @@ function LibraryPanelInner() {
     <div>
       <h2 className="sr-only">{t("Knihovna")}</h2>
       <NeuCard variant="raised-lg" className="mb-6 p-6">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <NeuInput placeholder={t("Název *")} ariaLabel={t("Název záznamu")} value={fTitle} onChange={setFTitle} />
           <NeuInput placeholder={t("Autoři (např. Novák, Svoboda)")} ariaLabel={t("Autoři")} value={fAuthors} onChange={setFAuthors} />
           <NeuInput placeholder={t("Rok (např. 2024)")} ariaLabel={t("Rok vydání")} value={fYear} onChange={setFYear} />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <div className="flex gap-2" role="group" aria-label={t("Druh záznamu")}>
             {(["paper", "book"] as LibraryKind[]).map((k) => (
               <button key={k} type="button" onClick={() => setFKind(k)} aria-pressed={fKind === k}
@@ -83,24 +93,33 @@ function LibraryPanelInner() {
         </div>
       </NeuCard>
 
-      <div className="flex gap-2 mb-4" role="group" aria-label={t("Filtrovat knihovnu podle stavu")}>
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat knihovnu podle stavu")}>
         {(["all", "to-read", "reading", "done"] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
+          <button key={f} type="button" ref={f === "all" ? allFilter : filter === f ? activeFilter : undefined}
+            onClick={() => setFilter(f)} aria-pressed={filter === f}
             className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-[var(--nm-accent)]" : ""}`}>
             {f === "all" ? t("Vše ({count})", { count: String(library.length) }) : t(statusLabels[f])}
           </button>
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {library.length === 0 ? (
         <EmptyState icon={BookIcon} text={t("Knihovna je prázdná. Přidej první paper nebo knihu.")} />
+      ) : shown.length === 0 ? (
+        <EmptyState icon={BookIcon}
+          text={language === "en" ? "No records match this status." : "Žádný záznam neodpovídá vybranému stavu."}
+          action={<NeuButton onClick={() => {
+            setFilter("all");
+            allFilter.current?.focus();
+          }}>{language === "en" ? "Show entire library" : "Zobrazit celou knihovnu"}</NeuButton>}
+        />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {shown.map((i) => {
             const link = i.doi ? `https://doi.org/${i.doi}` : i.arxiv ? buildArxivIdUrl(i.arxiv) : i.url;
             return (
-              <NeuCard key={i.id} variant="raised" className="p-5 flex flex-col gap-2">
-                <div className="flex items-center gap-2">
+              <NeuCard key={i.id} variant="raised" className="p-5 flex min-w-0 flex-col gap-2 [overflow-wrap:anywhere]">
+                <div className="flex flex-wrap items-center gap-2">
                   <NeuBadge tone={statusTones[i.status]}>{t(statusLabels[i.status])}</NeuBadge>
                   <NeuBadge tone="neutral">{i.kind === "paper" ? t("Článek") : t("Kniha")}</NeuBadge>
                   {i.contested && <NeuBadge tone="orange">{t("sporné")}</NeuBadge>}
@@ -126,7 +145,7 @@ function LibraryPanelInner() {
                     className="nm-btn rounded-full px-3 py-1 text-[11px] font-semibold">
                     {copied === i.id ? t("Zkopírováno ✓") : t("Kopírovat BibTeX")}
                   </button>
-                  <select value={i.status} aria-label={t("Stav záznamu {title}", { title: i.title })} onChange={(e) => updateLibraryItem(i.id, { status: e.target.value as LibraryStatus })}
+                  <select value={i.status} aria-label={t("Stav záznamu {title}", { title: i.title })} onChange={(e) => changeStatus(i.id, e.target.value as LibraryStatus)}
                     className="nm-input px-2 py-1 text-[11px] ml-auto">
                     {(Object.keys(statusLabels) as LibraryStatus[]).map((s) => <option key={s} value={s}>{t(statusLabels[s])}</option>)}
                   </select>

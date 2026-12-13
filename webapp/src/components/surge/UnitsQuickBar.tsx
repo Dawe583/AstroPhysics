@@ -18,7 +18,7 @@ function UnitsQuickBarInner() {
   const outputId = useId();
   const invalid = rows[0]?.invalid;
   return (
-    <NeuCard className="mt-8 p-7 sm:mt-10">
+    <NeuCard className="mt-8 p-4 sm:mt-10 sm:p-7">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("JEDNOTKY · QUICK-BAR")}</p>
       <h2 className="mt-1 text-lg font-extrabold">{t("Rychlý převodník")}</h2>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
