@@ -1,0 +1,87 @@
+
+Running 1 test using 1 worker
+
+STUDIES320_RESULT {
+  "viewportWidth": 320,
+  "document": {
+    "documentElementScrollWidth": 320,
+    "documentElementClientWidth": 320,
+    "bodyScrollWidth": 320
+  },
+  "escapeCount": 4,
+  "unclipped": [],
+  "insideScroller": [
+    {
+      "selector": "div.mx-auto.flex.w-max",
+      "left": 41,
+      "right": 373.5,
+      "width": 332.5,
+      "scroller": {
+        "selector": "div.flex.snap-x.snap-proximity",
+        "overflowX": "auto",
+        "left": 41,
+        "right": 279,
+        "clientWidth": 238,
+        "scrollWidth": 333
+      }
+    },
+    {
+      "selector": "button.nm-btn.group.inline-flex",
+      "left": 296.4,
+      "right": 373.5,
+      "width": 77.1,
+      "scroller": {
+        "selector": "div.flex.snap-x.snap-proximity",
+        "overflowX": "auto",
+        "left": 41,
+        "right": 279,
+        "clientWidth": 238,
+        "scrollWidth": 333
+      }
+    },
+    {
+      "selector": "span",
+      "left": 313.4,
+      "right": 356.5,
+      "width": 43.1,
+      "scroller": {
+        "selector": "div.flex.snap-x.snap-proximity",
+        "overflowX": "auto",
+        "left": 41,
+        "right": 279,
+        "clientWidth": 238,
+        "scrollWidth": 333
+      }
+    },
+    {
+      "selector": "path",
+      "left": 170.5,
+      "right": 4919.1,
+      "width": 4748.6,
+      "scroller": {
+        "selector": "svg",
+        "overflowX": "hidden",
+        "left": 169.7,
+        "right": 190.3,
+        "clientWidth": 21,
+        "scrollWidth": 21
+      }
+    }
+  ],
+  "focusTimer": {
+    "card": {
+      "left": 16,
+      "right": 304,
+      "width": 288
+    },
+    "buttonRow": null,
+    "timerText": {
+      "left": 41,
+      "right": 279,
+      "width": 238
+    }
+  }
+}
+  ✓  1 [chromium] › e2e/99-studies320.spec.ts:11:1 › studies @ 320x740: document overflow + descendant escape inventory (3.8s)
+
+  1 passed (8.5s)

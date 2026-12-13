@@ -1,0 +1,24 @@
+
+Running 19 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › / has no page escape and keeps action targets at 44px (9.8s)
+  ✓   2 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /studies has no page escape and keeps action targets at 44px (9.3s)
+  ✓   3 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /projects has no page escape and keeps action targets at 44px (7.6s)
+  ✓   4 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /research has no page escape and keeps action targets at 44px (7.8s)
+  ✓   5 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /tasks has no page escape and keeps action targets at 44px (7.6s)
+  ✓   6 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /resources has no page escape and keeps action targets at 44px (7.1s)
+  ✓   7 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /roadmap has no page escape and keeps action targets at 44px (8.0s)
+  ✓   8 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /lab has no page escape and keeps action targets at 44px (10.1s)
+  ✓   9 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /viz has no page escape and keeps action targets at 44px (6.6s)
+  ✓  10 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /ladder has no page escape and keeps action targets at 44px (5.8s)
+  ✓  11 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /learn has no page escape and keeps action targets at 44px (5.2s)
+  ✓  12 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /settings has no page escape and keeps action targets at 44px (5.0s)
+  ✓  13 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /install has no page escape and keeps action targets at 44px (5.2s)
+  ✓  14 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /systems has no page escape and keeps action targets at 44px (7.4s)
+  ✓  15 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /gw has no page escape and keeps action targets at 44px (6.5s)
+  ✓  16 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /prehled has no page escape and keeps action targets at 44px (6.5s)
+  ✓  17 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /research?tab=nicer has no page escape and keeps action targets at 44px (6.3s)
+  ✓  18 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /lab?tab=star has no page escape and keeps action targets at 44px (5.4s)
+  ✓  19 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /missing has no page escape and keeps action targets at 44px (6.0s)
+
+  19 passed (2.3m)

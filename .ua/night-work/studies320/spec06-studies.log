@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/06-math-layout-install.spec.ts:448:5 › layout: 16 routes, fallback and instruments responsive matrix › /studies has no page escape and keeps action targets at 44px (11.0s)
+
+  1 passed (16.6s)
