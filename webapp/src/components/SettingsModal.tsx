@@ -146,6 +146,7 @@ export function SettingsBody() {
   const dark = useDashboard((s) => s.dark);
   const toggleTheme = useDashboard((s) => s.toggleTheme);
   const fileRef = useRef<HTMLInputElement>(null);
+  const importReader = useRef<FileReader | null>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [importStatus, setImportStatus] = useState<StatusMsg | null>(null);
   const [resetStatus, setResetStatus] = useState<StatusMsg | null>(null);
@@ -186,10 +187,32 @@ export function SettingsBody() {
     URL.revokeObjectURL(url);
   };
 
+  // An old reader must not replace the current dashboard or its recovery copy.
+  const abortImport = () => {
+    const active = importReader.current;
+    importReader.current = null;
+    active?.abort();
+  };
+  useEffect(() => abortImport, []);
+
+  const discardImport = () => {
+    abortImport();
+    setImportStatus(null);
+  };
+
   const handleImportFile = (file: File) => {
+    discardImport();
     const reader = new FileReader();
+    importReader.current = reader;
     reader.onload = () => {
+      if (importReader.current !== reader || !fileRef.current) return;
+      importReader.current = null;
       const result = importState(String(reader.result));
+      if (result.ok) {
+        setRestoreAvailable(hasRestoreBackup());
+        setRestoreStatus(null);
+        setResetStatus(null);
+      }
       if (result.ok && result.dropped?.length) {
         setImportStatus({ key: "Import proběhl, ale část dat byla přeskočena: {dropped}.", params: { dropped: result.dropped.join(", ") } });
       } else if (result.ok) {
@@ -198,12 +221,19 @@ export function SettingsBody() {
         setImportStatus({ key: result.error ?? "Import se nezdařil." });
       }
     };
-    reader.onerror = () => setImportStatus({ key: "Import se nezdařil." });
-    reader.readAsText(file);
+    const fail = () => {
+      if (importReader.current !== reader) return;
+      importReader.current = null;
+      setImportStatus({ key: "Import se nezdařil." });
+    };
+    reader.onerror = reader.onabort = fail;
+    try { reader.readAsText(file); } catch { fail(); }
   };
 
   const handleReset = () => {
     if (!window.confirm(t("Opravdu resetovat VŠECHNA data?"))) return;
+    discardImport();
+    setRestoreStatus(null);
     const result = resetAll();
     setResetStatus(result.ok ? null : { key: result.error ?? "Reset se nezdařil." });
     setRestoreAvailable(hasRestoreBackup());
@@ -213,6 +243,8 @@ export function SettingsBody() {
     if (!window.confirm(language === "en"
       ? "Restore from backup? This replaces your local data. To keep a copy, cancel and choose “Export data” first."
       : "Obnovit ze zálohy? Obnova nahradí místní data. Pokud si chceš uchovat kopii, zruš obnovu a nejdřív zvol „Exportovat data“.")) return;
+    discardImport();
+    setResetStatus(null);
     const result = restoreBackup();
     if (result.ok && result.dropped?.length) {
       setRestoreStatus({ key: "Data byla obnovena, ale část dat byla přeskočena: {dropped}.", params: { dropped: result.dropped.join(", ") } });
@@ -288,7 +320,10 @@ export function SettingsBody() {
             icon={UploadSimple}
             title={t("Importovat data")}
             description={language === "en" ? "Reads a JSON export on this device." : "Načte soubor JSON z tohoto zařízení."}
-            onClick={() => fileRef.current?.click()}
+            onClick={() => {
+              discardImport();
+              fileRef.current?.click();
+            }}
           />
           {importStatus?.key && <p role="status" className="support-feedback">{t(importStatus.key, importStatus.params)}</p>}
           <input
