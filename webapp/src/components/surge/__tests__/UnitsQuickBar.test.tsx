@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { useI18n } from "@/lib/i18n/store";
 import { UnitsQuickBar } from "../UnitsQuickBar";
 
-afterEach(() => useI18n.setState({ language: "cs" }));
+afterEach(() => { act(() => useI18n.setState({ language: "cs" })); });
 
 it("honors zero, rejects a bad wavelength, then recomputes without stale output", () => {
   render(<UnitsQuickBar />);
