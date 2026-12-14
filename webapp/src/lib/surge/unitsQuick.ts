@@ -1,53 +1,65 @@
-// Units quick-bar: rychly prevodnik pro kazdodenni pouziti.
+import { ANGLE_TO_RAD, ENERGY_TO_J, LENGTH_TO_M, SPEED_TO_MS, TIME_TO_S } from "../astro/units";
 
 export type QuickUnit = "km" | "AU" | "ly" | "pc" | "nm" | "eV" | "mag-km" | "deg" | "arcsec" | "day" | "yr";
-
-const TO_METERS: Record<string, number> = {
-  km: 1e3,
-  AU: 149597870700,
-  ly: 9.4607304725808e15,
-  pc: 3.08567758149137e16,
-};
+export type QuickQuantity = "length-km" | "angle-deg" | "time-day" | "wave-nm";
 
 export interface QuickResult {
   label: string;
   value: string;
+  invalid?: true;
 }
 
-/** Rychle prevody z jedne hodnoty: delka -> km/AU/ly/pc, uhel, cas, vlnova delka <-> energie. */
-export function quickConvert(kind: "length-km" | "angle-deg" | "time-day" | "wave-nm", value: number): QuickResult[] {
-  if (!Number.isFinite(value)) return [{ label: "Chyba", value: "Zadej číslo." }];
-  if (kind === "length-km") {
-    const m = value * 1000;
-    const au = m / TO_METERS.AU;
-    const ly = m / TO_METERS.ly;
-    const pc = m / TO_METERS.pc;
-    return [
-      { label: "AU", value: au.toPrecision(6) },
-      { label: "světelné roky", value: ly.toPrecision(6) },
-      { label: "parseky", value: pc.toPrecision(6) },
-    ];
+type Row = [label: string, value: number];
+
+// Scale the unit ratio first: 1e308 km overflows in metres but not in AU.
+const scales: Record<Exclude<QuickQuantity, "wave-nm">, Row[]> = {
+  "length-km": [
+    ["AU", LENGTH_TO_M.km / LENGTH_TO_M.AU],
+    ["světelné roky", LENGTH_TO_M.km / LENGTH_TO_M.ly],
+    ["parseky", LENGTH_TO_M.km / LENGTH_TO_M.pc],
+  ],
+  "angle-deg": [
+    ["obloukové minuty", ANGLE_TO_RAD.deg / ANGLE_TO_RAD.arcmin],
+    ["obloukové vteřiny", ANGLE_TO_RAD.deg / ANGLE_TO_RAD.arcsec],
+    ["radiány", ANGLE_TO_RAD.deg],
+  ],
+  "time-day": [
+    ["hodiny", TIME_TO_S.d / TIME_TO_S.h],
+    ["juliánské roky", TIME_TO_S.d / TIME_TO_S.yr],
+    ["sekundy", TIME_TO_S.d],
+  ],
+};
+
+// Vacuum photons: ν = c/λ, E = hν. Use nm and eV before dividing by λ
+// to avoid rounding very small intermediate joule values to zero.
+const C_NM_S = SPEED_TO_MS.c * 1e9;
+const HC_EV_NM = (6.62607015e-34 / ENERGY_TO_J.eV) * C_NM_S;
+const decimal = /^[+-]?(\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+const rangeError = "Hodnota je mimo číselný rozsah převodu.";
+
+function invalid(message: string): QuickResult[] {
+  return [{ label: "Chyba", value: message, invalid: true }];
+}
+
+export function quickConvert(kind: QuickQuantity, raw: string | number): QuickResult[] {
+  let value: number;
+  if (typeof raw === "string") {
+    const input = raw.trim();
+    const parts = decimal.exec(input);
+    if (!parts) return invalid("Zadej číslo.");
+    value = Number(input.replace(",", "."));
+    // A nonzero significand can underflow to zero, unlike a genuine 0e-500.
+    if (value === 0 && /[1-9]/.test(parts[1])) return invalid(rangeError);
+  } else {
+    value = raw;
   }
-  if (kind === "angle-deg") {
-    return [
-      { label: "obloukové minuty", value: (value * 60).toPrecision(6) },
-      { label: "obloukové vteřiny", value: (value * 3600).toPrecision(6) },
-      { label: "radiány", value: ((value * Math.PI) / 180).toPrecision(6) },
-    ];
-  }
-  if (kind === "time-day") {
-    return [
-      { label: "hodiny", value: (value * 24).toPrecision(6) },
-      { label: "juliánské roky", value: (value / 365.25).toPrecision(6) },
-      { label: "sekundy", value: (value * 86400).toPrecision(6) },
-    ];
-  }
-  // vlnova delka nm -> frekvence + energie fotonu E = hc/lambda
-  const lambdaM = value * 1e-9;
-  const eJ = (6.62607015e-34 * 299792458) / lambdaM;
-  const eV = eJ / 1.602176634e-19;
-  return [
-    { label: "energie fotonu (eV)", value: eV.toPrecision(6) },
-    { label: "frekvence (Hz)", value: (299792458 / lambdaM).toExponential(4) },
-  ];
+  if (!Number.isFinite(value)) return invalid(rangeError);
+  if (kind === "wave-nm" && value <= 0) return invalid("Vlnová délka musí být kladná.");
+
+  const rows: Row[] = kind === "wave-nm"
+    ? [["energie fotonu (eV)", HC_EV_NM / value], ["frekvence (Hz)", C_NM_S / value]]
+    : scales[kind].map(([label, factor]) => [label, value * factor]);
+
+  if (rows.some(([, n]) => !Number.isFinite(n) || (value !== 0 && n === 0))) return invalid(rangeError);
+  return rows.map(([label, n]) => ({ label, value: n === 0 ? "0" : n.toPrecision(6) }));
 }
