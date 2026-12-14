@@ -85,11 +85,12 @@ function GwIntervals({ selected }: { selected: DerivedGw }) {
 
 interface GwRecordProps {
   selected: DerivedGw;
+  unknownEvent: boolean;
   rows: DerivedGw[];
   onSelect: (id: string) => void;
 }
 
-export function GwRecord({ selected, rows, onSelect }: GwRecordProps) {
+export function GwRecord({ selected, unknownEvent, rows, onSelect }: GwRecordProps) {
   const { t, language } = useI18n();
   const en = language === "en";
   const locale = localeTagFor(language);
@@ -101,6 +102,14 @@ export function GwRecord({ selected, rows, onSelect }: GwRecordProps) {
 
   return (
     <section id="gw-detail" tabIndex={-1} className="obs-panel gw-reader" aria-label={t("Detail události {id}", { id: selected.id })}>
+      {/* Keep the scroll target in place when the link notice disappears. */}
+      <p className={unknownEvent ? "record-note mb-3" : "sr-only"} role="status" aria-atomic="true">
+        {unknownEvent
+          ? (en
+            ? `The linked event is not in this catalogue. Showing ${selected.id} instead.`
+            : `Událost z odkazu není v tomto katalogu. Zobrazuje se ${selected.id}.`)
+          : t("Událost {id}", { id: selected.id })}
+      </p>
       <div className="gw-head">
         <div>
           <div className="gw-stamp"><time dateTime={selected.date}>{selected.date}</time> · {selected.cat}</div>

@@ -1,11 +1,28 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { useI18n } from "@/lib/i18n/store";
 import GwEventsPage from "../GwEventsPage";
 
+function renderPage(entry = "/gw") {
+  return render(<MemoryRouter initialEntries={[entry]}><GwEventsPage /></MemoryRouter>);
+}
+
 describe("GwEventsPage a11y", () => {
+  it("announces the linked event and marks its row", () => {
+    renderPage("/gw?event=GW231123_135430");
+    expect(screen.getByRole("status")).toHaveTextContent("Událost GW231123_135430");
+    expect(screen.getByRole("button", { name: "GW231123_135430" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("explains an empty event link and marks the actual fallback row", () => {
+    renderPage("/gw?event=");
+    expect(screen.getByRole("status")).toHaveTextContent("Událost z odkazu není v tomto katalogu. Zobrazuje se GW150914.");
+    expect(screen.getByRole("button", { name: "GW150914" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("preserves reported precision and computed endpoints without confusing them with offsets", () => {
-    const { container } = render(<GwEventsPage />);
+    const { container } = renderPage();
     fireEvent.click(screen.getByRole("button", { name: "GW170817" }));
     const detail = container.querySelector("#gw-detail");
     expect(detail?.querySelector(".obs-kpi-value")).toHaveTextContent("1,186");
@@ -17,7 +34,7 @@ describe("GwEventsPage a11y", () => {
   });
 
   it("steps in the active table order and keeps the selected record across sorts", () => {
-    const { container } = render(<GwEventsPage />);
+    const { container } = renderPage();
     const picker = screen.getByRole("combobox", { name: "Vybraná událost" });
     const sort = screen.getByRole("button", { name: /primární hmotnost ve slunečních hmotnostech/ });
     fireEvent.click(sort);
@@ -35,7 +52,7 @@ describe("GwEventsPage a11y", () => {
   });
 
   it("announces the selected event, labels sorts in full words and hides the quoted badge when remnant mass is null", () => {
-    const { container } = render(<GwEventsPage />);
+    const { container } = renderPage();
 
     expect(screen.getByRole("button", { name: /primární hmotnost ve slunečních hmotnostech/ })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Událost GW150914");
@@ -54,7 +71,7 @@ describe("GwEventsPage a11y", () => {
   it("renders newly wired chrome in English when language is en", () => {
     useI18n.setState({ language: "en" });
     try {
-      const { container } = render(<GwEventsPage />);
+      const { container } = renderPage();
 
       expect(screen.getByRole("button", { name: /Sort by: primary mass in solar masses/ })).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("Event GW150914");
@@ -77,7 +94,7 @@ describe("GwEventsPage a11y", () => {
   it("formats numbers with en-GB separators when language is en", () => {
     useI18n.setState({ language: "en" });
     try {
-      const { container } = render(<GwEventsPage />);
+      const { container } = renderPage();
       // First table row is GW150914 (m1 = 34.6); first KPI is catalogue chirp mass (mc = 27.9).
       expect(container.querySelector("tbody tr td")?.textContent).toBe("34.6");
       const kpiValue = container.querySelector("#gw-detail .obs-kpi-value")?.textContent ?? "";

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { startTransition, useMemo, useOptimistic, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { GwRecord } from "@/components/catalogue/GwRecord";
 import { focusRecord, recordRowId } from "@/components/catalogue/records";
@@ -35,7 +36,9 @@ function eventName(id: string) {
 
 export default function GwEventsPage() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "id", dir: 1 });
-  const [selectedId, setSelectedId] = useState(events[0].id);
+  const [params, setParams] = useSearchParams();
+  // BrowserRouter defers navigation. Reflect each keypress before the next select change.
+  const [requestedId, selectPending] = useOptimistic(params.get("event"));
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const localeTag = localeTagFor(language);
@@ -55,7 +58,16 @@ export default function GwEventsPage() {
     return copy;
   }, [sortKey, direction, language]);
 
-  const selected = events.find((e) => e.id === selectedId) ?? events[0];
+  const selected = events.find((e) => e.id === requestedId) ?? events[0];
+  const unknownEvent = requestedId !== null && requestedId !== selected.id;
+  const selectEvent = (id: string) => {
+    const updated = new URLSearchParams(params);
+    updated.set("event", id);
+    startTransition(() => {
+      selectPending(id);
+      setParams(updated, { replace: true, preventScrollReset: true });
+    });
+  };
 
   const toggle = (key: SortKey) => {
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
@@ -70,9 +82,7 @@ export default function GwEventsPage() {
         sub={t("U {count} detekcí porovnej katalogové odhady s výpočtem ze složek dvojhvězdy. Výběrem události zobrazíš i nejistoty odhadu.", { count: String(events.length) })}
       />
 
-      <span className="sr-only" role="status" aria-atomic="true">{t("Událost {id}", { id: selected.id })}</span>
-
-      <GwRecord rows={rows} selected={selected} onSelect={setSelectedId} />
+      <GwRecord rows={rows} selected={selected} unknownEvent={unknownEvent} onSelect={selectEvent} />
 
       <details className="obs-method">
         <summary>{en ? "How does the increasing signal frequency reveal the binary mass?" : "Co prozradí zrychlování signálu o hmotnosti dvojice?"}</summary>
@@ -122,8 +132,8 @@ export default function GwEventsPage() {
                 <tr key={row.id}>
                   <th scope="row">
                     <button type="button" className="obs-row-btn" id={recordRowId("event", row.id)}
-                      aria-pressed={row.id === selectedId} aria-controls="gw-detail"
-                      onClick={() => { setSelectedId(row.id); focusRecord("gw-detail"); }}>
+                      aria-pressed={row.id === selected.id} aria-controls="gw-detail"
+                      onClick={() => { selectEvent(row.id); focusRecord("gw-detail"); }}>
                       {eventName(row.id)}
                     </button>
                   </th>
