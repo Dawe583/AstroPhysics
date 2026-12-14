@@ -220,6 +220,13 @@ describe("orbitální mechanika (B5)", () => {
     expectRelative(keplerSemiMajor(31557718.872965652, MSUN), AU, 1e-12);
   });
 
+  it("Keplerův přímý i zpětný výpočet používají tytéž jednotky a konstanty", () => {
+    for (const [au, solar] of [[0.35, 0.8], [1, 1], [2.375, 4], [75, 12.5]]) {
+      const period = keplerPeriod(au * AU, solar * MSUN);
+      expectRelative(keplerSemiMajor(period, solar * MSUN) / AU, au, 1e-12);
+    }
+  });
+
   it("Rocheova mez: tuhé těleso ∛2, tekuté × 2,44/1,26", () => {
     expectRelative(rocheLimit(1, 1, 1), Math.cbrt(2), 1e-12);
     expectRelative(rocheLimit(1, 1, 1, true), Math.cbrt(2) * (2.44 / 1.26), 1e-12);
@@ -314,6 +321,12 @@ describe("kosmologie vs žebřík (B7)", () => {
 
   it("expanzní funkce v z = 0 je 1", () => {
     expect(expansionE(0)).toBeCloseTo(1, 15);
+  });
+
+  it("inverze Hubbleova zákona připouští nulu, ne zápornou či nekonečnou vzdálenost", () => {
+    expect(hubbleRedshift(hubbleDistanceMpc(0, h0), h0)).toBe(0);
+    for (const d of [-1, NaN, Infinity]) expect(() => hubbleRedshift(d, h0)).toThrow();
+    expect(() => hubbleRedshift(0, 0)).toThrow();
   });
 
   it("Hubbleova vzdálenost je c/H0 a inverze vrací z = 1", () => {

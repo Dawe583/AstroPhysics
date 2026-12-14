@@ -9,7 +9,8 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'fs';
 import { createHash } from 'crypto';
 import { join } from 'path';
-const dist = new URL('../dist/', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const files = [];
 const walk = (dir, base='') => {
   for (const e of readdirSync(join(dir, base), { withFileTypes: true })) {
@@ -32,6 +33,11 @@ const rest = entryAssets.filter(f => files.includes(f) && !priority.includes(f))
 if (!entryScript) { console.error('SW precache: missing entry script tag (script type="module" src) in dist/index.html — refusing to generate a shell without the entry script'); process.exit(1); }
 if (!rest.length) { console.error('SW precache: no entry assets found in dist/index.html — refusing to generate an empty shell'); process.exit(1); }
 if (!rest.includes(entryScript)) { console.error('SW precache: entry script ' + entryScript + ' not in precache rest (missing file, .mjs/subpath entry, or format drift) — refusing to generate a shell without the entry script'); process.exit(1); }
+const missing = entryAssets.filter(f => !files.includes(f));
+if (missing.length) {
+  console.error('SW precache: missing entry JS/CSS assets:', missing.join(', '));
+  process.exit(1);
+}
 const shell = [...priority.filter(f => f === '/' || existsSync(join(dist, f.slice(1)))), ...rest];
 let sw = readFileSync(join(dist, process.argv.includes('--check') ? '../public/sw.js' : 'sw.js'), 'utf8');
 const needle = "self.__ASTROLAB_SHELL__ || ['/', '/index.html', '/manifest.webmanifest', '/offline.html']";

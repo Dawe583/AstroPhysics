@@ -15,7 +15,7 @@ export function hubbleDistanceMpc(z: number, h0 = 70): number {
 
 /** Inverzní Hubble: z = H0·d / c, d v Mpc. */
 export function hubbleRedshift(distanceMpc: number, h0 = 70): number {
-  assertPositive(distanceMpc, "Vzdálenost");
+  if (!Number.isFinite(distanceMpc) || distanceMpc < 0) throw new Error("Vzdálenost musí být nezáporná.");
   assertPositive(h0, "Hubbleova konstanta");
   const h0si = (h0 * 1000) / MPC_M;
   return (h0si * distanceMpc * MPC_M) / C;
