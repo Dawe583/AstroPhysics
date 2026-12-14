@@ -159,6 +159,8 @@ export const csW6Lab: Record<string, string> = {
   "γ = {g} · doma {earth}\u00A0yr / loď {ship}\u00A0yr · deficit {gap}\u00A0yr · skok současnosti 2βx = {jump}\u00A0yr · kotva preset 40/3–32/3–8/3: {pass}": "γ = {g} · doma {earth}\u00A0yr / loď {ship}\u00A0yr · deficit {gap}\u00A0yr · skok současnosti 2βx = {jump}\u00A0yr · kotva preset 40/3–32/3–8/3: {pass}",
   "δ = {ppm}\u00A0ppm · a = {a}\u00A0AU · K = {k}\u00A0m/s · p = {prob}\u00A0% · HZ {hzIn}–{hzOut}\u00A0AU · kotva Země 83,9\u00A0ppm: {pass}": "δ = {ppm}\u00A0ppm · a = {a}\u00A0AU · K = {k}\u00A0m/s · p = {prob}\u00A0% · HZ {hzIn}–{hzOut}\u00A0AU · kotva Země 83,9\u00A0ppm: {pass}",
   "ℳ = {mc}\u00A0M☉ · separace {sep}\u00A0m · τ = {tau}\u00A0s · h@410Mpc = {h} · Hulse–Taylor Ṗb = {ht} · kotva symetrie ℳ + HT do 10\u00A0%: {pass}": "ℳ = {mc}\u00A0M☉ · separace {sep}\u00A0m · τ = {tau}\u00A0s · h@410Mpc = {h} · Hulse–Taylor Ṗb = {ht} · kotva symetrie ℳ + HT do 10\u00A0%: {pass}",
+  "Zapsat výsledek do reflexe týdne 6": "Zapsat výsledek do reflexe týdne 6",
+  "Výsledek byl zapsán do poznámky týdenní reflexe 6. Ostatní odpovědi zůstaly zachovány.": "Výsledek byl zapsán do poznámky týdenní reflexe 6. Ostatní odpovědi zůstaly zachovány.",
 };
 export const enW6Lab: Record<string, string> = {
   " · UVNITŘ horizontu — kolaps": " · INSIDE the horizon — collapse",
@@ -320,4 +322,6 @@ export const enW6Lab: Record<string, string> = {
   "γ = {g} · doma {earth}\u00A0yr / loď {ship}\u00A0yr · deficit {gap}\u00A0yr · skok současnosti 2βx = {jump}\u00A0yr · kotva preset 40/3–32/3–8/3: {pass}": "γ = {g} · home {earth}\u00A0yr / ship {ship}\u00A0yr · deficit {gap}\u00A0yr · simultaneity jump 2βx = {jump}\u00A0yr · anchor preset 40/3–32/3–8/3: {pass}",
   "δ = {ppm}\u00A0ppm · a = {a}\u00A0AU · K = {k}\u00A0m/s · p = {prob}\u00A0% · HZ {hzIn}–{hzOut}\u00A0AU · kotva Země 83,9\u00A0ppm: {pass}": "δ = {ppm}\u00A0ppm · a = {a}\u00A0AU · K = {k}\u00A0m/s · p = {prob}\u00A0% · HZ {hzIn}–{hzOut}\u00A0AU · anchor Earth 83.9\u00A0ppm: {pass}",
   "ℳ = {mc}\u00A0M☉ · separace {sep}\u00A0m · τ = {tau}\u00A0s · h@410Mpc = {h} · Hulse–Taylor Ṗb = {ht} · kotva symetrie ℳ + HT do 10\u00A0%: {pass}": "ℳ = {mc}\u00A0M☉ · separation {sep}\u00A0m · τ = {tau}\u00A0s · h@410Mpc = {h} · Hulse–Taylor Ṗb = {ht} · anchor chirp-mass symmetry + HT within 10\u00A0%: {pass}",
+  "Zapsat výsledek do reflexe týdne 6": "Add result to Week 6 reflection",
+  "Výsledek byl zapsán do poznámky týdenní reflexe 6. Ostatní odpovědi zůstaly zachovány.": "The result was written to the Week 6 reflection note. Other answers were preserved.",
 };
