@@ -83,7 +83,7 @@ function LibraryPanelInner() {
         </div>
       </NeuCard>
 
-      <div className="flex gap-2 mb-4" role="group" aria-label={t("Filtrovat knihovnu podle stavu")}>
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Filtrovat knihovnu podle stavu")}>
         {(["all", "to-read", "reading", "done"] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
             className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${filter === f ? "pressed text-[var(--nm-accent)]" : ""}`}>
