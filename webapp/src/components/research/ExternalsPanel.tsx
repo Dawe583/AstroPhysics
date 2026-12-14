@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { NeuCard, NeuButton, NeuInput, NeuBadge } from "@/components/ui";
+import { NeuCard, NeuInput, NeuBadge } from "@/components/ui";
 import { ArrowSquareOut, MagnifyingGlass, Globe } from "@/lib/icons";
 import { buildArxivUrl, buildAdsUrl, buildExoplanetUrl, QUICK_LINKS } from "@/lib/research/externals";
 import { useI18n } from "@/lib/i18n/store";
@@ -41,18 +41,35 @@ function ExternalsPanelInner() {
         </div>
       </NeuCard>
 
-      <NeuCard variant="raised" className="p-6">
+      <NeuCard variant="raised" className="p-6 max-sm:px-(--sp-6)">
         <div className="flex items-center gap-2 mb-3">
-          <Globe size={16} className="text-[var(--nm-accent)]" />
-          <h2 className="font-semibold">{t("Rychlé odkazy")}</h2>
+          <Globe size={16} className="shrink-0 text-[var(--nm-accent)]" aria-hidden="true" />
+          <h2 id="research-quick-links" className="font-semibold">{t("Rychlé odkazy")}</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {QUICK_LINKS.map((l) => (
-            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">
-              <NeuButton size="sm" iconRight={ArrowSquareOut}>{l.label}</NeuButton>
+        <nav
+          aria-labelledby="research-quick-links"
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(12rem,30%)),1fr))] gap-x-(--sp-6)"
+        >
+          {QUICK_LINKS.map(({ label, href, description }, i) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              aria-describedby={`quick-link-hint-${i}`}
+              className="control-target flex items-start justify-between gap-(--sp-2) border-t border-[var(--hairline)] py-(--sp-3) hover:text-[var(--nm-accent)] motion-safe:transition-colors"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-balance">{label}</span>
+                <span id={`quick-link-hint-${i}`} className="block text-[0.8125rem] text-[var(--nm-muted)]">
+                  {t(description)}
+                </span>
+              </span>
+              <ArrowSquareOut size={17} className="self-center shrink-0 text-[var(--nm-accent)]" aria-hidden="true" />
             </a>
           ))}
-        </div>
+        </nav>
       </NeuCard>
     </div>
   );

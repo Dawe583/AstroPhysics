@@ -17,10 +17,10 @@ export function buildArxivIdUrl(idOrDoi: string): string {
 }
 
 export const QUICK_LINKS = [
-  { label: "arXiv astro-ph", href: "https://arxiv.org/list/astro-ph/new" },
-  { label: "arXiv gr-qc", href: "https://arxiv.org/list/gr-qc/recent" },
-  { label: "NASA ADS", href: "https://ui.adsabs.harvard.edu/" },
-  { label: "Exoplanet Archive", href: "https://exoplanetarchive.ipac.caltech.edu/" },
-  { label: "MAST / Kepler", href: "https://archive.stsci.edu/kepler/" },
-  { label: "Simbad", href: "https://simbad.u-strasbg.fr/simbad/" },
+  { label: "arXiv astro-ph", href: "https://arxiv.org/list/astro-ph/new", description: "Nové práce z astrofyziky" },
+  { label: "arXiv gr-qc", href: "https://arxiv.org/list/gr-qc/recent", description: "Relativita a kvantová kosmologie" },
+  { label: "NASA ADS", href: "https://ui.adsabs.harvard.edu/", description: "Literatura v knihovně SciX" },
+  { label: "Exoplanet Archive", href: "https://exoplanetarchive.ipac.caltech.edu/", description: "Planety a jejich hvězdy" },
+  { label: "MAST / Kepler", href: "https://archive.stsci.edu/kepler/", description: "Světelné křivky hvězd" },
+  { label: "Simbad", href: "https://simbad.u-strasbg.fr/simbad/", description: "Názvy a souřadnice objektů" },
 ] as const;
