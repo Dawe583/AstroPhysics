@@ -194,3 +194,32 @@ test("resources delete action is visible to keyboard users on desktop", async ({
   await remove.focus();
   await expect(remove).toHaveCSS("opacity", "1");
 });
+
+for (const language of ["cs", "en"]) {
+  test("Transit metric notes scale and reflow with root text (" + language + ")", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const notes = page.locator(".obs-transit-metrics .obs-kpi-note");
+    await expect(notes).toHaveCount(6);
+    await expect(notes.filter({ hasText: language === "en" ? /± \d+\.\d+/ : /± \d+,\d+/ })).toHaveCount(1);
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const root of [16, 32]) {
+        await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, root);
+        await page.evaluate(() => document.fonts.ready);
+        const tooSmallOrClipped = await notes.evaluateAll((items, size) => items.filter(note => {
+          const card = note.closest(".obs-kpi")!.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(note);
+          return parseFloat(getComputedStyle(note).fontSize) < size * 0.75
+            || Array.from(text.getClientRects()).some(line =>
+              line.left < Math.max(0, card.left) - 1 || line.right > Math.min(innerWidth, card.right) + 1
+              || line.top < card.top - 1 || line.bottom > card.bottom + 1);
+        }).map(note => note.textContent), root);
+        expect(tooSmallOrClipped, width + "px, root " + root + "px").toEqual([]);
+      }
+    }
+  });
+}
