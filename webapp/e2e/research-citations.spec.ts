@@ -42,4 +42,58 @@ for (const language of ["cs", "en"]) {
     expect(file.suggestedFilename()).toBe("reference.bib");
     expect(await readFile(await file.path(), "utf8")).toBe(await preview.textContent());
   });
+
+  test(`Citation draft survives a Library visit in this Research page (${language})`, async ({ page }) => {
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/research?tab=export&ref=fixture");
+    const panel = page.locator("#research-panel-export");
+    const [title, authors, year, journal] = [0, 1, 2, 3].map(i => panel.getByRole("textbox").nth(i));
+    const add = panel.getByRole("button", { name: /Přidat záznam|Add entry/ });
+    const clear = panel.getByRole("button", { name: /Vymazat|Clear/ });
+    const preview = panel.locator("pre");
+    const visitLibrary = async () => {
+      const library = page.locator("#research-tab-knihovna");
+      await library.click();
+      await expect(page.locator("#research-panel-knihovna h2")).toBeAttached();
+      await expect(panel.locator(".surge-print-area")).toHaveCount(0);
+      await library.press("End");
+      await expect(page.locator("#research-tab-export")).toBeFocused();
+      await expect(preview).toBeVisible();
+      expect(new URL(page.url()).search).toBe("?tab=export&ref=fixture");
+    };
+
+    await clear.click();
+    await title.fill("Accepted citation");
+    await year.fill("1998");
+    await add.press("Enter");
+    await expect(preview).toContainText("@article{novak1998,");
+    const accepted = await preview.textContent();
+
+    await title.fill("Unfinished citation");
+    await authors.fill("Kovář, J.");
+    await year.fill("");
+    await journal.fill("ApJ");
+    await add.press("Enter");
+    await visitLibrary();
+    await expect(title).toHaveValue("Unfinished citation");
+    await expect(authors).toHaveValue("Kovář, J.");
+    await expect(year).toHaveValue("");
+    await expect(journal).toHaveValue("ApJ");
+    await expect(year).toHaveAccessibleDescription(language === "en" ? /Enter a valid year/ : /Zadej platný rok/);
+    expect(await preview.textContent()).toBe(accepted);
+    const pending = page.waitForEvent("download");
+    await panel.getByRole("button", { name: /\.bib/ }).press("Enter");
+    expect(await readFile(await (await pending).path(), "utf8")).toBe(accepted);
+
+    await year.fill("2001");
+    await add.press("Enter");
+    await expect(preview).toContainText("@article{kovar2001,");
+    await clear.click();
+    await visitLibrary();
+    await expect(panel.getByRole("button", { name: /\.bib \(0\)/ })).toBeVisible();
+    await expect(title).toHaveValue("Unfinished citation");
+    await page.reload();
+    await expect(preview).toContainText("@book{sagan1980,");
+    await expect(title).not.toHaveValue("Unfinished citation");
+  });
 }

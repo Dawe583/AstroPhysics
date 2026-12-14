@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { NoteRecord } from "@/components/research/NoteRecord";
 import { WritingField } from "@/components/research/WritingField";
 import type { DiaryDraft } from "@/components/research/DiaryPanel";
+import type { JournalExportDraft } from "@/components/surge/JournalExportPanel";
 import "@/styles/notebook.css";
 import {
   NotePencilIcon,
@@ -105,8 +106,9 @@ export default function ResearchPage() {
   const [editingTitle, setEditingTitle] = useState("");
   const [editingContent, setEditingContent] = useState("");
   const previousEditor = useRef<string | null>(null);
-  // Keep the journal draft across research tabs, like the existing note fields.
+  // Keep drafts across research tabs while unmounting inactive panels.
   const [diaryDraft, setDiaryDraft] = useState<DiaryDraft>();
+  const [exportDraft, setExportDraft] = useState<JournalExportDraft>();
   const [params, setParams] = useSearchParams();
   const tab = tabs.find(item => item.value === params.get("tab"))?.value ?? "poznamky";
   const setTab = (next: Tab) => {
@@ -265,7 +267,7 @@ export default function ResearchPage() {
       <div role="tabpanel" id="research-panel-export" aria-labelledby="research-tab-export" hidden={tab !== "export"} tabIndex={0}>
         {tab === "export" && (
           <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání exportu deníku")} />}>
-            <JournalExportPanel />
+            <JournalExportPanel draft={exportDraft} onChange={setExportDraft} />
           </Suspense>
         )}
       </div>
