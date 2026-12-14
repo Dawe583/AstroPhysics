@@ -43,6 +43,16 @@ test("/research catalog finds a paper by DOI and by arXiv ID", async ({ page }) 
   await search.fill("10.1086/508162");
   await expect(count).toHaveText("1 z 281 publikací");
   await expect(firstCard.getByRole("heading", { level: 3 })).toHaveText(title);
+  const doi = firstCard.getByRole("link", { name: `DOI 10.1086/508162 · Zdroj: ${title}`, exact: true });
+  const arxiv = firstCard.getByRole("link", { name: `arXiv astro-ph/0608407 · Zdroj: ${title}`, exact: true });
+  await expect(doi).toHaveAttribute("href", "https://doi.org/10.1086/508162");
+  await expect(arxiv).toHaveAttribute("href", "https://arxiv.org/abs/astro-ph/0608407");
+  await expect(firstCard.locator("time")).toHaveAttribute("datetime", "2006");
+  await doi.focus();
+  await page.keyboard.press("Tab");
+  await expect(arxiv).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(doi).toBeFocused();
 
   await search.fill("astro-ph/0608407");
   await expect(count).toHaveText("1 z 281 publikací");
@@ -96,11 +106,16 @@ test("/research catalog source links expose unique accessible names", async ({ p
   const names: string[] = [];
   for (let i = 0; i < cardCount; i++) {
     const card = cards.nth(i);
-    const source = card.getByRole("link", { name: /^Zdroj: / });
-    if ((await source.count()) === 0) continue;
+    const sources = card.getByRole("link");
     const title = (await card.getByRole("heading", { level: 3 }).innerText()).trim();
-    await expect(source).toHaveAccessibleName(`Zdroj: ${title}`);
-    names.push(`Zdroj: ${title}`);
+    expect(await sources.count()).toBeGreaterThan(0);
+    for (const source of await sources.all()) {
+      const label = (await source.textContent())!.trim();
+      expect(label).toMatch(/^(DOI|arXiv) \S+$/);
+      const name = `${label} · Zdroj: ${title}`;
+      await expect(source).toHaveAccessibleName(name);
+      names.push(name);
+    }
   }
 
   expect(names.length).toBeGreaterThan(1);

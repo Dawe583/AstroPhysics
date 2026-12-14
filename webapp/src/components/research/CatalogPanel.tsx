@@ -6,12 +6,21 @@ import { MagnifyingGlass, ArrowSquareOut } from "@/lib/icons";
 import { useI18n } from "@/lib/i18n/store";
 import { pluralWord } from "@/lib/utils";
 import {
+  type PaperCatalogEntry,
   PAPER_CATALOG,
   CATALOG_TOPICS,
   catalogEntryKey,
   filterCatalog,
   toLibraryItem,
 } from "@/lib/research/catalog";
+
+function paperSources(entry: PaperCatalogEntry) {
+  const links: { href: string; kind?: "DOI" | "arXiv"; id?: string }[] = [];
+  if (entry.doi) links.push({ href: `https://doi.org/${entry.doi}`, kind: "DOI", id: entry.doi });
+  if (entry.arxiv) links.push({ href: `https://arxiv.org/abs/${entry.arxiv}`, kind: "arXiv", id: entry.arxiv });
+  if (entry.url && !links.some(link => link.href === entry.url)) links.push({ href: entry.url });
+  return links;
+}
 
 function CatalogPanelInner() {
   const { t } = useI18n();
@@ -86,32 +95,43 @@ function CatalogPanelInner() {
           {shown.map((entry) => {
             const key = catalogEntryKey(entry);
             const added = inLibrary.has(key);
+            const sources = paperSources(entry);
+            const sourceName = t("Zdroj: {title}", { title: entry.title });
             return (
               <li key={key} className="min-w-0">
-                <NeuCard variant="raised-lg" className="flex h-full flex-col gap-2 p-4">
+                <NeuCard variant="raised-lg" className="flex h-full flex-col gap-2 p-4 max-sm:px-(--sp-4)">
                   <h3 className="text-sm font-semibold leading-snug text-[var(--nm-text)]">{entry.title}</h3>
                   <p className="text-xs text-[var(--nm-muted)]">
-                    {entry.authors.join(", ")} · {entry.year}
+                    {entry.authors.join(", ")} · <time className="tnum" dateTime={String(entry.year)}>{entry.year}</time>
                   </p>
+                  {sources.length > 0 && (
+                    <div className="flex flex-wrap gap-x-4 border-b border-[var(--hairline)]">
+                      {sources.map(({ href, kind, id }) => (
+                        <a
+                          key={href}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={kind ? `${kind} ${id} · ${sourceName}` : sourceName}
+                          className="group inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1 py-1 pr-[2px] text-xs text-[var(--nm-accent)]"
+                        >
+                          <span className="min-w-0 [overflow-wrap:anywhere]">
+                            <span className="font-semibold">{kind ?? t("Zdroj")}</span>
+                            {id && <> <span className="mono underline underline-offset-2">{id}</span></>}
+                          </span>
+                          <ArrowSquareOut size={17} aria-hidden="true" className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-[2px] motion-safe:group-hover:-translate-y-[2px]" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   <div className="text-sm leading-relaxed text-[var(--nm-muted)]">
                     {entry.annotationTex ? <MathText text={entry.annotationTex} /> : entry.annotation}
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                     {entry.contested && <NeuBadge tone="orange">{t("sporné")}</NeuBadge>}
-                    {entry.arxiv && <NeuBadge tone="neutral">{entry.arxiv}</NeuBadge>}
                     {entry.topics.slice(0, 2).map((t) => (
                       <NeuBadge key={t} tone="blue">{t}</NeuBadge>
                     ))}
-                    {entry.url && (
-                      <a
-                        className="obs-link inline-flex items-center gap-1 text-xs"
-                        href={entry.url} aria-label={t("Zdroj: {title}", { title: entry.title })}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t("Zdroj")} <ArrowSquareOut size={12} aria-hidden="true" />
-                      </a>
-                    )}
                     <NeuButton
                       size="sm"
                       variant={added ? "ghost" : "default"}

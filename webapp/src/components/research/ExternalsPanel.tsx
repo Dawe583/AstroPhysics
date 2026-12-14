@@ -11,7 +11,7 @@ function ExternalsPanelInner() {
 
   return (
     <div>
-      <NeuCard variant="raised-lg" className="mb-6 p-6">
+      <NeuCard variant="raised-lg" className="mb-6 p-6 max-sm:px-(--sp-6)">
         <div className="flex items-center gap-2 mb-1">
           <MagnifyingGlass size={16} className="text-[var(--nm-accent)]" weight="bold" />
           <h2 className="font-semibold">{t("Vyhledávací builder")}</h2>
@@ -23,18 +23,18 @@ function ExternalsPanelInner() {
           <NeuInput icon={MagnifyingGlass} placeholder={t("např. TRAPPIST-1 transmission spectrum")} ariaLabel={t("Dotaz pro arXiv, ADS a Exoplanet Archive")} value={q} onChange={setQ} className="flex-1" />
         </div>
         <div className="grid gap-3 md:grid-cols-3 mt-4">
-          <a href={buildArxivUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 flex flex-col gap-1 hover:scale-[1.02] transition-transform">
-            <NeuBadge tone="red">arXiv</NeuBadge>
+          <a href={buildArxivUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 max-sm:px-(--sp-4) flex flex-col gap-1 hover:scale-[1.02] transition-transform">
+            <NeuBadge tone="red" className="max-sm:px-(--sp-3)">arXiv</NeuBadge>
             <span className="text-sm font-semibold flex items-center gap-1">{t("Hledat na arXiv")} <ArrowSquareOut size={12} /></span>
             <span className="text-[11px] text-[var(--nm-muted)] break-all">{buildArxivUrl(query)}</span>
           </a>
-          <a href={buildAdsUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 flex flex-col gap-1 hover:scale-[1.02] transition-transform">
-            <NeuBadge tone="blue">NASA ADS</NeuBadge>
+          <a href={buildAdsUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 max-sm:px-(--sp-4) flex flex-col gap-1 hover:scale-[1.02] transition-transform">
+            <NeuBadge tone="blue" className="max-sm:px-(--sp-3)">NASA ADS</NeuBadge>
             <span className="text-sm font-semibold flex items-center gap-1">{t("Hledat v ADS")} <ArrowSquareOut size={12} /></span>
             <span className="text-[11px] text-[var(--nm-muted)] break-all">{buildAdsUrl(query)}</span>
           </a>
-          <a href={buildExoplanetUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 flex flex-col gap-1 hover:scale-[1.02] transition-transform">
-            <NeuBadge tone="green">Exoplanet Archive</NeuBadge>
+          <a href={buildExoplanetUrl(query)} target="_blank" rel="noopener noreferrer" className="nm-raised-sm rounded-2xl p-4 max-sm:px-(--sp-4) flex flex-col gap-1 hover:scale-[1.02] transition-transform">
+            <NeuBadge tone="green" className="max-sm:px-(--sp-3)">Exoplanet Archive</NeuBadge>
             <span className="text-sm font-semibold flex items-center gap-1">{t("Otevřít archiv (PS tabulka)")} <ArrowSquareOut size={12} /></span>
             <span className="text-[11px] text-[var(--nm-muted)]">{t("Dotaz „{query}“ použij v TAP filtru archive.", { query })}</span>
           </a>
