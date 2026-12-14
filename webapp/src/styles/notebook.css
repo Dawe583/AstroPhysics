@@ -269,6 +269,10 @@ html:has(.notebook :focus-visible) { scroll-behavior: auto; }
   .notebook .research-sort button { padding: .5rem .3rem; font-size: .85rem; }
   .notebook .note-actions button { padding-inline: .5rem; }
 }
+@container notebook (max-width: 22rem) {
+  .notebook .research-sort { display: flex; }
+  .notebook .research-sort button { flex: auto; overflow-wrap: anywhere; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .writing-proof:not([hidden]), .research-note[data-expanded=true] .kh-preview {
     animation: unfold-note .18s var(--ease-out-expo);
