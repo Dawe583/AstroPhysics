@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, startTransition, Suspense, useEffect, useOptimistic, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import systems from "@/data/target-systems.json";
 import { CatalogueTable } from "@/components/ui/CatalogueTable";
 import { SectionHeader } from "@/components/ui";
@@ -82,10 +83,20 @@ const maxRow = rows.find((r) => r.Rp === maxRp);
 export default function SystemsPage() {
   const { t, language } = useI18n();
   const en = language === "en";
-  const [selectedId, setSelectedId] = useState(rows[0].id);
-  const selected = rows.find(row => row.id === selectedId) ?? rows[0];
+  const [params, setParams] = useSearchParams();
+  // BrowserRouter defers navigation. Reflect each keypress before the next select change.
+  const [requestedId, selectPending] = useOptimistic(params.get("planet"));
+  const selected = rows.find(row => row.id === requestedId) ?? rows[0];
+  const selectPlanet = (id: string) => {
+    const updated = new URLSearchParams(params);
+    updated.set("planet", id);
+    startTransition(() => {
+      selectPending(id);
+      setParams(updated, { replace: true, preventScrollReset: true });
+    });
+  };
   const inspect = (id: string) => {
-    setSelectedId(id);
+    selectPlanet(id);
     focusRecord("orbit-record");
   };
   const estimated = t("(odhad)");
@@ -103,6 +114,12 @@ export default function SystemsPage() {
         sub={t("Vybrané hvězdné systémy v okolí Slunce · každé číslo se zdrojem")}
       />
 
+      {requestedId !== null && requestedId !== selected.id && (
+        <p className="record-note" role="status">{en
+          ? `The linked planet is not in this catalogue. Showing ${selected.id} instead.`
+          : `Planeta z odkazu není v tomto katalogu. Zobrazuje se ${selected.id}.`}</p>
+      )}
+
       <div className="obs-kpi-grid systems-tally record-tally">
         {kpi.map((k) => (
           <div key={k.label} className="obs-kpi">
@@ -119,7 +136,7 @@ export default function SystemsPage() {
       </div>
 
       <div className="obs-panel orbit-spread">
-        <ReportedOrbitUncertainty rows={rows} selected={selected} onSelect={setSelectedId} />
+        <ReportedOrbitUncertainty rows={rows} selected={selected} onSelect={selectPlanet} />
         <section className="radius-register" aria-labelledby="radius-title">
           <h2 className="obs-h2" id="radius-title">{t("Poloměry planet")}</h2>
           <p className="record-note">{en

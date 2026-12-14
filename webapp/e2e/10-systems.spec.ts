@@ -2,6 +2,48 @@ import { test, expect } from "./fixtures";
 
 test.use({ serviceWorkers: "block" });
 
+test("planet links restore the reader and all selection controls without extra history entries", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/systems?ref=before");
+  const picker = page.getByRole("combobox", { name: "Planeta k interpretaci" });
+  await expect(picker).toHaveValue("TRAPPIST-1 b");
+  await page.goto("/systems?ref=lesson%2B1&planet=Proxima%20Cen%20b&ref=archive");
+  await expect(picker).toHaveValue("Proxima Cen b");
+  await expect(page.locator("#orbit-record")).toContainText("exoplanets_pscomp.ecsv:4994");
+  await expect(page.getByRole("button", { name: "Proxima Cen b", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /Prozkoumat poloměr: Proxima Cen b/ })).toHaveAttribute("aria-pressed", "true");
+
+  const planet = () => new URL(page.url()).searchParams.get("planet");
+  await page.getByRole("button", { name: "Další planeta" }).click();
+  await expect.poll(planet).toBe("GJ 887 b");
+  await page.getByRole("button", { name: "GJ 887 c", exact: true }).click();
+  await expect.poll(planet).toBe("GJ 887 c");
+  await page.getByRole("button", { name: /Prozkoumat poloměr: L 98-59 b/ }).click();
+  await expect.poll(planet).toBe("L 98-59 b");
+  await picker.selectOption("HD 219134 b");
+  await expect.poll(planet).toBe("HD 219134 b");
+  expect(new URL(page.url()).searchParams.getAll("ref")).toEqual(["lesson+1", "archive"]);
+  await page.reload();
+  await expect(picker).toHaveValue("HD 219134 b");
+  await expect(page.getByRole("link", { name: "Zobrazit řádek" })).toHaveAttribute("href", "#planet-row-HD-219134-b");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/systems\?ref=before$/);
+  await expect(picker).toHaveValue("TRAPPIST-1 b");
+});
+
+test("unknown planet links explain the fallback until a valid selection replaces them", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+  await page.goto("/systems?planet=Proxima%2BCen%2Bb");
+  const picker = page.getByRole("combobox", { name: "Planet to inspect" });
+  await expect(picker).toHaveValue("TRAPPIST-1 b");
+  const notice = page.getByRole("status").filter({ hasText: /not in this catalogue/i });
+  await expect(notice).toContainText("TRAPPIST-1 b");
+  await picker.selectOption("GJ 887 b");
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(picker).toHaveValue("GJ 887 b");
+});
+
 test("reported orbit uncertainty is keyboard-readable on mobile and preserves asymmetric source values", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -214,8 +256,11 @@ test("table scroll: parameter table is keyboard reachable and arrow-scrolls on 3
     if (atEnd) break;
     await page.keyboard.press("ArrowRight");
   }
-  const atEnd = await wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1);
-  expect(atEnd, "ArrowRight musí odscrollovat až na konec tabulky").toBe(true);
+  // Native keyboard scrolling may still be moving when the last key is released.
+  await expect.poll(() => wrapper.evaluate((el) => el.scrollLeft >= el.scrollWidth - el.clientWidth - 1), {
+    message: "ArrowRight musí odscrollovat až na konec tabulky",
+    timeout: 1500,
+  }).toBe(true);
   const wrapperBox = await wrapper.boundingBox();
   const lastHeaderBox = await wrapper.locator("thead th").last().boundingBox();
   if (!wrapperBox || !lastHeaderBox) throw new Error("tabulka nemá měřitelnou geometrii");
