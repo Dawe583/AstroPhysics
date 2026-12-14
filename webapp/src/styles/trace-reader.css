@@ -182,9 +182,11 @@
   .spectrum-presets button { font-size: .75rem; }
   .signal-fit dt { font-size: .79rem; }
 }
-@container instrument (max-width: 22.5rem) {
+@container instrument (13rem < width <= 22.5rem) {
   .signal-desk > header { flex-wrap: nowrap; }
   .signal-desk .signal-reset span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container instrument (max-width: 22.5rem) {
   .signal-desk h2 { font-size: clamp(1.43rem, 8.5cqw, 1.75rem); }
 }
 @container plot (max-width: 28rem) {
@@ -215,4 +217,38 @@
   .trace-sample dl { grid-template-columns: 1fr; }
   .trace-guide b { display: none; }
   .trace-reader[data-kind=spectrum] .trace-frame { margin-top: 1.25rem; }
+}
+
+/* At 200% text a 320px viewport leaves just 8rem inside the page gutters.
+   Use the available type-relative width, not another device breakpoint. */
+.viz-page > .section-heading, .viz-page > .section-heading h1,
+.viz-page :is(.orbit-desk, .signal-desk) > header,
+.viz-page .signal-desk > header h2, .viz-page .signal-settings > p { overflow-wrap: anywhere; hyphens: auto; }
+.viz-page > [role=status] .nm-skeleton { max-width: 100%; }
+.viz-page :is(.orbit-desk, .signal-desk) .atlas-kicker { flex-wrap: wrap; row-gap: .15rem; }
+
+@container instrument (max-width: 13rem) {
+  .viz-page .trace-reader, .viz-page .signal-settings { padding-inline: 4cqw; }
+  .viz-page .signal-fit { grid-template-columns: minmax(0, 1fr); }
+  .viz-page .spectrum-presets button { flex-basis: 100%; }
+  .viz-page .spectrum-lines li { flex-direction: column; align-items: stretch; gap: 0; padding-block: .25rem; }
+  .viz-page .spectrum-lines label { min-height: 44px; }
+  .viz-page .stellar-filters button {
+    display: grid; grid-template-columns: auto 1fr; gap: .1rem .35rem; padding: .3rem;
+    text-align: left; overflow-wrap: anywhere;
+  }
+  .viz-page .stellar-filters b { grid-column: 2; margin-inline-start: 0; }
+}
+@container plot (max-width: 11rem) {
+  /* Stagger only the labelled ticks. Each stays centred on its original coordinate. */
+  .viz-page .trace-column:nth-child(even of .trace-column[data-minor=false]) > span { margin-top: 1rem; }
+  .viz-page .stellar-field, .viz-page .trace-frame { margin-bottom: 3.2rem; }
+  .viz-page .stellar-field { margin-inline: 2.5rem .95rem; }
+  .viz-page .trace-reader[data-kind=flux] .trace-frame { margin-inline-start: 2.8rem; }
+  .viz-page .trace-reader[data-kind=spectrum] .trace-frame { margin-bottom: 3.75rem; }
+  .viz-page .trace-sample { gap: .2rem; }
+  .viz-page .expansion-presets button { grid-template-columns: minmax(0, 1fr); }
+  .viz-page .expansion-presets b { grid-row: auto; }
+  /* A frozen star name would otherwise cover the entire scrollable table. */
+  .viz-page .trace-reader .trace-table th:first-child { left: auto; }
 }

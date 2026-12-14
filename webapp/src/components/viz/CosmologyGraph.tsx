@@ -180,7 +180,7 @@ export default function CosmologyGraph() {
         </div>
       </div>
       <div className="signal-method" id="expansion-method">
-        <MathFormula tex={String.raw`\frac{da}{d(H_0t)}=a\sqrt{\Omega_m a^{-3}+\Omega_\Lambda}`}
+        <MathFormula display tex={String.raw`\frac{da}{d(H_0t)}=a\sqrt{\Omega_m a^{-3}+\Omega_\Lambda}`}
           label={t("Integrovaná rovnice pro škálový faktor")} />
         <p className="signal-explanation">{en
           ? "Integration starts at a = 0.05. Time is measured from that point in units of 1/H₀, not from the Big Bang. The equation omits radiation and curvature. With both densities zero it gives a constant scale factor."
