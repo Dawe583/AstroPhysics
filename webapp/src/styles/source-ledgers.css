@@ -184,10 +184,10 @@
 .source-ledger .tess-method h4 { font: 560 1rem/1.35 var(--font-ui); margin: 0; }
 .source-ledger .tess-method p { margin-block: .6rem 0; font: .9rem/1.55 var(--font-ui); color: var(--nm-muted); }
 .source-ledger .tess-method .math-formula--display { padding-inline: .5rem; font-size: clamp(.86rem, .75rem + .4vw, 1rem); }
-@container (max-width: 400px) {
+@container (max-width: 25rem) {
   .tess-axis b:nth-of-type(even):not(:last-of-type), .tess-axis b:nth-of-type(5) { display: none; }
 }
-@container (max-width: 260px) {
+@container (max-width: 16.25rem) {
   .tess-axis b:not(:first-of-type, :last-of-type) { display: none; }
 }
 
@@ -233,6 +233,45 @@
   .source-ledger .mass-axis i { border-color: Highlight; }
   .source-ledger .mass-plot circle[fill="none"] { fill: none; stroke: CanvasText; }
   .source-ledger .mass-plot circle[stroke="none"] { fill: CanvasText; stroke: none; }
+}
+
+/* Compare available measure to text size: at 200% zoom a phone can have only 8rem. */
+.systems-index { container: systems / inline-size; }
+.systems-index .radius-register { container: radii / inline-size; }
+
+@container systems (width < 34rem) {
+  .systems-index .record-tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container systems (width < 17rem) {
+  .systems-index .record-tally { grid-template-columns: minmax(0, 1fr); }
+  .systems-index :is(.radius-register, .mass-register, .tess-signal, .tess-reading) { padding-inline: .35rem; }
+  .systems-index .orbit-record { padding-inline: .2rem; }
+  .systems-index :is(.obs-h2, .record-note, .record-picker label, .record-key, .tess-ledger, .tess-readout) {
+    overflow-wrap: anywhere;
+  }
+  .systems-index .record-picker { grid-template-columns: 1fr; }
+  .systems-index .record-counter { justify-self: start; }
+  .systems-index .record-controls select { padding-inline-start: .125rem; }
+  .systems-index .record-return { grid-column: 1 / -1; margin-inline-start: 0; }
+  /* A pinned identifier can cover every other column at this measure. */
+  .systems-index .catalogue-frame tr > th:first-child { position: static; }
+  .systems-index .catalogue-frame .ap-table-scroll { scroll-padding-inline-start: 0; }
+  .systems-index .tess-plot { margin-inline-end: .95rem; }
+}
+@container radii (width < 15.5rem) {
+  .systems-index .obs-bar-row { grid-template-columns: minmax(0, 1fr); row-gap: .3rem; padding-inline: .25rem; }
+  .systems-index .obs-bar-value { text-align: start; }
+}
+
+/* Use the clear bands above and below the signal for the two long flux labels. */
+@container (width < 11rem) {
+  .systems-index .tess-plot { margin-inline-start: 1.15rem; }
+  .systems-index .tess-axis > span:first-child { left: 0; right: auto; transform: translateY(.4rem); }
+  .systems-index .tess-axis > span:last-of-type { left: 0; right: auto; transform: translateY(calc(-100% - .4rem)); }
+  .systems-index .mass-plot { margin-inline: 2.95rem .82rem; }
+  .systems-index .mass-axis .mass-y { right: calc(100% + .4rem); }
+  .systems-index .mass-y + .mass-x { transform: translateX(-75%); }
+  .systems-index .mass-x:last-of-type { transform: translateX(-25%); }
 }
 
 /* GW source records: zero-based, comparable mass scales within one detection. */
