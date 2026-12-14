@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
+import { useLocalDay } from "@/hooks/useLocalDay";
 import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor } from "@/lib/utils";
 import { useDashboard } from "@/store";
@@ -15,10 +16,10 @@ function TodayPanelInner() {
   const { t, language } = useI18n();
   const en = language === "en";
   const [later, setLater] = useState(false);
-  const now = new Date();
-  const today = format(now, "yyyy-MM-dd");
+  const day = useLocalDay();
+  const today = format(day, "yyyy-MM-dd");
   const locale = dateLocaleFor(language);
-  const dateStr = format(now, en ? "EEEE, MMMM d" : "EEEE d. MMMM", { locale });
+  const dateStr = format(day, en ? "EEEE, MMMM d" : "EEEE d. MMMM", { locale });
   const open = tasks.filter(task => !task.done);
   // Retain the original dashboard queue order and five-item limit. Only the
   // separate future view sorts by the date entered by the user.

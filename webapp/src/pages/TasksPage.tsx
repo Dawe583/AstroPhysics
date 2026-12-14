@@ -11,6 +11,7 @@ import {
   MagnifyingGlass,
 } from "@/lib/icons";
 import { format } from "date-fns";
+import { useLocalDay } from "@/hooks/useLocalDay";
 import { useDashboard } from "@/store";
 import {
   NeuCard,
@@ -100,7 +101,7 @@ export default function TasksPage() {
     document.getElementById("daily-new-task")?.focus();
   });
 
-  const today = format(new Date(), "yyyy-MM-dd");
+  const today = format(useLocalDay(), "yyyy-MM-dd");
   const doneCount = tasks.filter((t) => t.done).length;
   const openCount = tasks.filter((t) => !t.done).length;
   const overdueCount = tasks.filter((t) => t.due && !t.done && t.due < today).length;
