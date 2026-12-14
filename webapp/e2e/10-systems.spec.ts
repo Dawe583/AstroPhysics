@@ -164,6 +164,47 @@ for (const language of ["cs", "en"]) {
   });
 }
 
+for (const language of ["cs", "en"]) {
+  test(`TESS sector dates distinguish observations from the MAST announcement (${language})`, async ({ page }) => {
+    const en = language === "en";
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/systems");
+    const panel = page.locator(".tess-signal");
+    const dates = panel.locator("#tess-sector-dates");
+    const times = dates.locator("time");
+    await expect(times).toHaveText(en
+      ? ["23 Aug 2018", "20 Sep 2018", "6 Dec 2018"]
+      : ["23. 8. 2018", "20. 9. 2018", "6. 12. 2018"]);
+    expect(await times.evaluateAll(nodes => nodes.map(n => n.getAttribute("datetime"))))
+      .toEqual(["2018-08-23", "2018-09-20", "2018-12-06"]);
+    await expect(dates).toContainText(en
+      ? /Sector 2.*UTC.*MAST.*public access.*Sectors 1 and 2.*not.*release date.*FITS/
+      : /sektoru 2.*UTC.*MAST.*zpřístupnění.*sektorů 1 a 2.*neurčují.*datum vydání.*FITS/);
+
+    const reader = panel.getByRole("slider");
+    await reader.press("End");
+    await page.keyboard.press("Tab");
+    const sector = dates.getByRole("link", { name: /NASA/ });
+    await expect(sector).toBeFocused();
+    await expect(sector).toHaveAttribute("href", "https://heasarc.gsfc.nasa.gov/docs/tess/sector2_summary.html");
+    await page.keyboard.press("Tab");
+    const mast = dates.getByRole("link", { name: /MAST/ });
+    await expect(mast).toBeFocused();
+    await expect(mast).toHaveAttribute("href", "https://archive.stsci.edu/archive_news/2018/TESS-12-Dec/index.html");
+    await expect(reader).toHaveValue("3579");
+
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await dates.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left >= -1 && rect.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
+      }), size).toBe(true);
+    }
+  });
+}
+
 test("L 98-59 S2 product card renders with provenance badges", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /L 98-59 · TESS sektor 2/ })).toBeVisible();

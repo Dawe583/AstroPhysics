@@ -136,6 +136,7 @@ function DepthMethod() {
 export default function TessLightCurvePanel() {
   const { t } = useI18n();
   const language = useI18n((s) => s.language);
+  const en = language === "en";
   const fmtNum = (v: number, d = 2): string =>
     new Intl.NumberFormat(localeTagFor(language), { maximumFractionDigits: d }).format(v);
 
@@ -184,6 +185,18 @@ export default function TessLightCurvePanel() {
       </p>
 
       <h3>{language === "en" ? "Product and quality checks" : "Produkt a kontrola dat"}</h3>
+      <p className="record-note mb-3" id="tess-sector-dates" style={{ overflowWrap: "anywhere" }}>
+        <a className="underline underline-offset-2" href="https://heasarc.gsfc.nasa.gov/docs/tess/sector2_summary.html" hrefLang="en" rel="noreferrer">
+          {en ? "Sector 2 observing window (NASA)" : "Pozorovací období sektoru 2 (NASA)"}
+        </a>: <time dateTime="2018-08-23">{en ? "23 Aug 2018" : "23. 8. 2018"}</time>
+        {" – "}<time dateTime="2018-09-20">{en ? "20 Sep 2018" : "20. 9. 2018"}</time> (UTC).{" "}
+        <a className="underline underline-offset-2" href="https://archive.stsci.edu/archive_news/2018/TESS-12-Dec/index.html" hrefLang="en" rel="noreferrer">
+          {en ? "MAST announcement of public access to data from Sectors 1 and 2"
+            : "Oznámení archivu MAST o zpřístupnění dat ze sektorů 1 a 2"}
+        </a>: <time dateTime="2018-12-06">{en ? "6 Dec 2018" : "6. 12. 2018"}</time>.{" "}
+        {en ? "These dates do not specify the exact coverage or release date of this FITS revision."
+          : "Tyto údaje neurčují přesný rozsah měření ani datum vydání této verze souboru FITS."}
+      </p>
       <div className="tess-citation">
         <dl className="tess-ledger">
           {productRows.map(([label, value]) => (
