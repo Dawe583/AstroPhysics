@@ -262,3 +262,84 @@ test.describe("shared quiz topics", () => {
     expect(await page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"))).toBeNull();
   });
 });
+
+test.describe("scientific atlas", () => {
+  test.use({ serviceWorkers: "block", reducedMotion: "reduce" });
+
+  test("navigates just the lesson index, retains the quiz topic and leaves Back intact", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("/learn?tab=quiz&topic=fermi");
+    await expect(page.getByRole("button", { name: /^Fermi/, pressed: true })).toBeVisible();
+    await page.goto("/learn?tab=atlas&topic=fermi&lesson=wormhole");
+    const atlas = page.getByRole("tabpanel", { name: "Vědecký atlas" });
+    const first = atlas.getByRole("button", { name: "Černá díra" });
+    const second = atlas.getByRole("button", { name: "Červí díra" });
+    const last = atlas.getByRole("button", { name: "Temná hmota" });
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    for (const [key, next] of [["End", last], ["ArrowRight", first], ["ArrowLeft", last], ["Home", first], ["ArrowRight", second]] as const) {
+      await atlas.getByRole("button", { pressed: true }).press(key);
+      await expect(next).toBeFocused();
+      await expect(next).toHaveAttribute("aria-pressed", "true");
+      await expect(next).toBeInViewport({ ratio: 1 });
+      await expect(atlas.getByRole("article")).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    }
+    await last.click();
+    await expect(page).toHaveURL(/tab=atlas&topic=fermi&lesson=dark-matter$/);
+    await page.reload();
+    await expect(atlas.getByRole("heading", { level: 3 })).toContainText("Temná hmota");
+    await atlas.locator("article:visible summary").press("Enter");
+    await expect(atlas.locator("details[open]")).toHaveCount(1);
+    await page.goBack();
+    await expect(page).toHaveURL(/tab=quiz&topic=fermi$/);
+    expect(await page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"))).toBeNull();
+  });
+
+  test("distinguishes the measured M87* emission ring from the model lengths in English", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+    await page.goto("/learn?tab=atlas");
+    const lesson = page.getByRole("article");
+    await expect(lesson).toHaveCount(1);
+    await expect(lesson).toContainText(/42\s*±\s*3\s*μas/);
+    await expect(lesson).toContainText(/emission ring/i);
+    await expect(lesson.getByRole("figure")).toContainText(/not .*image/i);
+    await expect(lesson.getByRole("link", { name: /EHT/ })).toHaveAttribute("href", "https://arxiv.org/abs/1906.11238");
+    await expect(lesson.locator(".math-formula--display .katex-mathml")).toHaveCount(1);
+    const radii = await lesson.locator("figure circle.plate-disc").evaluateAll(circles =>
+      circles.map(circle => Number(circle.getAttribute("r"))));
+    expect(radii[1] / radii[0]).toBeCloseTo(Math.sqrt(27) / 2, 5);
+    await expect(lesson).not.toContainText("$");
+    await expect(lesson.locator(".math-formula-fallback")).toHaveCount(0);
+  });
+
+  test("prints every lesson and restores the selected sheet on screen", async ({ page }) => {
+    await page.goto("/learn?tab=atlas&lesson=dark-matter");
+    const headings = page.locator(".lesson-sheet h3:visible");
+    await expect(headings).toHaveCount(1);
+    await page.emulateMedia({ media: "print" });
+    await expect(headings).toHaveCount(3);
+    await expect(page.locator(".lesson-index")).toBeHidden();
+    await expect(page.locator(".lesson-sheet .math-formula--display .katex-html:visible")).toHaveCount(3);
+    await page.emulateMedia({ media: "screen" });
+    await expect(headings).toHaveCount(1);
+    await expect(headings).toContainText("Temná hmota");
+  });
+
+  test("keeps all lesson text and source links inside the panel with 200% text", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+    await page.goto("/learn?tab=atlas");
+    const panel = page.getByRole("tabpanel", { name: "Scientific atlas" });
+    await expect(panel).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    for (const name of ["Black hole", "Wormhole", "Dark matter"]) {
+      await panel.getByRole("button", { name }).click();
+      const lesson = panel.getByRole("article");
+      await expect(lesson.getByRole("heading", { level: 3 })).toContainText(name);
+      await lesson.locator("summary").press("Enter");
+      await expect(lesson.locator("details[open] .katex").first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await lesson.evaluate(el => el.scrollWidth - el.clientWidth), name).toBeLessThanOrEqual(1);
+    }
+  });
+});

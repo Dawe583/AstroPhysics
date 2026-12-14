@@ -601,9 +601,11 @@ export default function LearnPage() {
         level={1}
         eyebrow={t("Výuka")}
         title={t("Učení")}
-        subtitle={language === "en"
-          ? `${QUIZ_CARDS.length} cards · ${GLOSSARY_TERMS.length} terms · PDG 2024 · local spaced repetition.`
-          : `${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · lokální opakování.`}
+        subtitle={activeTab === "atlas"
+          ? (language === "en" ? "How do we tell observations from predictions?" : "Co je pozorování a co předpověď modelu?")
+          : language === "en"
+            ? `${QUIZ_CARDS.length} cards · ${GLOSSARY_TERMS.length} terms · PDG 2024 · local spaced repetition.`
+            : `${QUIZ_CARDS.length} karet · ${GLOSSARY_TERMS.length} pojmů · PDG 2024 · lokální opakování.`}
         icon={GraduationCapIcon}
       />
       <NeuTabs
@@ -625,12 +627,14 @@ export default function LearnPage() {
           {activeTab === pn.id && pn.render()}
         </div>
       ))}
-      <p className="reader-note">{language === "en"
-        ? "Concepts and cards are summaries, not proofs. Formulas and values are sourced; missing uncertainties are not zero."
-        : "Koncepty a karty jsou shrnutí, ne důkaz. Vzorce a čísla mají zdroj, nejistota není nahrazena nulou."}</p>
-      <p className="obs-source">{language === "en"
-        ? "Sources: PDG 2024 · Planck 2018 · SM-2 · progress is stored only in this browser (localStorage), without sync."
-        : "Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace."}</p>
+      {activeTab !== "atlas" && <>
+        <p className="reader-note">{language === "en"
+          ? "Concepts and cards are summaries, not proofs. Formulas and values are sourced; missing uncertainties are not zero."
+          : "Koncepty a karty jsou shrnutí, ne důkaz. Vzorce a čísla mají zdroj, nejistota není nahrazena nulou."}</p>
+        <p className="obs-source">{language === "en"
+          ? "Sources: PDG 2024 · Planck 2018 · SM-2 · progress is stored only in this browser (localStorage), without sync."
+          : "Zdroje: PDG 2024 · Planck 2018 · SM-2 · pokrok uložený jen v prohlížeči (localStorage), bez synchronizace."}</p>
+      </>}
     </section>
   );
 }

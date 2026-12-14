@@ -58,3 +58,37 @@ describe("quiz topic links", () => {
     expect(localStorage.getItem(SRS_STORAGE_KEY)).toBeNull();
   });
 });
+
+describe("scientific atlas", () => {
+  it.each([
+    ["black-hole", "Black hole", "1906.11238"],
+    ["wormhole", "Wormhole", "gr-qc/0502099"],
+    ["dark-matter", "Dark matter", "astro-ph/0608407"],
+  ])("opens the English %s lesson with its own evidence and worked example", (id, name, paper) => {
+    useI18n.setState({ language: "en" });
+    open("/learn?tab=atlas&lesson=" + id);
+    const lesson = screen.getByRole("article");
+    expect(screen.getByRole("button", { name, pressed: true })).toHaveAttribute("aria-controls", lesson.id);
+    expect(within(lesson).getByRole("heading", { level: 3 })).toHaveTextContent(name);
+    expect(within(lesson).getByRole("figure")).toBeVisible();
+    expect(within(lesson).getByText(/^Example:/)).toBeVisible();
+    expect(lesson.querySelector('a[href="https://arxiv.org/abs/' + paper + '"]')).toBeVisible();
+    expect(lesson).not.toHaveTextContent("$");
+    expect(lesson).not.toHaveTextContent(/Otázka|Příklad|Co měříme/);
+    expect(screen.queryByText(/PDG 2024/)).not.toBeInTheDocument();
+  });
+
+  it.each(["", "constructor", "wormhole&lesson=dark-matter"])("recovers from lesson=%s without rewriting a quiz or its review history", async (lesson) => {
+    const saved = JSON.stringify(gradeCard(emptySrsStore(), "eq.drake", "good"));
+    localStorage.setItem(SRS_STORAGE_KEY, saved);
+    open("/learn?ref=a&tab=atlas&topic=fermi&lesson=" + lesson + "&ref=b");
+    expect(screen.getByText(/Lekce z odkazu/)).toBeVisible();
+    const first = screen.getByRole("button", { name: "Černá díra", pressed: true });
+    fireEvent.click(first);
+    expect(await screen.findByText("?ref=a&tab=atlas&topic=fermi&lesson=black-hole&ref=b")).toBeVisible();
+    expect(screen.queryByText(/Lekce z odkazu/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Temná hmota" }));
+    expect(await screen.findByText("?ref=a&tab=atlas&topic=fermi&lesson=dark-matter&ref=b")).toBeVisible();
+    expect(localStorage.getItem(SRS_STORAGE_KEY)).toBe(saved);
+  });
+});

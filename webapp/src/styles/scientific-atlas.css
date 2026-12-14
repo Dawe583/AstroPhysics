@@ -1,0 +1,159 @@
+.science-atlas {
+  container: lessons / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  padding: .3rem;
+  border-radius: var(--r-md);
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+}
+.lesson-index button {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  justify-content: center;
+  gap: .25rem .7rem;
+  min-height: 48px;
+  padding: .6rem .3rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font: 550 1rem/1.3 var(--font-ui);
+}
+.lesson-index span { color: var(--nm-muted); font: 500 .82rem/1.4 var(--font-mono); }
+.lesson-index button:hover { border-color: var(--edge); }
+.lesson-index button[aria-pressed=true] {
+  background: var(--nm-btn-face);
+  border-color: var(--nm-accent);
+  box-shadow: var(--nm-btn-shadow);
+}
+.lesson-index [aria-pressed=true] span { color: var(--nm-accent); text-decoration: underline; text-underline-offset: .25em; }
+.science-atlas > [role=status] { margin-top: 1rem; color: var(--nm-muted); }
+.lesson-sheet {
+  margin-top: 1rem;
+  background: var(--nm-surface);
+  border: 1px solid var(--hairline);
+  padding: clamp(1rem, 3cqi, 2rem);
+  border-radius: var(--r-md);
+  font: 400 1rem/1.6 var(--font-ui);
+}
+.lesson-sheet:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+}
+.lesson-sheet > *, .lesson-sheet footer > * { min-width: 0; }
+.lesson-sheet :is(h3, h4, p, a, figcaption, summary) { overflow-wrap: anywhere; }
+.lesson-sheet h3 {
+  font: 490 clamp(1.55rem, 1.15rem + 2cqi, 2.45rem)/1.13 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  margin-bottom: .7rem;
+}
+.lesson-sheet header p { font-weight: 580; }
+.lesson-sheet figure {
+  background: var(--plate);
+  border-radius: var(--r-sm);
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: .85rem;
+}
+.lesson-sheet figure svg { width: min(100%, 22rem); color: var(--trace); }
+.lesson-sheet figure text { fill: var(--nm-text); stroke: none; text-anchor: middle; font: 500 17px var(--font-mono); }
+.lesson-sheet .plate-guide { stroke: var(--nm-muted); stroke-width: 1; stroke-dasharray: 2 4; }
+.lesson-sheet .plate-disc { fill: color-mix(in srgb, currentColor 9%, transparent); }
+.lesson-sheet .plate-wire { stroke-width: 1.25; }
+.lesson-sheet figcaption { color: var(--nm-muted); font-size: .92rem; max-width: 42ch; }
+.lesson-model .math-formula--display { margin: 1rem 0; padding-inline: .5rem; font-size: 1rem; }
+.lesson-model details { border-top: 1px solid var(--hairline); margin-top: 1rem; }
+.lesson-model summary {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 44px;
+  padding-block: .6rem;
+  color: var(--nm-accent);
+  font-weight: 550;
+  cursor: pointer;
+}
+.lesson-model summary::before { content: "+"; font: 500 1.15rem var(--font-mono); }
+.lesson-model details[open] summary::before { content: "−"; }
+.lesson-sheet footer {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  font-size: .96rem;
+}
+.lesson-sheet h4 { font: 520 1.27rem/1.25 var(--font-display); margin-bottom: .45rem; }
+.lesson-sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  border-top: 1px solid var(--hairline);
+  padding-top: .55rem;
+}
+.lesson-sources a { display: flex; align-items: center; gap: .4rem; color: var(--nm-accent); min-height: 44px; }
+.lesson-sources a:hover { text-decoration: underline; }
+.lesson-sources svg { flex: none; }
+@container lessons (max-width: 28rem) {
+  .lesson-index { gap: .2rem; }
+  .lesson-index button { font-size: .91rem; align-content: start; }
+  .lesson-index span { width: 100%; }
+}
+@container lessons (max-width: 16rem) {
+  .lesson-index { grid-template-columns: minmax(0, 1fr); }
+  .lesson-index span { width: auto; }
+  .lesson-sheet, .lesson-sheet figure { padding: .5rem; }
+}
+@container lessons (min-width: 45rem) {
+  .lesson-sheet:not([hidden]) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .lesson-sheet figure { grid-column: 2; grid-row: 1 / 3; }
+  .lesson-sheet footer { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-sources { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-index button { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+}
+@media print {
+  /* Beat the Tailwind base layer’s [hidden] rule only for these three sheets. */
+  @layer base { .lesson-sheet[hidden] { display: grid !important; } }
+  body:has(.science-atlas) :is(.skip-link, .atlas-topbar, .atlas-rail, .atlas-dock, .instrument-tabs, .section-heading--page),
+  .lesson-index, .science-atlas > [role=status] { display: none; }
+  #main-content:has(.science-atlas) { padding: 0; }
+  body:has(.science-atlas) { background: white; }
+  .science-atlas {
+    --nm-text: #122335;
+    --nm-muted: #4b6069;
+    --nm-accent: #8a5018;
+    --trace: #006b70;
+    --hairline: #9daea9;
+    --nm-surface: white;
+    --plate: white;
+    color: var(--nm-text);
+  }
+  .science-atlas .lesson-sheet {
+    margin: 0;
+    padding: 1rem;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    break-inside: avoid;
+  }
+  .lesson-sheet + .lesson-sheet { break-before: page; }
+  .lesson-sheet h3 { font-size: 1.65rem; }
+  .lesson-sheet figure { grid-area: auto; padding: 0; grid-template-columns: 2fr 3fr; align-items: center; }
+  .lesson-sheet footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-sources { grid-column: 1 / -1; }
+  .lesson-model details::details-content { content-visibility: visible; }
+  .lesson-model summary::before { content: none; }
+}
