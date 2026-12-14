@@ -91,12 +91,18 @@
   },
   {
     "id": "pandax-lowmass",
-    "title": "PandaX-4T: nejpřísnější SI limit při nízkých hmotnostech (1,1×10⁻⁴³ cm² při 3 GeV)",
-    "numbers": "1,54 t·rok standard @ 90 % CL (1,6×10⁻⁴⁷ cm² @ 40 GeV); nízkohmotnostní režim 2,5–5,0 GeV/c²: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
-    "uncertainty": "Dvě analýzy (standard + nízkohmotnostní ionizační); čísla doslovně z abstraktů arXiv:2408.00664 a arXiv:2507.11930.",
-    "status": "Publikováno (PRL 134, 011805, 2025) + preprint 2025",
-    "source": "arXiv:2408.00664 + arXiv:2507.11930",
-    "url": "https://arxiv.org/abs/2408.00664"
+    "title": "PandaX-4T: SI limit 1,1×10⁻⁴³ cm² při 3 GeV/c²",
+    "numbers": "Horní meze SI průřezu (90 % CL): 1,1×10⁻⁴³ cm² při 3 GeV/c² (analýza v rozsahu 2,5–5,0 GeV/c²) a 1,6×10⁻⁴⁷ cm² při 40 GeV/c². Expozice 1,54 t·rok patří pouze ke studii s mezí při 40 GeV/c² (arXiv:2408.00664).",
+    "uncertainty": "Horní meze neurčují skutečný průřez. Nejde o detekci temné hmoty.",
+    "status": "Publikováno: PRL 135, 211001 (2025) a PRL 134, 011805 (2025)",
+    "source": "3 GeV/c² · arXiv:2507.11930",
+    "url": "https://arxiv.org/abs/2507.11930",
+    "additionalSources": [
+      {
+        "source": "40 GeV/c² · arXiv:2408.00664",
+        "url": "https://arxiv.org/abs/2408.00664"
+      }
+    ]
   },
   {
     "id": "admx-dfsz-33",

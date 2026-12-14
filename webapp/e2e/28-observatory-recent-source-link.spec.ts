@@ -54,3 +54,42 @@ for (const [language, viewport] of [["cs", { width: 390, height: 844 }], ["en", 
     expect(await source.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
   });
 }
+
+for (const language of ["cs", "en"] as const) {
+  test("observatory: separate PandaX limits and source links (" + language + ")", async ({ page }) => {
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: /^PandaX-4T:/ }) });
+    await expect(card.getByRole("link")).toHaveCount(2);
+    const light = card.getByRole("link", { name: "3 GeV/c² · arXiv:2507.11930", exact: true });
+    const standard = card.getByRole("link", { name: "40 GeV/c² · arXiv:2408.00664", exact: true });
+    await expect(light).toHaveAttribute("href", "https://arxiv.org/abs/2507.11930");
+    await expect(standard).toHaveAttribute("href", "https://arxiv.org/abs/2408.00664");
+    await expect(card).toContainText("PRL 135, 211001 (2025)");
+    await expect(card).toContainText("PRL 134, 011805 (2025)");
+    await expect(card).not.toContainText(/preprint/i);
+    const numbers = card.locator(".obs-recent-numbers");
+    await expect(numbers).toContainText("1,1×10⁻⁴³ cm² při 3 GeV/c²");
+    await expect(numbers).toContainText("1,6×10⁻⁴⁷ cm² při 40 GeV/c²");
+    await expect(card).toContainText(/1,54 t·rok patří pouze ke studii s mezí při 40 GeV\/c²/);
+
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await light.focus();
+      await page.keyboard.press("Tab");
+      await expect(standard).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(light).toBeFocused();
+      const fits = await card.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        return Array.from(element.querySelectorAll("a")).every(link => {
+          const box = link.getBoundingClientRect();
+          return box.left >= Math.max(0, bounds.left) - 1 && box.right <= Math.min(innerWidth, bounds.right) + 1
+            && link.scrollWidth <= link.clientWidth + 1;
+        });
+      });
+      expect(fits, "PandaX links at " + width + "px").toBe(true);
+    }
+  });
+}
