@@ -12,11 +12,36 @@ const TO_METERS: Record<string, number> = {
 export interface QuickResult {
   label: string;
   value: string;
+  invalid?: true;
+}
+
+type QuickQuantity = "length-km" | "angle-deg" | "time-day" | "wave-nm";
+const DECIMAL = /^[+-]?(\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+const RANGE_ERROR = "Hodnota je mimo číselný rozsah převodu.";
+
+function invalid(value: string): QuickResult[] {
+  return [{ label: "Chyba", value, invalid: true }];
 }
 
 /** Rychle prevody z jedne hodnoty: delka -> km/AU/ly/pc, uhel, cas, vlnova delka <-> energie. */
-export function quickConvert(kind: "length-km" | "angle-deg" | "time-day" | "wave-nm", value: number): QuickResult[] {
-  if (!Number.isFinite(value)) return [{ label: "Chyba", value: "Zadej číslo." }];
+export function quickConvert(kind: QuickQuantity, raw: string | number): QuickResult[] {
+  const input = String(raw).trim();
+  const match = DECIMAL.exec(input);
+  if (!match) return invalid("Zadej číslo.");
+  const value = Number(input.replace(",", "."));
+  // A nonzero significand can underflow to zero; a literal zero is valid.
+  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(match[1]))) return invalid(RANGE_ERROR);
+  if (kind === "wave-nm" && value <= 0) return invalid("Vlnová délka musí být kladná.");
+
+  const rows = convert(kind, value);
+  for (const row of rows) {
+    const result = Number(row.value);
+    if (!Number.isFinite(result) || (value !== 0 && result === 0)) return invalid(RANGE_ERROR);
+  }
+  return rows;
+}
+
+function convert(kind: QuickQuantity, value: number): QuickResult[] {
   if (kind === "length-km") {
     const m = value * 1000;
     const au = m / TO_METERS.AU;
