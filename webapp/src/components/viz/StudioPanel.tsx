@@ -60,7 +60,7 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
       </div>
 
       {STUDIO_PRESETS.map((p) => (
-        <div key={p.id} className="nm-card p-5" role="tabpanel" id={`studio-panel-${p.id}`} aria-labelledby={`studio-tab-${p.id}`} hidden={sel !== p.id} tabIndex={0}>
+        <div key={p.id} className="nm-card px-[min(1.25rem,20px)] py-5" role="tabpanel" id={`studio-panel-${p.id}`} aria-labelledby={`studio-tab-${p.id}`} hidden={sel !== p.id} tabIndex={0}>
           {sel === p.id && (
             <>
               <h3 className="font-bold">{preset.title}</h3>
@@ -68,15 +68,15 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
               <div className="flex flex-col gap-4">
                 {preset.params.map((d) => (
                   <div key={d.key}>
-                    <div className="flex justify-between text-sm mb-1">
+                    <div className="flex flex-wrap justify-between gap-x-2 wrap-anywhere text-sm mb-1">
                       <span className="text-[var(--nm-muted)]">{d.label}</span>
                       <span className="font-mono font-semibold">{displayParam(d, raw[d.key] ?? d.value)}</span>
                     </div>
                     {d.choices ? (
-                      <div className="flex gap-2" role="group" aria-label={d.label}>
+                      <div className="flex flex-wrap gap-2" role="group" aria-label={d.label}>
                         {d.choices.map((c, i) => (
                           <button key={c} onClick={() => { const r = { ...raw, [d.key]: i }; setRaw(r); onParams(sel, mappedParams(preset, r)); }} aria-pressed={Math.round(raw[d.key] ?? d.value) === i}
-                            className={cn("nm-btn px-3 py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
+                            className={cn("nm-btn max-w-full px-[min(.75rem,12px)] py-1 text-xs", Math.round(raw[d.key] ?? d.value) === i && "nm-inset font-bold")}>{c}</button>
                         ))}
                       </div>
                     ) : (
