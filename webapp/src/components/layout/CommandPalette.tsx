@@ -356,7 +356,7 @@ function CommandPalette() {
                             active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
                           )}
                         />
-                        <span className="flex-1">{t(item.label)}</span>
+                        <span className="flex-1 wrap-anywhere">{t(item.label)}</span>
                         {item.external && (
                           <ArrowSquareOut size={13} className="text-[var(--nm-muted)]" />
                         )}

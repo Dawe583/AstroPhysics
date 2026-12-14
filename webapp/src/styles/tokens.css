@@ -100,15 +100,15 @@
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
-  --dock-h: 88px;
+  --dock-h: max(88px, 5.5rem);
 
   /* ---- Glass blur (L3 = 12px, nikdy 18px) ---- */
   --glass-blur: 12px;
   --glass-sat: 1.1;
 
-  --rail: clamp(204px, 16.4vw, 242px);
+  --rail: max(8.5rem, clamp(204px, 16.4vw, 242px));
   --gutter: clamp(1rem, 3.2vw, 3.25rem);
-  --head: calc(70px + var(--sat));
+  --head: calc(max(70px, 2.84rem + 12px) + var(--sat));
 }
 [data-theme="dark"] {
   color-scheme: dark;
