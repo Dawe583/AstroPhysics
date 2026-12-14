@@ -52,6 +52,47 @@ test("unknown GW links explain the fallback until a row replaces the invalid ID"
   await expect(picker).toHaveValue("GW170817");
 });
 
+for (const language of ["cs", "en"]) {
+  test(`GWOSC event record follows the selected release row (${language})`, async ({ page }) => {
+    const en = language === "en";
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    const requested: string[] = [];
+    await page.route("https://gwosc.org/**", route => {
+      requested.push(route.request().url());
+      return route.abort();
+    });
+    const detail = page.locator("#gw-detail");
+    const picker = detail.getByRole("combobox");
+    const record = (id: string, version: number) => detail.getByRole("link", {
+      name: en ? `GWOSC record: ${id} (version ${version})` : `Záznam GWOSC: ${id} (verze ${version})`,
+      exact: true,
+    });
+    const base = "https://gwosc.org/eventapi/html/GWTC-2.1-confident/";
+    await page.goto("/gw?event=GW190521");
+    const selected = record("GW190521", 4);
+    await expect(selected).toHaveAttribute("href", base + "GW190521/v4/");
+    await page.reload();
+    await expect(selected).toHaveAttribute("href", base + "GW190521/v4/");
+    await detail.getByRole("link", { name: en ? "View row" : "Zobrazit řádek" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(selected).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(detail.getByRole("link", { name: "GWOSC GWTC-2.1 catalog table" })).toBeFocused();
+    await page.getByRole("button", { name: en ? /Sort by: primary mass/ : /Řadit podle: primární hmotnost/ }).click();
+    await expect(selected).toBeVisible();
+    await picker.press("Home");
+    await expect(picker).toHaveValue("GW170817");
+    await expect(detail.getByRole("link", { name: /GWOSC/ })).toHaveCount(0);
+    await picker.press("ArrowDown");
+    await expect(record("GW190425", 3)).toHaveAttribute("href", base + "GW190425/v3/");
+    await expect(picker).toBeFocused();
+    await page.goto("/gw?event=unknown");
+    await expect(record("GW150914", 4)).toHaveAttribute("href", base + "GW150914/v4/");
+    expect(requested).toEqual([]);
+  });
+}
+
 test("/gw renders the GWTC subset with a sortable table and derived chirp mass", async ({ page }) => {
   await page.goto("/gw", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Gravitační vlny" })).toBeVisible();

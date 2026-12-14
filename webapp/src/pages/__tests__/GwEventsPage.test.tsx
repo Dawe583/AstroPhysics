@@ -21,6 +21,32 @@ describe("GwEventsPage a11y", () => {
     expect(screen.getByRole("button", { name: "GW150914" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("uses the GWTC-2.1 table's event versions without replacing the table or paper citations", () => {
+    const { container } = renderPage();
+    const picker = screen.getByRole("combobox");
+    const table = "https://gwosc.org/eventapi/html/GWTC-2.1-confident/";
+    const links = () => Array.from(container.querySelectorAll<HTMLAnchorElement>(".record-citation a"), a => a.href);
+    // Verified against the event links in the release table, not a shared current version.
+    for (const [version, ids] of [
+      [2, ["GW170823"]],
+      [3, ["GW151226", "GW170104", "GW190425", "GW190814"]],
+      [4, ["GW150914", "GW151012", "GW170608", "GW170814", "GW190412", "GW190521"]],
+    ] as const) {
+      for (const id of ids) {
+        fireEvent.change(picker, { target: { value: id } });
+        expect(links()).toEqual([`${table}${id}/v${version}/`, table]);
+      }
+    }
+    for (const [id, paper] of [
+      ["GW170817", "1811.12907"], ["GW200115_042309", "2111.03606"],
+      ["GW230529_181500", "2508.18082"], ["GW230814_230901", "2508.18082"],
+      ["GW231123_135430", "2508.18082"], ["GW250114_082203", "2605.27225"],
+    ]) {
+      fireEvent.change(picker, { target: { value: id } });
+      expect(links()).toEqual(["https://arxiv.org/abs/" + paper]);
+    }
+  });
+
   it("preserves reported precision and computed endpoints without confusing them with offsets", () => {
     const { container } = renderPage();
     fireEvent.click(screen.getByRole("button", { name: "GW170817" }));

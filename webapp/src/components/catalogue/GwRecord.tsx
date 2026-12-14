@@ -17,8 +17,17 @@ function intervalTex(value: number, lower: number, upper: number, en: boolean): 
   return `${number(value)}_{${number(lower)}}^{+${number(upper)}}`;
 }
 
+const gwoscReference = "GWOSC GWTC-2.1 catalog table";
+const gwoscTable = "https://gwosc.org/eventapi/html/GWTC-2.1-confident/";
+// Pin each row's version from the release table (?pagesize=all), not the latest event.
+const gwoscVersions = new Map([
+  ["GW150914", 4], ["GW151012", 4], ["GW151226", 3], ["GW170104", 3],
+  ["GW170608", 4], ["GW170814", 4], ["GW170823", 2], ["GW190412", 4],
+  ["GW190425", 3], ["GW190521", 4], ["GW190814", 3],
+]);
+
 function catalogueUrl(reference: string) {
-  if (reference === "GWOSC GWTC-2.1 catalog table") return "https://gwosc.org/eventapi/html/GWTC-2.1-confident/";
+  if (reference === gwoscReference) return gwoscTable;
   const paper = /^arXiv:(\d{4}\.\d{4,5})$/.exec(reference);
   return paper ? "https://arxiv.org/abs/" + paper[1] : undefined;
 }
@@ -98,6 +107,8 @@ export function GwRecord({ selected, unknownEvent, rows, onSelect }: GwRecordPro
   const derived = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format;
   const reference = selected.src_ref ?? selected.cat;
   const href = catalogueUrl(reference);
+  const version = reference === gwoscReference && selected.src_catalog === "GWTC-2.1"
+    ? gwoscVersions.get(selected.id) : undefined;
   const unknown = t("nevydáno");
 
   return (
@@ -173,6 +184,13 @@ export function GwRecord({ selected, unknownEvent, rows, onSelect }: GwRecordPro
           )}
           <div className="record-citation">
             <strong>{en ? "Source" : "Zdroj"}</strong>
+            {version !== undefined && (
+              <a href={`${gwoscTable}${selected.id}/v${version}/`} rel="noreferrer">
+                {en ? `GWOSC record: ${selected.id} (version ${version})`
+                  : `Záznam GWOSC: ${selected.id} (verze ${version})`}
+                <ExternalLink size={15} aria-hidden="true" />
+              </a>
+            )}
             {href ? <a href={href} rel="noreferrer">{reference} <ExternalLink size={15} aria-hidden="true" /></a> : <span>{reference}</span>}
             {selected.mass_frame === "source" && <p>{t("Hmotnosti jsou uvedené v soustavě zdroje.")}</p>}
           </div>
