@@ -1,10 +1,16 @@
 import { memo, useState } from "react";
 import { format } from "date-fns";
+import { useLocalDay } from "@/hooks/useLocalDay";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuProgress } from "@/components/ui";
 import { Plus, Trash, Check } from "@/lib/icons";
 import { useI18n } from "@/lib/i18n/store";
 import { SuccessBurst } from "./SuccessBurst";
+
+// An input may arrive before the midnight timer on resume. Render the
+// subscribed day, but take the local date of each write at activation.
+const habitDay = (at = Date.now()) => format(at, "yyyy-MM-dd");
+const goalMonth = (at = Date.now()) => format(at, "yyyy-MM");
 
 function MonthlyGoalsInner() {
   const { t } = useI18n();
@@ -21,9 +27,25 @@ function MonthlyGoalsInner() {
   const [gTitle, setGTitle] = useState("");
   const [gTarget, setGTarget] = useState("10");
   const [hTitle, setHTitle] = useState("");
-  const month = format(new Date(), "yyyy-MM");
-  const today = format(new Date(), "yyyy-MM-dd");
+  const day = useLocalDay();
+  const month = goalMonth(day);
+  const today = habitDay(day);
   const monthGoals = goals.filter((g) => g.month === month);
+
+  function saveGoal() {
+    const title = gTitle.trim();
+    const target = Number(gTarget);
+    if (!title || !Number.isFinite(target) || target < 1) return;
+    addGoal({ id: crypto.randomUUID(), title, month: goalMonth(), target: Math.floor(target), progress: 0, done: false });
+    setGTitle("");
+  }
+
+  function saveHabit() {
+    const title = hTitle.trim();
+    if (!title) return;
+    addHabit({ id: crypto.randomUUID(), title, days: {}, createdAt: habitDay() });
+    setHTitle("");
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -31,9 +53,9 @@ function MonthlyGoalsInner() {
         <h3 className="font-semibold">{t("Měsíční cíle — {month}", { month })}</h3>
         <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Cíl + průběh (např. 12 pomodor, 4 notebooky).")}</p>
         <div className="mb-3 flex gap-2">
-          <NeuInput className="min-w-0 flex-1" value={gTitle} onChange={setGTitle} placeholder={t("Nový cíl…")} ariaLabel={t("Nový cíl")} onEnter={() => { const t = Number(gTarget); if (gTitle.trim() && Number.isFinite(t) && t >= 1) { addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); } }} />
+          <NeuInput className="min-w-0 flex-1" value={gTitle} onChange={setGTitle} placeholder={t("Nový cíl…")} ariaLabel={t("Nový cíl")} onEnter={saveGoal} />
           <input type="number" min={1} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className="nm-input w-20 px-2 py-2 text-xs" title={t("Cílová hodnota")} aria-label={t("Cílová hodnota")} />
-          <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { const t = Number(gTarget); if (!gTitle.trim() || !Number.isFinite(t) || t < 1) return; addGoal({ id: crypto.randomUUID(), title: gTitle.trim(), month, target: Math.floor(t), progress: 0, done: false }); setGTitle(""); }}>{t("Přidat")}</NeuButton>
+          <NeuButton size="sm" variant="primary" icon={Plus} onClick={saveGoal}>{t("Přidat")}</NeuButton>
         </div>
         <div className="space-y-2">
           {monthGoals.length === 0 && <p className="text-xs text-[var(--nm-muted)]">{t("Zatím žádné cíle pro tento měsíc.")}</p>}
@@ -59,8 +81,8 @@ function MonthlyGoalsInner() {
         <h3 className="font-semibold">{t("Habit tracker — denní check-in")}</h3>
         <p className="mb-3 text-xs text-[var(--nm-muted)]">{t("Dnes: {date}. Zaškrtni splněné návyky.", { date: today })}</p>
         <div className="mb-3 flex gap-2">
-          <NeuInput className="min-w-0 flex-1" value={hTitle} onChange={setHTitle} placeholder={t("Nový návyk (např. 30\u00A0min teorie)…")} ariaLabel={t("Nový návyk")} onEnter={() => { if (hTitle.trim()) { addHabit({ id: crypto.randomUUID(), title: hTitle.trim(), days: {}, createdAt: today }); setHTitle(""); } }} />
-          <NeuButton size="sm" variant="primary" icon={Plus} onClick={() => { if (!hTitle.trim()) return; addHabit({ id: crypto.randomUUID(), title: hTitle.trim(), days: {}, createdAt: today }); setHTitle(""); }}>{t("Přidat")}</NeuButton>
+          <NeuInput className="min-w-0 flex-1" value={hTitle} onChange={setHTitle} placeholder={t("Nový návyk (např. 30\u00A0min teorie)…")} ariaLabel={t("Nový návyk")} onEnter={saveHabit} />
+          <NeuButton size="sm" variant="primary" icon={Plus} onClick={saveHabit}>{t("Přidat")}</NeuButton>
         </div>
         <div className="space-y-2">
           {habits.length === 0 && <p className="text-xs text-[var(--nm-muted)]">{t("Zatím žádné návyky.")}</p>}
@@ -69,7 +91,7 @@ function MonthlyGoalsInner() {
             const weekCount = Object.values(h.days).filter(Boolean).length;
             return (
               <div key={h.id} className="nm-inset-sm flex items-center gap-2 rounded-xl p-3">
-                <button type="button" onClick={() => toggleHabitDay(h.id, today)} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title={t("Check-in dnes")} aria-label={checked ? t("Zrušit dnešní check-in návyku {title}", { title: h.title }) : t("Zaznamenat dnešní check-in návyku {title}", { title: h.title })} aria-pressed={checked}>
+                <button type="button" onClick={() => toggleHabitDay(h.id, habitDay())} className="nm-inset-sm flex h-6 w-6 items-center justify-center rounded-lg" title={t("Check-in dnes")} aria-label={checked ? t("Zrušit dnešní check-in návyku {title}", { title: h.title }) : t("Zaznamenat dnešní check-in návyku {title}", { title: h.title })} aria-pressed={checked}>
                   {checked && <Check size={14} className="text-[var(--nm-accent)]" weight="bold" />}
                 </button>
                 <span className="min-w-0 flex-1 break-words text-sm font-medium">{h.title}</span>
