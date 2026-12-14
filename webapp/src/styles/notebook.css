@@ -247,6 +247,10 @@ html:has(.notebook :focus-visible) { scroll-behavior: auto; }
   .writing-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .writing-bar button:last-child { grid-column: 1 / -1; margin-left: 0; }
 }
+@container writing (max-width: 13.5rem) {
+  :where(#research-panel-poznamky) .writing-bar { grid-template-columns: minmax(0, 1fr); }
+  :where(#research-panel-poznamky) .writing-bar button { padding-inline: .25rem; overflow-wrap: anywhere; }
+}
 @container notebook (min-width: 44rem) {
   .research-note:not([data-expanded=true]) { flex-basis: calc(50% - .5rem); }
   .diary-entry { grid-template-columns: 13rem minmax(0, 1fr) 44px; gap: 1.65rem; }
