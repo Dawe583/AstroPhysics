@@ -64,10 +64,9 @@ function RedDwarf() {
       <circle cx="219" cy="191.5" r={planetRadius} fill={paint("planet")} />
       <g strokeWidth=".9">
         <path d="M219 213v16l-45 44" stroke="#381919" />
-        <path d="m174 273-15 14H83" stroke="#d7ccbc" />
-        <circle cx="80" cy="287" r="3" stroke="#efbf82" />
+        <path d="m174 273-15 14H83v58" stroke="#f3c58f" vectorEffect="non-scaling-stroke" />
+        <circle cx="83" cy="345" r="3" fill="#f3c58f" />
       </g>
-      <text x="79" y="307" fontFamily="var(--font-mono)" fontSize="13" fill="#eadaca">TRAPPIST-1 b</text>
       <g stroke="#cbd3d9" strokeWidth=".8" opacity=".55">
         <path d="M66 83h12m-6-6v12m368 169h12m-6-6v12M467 65h6m-3-3v6" />
       </g>
@@ -94,7 +93,10 @@ export function TransitPlate() {
       </div>
       <figure className="transit-art">
         <RedDwarf />
-        <figcaption>{en ? "Illustration · not a TESS image" : "Ilustrace · nikoli snímek TESS"}</figcaption>
+        <figcaption>
+          <strong>TRAPPIST-1 b</strong>
+          <span>{en ? "Illustration · not a TESS image" : "Ilustrace · nikoli snímek TESS"}</span>
+        </figcaption>
       </figure>
     </section>
   );
