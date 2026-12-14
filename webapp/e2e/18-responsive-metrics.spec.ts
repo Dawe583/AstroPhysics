@@ -156,6 +156,36 @@ for (const width of [320, 390]) {
   });
 }
 
+for (const language of ["cs", "en"]) {
+  test(`resource removal distinguishes hidden results from an empty library (${language})`, async ({ page }) => {
+    const en = language === "en";
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((lang) => {
+      localStorage.setItem("astrophysics-language", lang);
+      localStorage.setItem("astrophysics-dashboard-v3", JSON.stringify({ resources: [
+        { id: "book-1", kind: "book", title: "Atlas" },
+        { id: "paper-1", kind: "paper", title: "Spectrum" },
+      ] }));
+    }, language);
+    await page.goto("/resources");
+    await page.getByRole("button", { name: en ? /^Books/ : /^Knihy/ }).press("Enter");
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: en ? "Remove resource Atlas" : "Odebrat zdroj Atlas" }).press("Enter");
+    await expect(page.getByText(en ? "No resources match the filters" : "Žádné zdroje neodpovídají filtrům")).toBeVisible();
+    await expect(page.getByRole("button", { name: en ? "Clear filters" : "Zrušit filtry" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: en ? "Search resources" : "Hledat zdroj" })).toBeFocused();
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: en ? "Remove resource Spectrum" : "Odebrat zdroj Spectrum" }).press("Enter");
+    await expect(page.getByText(en ? "Your library is empty. Add your first resource." : "Knihovna je prázdná. Přidej první zdroj.")).toBeVisible();
+    await expect(page.getByRole("button", { name: en ? "Add new resource" : "Přidat nový zdroj" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: en ? "Resource title" : "Název zdroje" })).toBeFocused();
+  });
+}
+
 test("resources delete action is visible to keyboard users on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/resources", { waitUntil: "domcontentloaded" });

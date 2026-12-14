@@ -179,7 +179,9 @@ function ResourcesPage() {
         )}
       >
         {filtered.length === 0 ? (
-          <EmptyState icon={BookIcon} text={t("Žádné zdroje neodpovídají filtrům")} />
+          <EmptyState icon={BookIcon} text={resources.length === 0
+            ? t("Knihovna je prázdná. Přidej první zdroj.")
+            : t("Žádné zdroje neodpovídají filtrům")} />
         ) : (
           <div className="catalogue-shelf">
             {filtered.map((r, index) => {
@@ -212,7 +214,11 @@ function ResourcesPage() {
                         if (!window.confirm(t("Odebrat zdroj?"))) return;
                         const scope = event.currentTarget.closest(".catalogue");
                         const rows = scope?.querySelectorAll<HTMLElement>(".catalogue-source h2");
-                        const next = rows?.[index + 1] ?? rows?.[index - 1] ?? scope?.querySelector("input");
+                        const fallback = resources.length === 1
+                          ? '.catalogue-add[aria-expanded="false"], .catalogue-editor input'
+                          : ".catalogue-clear";
+                        const next = rows?.[index + 1] ?? rows?.[index - 1]
+                          ?? scope?.querySelector<HTMLElement>(fallback) ?? scope?.querySelector("input");
                         deleteResource(r.id);
                         next?.focus();
                       }}
