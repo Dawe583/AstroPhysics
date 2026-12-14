@@ -24,5 +24,6 @@ export function buildEnTranslations(): Record<string, string> {
     ...enW6Viz,
     ...enW6Ui,
     ...enW6Systems,
+    "Záloha obsahuje více poznámek se stejným ID. Místní data zůstala beze změny.": "The backup contains multiple notes with the same ID. Your local data is unchanged.",
   };
 }

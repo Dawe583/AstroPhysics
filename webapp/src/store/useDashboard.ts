@@ -1178,6 +1178,8 @@ export function importState(json: string, options?: { replace?: boolean; backup?
     const data = hydratePersisted(parsed);
     if (Object.keys(data).length === 0)
       return { ok: false, error: "Neplatný formát souboru: žádná rozpoznaná data." };
+    if (data.notes && new Set(data.notes.map((note) => note.id)).size !== data.notes.length)
+      return { ok: false, error: "Záloha obsahuje více poznámek se stejným ID. Místní data zůstala beze změny." };
     if (options?.backup !== false && !backupBeforeRestore())
       return { ok: false, error: "Zálohu aktuálních dat před importem se nepodařilo uložit. Import byl zrušen." };
     useDashboard.setState(options?.replace ? { ...emptyPersistedState(), ...data } : data);

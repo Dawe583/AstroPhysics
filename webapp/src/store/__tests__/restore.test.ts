@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { exportState, flushPendingPersist, hasRestoreBackup, resetAll, restoreBackup, SCHEMA_VERSION, STORAGE_KEY, useDashboard } from '../useDashboard'
+import { buildEnTranslations } from '../../lib/i18n/translations-en'
+import { exportState, importState, flushPendingPersist, hasRestoreBackup, resetAll, restoreBackup, SCHEMA_VERSION, STORAGE_KEY, useDashboard } from '../useDashboard'
 
 const preRestoreKey = `${STORAGE_KEY}.pre-restore`
 
@@ -15,6 +16,36 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
+})
+
+describe('JSON backup note identity', () => {
+  it.each(['import', 'replace', 'restore'])('rejects duplicate note IDs before any write: %s', (mode) => {
+    useDashboard.setState({ notes: [note('local', 'Aktuální')] })
+    const before = useDashboard.getState()
+    const source = JSON.stringify({
+      schemaVersion: SCHEMA_VERSION, dark: !before.dark,
+      notes: [note('same', 'První'), note('same', 'Druhá')],
+    })
+    const recovery = mode === 'restore' ? source : JSON.stringify({ notes: [note('prior', 'Původní')] })
+    localStorage.setItem(preRestoreKey, recovery)
+    const write = vi.spyOn(localStorage, 'setItem')
+
+    const result = mode === 'restore' ? restoreBackup() : importState(source, { replace: mode === 'replace' })
+
+    expect(result.ok).toBe(false)
+    expect(result.error).toContain('poznámek se stejným ID')
+    expect(buildEnTranslations()[result.error ?? '']).toContain('notes with the same ID')
+    expect(useDashboard.getState()).toBe(before)
+    expect(localStorage.getItem(preRestoreKey)).toBe(recovery)
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  it('keeps same-title notes independent when their IDs differ', () => {
+    const notes = [note('first', 'Měření'), note('second', 'Měření')]
+    expect(importState(JSON.stringify({ notes })).ok).toBe(true)
+    useDashboard.getState().togglePin('first')
+    expect(useDashboard.getState().notes).toEqual([{ ...notes[0], pinned: true }, notes[1]])
+  })
 })
 
 describe('restoreBackup', () => {
