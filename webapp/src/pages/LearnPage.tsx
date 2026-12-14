@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   GraduationCapIcon, Book, Atom, Clock, Sparkle, MagnifyingGlass, Eye,
@@ -56,23 +56,50 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
   return due.map((c) => c.id);
 }
 
-const topicNames: Record<string, string> = {
-  "Glosář": "Glossary", "Žebříček": "Distance ladder", "Kvantování": "Quantization",
-  "Kritická dimenze": "Critical dimension", "Amplitudy": "Amplitudes", "Spektrum": "Spectrum",
-  "Hyperpohon": "Warp drive", "Černé díry": "Black holes", "Akrece": "Accretion",
-  "Gravitační vlny": "Gravitational waves", "Vakuum": "Vacuum", "Exoplanety": "Exoplanets",
-  "Dynamika": "Dynamics", "Hvězdy": "Stars", "Pozorování": "Observing", "Relativita": "Relativity",
-  "Kosmologie": "Cosmology", "Atmosféry": "Atmospheres", "Sluneční soustava": "Solar system", "Koncepty": "Concepts",
+// Public IDs stay independent of the displayed language and deck order.
+const topicInfo: Record<string, { id: string; en: string }> = {
+  "Glosář": { id: "glossary", en: "Glossary" },
+  "Žebříček": { id: "distance-ladder", en: "Distance ladder" },
+  "Kvantování": { id: "quantization", en: "Quantization" },
+  "Kritická dimenze": { id: "critical-dimension", en: "Critical dimension" },
+  "Amplitudy": { id: "amplitudes", en: "Amplitudes" },
+  "Spektrum": { id: "spectrum", en: "Spectrum" },
+  "Hyperpohon": { id: "warp-drive", en: "Warp drive" },
+  "Černé díry": { id: "black-holes", en: "Black holes" },
+  "Akrece": { id: "accretion", en: "Accretion" },
+  "Gravitační vlny": { id: "gravitational-waves", en: "Gravitational waves" },
+  "Vakuum": { id: "vacuum", en: "Vacuum" },
+  "Fermi": { id: "fermi", en: "Fermi" },
+  "Exoplanety": { id: "exoplanets", en: "Exoplanets" },
+  "Dynamika": { id: "dynamics", en: "Dynamics" },
+  "Hvězdy": { id: "stars", en: "Stars" },
+  "Pozorování": { id: "observing", en: "Observing" },
+  "Relativita": { id: "relativity", en: "Relativity" },
+  "Kosmologie": { id: "cosmology", en: "Cosmology" },
+  "Atmosféry": { id: "atmospheres", en: "Atmospheres" },
+  "Sluneční soustava": { id: "solar-system", en: "Solar system" },
+  "Koncepty": { id: "concepts", en: "Concepts" },
 };
-const topicLabel = (topic: string, language: string) => language === "en" ? topicNames[topic] ?? topic : topic;
+const topics = quizTopics();
+const topicLabel = (topic: string, language: string) => language === "en" ? topicInfo[topic]?.en ?? topic : topic;
 
 function QuizTab() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const [store, setStore] = useState<SrsStore>(() => loadSrsStore());
-  const [topic, setTopic] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const requested = params.getAll("topic");
+  const topic = requested.length === 1 ? topics.find((name) => topicInfo[name]?.id === requested[0]) ?? null : null;
+  const unknownTopic = requested.length > 0 && !topic;
+  const setTopic = (name: string | null) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", "quiz");
+    if (name) next.set("topic", topicInfo[name].id);
+    else next.delete("topic");
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
   const [expanded, setExpanded] = useState(false);
-  const [queue, setQueue] = useState<string[]>(() => buildQueue(store, null, Date.now()));
+  const [queue, setQueue] = useState<string[]>(() => buildQueue(store, topic, Date.now()));
   const [revealed, setRevealed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -95,10 +122,30 @@ function QuizTab() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setQueue(buildQueue(storeRef.current, topic, Date.now()));
     setRevealed(false);
+    setGradeAnnounce("");
   }, [topic]);
+
+  // Keep the selected filter visible without moving focus or scrolling the page.
+  useLayoutEffect(() => {
+    if (expanded) return;
+    const strip = quizRef.current?.querySelector<HTMLElement>("#topic-index");
+    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!strip || !selected) return;
+    const reveal = () => {
+      const area = strip.getBoundingClientRect();
+      const bounds = selected.getBoundingClientRect();
+      if (bounds.left < area.left) strip.scrollLeft += bounds.left - area.left;
+      else if (bounds.right > area.right) strip.scrollLeft += bounds.right - area.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    for (const button of strip.children) observer.observe(button);
+    return () => observer.disconnect();
+  }, [topic, expanded, language]);
 
   const announceKey = useRef(`${topic ?? ""}|${language}`);
   useEffect(() => {
@@ -113,7 +160,6 @@ function QuizTab() {
 
   const total = queue.length;
   const current: QuizCard | undefined = queue.length > 0 ? QUIZ_CARDS.find((c) => c.id === queue[0]) : undefined;
-  const topics = useMemo(() => quizTopics(), []);
   const allIds = useMemo(() => QUIZ_CARDS.map((c) => c.id), []);
   const ids = topic ? QUIZ_CARDS.filter((c) => c.topic === topic).map((c) => c.id) : allIds;
   const reviewed = ids.filter(id => store.cards[id]).length;
@@ -201,7 +247,11 @@ function QuizTab() {
           </NeuButton>
         ))}
       </div>
-      <span className="sr-only" role="status" aria-atomic="true">{topicAnnounce}</span>
+      <span className={unknownTopic ? "text-sm text-[var(--nm-muted)]" : "sr-only"} role="status" aria-atomic="true">
+        {unknownTopic
+          ? (language === "en" ? "The topic in this link is unavailable. Showing all topics." : "Téma z odkazu není dostupné. Zobrazují se všechna témata.")
+          : topicAnnounce}
+      </span>
 
       <div className="study-desk">
         {current ? (

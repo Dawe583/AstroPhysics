@@ -199,3 +199,66 @@ test("live regions: timeline track change is announced with the filtered count",
   expect(after).toBeLessThan(before);
   await expect(panel.getByRole("status")).toContainText(String(after));
 });
+
+test.describe("shared quiz topics", () => {
+  test.use({ serviceWorkers: "block", viewport: { width: 320, height: 740 } });
+
+  test("opens the right deck, keeps rating explicit and restores an empty deck on reload", async ({ page }) => {
+    const saved = () => page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"));
+    const panel = page.locator("#neu-tabpanel-quiz");
+    const reveal = panel.getByRole("button", { name: "Ukázat odpověď" });
+    await page.goto("/learn?ref=before");
+    await expect(panel.getByRole("button", { name: /^Vše \(/, pressed: true })).toBeVisible();
+    await page.goto("/learn?ref=notes%2B1&tab=quiz&topic=black-holes&ref=class");
+    await expect(panel.getByRole("button", { name: "Černé díry (2)", pressed: true })).toBeInViewport({ ratio: 0.95 });
+    await expect(panel.getByRole("heading", { level: 3 })).toContainText("Schwarzschildův poloměr");
+    await reveal.press("Enter");
+    await expect(panel.getByRole("button", { name: "Znovu" })).toBeFocused();
+    const fermi = panel.getByRole("button", { name: /^Fermi/ });
+    await fermi.press("Space");
+    await expect(fermi).toBeFocused();
+    await expect(page).toHaveURL(/\/learn\?ref=notes%2B1&tab=quiz&topic=fermi&ref=class$/);
+    await expect(panel.getByRole("heading", { level: 3 })).toContainText("Drakeova rovnice");
+    await expect(reveal).toBeVisible();
+    await page.keyboard.press("3");
+    expect(await saved()).toBeNull();
+    await reveal.press("Enter");
+    await expect(panel.getByRole("button", { name: "Znovu" })).toBeFocused();
+    expect(await saved()).toBeNull();
+    await page.keyboard.press("3");
+    const done = panel.getByRole("heading", { name: /Hotovo/ });
+    await expect(done).toBeFocused();
+    const progress = await saved();
+    expect(JSON.parse(progress!).cards).toHaveProperty(["eq.drake"]);
+    await page.reload();
+    await expect(done).toBeVisible();
+    await expect(fermi).toHaveText("Fermi (0)");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/learn\?ref=before$/);
+    await expect(panel.getByRole("button", { name: /^Vše \(/, pressed: true })).toBeVisible();
+    expect(await saved()).toBe(progress);
+  });
+
+  test("explains an unknown topic in English and retains a new choice across tabs", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("astrophysics-language", "en"));
+    await page.goto("/learn?topic=no-such-topic&ref=archive");
+    const notice = page.getByRole("status").filter({ hasText: /topic in this link/i });
+    await expect(notice).toBeVisible();
+    const all = page.getByRole("button", { name: /^All \(/ });
+    await expect(all).toHaveAttribute("aria-pressed", "true");
+    await all.press("Enter");
+    await expect(page).toHaveURL(/\/learn\?ref=archive&tab=quiz$/);
+    await expect(notice).toHaveCount(0);
+    const holes = page.getByRole("button", { name: /^Black holes/ });
+    await holes.press("Enter");
+    await expect(holes).toHaveAttribute("aria-pressed", "true");
+    const first = page.getByRole("tab").first();
+    await first.press("ArrowRight");
+    await expect(page.getByRole("tab", { selected: true })).toHaveText("Glossary");
+    await page.keyboard.press("Home");
+    await expect(first).toBeFocused();
+    await expect(holes).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/learn\?ref=archive&tab=quiz&topic=black-holes$/);
+    expect(await page.evaluate(() => localStorage.getItem("astrophysics.srs.v1"))).toBeNull();
+  });
+});
