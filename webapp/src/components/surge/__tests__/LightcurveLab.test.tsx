@@ -105,3 +105,34 @@ describe("LightcurveLab file load failure", () => {
     expect(screen.getByLabelText("CSV data světelné křivky")).toHaveValue(SAMPLE_CSV);
   });
 });
+
+describe("LightcurveLab input audit", () => {
+  it("explains rejected rows even when no points remain, then clears the warning", () => {
+    render(<LightcurveLab />);
+    const editor = screen.getByLabelText("CSV data světelné křivky");
+    const download = screen.getByRole("button", { name: "Stáhnout podklady k reprodukci" });
+    fireEvent.change(editor, { target: { value: "time;mag\n\n1;\n;12,5" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Vynecháno chybných řádků: 2. První chyba na řádku 3.");
+    expect(editor).toHaveAccessibleDescription(/středník/);
+    expect(screen.queryByRole("application")).toBeNull();
+    expect(download).toBeDisabled();
+
+    fireEvent.change(editor, { target: { value: "time;mag\n1;12,5" } });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(editor).not.toHaveAttribute("aria-describedby");
+    expect(download).toBeEnabled();
+  });
+
+  it("distinguishes malformed rows from the valid observations past the cap", () => {
+    render(<LightcurveLab />);
+    fireEvent.change(screen.getByLabelText("CSV data světelné křivky"), {
+      target: { value: "1,12\n".repeat(20001) + "2," },
+    });
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("První chyba na řádku 20002.");
+    expect(status).toHaveTextContent("Použito prvních 20 000 platných měření. Další vynechaná měření: 1.");
+    expect(screen.getByRole("slider")).toHaveAttribute("max", "20000");
+    fireEvent.click(screen.getByRole("button", { name: "Vzorová data" }));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
