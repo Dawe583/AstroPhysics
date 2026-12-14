@@ -145,6 +145,25 @@ test("mass-radius caption reports transit-only medians and drawn count", async (
   await expect(page.getByText("Transit: 778")).toBeVisible();
 });
 
+for (const language of ["cs", "en"]) {
+  test(`mass–radius reader distinguishes estimates from measurements (${language})`, async ({ page }) => {
+    await page.addInitScript((lang) => localStorage.setItem("astrophysics-language", lang), language);
+    await page.goto("/systems");
+    const panel = page.getByTestId("mass-radius-deferred");
+    await panel.scrollIntoViewIfNeeded();
+    const reader = panel.getByRole("slider");
+    await expect(reader).toHaveAccessibleDescription(language === "cs"
+      ? /PSCompPars.*odhadnout.*neoznačuje/
+      : /PSCompPars.*estimate.*does not identify/);
+    await expect(panel).toContainText("NASA Exoplanet Archive TAP pscomppars (sync query 2026-12-08)");
+    await reader.press("ArrowRight");
+    await page.keyboard.press("Tab");
+    const method = panel.getByRole("link", { name: /NASA/ });
+    await expect(method).toBeFocused();
+    await expect(method).toHaveAttribute("href", "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html");
+  });
+}
+
 test("L 98-59 S2 product card renders with provenance badges", async ({ page }) => {
   await page.goto("/systems", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /L 98-59 · TESS sektor 2/ })).toBeVisible();

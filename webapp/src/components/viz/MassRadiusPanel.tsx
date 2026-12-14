@@ -90,7 +90,8 @@ function MassReader({ points }: { points: Sample[] }) {
         <label htmlFor="mass-index">{pointLabel}</label><span>{index + 1} / {points.length}</span>
       </div>
       <input id="mass-index" type="range" min={1} max={points.length} step={1} value={index + 1}
-        aria-valuetext={readout} onChange={event => setIndex(event.currentTarget.valueAsNumber - 1)} />
+        aria-valuetext={readout} aria-describedby="mass-provenance"
+        onChange={event => setIndex(event.currentTarget.valueAsNumber - 1)} />
       <div className="mass-record">
         <div><strong>{selected.name}</strong><span lang="en">{selected.method}</span></div>
         <div><span>{radius} R⊕</span><span>{mass} M⊕</span></div>
@@ -98,6 +99,15 @@ function MassReader({ points }: { points: Sample[] }) {
       <p className="record-note">{en
         ? "Tap to inspect the nearest dot. The slider follows the plotted records in file order, including overlapping points. Solid dots mark transit discoveries; open circles mark other methods."
         : "Klepnutím vybereš nejbližší bod. Posuvník prochází vykreslené záznamy v pořadí souboru včetně překryvů. Plné body značí objevy tranzitem, kroužky jiné metody."}</p>
+      <p className="record-note mt-3" id="mass-provenance">
+        <strong>{en ? "A dot does not guarantee two independent measurements." : "Jeden bod nemusí znamenat dvě nezávislá měření."}</strong>{" "}
+        {en
+          ? "PSCompPars can use a mass–radius relation to estimate a missing mass from radius or vice versa. This snapshot does not identify those estimates for individual planets."
+          : "V tabulce PSCompPars může archiv pomocí vztahu mezi hmotností a poloměrem odhadnout chybějící hodnotu z té známé. Tento výřez takové odhady u jednotlivých planet neoznačuje."}
+      </p>
+      <a className="obs-link mt-2" href="https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html" hrefLang="en" rel="noreferrer">
+        {en ? "How NASA fills gaps in PSCompPars" : "Jak NASA doplňuje údaje do PSCompPars"}
+      </a>
     </figure>
   );
 }
@@ -175,7 +185,7 @@ export default function MassRadiusPanel() {
           </div>
         </motion.div>
       </details>
-      <p className="obs-source">{t("SHA-256 zdroje: {sha}", { sha: String(data.sha256) })}</p>
+      <p className="obs-source"><span lang="en">{data.source}</span> · {t("SHA-256 zdroje: {sha}", { sha: String(data.sha256) })}</p>
     </section>
   );
 }
