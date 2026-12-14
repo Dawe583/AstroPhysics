@@ -1,6 +1,26 @@
 // Wave-6 Studies/Overview dictionary additions (merged into translations.ts at integration).
 // CS keys are the exact Czech source strings (CS value = key); EN values authored here.
 export const csW6Studies: Record<string, string> = {
+  "Week 10 · statistical physics": "Týden 10 · statistická fyzika",
+  "A two-state system: where does entropy come from?": "Dvoustavový systém: odkud se bere entropie?",
+  "Imagine one particle that can occupy a ground state with energy 0 or an excited state with energy Δ. At low temperature the ground state dominates; heating makes the two outcomes more equally likely. Entropy measures the uncertainty in that equilibrium distribution.": "Představme si částici, která může být v základním stavu s energií 0 nebo v excitovaném stavu s energií Δ. Při nízké teplotě převládá základní stav; zahříváním se obě možnosti stávají podobně pravděpodobnými. Entropie měří neurčitost tohoto rovnovážného rozdělení.",
+  "Energy gap Δ/kB": "Energetická mezera Δ/kB",
+  "The energy spacing expressed as a temperature; larger gaps need more heat to populate the upper state.": "Energetický rozdíl vyjádřený jako teplota; větší mezera vyžaduje více tepla k obsazení vyššího stavu.",
+  "Bath temperature T": "Teplota lázně T",
+  "Equilibrium populations": "Rovnovážné obsazení",
+  "Ground state E₀ = 0": "Základní stav E₀ = 0",
+  "Excited state E₁ = Δ": "Excitovaný stav E₁ = Δ",
+  "Heat capacity shows when the system can absorb energy": "Tepelná kapacita ukazuje, kdy systém dokáže přijímat energii",
+  "The peak is the Schottky anomaly: near this temperature both levels are populated enough for a small temperature change to alter the mean energy. The curve falls at both extremes.": "Maximum je Schottkyho anomálie: při této teplotě jsou oba stavy obsazeny natolik, že malá změna teploty změní střední energii. V obou krajních mezích tepelná kapacita klesá.",
+  "Mean energy / Δ": "Střední energie / Δ",
+  "Entropy / kB": "Entropie / kB",
+  "Heat capacity / kB": "Tepelná kapacita / kB",
+  "Temperature ratio kBT/Δ": "Poměr teplot kBT/Δ",
+  "Derive the values": "Odvoďte veličiny",
+  "Boltzmann weights set the excited-state probability:": "Boltzmannovy váhy určují pravděpodobnost excitovaného stavu:",
+  "For these two outcomes, the Gibbs entropy is:": "Gibbsova entropie těchto dvou možností je:",
+  "The mean energy and constant-volume heat capacity per particle are:": "Střední energie a tepelná kapacita při konstantním objemu na částici jsou:",
+  "At low T, p₁ and S approach zero. At high T the two levels become equally likely, U approaches Δ/2 and S approaches kB ln 2. This is an ideal single-particle equilibrium model; real materials can have many levels and interactions.": "Při nízké T se p₁ i S blíží nule. Při vysoké T jsou oba stavy stejně pravděpodobné, U se blíží Δ/2 a S hodnotě kB ln 2. Jde o ideální rovnovážný model jedné částice; skutečné materiály mohou mít více hladin a interakce.",
   // StudiesPage.tsx
   "PRVNÍ BLOK": "PRVNÍ BLOK",
   "Bakalářské základy: matematika, fyzika a první astrodata": "Bakalářské základy: matematika, fyzika a první astrodata",
@@ -93,6 +113,26 @@ export const csW6Studies: Record<string, string> = {
 };
 
 export const enW6Studies: Record<string, string> = {
+  "Week 10 · statistical physics": "Week 10 · statistical physics",
+  "A two-state system: where does entropy come from?": "A two-state system: where does entropy come from?",
+  "Imagine one particle that can occupy a ground state with energy 0 or an excited state with energy Δ. At low temperature the ground state dominates; heating makes the two outcomes more equally likely. Entropy measures the uncertainty in that equilibrium distribution.": "Imagine one particle that can occupy a ground state with energy 0 or an excited state with energy Δ. At low temperature the ground state dominates; heating makes the two outcomes more equally likely. Entropy measures the uncertainty in that equilibrium distribution.",
+  "Energy gap Δ/kB": "Energy gap Δ/kB",
+  "The energy spacing expressed as a temperature; larger gaps need more heat to populate the upper state.": "The energy spacing expressed as a temperature; larger gaps need more heat to populate the upper state.",
+  "Bath temperature T": "Bath temperature T",
+  "Equilibrium populations": "Equilibrium populations",
+  "Ground state E₀ = 0": "Ground state E₀ = 0",
+  "Excited state E₁ = Δ": "Excited state E₁ = Δ",
+  "Heat capacity shows when the system can absorb energy": "Heat capacity shows when the system can absorb energy",
+  "The peak is the Schottky anomaly: near this temperature both levels are populated enough for a small temperature change to alter the mean energy. The curve falls at both extremes.": "The peak is the Schottky anomaly: near this temperature both levels are populated enough for a small temperature change to alter the mean energy. The curve falls at both extremes.",
+  "Mean energy / Δ": "Mean energy / Δ",
+  "Entropy / kB": "Entropy / kB",
+  "Heat capacity / kB": "Heat capacity / kB",
+  "Temperature ratio kBT/Δ": "Temperature ratio kBT/Δ",
+  "Derive the values": "Derive the values",
+  "Boltzmann weights set the excited-state probability:": "Boltzmann weights set the excited-state probability:",
+  "For these two outcomes, the Gibbs entropy is:": "For these two outcomes, the Gibbs entropy is:",
+  "The mean energy and constant-volume heat capacity per particle are:": "The mean energy and constant-volume heat capacity per particle are:",
+  "At low T, p₁ and S approach zero. At high T the two levels become equally likely, U approaches Δ/2 and S approaches kB ln 2. This is an ideal single-particle equilibrium model; real materials can have many levels and interactions.": "At low T, p₁ and S approach zero. At high T the two levels become equally likely, U approaches Δ/2 and S approaches kB ln 2. This is an ideal single-particle equilibrium model; real materials can have many levels and interactions.",
   // StudiesPage.tsx
   "PRVNÍ BLOK": "FIRST BLOCK",
   "Bakalářské základy: matematika, fyzika a první astrodata": "Bachelor foundations: mathematics, physics and first astro data",
