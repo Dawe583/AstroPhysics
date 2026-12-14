@@ -1169,7 +1169,7 @@ export interface ImportResult {
 }
 
 /** Obnova stavu z JSON (validovano pres hydrataci). */
-export function importState(json: string, options?: { replace?: boolean; backup?: boolean }): ImportResult {
+export function importState(json: string, options?: { replace?: boolean; backup?: boolean; backupErrorKey?: string }): ImportResult {
   try {
     const parsed: unknown = JSON.parse(json);
     if (!isRecord(parsed)) return { ok: false, error: "Soubor neobsahuje objekt se stavem." };
@@ -1181,7 +1181,7 @@ export function importState(json: string, options?: { replace?: boolean; backup?
     if (data.notes && new Set(data.notes.map((note) => note.id)).size !== data.notes.length)
       return { ok: false, error: "Záloha obsahuje více poznámek se stejným ID. Místní data zůstala beze změny." };
     if (options?.backup !== false && !backupBeforeRestore())
-      return { ok: false, error: "Zálohu aktuálních dat před importem se nepodařilo uložit. Import byl zrušen." };
+      return { ok: false, error: options?.backupErrorKey ?? "Zálohu aktuálních dat před importem se nepodařilo uložit. Import byl zrušen." };
     useDashboard.setState(options?.replace ? { ...emptyPersistedState(), ...data } : data);
     const dropped = droppedFields(parsed, data);
     return dropped.length > 0 ? { ok: true, dropped } : { ok: true };

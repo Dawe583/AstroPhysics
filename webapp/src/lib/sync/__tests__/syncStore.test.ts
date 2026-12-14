@@ -23,7 +23,7 @@ const { mockExportState, mockImportState, mockBackupBeforeRestore } = vi.hoisted
 
 vi.mock('@/store', () => ({
   exportState: () => mockExportState(),
-  importState: (json: string) => mockImportState(json),
+  importState: (json: string, options: unknown) => mockImportState(json, options),
   backupBeforeRestore: () => mockBackupBeforeRestore(),
 }))
 
@@ -127,19 +127,17 @@ describe('syncStore', () => {
       expect(mockImportState).toHaveBeenCalled()
     })
 
-    it('aborts pull and does not import when backup fails', async () => {
-      mockBackupBeforeRestore.mockReturnValue(false)
+    it('passes the server backup error key to the validating importer', async () => {
+      const backupErrorKey = 'Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.'
+      const payload = { notes: [] }
       mockLatestSnapshot.mockResolvedValue({
-        slot: SYNC_SLOT, version: 5,
-        payload: { weeks: [{ id: 1, title: 'Test' }] },
-        created_at: '2026-01-01T00:00:00',
+        slot: SYNC_SLOT, version: 5, payload, created_at: '2026-01-01T00:00:00',
       })
+      mockImportState.mockReturnValue({ ok: false, error: backupErrorKey })
       const result = await pullLatest()
-      expect(result).toEqual({
-        ok: false, reason: 'error',
-        message: 'Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.',
-      })
-      expect(mockImportState).not.toHaveBeenCalled()
+      expect(result).toEqual({ ok: false, reason: 'error', message: backupErrorKey })
+      expect(mockImportState).toHaveBeenCalledWith(JSON.stringify(payload), { replace: true, backupErrorKey })
+      expect(mockBackupBeforeRestore).not.toHaveBeenCalled()
     })
 
     it('never rejects when payload serialization throws; resolves error, no import, version unchanged', async () => {
@@ -158,8 +156,7 @@ describe('syncStore', () => {
         ok: false, reason: 'error',
         message: 'Stažení ze serveru se nezdařilo.',
       })
-      // Backup ordering preserved: backup ran before the failing import step.
-      expect(mockBackupBeforeRestore).toHaveBeenCalledTimes(1)
+      expect(mockBackupBeforeRestore).not.toHaveBeenCalled()
       expect(mockImportState).not.toHaveBeenCalled()
 
       // remoteVersion unchanged (still seeded 7): next push sends base_version 7.
@@ -172,25 +169,22 @@ describe('syncStore', () => {
 
     it('B1 stale-on-throw: generation flip before circular-stringify throw discards with empty message, remoteVersion unchanged', async () => {
       const circular: Record<string, unknown> = { weeks: [] }
-      circular.self = circular
+      Object.defineProperty(circular, 'self', {
+        enumerable: true,
+        get() { cancelPendingSync(); return circular },
+      })
       mockLatestSnapshot.mockResolvedValue({
         slot: SYNC_SLOT, version: 5,
         payload: circular,
         created_at: '2026-01-01T00:00:00',
       })
-      // Flip generation only (cancelPendingSync, not resetSyncState which would
-      // also null remoteVersion) from the backup step that runs before the throw.
-      mockBackupBeforeRestore.mockImplementation(() => {
-        cancelPendingSync()
-        return true
-      })
       restoreRemoteAfterConflict(7)
 
       const result = await pullLatest()
 
-      // Stale discard shape from the catch at syncStore.ts:82-85, not the fallback message.
+      // Stale discard, not the fallback message.
       expect(result).toEqual({ ok: false, reason: 'error', message: '' })
-      expect(mockBackupBeforeRestore).toHaveBeenCalledTimes(1)
+      expect(mockBackupBeforeRestore).not.toHaveBeenCalled()
       expect(mockImportState).not.toHaveBeenCalled()
 
       // remoteVersion unchanged (still seeded 7): next push sends base_version 7.

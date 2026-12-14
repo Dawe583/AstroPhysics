@@ -1,6 +1,6 @@
 /** Workspace sync store: manual remote snapshot push/pull for the dashboard state. */
 
-import { backupBeforeRestore, exportState, importState } from "@/store";
+import { exportState, importState } from "@/store";
 import { api, ApiError, NetworkError } from "./client";
 
 export const SYNC_SLOT = "main";
@@ -62,15 +62,14 @@ export async function pullLatest(): Promise<PullResult> {
     remoteVersion = null;
     return { ok: true, applied: false, version: null };
   }
-  if (!backupBeforeRestore()) {
-    return {
-      ok: false,
-      reason: "error",
-      message: "Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.",
-    };
-  }
   try {
-    const result = importState(JSON.stringify(remote.payload), { replace: true });
+    const json = JSON.stringify(remote.payload);
+    if (!isGenerationCurrent(myGeneration)) return { ok: false, reason: "error", message: "" };
+    // The importer validates first, then writes and verifies the sole recovery copy.
+    const result = importState(json, {
+      replace: true,
+      backupErrorKey: "Zálohu místních dat před obnovením se nepodařilo uložit; obnovení ze serveru bylo zrušeno.",
+    });
     if (!result.ok) {
       return {
         ok: false,
