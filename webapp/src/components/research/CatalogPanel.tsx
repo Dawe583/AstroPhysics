@@ -1,8 +1,8 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
 import { MathText } from "@/components/ui/MathText";
-import { MagnifyingGlass, ArrowSquareOut } from "@/lib/icons";
+import { MagnifyingGlass, ArrowSquareOut, CaretDown, Info } from "@/lib/icons";
 import { useI18n } from "@/lib/i18n/store";
 import { pluralWord } from "@/lib/utils";
 import {
@@ -29,6 +29,45 @@ function CatalogPanelInner() {
   const addLibraryItem = useDashboard((s) => s.addLibraryItem);
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
+  const wide = useMemo(() => typeof window === "undefined" ? undefined : window.matchMedia?.("(min-width: 40rem)"), []);
+  const [topicsMode, setTopicsMode] = useState<"inline" | "closed" | "open">(
+    wide?.matches === false ? "closed" : "inline",
+  );
+  const summary = useRef<HTMLButtonElement>(null);
+  const topics = useRef<HTMLDivElement>(null);
+  const focusChoice = useRef(false);
+
+  // Resize must not hide a focused chip or drop focus when the summary disappears.
+  useLayoutEffect(() => {
+    if (!wide) return;
+    const update = () => {
+      focusChoice.current = wide.matches && summary.current === document.activeElement;
+      setTopicsMode(wide.matches ? "inline" : topics.current?.contains(document.activeElement) ? "open" : "closed");
+    };
+    wide.addEventListener("change", update);
+    return () => wide.removeEventListener("change", update);
+  }, [wide]);
+
+  useLayoutEffect(() => {
+    if (topicsMode === "inline" && focusChoice.current) {
+      focusChoice.current = false;
+      topics.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && topics.current?.contains(focused)) {
+      focused.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [topicsMode]);
+
+  const closeTopics = () => {
+    if (topicsMode !== "open") return;
+    summary.current?.focus();
+    setTopicsMode("closed");
+  };
+  const selectTopic = (next: string | null) => {
+    setTopic(topic === next ? null : next);
+    closeTopics();
+  };
 
   const shown = useMemo(() => filterCatalog(PAPER_CATALOG, query, topic), [query, topic]);
   const inLibrary = useMemo(() => new Set(library.map((item) => item.id)), [library]);
@@ -36,6 +75,7 @@ function CatalogPanelInner() {
   const resetFilters = () => {
     setQuery("");
     setTopic(null);
+    if (topicsMode === "open") setTopicsMode("closed");
     document.getElementById("catalog-search")?.focus();
   };
   const countWord = pluralWord(language, PAPER_CATALOG.length, language === "en" ? { one: "publication", other: "publications" } : { one: "publikace", few: "publikace", other: "publikací" });
@@ -43,9 +83,9 @@ function CatalogPanelInner() {
   return (
     <div className="space-y-4">
       <h2 className="sr-only">{t("Katalog publikací")}</h2>
-      <NeuCard variant="raised-lg" className="p-5">
+      <NeuCard variant="raised-lg" className="p-5 max-sm:px-(--sp-3)">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-[min(100%,220px)] flex-1">
             <NeuInput
               id="catalog-search"
               label={t("Hledat v katalogu publikací")}
@@ -58,24 +98,50 @@ function CatalogPanelInner() {
           <p role="status" aria-atomic="true" className="text-xs text-[var(--nm-muted)]">
             {t("{shown} z {total} {word}", { shown: String(shown.length), total: String(PAPER_CATALOG.length), word: countWord })}
           </p>
-          <NeuButton size="sm" variant="ghost" disabled={!hasActiveFilter} onClick={resetFilters}>
+          <NeuButton size="sm" variant="ghost" className="max-w-full max-sm:px-(--sp-3) max-sm:[&>span]:text-sm" disabled={!hasActiveFilter} onClick={resetFilters}>
             {t("Vymazat filtr")}
           </NeuButton>
         </div>
         <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Anotace je redakční shrnutí v češtině, ne abstrakt článku.")}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("Téma")}>
-          <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => setTopic(null)}>
+        {topicsMode !== "inline" && (
+          <button
+            ref={summary}
+            type="button"
+            aria-expanded={topicsMode === "open"}
+            aria-controls="catalog-topics"
+            className="nm-btn mt-3 block min-h-[44px] w-full rounded-nm-sm px-(--sp-2) py-2 text-left"
+            onClick={() => setTopicsMode(topicsMode === "open" ? "closed" : "open")}
+            onKeyDown={event => { if (event.key === "Escape") closeTopics(); }}
+          >
+            <span className="float-right ml-2 flex h-5 items-center" aria-hidden="true">
+              <CaretDown size={17} className={`motion-safe:transition-transform ${topicsMode === "open" ? "rotate-180" : ""}`} />
+            </span>
+            <span className="block text-sm [overflow-wrap:anywhere]">
+              {t("Téma")}: <strong className="font-semibold text-[var(--nm-accent)]">{topic ?? t("Vše")}</strong>
+            </span>
+          </button>
+        )}
+        <div
+          id="catalog-topics"
+          ref={topics}
+          role="group"
+          aria-label={t("Téma")}
+          hidden={topicsMode === "closed"}
+          onKeyDown={event => { if (event.key === "Escape") closeTopics(); }}
+          className="mt-3 flex flex-wrap gap-1.5 [&>button]:max-w-full max-sm:[&>button]:px-(--sp-2) max-sm:[&>button>span]:text-sm [&>button>span]:min-w-0 [&>button>span]:[overflow-wrap:anywhere]"
+        >
+          <NeuButton size="sm" variant={topic === null ? "primary" : "default"} aria-pressed={topic === null} onClick={() => selectTopic(null)}>
             {t("Vše")}
           </NeuButton>
-          {CATALOG_TOPICS.map((t) => (
+          {CATALOG_TOPICS.map((option) => (
             <NeuButton
-              key={t}
+              key={option}
               size="sm"
-              variant={topic === t ? "primary" : "default"}
-              aria-pressed={topic === t}
-              onClick={() => setTopic(topic === t ? null : t)}
+              variant={topic === option ? "primary" : "default"}
+              aria-pressed={topic === option}
+              onClick={() => selectTopic(option)}
             >
-              {t}
+              {option}
             </NeuButton>
           ))}
         </div>
@@ -123,6 +189,12 @@ function CatalogPanelInner() {
                         </a>
                       ))}
                     </div>
+                  )}
+                  {shown.length === 1 && entry.doi && entry.arxiv && (
+                    <p className="flex items-start gap-2 text-xs text-[var(--nm-muted)]">
+                      <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                      <span>{t("Před citací porovnej rok a verzi článku v obou záznamech.")}</span>
+                    </p>
                   )}
                   <div className="text-sm leading-relaxed text-[var(--nm-muted)]">
                     {entry.annotationTex ? <MathText text={entry.annotationTex} /> : entry.annotation}
