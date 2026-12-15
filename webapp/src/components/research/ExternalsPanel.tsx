@@ -77,7 +77,7 @@ function ExternalsPanelInner() {
             type="button"
             disabled={!text}
             onClick={event => copyText(event.currentTarget)}
-            className="nm-btn rounded-nm-sm max-lg:scroll-mb-16 flex items-center justify-center gap-(--sp-2) px-(--sp-3) py-(--sp-2)"
+            className="nm-btn rounded-nm-sm max-lg:[@media(min-height:16rem)]:scroll-mb-16 flex items-center justify-center gap-(--sp-2) px-(--sp-3) py-(--sp-2)"
           >
             <Copy size={17} className="shrink-0 text-[var(--nm-accent)]" aria-hidden="true" />
             <span className="text-sm font-medium">{t("Kopírovat text")}</span>
