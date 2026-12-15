@@ -35,7 +35,7 @@ function OnboardingTourInner() {
   const s = TOUR_STEPS[step];
   const isFinalStep = step === TOUR_STEPS.length - 1;
   return (
-    <div style={{ perspective: 900 }}>
+    <div className="@container/tour" style={{ perspective: 900 }}>
       <motion.div
         initial={false}
         animate={isFinalStep ? "ready" : "idle"}
@@ -47,7 +47,7 @@ function OnboardingTourInner() {
         }}
         style={{ transformStyle: "preserve-3d" }}
       >
-        <NeuCard className="p-6">
+        <NeuCard className="p-6 @max-[15rem]/tour:px-(--sp-1)">
           <div className="flex items-center gap-3" style={{ perspective: 600 }}>
             <LogoFlip replayKey={step} />
             <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PRŮVODCE ({step}/{total})", { step: String(step + 1), total: String(TOUR_STEPS.length) })}</p>
@@ -86,10 +86,16 @@ export function PwaCheckPanel() {
   const { t } = useI18n();
   const [checks, setChecks] = useState<PwaCheck[]>([]);
   return (
-    <NeuCard className="p-6">
+    <NeuCard className="p-6 @max-[15rem]/tour:px-(--sp-2)">
       <p className="mono text-[11px] font-bold tracking-[0.2em] text-[var(--nm-accent)]">{t("PWA / OFFLINE")}</p>
       <h2 className="mt-1 text-lg font-extrabold">{t("Kontrola offline připravenosti")}</h2>
-      <NeuButton className="mt-3" size="sm" onClick={() => { void pwaReadiness().then(setChecks).catch(() => { /* selhání kontroly ponechá aktuální výsledky */ }); }}>{t("Zkontrolovat")}</NeuButton>
+      <NeuButton
+        className="mt-3 max-w-full [&>span]:min-w-0 @max-[15rem]/tour:w-full @max-[15rem]/tour:px-(--sp-2)"
+        size="sm"
+        onClick={() => { void pwaReadiness().then(setChecks).catch(() => { /* selhání kontroly ponechá aktuální výsledky */ }); }}
+      >
+        {t("Zkontrolovat")}
+      </NeuButton>
       <ul className="mt-2 space-y-1 text-sm">{checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} <b>{c.label}:</b> {c.hint}</li>)}</ul>
       {checks.length === 0 && <p className="mt-2 text-xs text-[var(--nm-muted)]">{t("Manifest už je v projektu — ověř i service worker pro plný offline režim.")}</p>}
     </NeuCard>
