@@ -295,3 +295,27 @@ html:has(.notebook :focus-visible) { scroll-behavior: auto; }
   .notebook button:is([aria-expanded=true], [aria-pressed=true]) { border: 2px solid Highlight; }
   .diary-scale [data-current=true] { color: Highlight; }
 }
+
+/* Leave one rail gutter at most: a sliver of the next link can prevent Tab from revealing it. */
+@media (max-width: 767px) {
+  .notebook .ap-charts > div {
+    min-width: calc(100% + var(--sp-4));
+    max-width: calc(100% + 2 * var(--sp-4));
+  }
+}
+@media (min-width: 768px) {
+  .notebook .ap-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .notebook .ap-charts a { margin-top: auto; }
+}
+@container notebook (max-width: 14rem) {
+  .notebook > :has(> .ap-charts) { margin-inline: -.75rem; padding-inline: .25rem; }
+  .notebook > :has(> .ap-charts) > :has(> h2) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .125rem;
+    align-items: baseline;
+  }
+  .notebook .ap-charts { margin-inline: 0; padding-inline: 0; }
+  .notebook .ap-charts > div { min-width: 100%; max-width: 100%; padding-inline: .5rem; }
+  .notebook .ap-charts .nm-pill { padding-inline: .25rem; gap: .125rem; }
+}
