@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine, usePlotArea } from "recharts";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine, useChartWidth, usePlotArea } from "recharts";
 import {
   hawkingTemperature, MSUN, bptEfficiency, schwarzschildRadius, transitDepthPpm,
   geometricTransitProbability, hohmannDeltaV, MU_EARTH, timeDilationFactor, twinParadox,
@@ -121,6 +121,29 @@ function LogXAxis({ rows }: { rows: Record<string, number>[] }) {
   );
 }
 
+function StudioTooltip() {
+  const width = useChartWidth();
+  const plot = usePlotArea();
+  // Recharts clamps to the plot's left edge, not the card's. Give long
+  // readings the full chart width on narrow cards instead of clipping.
+  const inset = 4;
+  const compact = width !== undefined && width < 320;
+  const maxWidth = compact ? Math.max(0, width - 2 * inset) : plot?.width || undefined;
+  return (
+    <Tooltip
+      position={compact ? { x: inset, y: inset } : undefined}
+      contentStyle={{
+        background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)",
+        whiteSpace: "normal", overflowWrap: "anywhere", maxWidth,
+        ...(compact && { fontSize: ".875rem", lineHeight: 1.1, padding: ".25em .375em" }),
+      }}
+      labelStyle={compact ? { wordBreak: "break-all" } : undefined}
+      itemStyle={compact ? { paddingTop: 1, paddingBottom: 1 } : undefined}
+      formatter={(v) => (typeof v === "number" ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0) ? v.toExponential(2) : Number(v.toPrecision(4))) : v)}
+      labelFormatter={(x) => `x = ${x}`} />
+  );
+}
+
 const MAX_POINTS = 300;
 
 /** Prevzorkuj rady na max 300 bodu (recharts vykon). */
@@ -143,7 +166,7 @@ function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
             {s.logX ? <LogXAxis rows={s.rows} /> :
               <XAxis dataKey="x" tick={{ fontSize: 10 }} type="number" domain={["auto", "auto"]} />}
             <YAxis tick={{ fontSize: 10 }} scale={s.logY ? "log" : "auto"} domain={["auto", "auto"]} width={64} tickFormatter={(v: number) => (s.logY ? Number(v).toExponential(0) : String(v))} />
-            <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0) ? v.toExponential(2) : Number(v.toPrecision(4))) : v)} labelFormatter={(x) => `x = ${x}`} />
+            <StudioTooltip />
             <Legend wrapperStyle={{ fontSize: 11 }} />
             {s.refY !== undefined && <ReferenceLine y={s.refY} stroke="var(--nm-muted)" strokeDasharray="4 4" />}
             {s.lines.map((l) => (
