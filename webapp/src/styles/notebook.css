@@ -1,3 +1,15 @@
+/* InstrumentTabs reserves a 26px reveal gutter on each side of the active label. */
+.research-page > .instrument-rail { container: research-tabs / inline-size; }
+.research-page > .instrument-rail [role=tab] {
+  max-width: calc(100% - 52px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.research-page > .instrument-rail [role=tab] svg { flex: none; }
+@container research-tabs (max-width: 9.5rem) {
+  .instrument-tabs [role=tab] { flex-direction: column; gap: .1rem; padding: .2rem .125rem; }
+}
+
 /* One writing surface and its facing margin, then an indexed record of saved work. */
 .notebook {
   --leaf-pad: clamp(1rem, 2vw, 1.65rem);

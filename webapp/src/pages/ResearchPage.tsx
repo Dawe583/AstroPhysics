@@ -193,7 +193,7 @@ export default function ResearchPage() {
   }, []);
 
   return (
-    <div className="instrument-page">
+    <div className="instrument-page research-page">
       <SectionHeader level={1} title={t("Výzkum")} />
 
       <InstrumentTabs label={t("Výzkumné prostředí")} active={tab}>
