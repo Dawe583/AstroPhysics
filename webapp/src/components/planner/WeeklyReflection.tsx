@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MathText } from "@/components/ui/MathText";
 import type { Note, Week } from "@/lib/types";
 
@@ -13,32 +13,61 @@ type AnswerKey = (typeof QUESTIONS)[number]["key"];
 type Answers = Record<AnswerKey, string>;
 
 const EMPTY_ANSWERS: Answers = { learned: "", stuck: "", result: "", next: "" };
-const HEADING_BY_KEY: Record<AnswerKey, string> = {
-  learned: QUESTIONS[0].title,
-  stuck: QUESTIONS[1].title,
-  result: QUESTIONS[2].title,
-  next: QUESTIONS[3].title,
-};
+type Draft = { source: string | undefined; answers: Answers };
+const blankNote = QUESTIONS.map(({ title }) => `## ${title}\n\n`).join("\n\n");
 
-function noteId(weekId: number): string {
-  return `weekly-reflection-${weekId}`;
-}
-
-function parseAnswers(content: string): Answers {
-  const answers = { ...EMPTY_ANSWERS };
-  for (const question of QUESTIONS) {
-    const heading = `## ${question.title}`;
-    const start = content.indexOf(heading);
-    if (start < 0) continue;
-    const bodyStart = start + heading.length;
-    const nextHeading = content.indexOf("\n## ", bodyStart);
-    answers[question.key] = content.slice(bodyStart, nextHeading < 0 ? undefined : nextHeading).trim();
+// Only exact question lines delimit the legacy form. Other headings are
+// notebook text; examples in closed Markdown fences are literal text too.
+function boundaries(source: string) {
+  const found: { index: number; body: number; title: string }[] = [];
+  let fence = "";
+  for (const match of source.matchAll(/^[^\n\r]+/gm)) {
+    const line = match[0];
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1].startsWith(fence) && !marker[2].trim()) fence = "";
+      continue;
+    }
+    if (fence) continue;
+    const title = /^[ \t]*##[ \t]+(.+)$/.exec(line)?.[1].trim();
+    if (title && QUESTIONS.some(q => q.title === title)) {
+      // Visually identical headings with changed spacing are ambiguous.
+      if (line !== `## ${title}`) return null;
+      found.push({ index: match.index, body: match.index + line.length, title });
+    }
   }
-  return answers;
+  return fence ? null : found;
 }
 
-function serializeAnswers(answers: Answers): string {
-  return QUESTIONS.map(({ key }) => `## ${HEADING_BY_KEY[key]}\n\n${answers[key].trim()}`).join("\n\n");
+function readNote(source: string) {
+  const marks = boundaries(source);
+  if (marks?.length !== QUESTIONS.length || QUESTIONS.some((q, i) => q.title !== marks[i].title)) return null;
+
+  const answers = { ...EMPTY_ANSWERS };
+  const sections = QUESTIONS.map(({ key }, i) => {
+    const start = marks[i].body;
+    const end = marks[i + 1]?.index ?? source.length;
+    // Compare using the textarea's normalized line endings, not the raw file.
+    const text = source.slice(start, end).replace(/\r\n?/g, "\n").replace(/^\n{1,2}/, "");
+    answers[key] = marks[i + 1] ? text.replace(/\n{1,2}$/, "") : text;
+    return { key, start, end };
+  });
+
+  // Preserve the preface and all untouched sections byte-for-byte, including
+  // CRLF and code indentation. Replace from the end so offsets stay valid.
+  function write(next: Answers) {
+    let output = source;
+    for (const { key, start, end } of sections.slice().reverse()) {
+      if (next[key] === answers[key]) continue;
+      const nl = source.startsWith("\r\n", start) ? "\r\n" : "\n";
+      const gap = nl + nl;
+      output = output.slice(0, start) + gap + next[key].replace(/\r?\n/g, nl)
+        + (end === source.length ? "" : gap) + output.slice(end);
+    }
+    return output;
+  }
+  return { answers, write };
 }
 
 export function WeeklyReflection({
@@ -53,28 +82,54 @@ export function WeeklyReflection({
   updateNote: (id: string, patch: Partial<Note>) => void;
 }) {
   const initialWeek = weeks.find((week) => week.status === "in-progress") ?? weeks.find((week) => week.status !== "done") ?? weeks[0];
-  const [weekId, setWeekId] = useState(initialWeek?.id ?? 1);
-  const selectedWeek = weeks.find((week) => week.id === weekId) ?? weeks[0];
-  const savedNote = useMemo(() => notes.find((note) => note.id === noteId(weekId)), [notes, weekId]);
-  const [answers, setAnswers] = useState<Answers>(() => savedNote ? parseAnswers(savedNote.content) : { ...EMPTY_ANSWERS });
-  const [status, setStatus] = useState("");
+  const [picked, setPicked] = useState(initialWeek?.id);
+  const selectedWeek = weeks.find(week => week.id === picked) ?? initialWeek;
+  const weekId = selectedWeek?.id;
+  const id = `weekly-reflection-${weekId}`;
+  const matching = notes.filter(note => note.id === id);
+  const source = matching[0]?.content;
+  const note = useMemo(() => readNote(source ?? blankNote), [source]);
+  const [drafts, setDrafts] = useState<Partial<Record<number, Draft>>>({});
+  const firstAnswer = useRef<HTMLTextAreaElement>(null);
 
   if (!selectedWeek) return null;
 
-  const hasAnswer = Object.values(answers).some((answer) => answer.trim().length > 0);
+  const draft = drafts[weekId];
+  const answers = draft?.answers ?? note?.answers ?? EMPTY_ANSWERS;
+  const conflict = !!draft && draft.source !== source;
+  // Imports and cross-tab updates must not turn a single edit into a bulk write.
+  const ambiguous = matching.length > 1 || weeks.filter(week => week.id === weekId).length > 1;
+  const invalidAnswer = !!draft && Object.values(answers).some(text => boundaries(text)?.length !== 0);
+  const hasAnswer = Object.values(answers).some(text => text.trim());
+  const canSave = !!draft && !!note && !ambiguous && !conflict && !invalidAnswer && hasAnswer;
+  const saved = matching.length === 1 && !!note && !ambiguous && !draft;
+  const otherWeeks = weeks.filter(week => week.id !== weekId && drafts[week.id]);
+
+  function status() {
+    if (ambiguous) return "Více záznamů sdílí stejné ID. Reflexi nelze bezpečně uložit.";
+    if (conflict) return "Poznámka se mezitím změnila. Před načtením nové verze si zkopíruj svůj koncept.";
+    if (!note) return "Otázky v zápisu nelze bezpečně rozlišit. Uprav ho v Poznámkách.";
+    if (invalidAnswer) return "Uzavři blok kódu nebo změň nadpis shodný s otázkou reflexe.";
+    if (draft) return "Neuložené změny. Koncept zůstane při přepnutí týdne, ne při odchodu ze stránky.";
+    return saved ? "Reflexe je uložená v poznámkách." : "Záznam se uloží mezi tvoje poznámky.";
+  }
+
+  const clearDraft = () => setDrafts(all => ({ ...all, [weekId]: undefined }));
+  const edit = (key: AnswerKey, value: string) => {
+    const next = { ...answers, [key]: value };
+    if (!conflict && QUESTIONS.every(q => next[q.key] === note?.answers[q.key])) return clearDraft();
+    setDrafts(all => ({ ...all, [weekId]: { source: draft ? draft.source : source, answers: next } }));
+  };
+
   const save = () => {
-    if (!hasAnswer) return;
-    const note: Note = {
-      id: noteId(weekId),
-      title: `Týden ${selectedWeek.number} — ${selectedWeek.title}`,
-      content: serializeAnswers(answers),
-      date: new Date().toISOString(),
-      tags: ["weekly-reflection", `week-${selectedWeek.id}`],
-      pinned: false,
-    };
-    if (savedNote) updateNote(savedNote.id, note);
-    else addNote(note);
-    setStatus("Reflexe je uložená v poznámkách.");
+    if (!canSave || !note) return;
+    const content = note.write(answers);
+    if (matching.length) updateNote(id, { content });
+    else addNote({
+      id, title: `Týden ${selectedWeek.number} — ${selectedWeek.title}`, content,
+      date: new Date().toISOString(), tags: ["weekly-reflection", `week-${weekId}`], pinned: false,
+    });
+    clearDraft();
   };
 
   return (
@@ -90,13 +145,7 @@ export function WeeklyReflection({
             <span className="font-semibold">Studijní týden</span>
             <select
               value={weekId}
-              onChange={(event) => {
-                const nextWeekId = Number(event.target.value);
-                const nextNote = notes.find((note) => note.id === noteId(nextWeekId));
-                setWeekId(nextWeekId);
-                setAnswers(nextNote ? parseAnswers(nextNote.content) : { ...EMPTY_ANSWERS });
-                setStatus("");
-              }}
+              onChange={(event) => setPicked(Number(event.target.value))}
               className="nm-input min-h-11 w-full px-3 py-2 text-sm"
             >
               {weeks.map((week) => <option key={week.id} value={week.id}>Týden {week.number} · {week.title}</option>)}
@@ -115,8 +164,10 @@ export function WeeklyReflection({
               <span className="font-semibold">{title}</span>
               <span className="text-xs text-[var(--nm-muted)]">{hint}</span>
               <textarea
+                ref={key === "learned" ? firstAnswer : undefined}
                 value={answers[key]}
-                onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
+                readOnly={ambiguous || !note}
+                onChange={(event) => edit(key, event.target.value)}
                 rows={3}
                 className="nm-input min-h-24 w-full resize-y px-3 py-2 text-sm leading-relaxed"
                 aria-label={title}
@@ -135,14 +186,22 @@ export function WeeklyReflection({
           <button
             type="button"
             onClick={save}
-            disabled={!hasAnswer}
-            className="nm-btn nm-btn-primary inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!canSave && !saved}
+            aria-disabled={!canSave}
+            className="nm-btn nm-btn-primary inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-semibold aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
-            {savedNote ? "Uložit změny" : "Uložit reflexi"}
+            {matching.length ? "Uložit změny" : "Uložit reflexi"}
           </button>
           <span role="status" aria-live="polite" className="text-sm text-[var(--nm-muted)]">
-            {status || (savedNote ? `Uloženo ${new Date(savedNote.date).toLocaleDateString("cs-CZ")}.` : "Záznam se uloží mezi tvoje poznámky.")}
+            {status()}
+            {otherWeeks.length > 0 && ` Neuložené týdny: ${otherWeeks.map(w => w.number).join(", ")}.`}
           </span>
+          {conflict && (
+            <button type="button" className="nm-btn min-h-11 rounded-xl px-4 py-2 text-sm" onClick={() => {
+              clearDraft();
+              firstAnswer.current?.focus();
+            }}>Zahodit koncept a načíst aktuální verzi</button>
+          )}
         </div>
       </div>
     </section>
