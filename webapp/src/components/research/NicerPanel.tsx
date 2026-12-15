@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { AtlasIcon } from "@/components/layout/AtlasIcon";
 import { NeuButton } from "@/components/ui";
 import RadiusComparison from "./RadiusComparison";
+import PulseProfileGuide from "./PulseProfileGuide";
 import "@/styles/nicer-reader.css";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
@@ -47,6 +48,7 @@ export default function NicerPanel() {
               <span>{chapter.title}<small>{chapter.kind}</small></span>
             </summary>
             <div className="nicer-chapter-body">
+              {i === 2 && <PulseProfileGuide language={language} />}
               <p className="max-w-prose">{chapter.body}</p>
               {chapter.equations.map(eq => <MathFormula key={eq} display tex={eq} />)}
               <div role="region" tabIndex={0} aria-label={chapter.title} className="ap-table-scroll">

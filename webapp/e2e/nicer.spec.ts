@@ -26,3 +26,31 @@ for (const [language, width] of [["cs", 390], ["en", 1440]] as const) {
     await expect(panel).toBeVisible();
   });
 }
+
+for (const language of ["cs", "en"] as const) {
+  test(`NICER: phase example keeps the measured and inferred counts distinct (${language})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.addInitScript(lang => localStorage.setItem("astrophysics-language", lang), language);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/research?tab=nicer");
+    const panel = page.locator("#research-panel-nicer");
+    const section = panel.locator("details").nth(2);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    await section.locator("summary").press("Enter");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    const guide = section.getByRole("complementary");
+    const toggle = guide.getByRole("button");
+    const before = await panel.locator(".radius-gap").innerText();
+    await expect(guide).toContainText(language === "cs" ? "ne počet fotonů" : "not photons");
+    await expect(guide.locator("time")).toHaveAttribute("datetime", "2024-08-22");
+    await toggle.press("Space");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(guide.getByRole("status")).toContainText(language === "cs" ? "stejných 24" : "same 24");
+    expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(await panel.locator(".radius-gap").innerText()).toBe(before);
+  });
+}

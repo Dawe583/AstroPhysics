@@ -35,7 +35,7 @@
 .nicer-contents > span { color: var(--nm-muted); font: .77rem var(--font-mono); }
 .nicer-chapter { border-bottom: 1px solid var(--hairline); min-width: 0; }
 .nicer-chapter summary {
-  cursor: pointer; display: grid; align-items: baseline; gap: clamp(.85rem, 2vw, 1.65rem);
+  cursor: pointer; overflow-wrap: anywhere; display: grid; align-items: baseline; gap: clamp(.85rem, 2vw, 1.65rem);
   grid-template-columns: auto minmax(0, 1fr) auto; list-style: none;
   padding: 1.35rem .25rem; font: 500 clamp(1.1rem, .92rem + .42vw, 1.32rem)/1.4 var(--font-display);
 }
@@ -67,3 +67,32 @@
   .radius-bar button { flex: 1; }
   .nicer-contents { margin-top: 1.6rem; }
 }
+
+.nicer-pulse {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(1rem, 3vw, 2rem); align-items: start; overflow-wrap: anywhere;
+}
+.nicer-pulse h4 { font: 520 1.28rem/1.26 var(--font-display); }
+.nicer-pulse p { margin-block: .7rem; font-size: .95rem; line-height: 1.55; }
+.nicer-pulse figure {
+  min-width: 0; padding: clamp(12px, 2vw, 1.4rem); background: var(--nm-surface);
+  border: 1px solid var(--hairline); border-radius: var(--r-lg);
+}
+.nicer-pulse .nicer-cite { gap: .25rem; max-width: 100%; }
+.nicer-pulse .nicer-cite svg { flex: none; }
+.nicer-pulse figcaption { font-size: .96rem; font-weight: 550; }
+.nicer-pulse [role=img] { container-type: inline-size; }
+.pulse-profile { display: flex; padding-top: 1.2rem; border-bottom: 1px solid var(--edge); }
+.pulse-cycle { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); flex: 1; align-items: end; padding-bottom: 6px; }
+.pulse-bin { display: flex; flex-direction: column-reverse; gap: 4px; align-items: center; }
+.pulse-bin i { width: min(.7rem, 4.5cqi); aspect-ratio: 1; border-radius: 50%; background: var(--trace); }
+.pulse-cycle + .pulse-cycle { border-inline-start: 1px dashed var(--edge); }
+.pulse-cycle + .pulse-cycle i { border: 2px solid var(--nm-accent); background: transparent; }
+.pulse-ticks { display: flex; justify-content: space-between; font: .81rem/1.7 var(--font-mono); }
+.nicer-pulse [role=img] p { margin-top: 0; text-align: center; }
+.nicer-pulse button {
+  cursor: pointer; min-height: 44px; padding: .35rem .85rem; max-width: 100%; font-size: .92rem;
+  color: var(--nm-accent); border-radius: var(--r-md); border: 1px solid var(--edge);
+}
+.nicer-pulse button:hover, .nicer-pulse button[aria-pressed=true] { border-color: currentColor; background: var(--plate); }
+.nicer-pulse figure > p:last-child { margin-bottom: 0; padding-top: .65rem; border-top: 1px solid var(--hairline); color: var(--nm-muted); font-size: .86rem; }
