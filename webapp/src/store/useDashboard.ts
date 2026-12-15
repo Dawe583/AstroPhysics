@@ -1007,7 +1007,11 @@ export const useDashboard = create<DashboardState>()((set) => ({
     set((state) => ({ library: state.library.filter((x) => x.id !== id) })),
   addObservation: (o) => set((state) => ({ observations: [o, ...state.observations] })),
   deleteObservation: (id) =>
-    set((state) => ({ observations: state.observations.filter((o) => o.id !== id) })),
+    set((state) => {
+      // Backups may have repeated IDs. An ambiguous deletion must be a no-op.
+      const observations = state.observations.filter((o) => o.id !== id);
+      return observations.length === state.observations.length - 1 ? { observations } : state;
+    }),
 }));
 
 const persistNow = (state: DashboardState): boolean => {
