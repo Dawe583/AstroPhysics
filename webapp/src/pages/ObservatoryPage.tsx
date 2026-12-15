@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { TransitPlate } from "@/components/observatory/TransitPlate";
 import { EpochInspector } from "@/components/observatory/EpochInspector";
+import { EpochTable } from "@/components/observatory/EpochTable";
 import "@/styles/transit.css";
 import { Link } from "react-router-dom";
 import { MathFormula } from "@/components/ui/MathFormula";
@@ -40,13 +42,9 @@ function ObsKpi({ label, value, unit, provenance, note }: ObsKpiProps) {
   );
 }
 
-const { offsets_min: offsets, depths_pct: depths, errors_pct: errors, best } = fold.epoch_scan;
+const { best } = fold.epoch_scan;
+const deepestTrial = fold.epoch_scan.offsets_min.indexOf(best.offset_min);
 const { near_catalog: near, blind_1_20d: wide } = fold.bls;
-
-// Always include the optimum, then evenly spaced reference samples for the table.
-const tableRows = offsets.flatMap((offset, i) => i % 64 === 0 || offset === best.offset_min
-  ? [{ offset, depth: depths[i], err: errors[i] }]
-  : []);
 
 function decimal(value: number, precision: number, en: boolean): string {
   const digits = value.toFixed(precision).replace("-", "−");
@@ -54,11 +52,12 @@ function decimal(value: number, precision: number, en: boolean): string {
 }
 
 function EpochScanChart() {
+  const [sample, setSample] = useState(deepestTrial);
   const { t, language } = useI18n();
   const en = language === "en";
   return (
     <div className="obs-chart">
-      <EpochInspector />
+      <EpochInspector sample={sample} onSelect={setSample} onReset={() => setSample(deepestTrial)} />
       <CatalogueTable label={t("Srovnání hloubek tranzitu TRAPPIST-1 b")}
         context={<span>{t("Srovnání hloubek tranzitu TRAPPIST-1 b (znaménko: záporné = pokles toku)")}</span>}>
         <table className="obs-table">
@@ -88,20 +87,7 @@ function EpochScanChart() {
           </tbody>
         </table>
       </CatalogueTable>
-      <details className="obs-details">
-        <summary>{t("Tabulka hodnot (textová alternativa)")}</summary>
-        <CatalogueTable label={t("Tabulka hodnot (textová alternativa)")}>
-        <table className="obs-table">
-          <caption>{en ? "Selected samples and the deepest dip" : "Vybrané vzorky a nejhlubší pokles"}</caption>
-          <thead><tr><th scope="col">{t("Posun (min)")}</th><th scope="col">{t("Hloubka (%)")}</th><th scope="col">{t("± chyba")}</th></tr></thead>
-          <tbody>
-            {tableRows.map(r => (
-              <tr key={r.offset}><th scope="row">{decimal(r.offset, 5, en)}</th><td>{decimal(r.depth, 6, en)}</td><td>{decimal(r.err, 6, en)}</td></tr>
-            ))}
-          </tbody>
-        </table>
-        </CatalogueTable>
-      </details>
+      <EpochTable sample={sample} onSelect={setSample} />
       <p className="obs-caption">
         {en ? "Best offset:" : "Nejlepší řešení:"} <b>{decimal(best.offset_min, 5, en)}&nbsp;min</b>, {en ? "depth" : "hloubka"} <b>{decimal(Math.abs(best.depth_pct), 6, en)} ± {decimal(best.depth_err_pct, 6, en)}&nbsp;%</b>.{" "}
         {en ? "The period comes from the catalog; only the phase is selected from the data." : "Perioda je převzatá z katalogu, pouze fázi hledáme v datech."}

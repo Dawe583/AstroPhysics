@@ -1,10 +1,8 @@
-import { useState } from "react";
 import fold from "@/data/trappist1-b-fold.json";
 import { useI18n } from "@/lib/i18n/store";
 import { AtlasIcon } from "@/components/layout/AtlasIcon";
 
-const { offsets_min: offsets, depths_pct: depths, errors_pct: errors, best } = fold.epoch_scan;
-const bestIndex = offsets.indexOf(best.offset_min);
+const { offsets_min: offsets, depths_pct: depths, errors_pct: errors } = fold.epoch_scan;
 const width = 1000;
 const height = 240;
 const range = Math.ceil(Math.max(...depths.map((v, i) => Math.abs(v) + errors[i])) * 5) / 5;
@@ -19,10 +17,14 @@ const envelope = "M" + points.map(p => coordinates(p, 1)).join("L") +
   "L" + [...points].reverse().map(p => coordinates(p, -1)).join("L") + "Z";
 const published = -fold.conclusion.published_depth_pct;
 
-export function EpochInspector() {
+export interface EpochSelection {
+  sample: number;
+  onSelect: (index: number) => void;
+}
+
+export function EpochInspector({ sample, onSelect, onReset }: EpochSelection & { onReset: () => void }) {
   const { language, t } = useI18n();
   const en = language === "en";
-  const [sample, setSample] = useState(bestIndex);
   const number = (value: number, precision: number) => en ? value.toFixed(precision) : value.toFixed(precision).replace(".", ",");
   const shift = (offsets[sample] > 0 ? "+" : "") + number(offsets[sample], 2);
   const depth = number(depths[sample], 6);
@@ -61,10 +63,10 @@ export function EpochInspector() {
           <div className="epoch-cursor" aria-hidden="true" style={{ left: x(offsets[sample]) * 100 + "%" }}>
             <i style={{ top: y(depths[sample]) * 100 + "%" }} />
           </div>
-          <input type="range" min={0} max={offsets.length - 1} step={1} value={sample}
+          <input id="epoch-offset" type="range" min={0} max={offsets.length - 1} step={1} value={sample}
             aria-label={en ? "Epoch offset" : "Posun epochy"}
             aria-valuetext={`${shift} min, ${depth} ± ${error} %`}
-            onChange={event => setSample(event.currentTarget.valueAsNumber)} />
+            onChange={event => onSelect(event.currentTarget.valueAsNumber)} />
         </div>
         <div className="epoch-axis-title epoch-axis-time">{en ? "Offset from catalog epoch (min)" : "Posun vůči katalogové epoše (min)"}</div>
         <div className="epoch-readout">
@@ -73,7 +75,7 @@ export function EpochInspector() {
             <div><dt>{en ? "Flux change" : "Změna toku"}</dt><dd data-testid="scan-depth">{depth.replace("-", "−")} <small>%</small></dd></div>
             <div><dt>{en ? "Statistical error" : "Statistická chyba"}</dt><dd>± {error} <small>%</small></dd></div>
           </dl>
-          <button type="button" className="nm-btn nm-btn-ghost" onClick={() => setSample(bestIndex)}>
+          <button type="button" className="nm-btn nm-btn-ghost" onClick={onReset}>
             <AtlasIcon.reset size={17} />{en ? "Deepest dip" : "Nejhlubší pokles"}
           </button>
         </div>
