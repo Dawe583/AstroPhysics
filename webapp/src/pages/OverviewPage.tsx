@@ -29,6 +29,7 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { TodayPanel } from "@/components/planner";
+import { continueStudyHref } from "@/lib/planner/studyPreview";
 import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/DashboardSurgeWidgets";
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
@@ -39,6 +40,7 @@ export function OverviewPage() {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const weeks = useDashboard((s) => s.weeks);
+  const studyHref = continueStudyHref(weeks);
   const notes = useDashboard((s) => s.notes);
   const roadmap = useDashboard((s) => s.roadmap);
   const toggleWeek = useDashboard((s) => s.toggleWeek);
@@ -87,7 +89,7 @@ export function OverviewPage() {
           <p className="text-pretty">{t("Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.")}</p>
         </div>
         <div>
-          <Link to="/studies" className="atlas-action">
+          <Link to={studyHref} className="atlas-action">
             {t("Pokračovat ve studiu")} <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <Link to="/research" className="atlas-action">
@@ -102,7 +104,7 @@ export function OverviewPage() {
         </p>
       )}
 
-      <div className="today-panel"><TodayPanel /></div>
+      <div className="today-panel"><TodayPanel studyHref={studyHref} /></div>
       <div className="daily-counts">
         {[
           { label: t("Dokončené týdny"), value: doneWeeks + " / " + weeks.length, icon: Spiral, to: "/studies" },

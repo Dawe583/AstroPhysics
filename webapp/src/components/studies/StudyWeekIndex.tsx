@@ -1,7 +1,9 @@
 import { useState, type KeyboardEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight } from "@/lib/icons";
 import type { Week, WeekStatus } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/store";
+import { linkedStudyWeek, nextStudyWeek } from "@/lib/planner/studyPreview";
 import { NeuButton } from "@/components/ui";
 
 interface Props {
@@ -15,13 +17,27 @@ interface Props {
 export function StudyWeekIndex({ weeks, progress, labels, onOpen }: Props) {
   const { t, language } = useI18n();
   const en = language === "en";
-  const [picked, setPicked] = useState<number>();
-  const current = weeks.find(week => week.id === picked)
-    ?? weeks.find(week => week.status === "in-progress")
-    ?? weeks.find(week => week.status === "todo")
-    ?? weeks[0];
+  const location = useLocation();
+  const go = useNavigate();
+  const ids = new URLSearchParams(location.search).getAll("week");
+  const linked = ids.length === 1 ? linkedStudyWeek(weeks, ids[0]) : undefined;
+  const [picked, setPicked] = useState<{ entry: string; id: number }>();
+  const local = picked?.entry === location.key ? weeks.find(week => week.id === picked.id) : undefined;
+  const current = local ?? linked ?? nextStudyWeek(weeks) ?? weeks[0];
   const preview = en ? "Preview week" : "Náhled týdne";
   const weekLabel = en ? "Week" : "Týden";
+
+  function pick(week: Week) {
+    // Ordinary visits and invalid links keep the original, local-only preview.
+    if (!linked || !linkedStudyWeek(weeks, String(week.id))) {
+      setPicked({ entry: location.key, id: week.id });
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    params.set("week", String(week.id));
+    go({ pathname: location.pathname, search: params.toString(), hash: location.hash },
+      { replace: true, state: location.state, preventScrollReset: true });
+  }
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, i: number) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -32,7 +48,7 @@ export function StudyWeekIndex({ weeks, progress, labels, onOpen }: Props) {
     if (next === undefined) return;
     event.preventDefault();
     const index = (next + weeks.length) % weeks.length;
-    setPicked(weeks[index].id);
+    pick(weeks[index]);
     event.currentTarget.parentElement?.querySelectorAll("button")[index]?.focus();
   }
 
@@ -46,7 +62,7 @@ export function StudyWeekIndex({ weeks, progress, labels, onOpen }: Props) {
                 aria-label={preview + " " + week.number + ": " + week.title + " · " + labels[week.status]}
                 aria-controls="study-preview" aria-pressed={week.id === current.id}
                 tabIndex={week.id === current.id ? 0 : -1}
-                onClick={() => setPicked(week.id)} onKeyDown={event => navigate(event, i)}>
+                onClick={() => pick(week)} onKeyDown={event => navigate(event, i)}>
                 {week.number}
                 <span aria-hidden="true" />
               </button>

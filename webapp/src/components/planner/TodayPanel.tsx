@@ -10,7 +10,7 @@ import { TaskDue } from "./TaskDue";
 import { FocusTimer } from "./FocusTimer";
 import { ArrowRight, Check } from "@/lib/icons";
 
-function TodayPanelInner() {
+function TodayPanelInner({ studyHref }: { studyHref: string }) {
   const tasks = useDashboard(s => s.tasks);
   const toggleTask = useDashboard(s => s.toggleTask);
   const { t, language } = useI18n();
@@ -84,7 +84,7 @@ function TodayPanelInner() {
           <p>„{quote}“</p>
           <footer>{t("myšlenka dne")}</footer>
         </blockquote>
-        <Link className="atlas-action" to="/studies">
+        <Link className="atlas-action" to={studyHref}>
           {t("Rychlý start: pokračovat ve studiu")} <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
