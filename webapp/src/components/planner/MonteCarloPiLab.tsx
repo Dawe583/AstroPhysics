@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n/store";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { biasedPiExpectation, createSeededRandom, estimatePi, piStandardError } from "@/lib/study/monteCarlo";
 
@@ -8,6 +9,16 @@ const PLOT_SIZE = 280;
 const MAX_VISIBLE_POINTS = 650;
 const SYSTEMATIC_RADIUS = 0.95;
 const SAMPLE_TARGETS = [500, 1_000, 3_000, 5_000];
+
+const DEFAULT_SEED = 42;
+const MAX_SEED = 4_294_967_295;
+const EMPTY_RUN = { samples: 0, hits: 0, points: [] as Point[] };
+
+function parseSeed(text: string): number | null {
+  if (!text.trim()) return null;
+  const value = Number(text);
+  return Number.isInteger(value) && value >= 0 && value <= MAX_SEED ? value : null;
+}
 
 function circleArc(radius: number): string {
   const scaled = PLOT_SIZE * radius;
@@ -19,19 +30,23 @@ function short(value: number | null, digits = 4): string {
 }
 
 export function MonteCarloPiLab() {
-  const [seedText, setSeedText] = useState("42");
-  const parsedSeed = Number(seedText);
-  const seedIsValid = Number.isInteger(parsedSeed) && parsedSeed >= 0 && parsedSeed <= 4_294_967_295;
+  const english = useI18n(state => state.language === "en");
+  const seedErrorId = useId();
+  const [seedText, setSeedText] = useState(String(DEFAULT_SEED));
+  const seed = parseSeed(seedText);
+  const seedIsValid = seed !== null;
   const [target, setTarget] = useState(1_000);
   const [biased, setBiased] = useState(false);
-  const [samples, setSamples] = useState(0);
-  const [hits, setHits] = useState(0);
-  const [points, setPoints] = useState<Point[]>([]);
+  const [run, setRun] = useState({ seed: DEFAULT_SEED, ...EMPTY_RUN });
+  // A different valid draft previews a fresh run. Do not discard a sequence
+  // just because retyping its seed passes through an intermediate digit.
+  const { samples, hits, points } = seedIsValid && seed !== run.seed ? EMPTY_RUN : run;
+  const protectRun = !seedIsValid && samples > 0;
   const [running, setRunning] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const random = useRef(createSeededRandom(42));
+  const random = useRef(createSeededRandom(DEFAULT_SEED));
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -43,20 +58,21 @@ export function MonteCarloPiLab() {
   }, []);
 
   const reset = useCallback(() => {
-    random.current = createSeededRandom(seedIsValid ? parsedSeed : 42);
-    setSamples(0);
-    setHits(0);
-    setPoints([]);
+    if (seed === null) return;
+    random.current = createSeededRandom(seed);
+    setRun({ seed, ...EMPTY_RUN });
     setRunning(false);
-  }, [parsedSeed, seedIsValid]);
+  }, [seed]);
 
   const addSamples = useCallback((requested: number) => {
+    if (seed === null) return;
     const count = Math.min(requested, target - samples);
     if (count <= 0) {
       setRunning(false);
       return;
     }
 
+    if (seed !== run.seed) random.current = createSeededRandom(seed);
     const radius = biased ? SYSTEMATIC_RADIUS : 1;
     let batchHits = 0;
     const batch: Point[] = [];
@@ -67,10 +83,16 @@ export function MonteCarloPiLab() {
       if (hit) batchHits += 1;
       batch.push({ x, y, hit });
     }
-    setSamples((current) => current + count);
-    setHits((current) => current + batchHits);
-    setPoints((current) => [...current, ...batch]);
-  }, [biased, samples, target]);
+    setRun(current => {
+      const previous = current.seed === seed ? current : EMPTY_RUN;
+      return {
+        seed,
+        samples: previous.samples + count,
+        hits: previous.hits + batchHits,
+        points: [...previous.points, ...batch],
+      };
+    });
+  }, [biased, samples, target, seed, run.seed]);
 
   useEffect(() => {
     if (!running || reducedMotion) return;
@@ -170,6 +192,7 @@ export function MonteCarloPiLab() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-semibold">Počet vzorků</span>
                 <select
+                  disabled={protectRun}
                   value={target}
                   onChange={(event) => { setTarget(Number(event.target.value)); reset(); }}
                   className="nm-input min-h-11 px-3 py-2"
@@ -182,29 +205,34 @@ export function MonteCarloPiLab() {
                 <input
                   type="number"
                   min="0"
-                  max="4294967295"
+                  max={MAX_SEED}
+                  required
                   step="1"
                   value={seedText}
                   onChange={(event) => {
-                    const value = event.target.value;
-                    const nextSeed = Number(value);
-                    setSeedText(value);
+                    setSeedText(event.target.value);
                     setRunning(false);
-                    setSamples(0);
-                    setHits(0);
-                    setPoints([]);
-                    if (Number.isInteger(nextSeed) && nextSeed >= 0 && nextSeed <= 4_294_967_295) {
-                      random.current = createSeededRandom(nextSeed);
-                    }
                   }}
                   aria-invalid={!seedIsValid}
+                  aria-describedby={seedIsValid ? undefined : seedErrorId}
                   className="nm-input min-h-11 px-3 py-2"
                 />
               </label>
             </div>
 
+            {!seedIsValid && (
+              <p id={seedErrorId} role="alert" className="wrap-anywhere text-sm text-[var(--nm-tone-red)]">
+                {english
+                  ? "Enter a whole number from 0 to 4,294,967,295 to run or reset."
+                  : "Pro spuštění nebo restart zadej celé číslo od 0 do 4 294 967 295."}
+                {protectRun && (english
+                  ? ` The displayed points use seed ${run.seed}. Re-enter it to keep them.`
+                  : ` Zobrazené body mají seed ${run.seed}. Pro jejich zachování ho zadej znovu.`)}
+              </p>
+            )}
+
             <label className="study-mc-bias flex min-h-11 flex-wrap items-start gap-3 rounded-xl border border-[var(--nm-border)] p-3 text-sm">
-              <input type="checkbox" checked={biased} onChange={(event) => onBiasChange(event.target.checked)} aria-label="Ukázat systematickou chybu" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--nm-accent)]" />
+              <input type="checkbox" disabled={protectRun} checked={biased} onChange={(event) => onBiasChange(event.target.checked)} aria-label="Ukázat systematickou chybu" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--nm-accent)]" />
               <span><span className="font-semibold">Ukázat systematickou chybu</span><span className="mt-0.5 block text-xs text-[var(--nm-muted)]">Zmenši přijatý poloměr na 0,95; seed se resetuje.</span></span>
             </label>
 
@@ -216,9 +244,8 @@ export function MonteCarloPiLab() {
               <button type="button" onClick={reset} disabled={!seedIsValid} className="nm-btn min-h-11 rounded-full px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">Restart se seedem</button>
             </div>
             <p role="status" aria-live="polite" data-testid="mc-status" className="text-sm text-[var(--nm-muted)]">
-              {reducedMotion ? "Omezený pohyb je zapnutý. Automatický běh je vypnutý; použij ruční krok nebo dávku 100 bodů." : running ? "Simulace běží. Pozastav ji kdykoli a pokračuj ručně." : "Simulace čeká. Můžeš ji spustit, nebo přidávat body ručně."}
+              {!seedIsValid ? null : reducedMotion ? "Omezený pohyb je zapnutý. Automatický běh je vypnutý; použij ruční krok nebo dávku 100 bodů." : running ? "Simulace běží. Pozastav ji kdykoli a pokračuj ručně." : "Simulace čeká. Můžeš ji spustit, nebo přidávat body ručně."}
             </p>
-            {!seedIsValid && <p className="text-sm text-[var(--nm-tone-red)]">Zadej celé číslo od 0 do 4 294 967 295.</p>}
           </div>
         </div>
       </div>
