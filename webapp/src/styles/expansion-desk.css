@@ -54,3 +54,26 @@
   .expansion-desk svg :is(polyline, line) { stroke: CanvasText; }
   .expansion-key span::before { border-color: CanvasText; }
 }
+
+.expansion-example {
+  display: grid; gap: 1rem 2rem; margin-top: 1rem; padding: min(4cqw, 1.4rem);
+  background: var(--nm-surface); border: 1px solid var(--hairline); border-radius: var(--r-lg);
+  font-size: .93rem; line-height: 1.55; hyphens: auto;
+}
+.expansion-example > div { display: grid; min-width: 0; align-content: start; gap: .6rem; }
+.expansion-example :is(h3, p, a, button) { overflow-wrap: anywhere; }
+.expansion-example p { max-width: 68ch; }
+.expansion-example a { color: var(--nm-accent); text-decoration: underline; text-underline-offset: .16em; justify-self: start; }
+.expansion-example button {
+  flex-wrap: wrap; justify-content: space-between; padding: .5rem min(3cqw, .75rem); text-align: left;
+  border: 1px solid var(--hairline); color: var(--nm-text); gap: .2rem .7rem;
+}
+.expansion-example button span { flex-basis: 100%; color: var(--nm-muted); }
+.expansion-example button b { font: 500 .9rem/1.45 var(--font-mono); }
+.expansion-example button[aria-pressed=true] {
+  border-color: var(--nm-ring); color: var(--nm-accent); background: var(--nm-accent-soft);
+}
+.expansion-example button[aria-pressed=true] span { text-decoration: underline; text-underline-offset: .16em; }
+@container instrument (min-width: 48rem) {
+  .expansion-example { grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr); }
+}

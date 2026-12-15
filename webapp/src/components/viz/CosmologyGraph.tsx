@@ -14,6 +14,12 @@ const REFERENCES = COSMO_PRESETS.map((preset, i) => ({
   data: scaleFactor(preset.om, preset.ol, STEPS),
   dash: ["12 5", "5 4", "2 4", "9 3 2 3"][i],
 }));
+// The continuous de Sitter crossing is between two existing samples, not a new data point.
+const DE_SITTER = REFERENCES.find(p => p.om === 0 && p.ol === 1);
+const AFTER_DOUBLING = DE_SITTER?.data.findIndex(point => point.t > Math.LN2) ?? -1;
+const DOUBLING_SAMPLES = DE_SITTER && AFTER_DOUBLING > 0
+  ? DE_SITTER.data.slice(AFTER_DOUBLING - 1, AFTER_DOUBLING + 1)
+  : [];
 const END_TIME = REFERENCES[0].data[STEPS].t;
 const TIME_TICKS = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4];
 const x = (time: number) => 100 * time / END_TIME;
@@ -186,6 +192,40 @@ export default function CosmologyGraph() {
           ? "Integration starts at a = 0.05. Time is measured from that point in units of 1/H₀, not from the Big Bang. The equation omits radiation and curvature. With both densities zero it gives a constant scale factor."
           : "Integrace začíná při a = 0,05. Čas v jednotkách 1/H₀ se počítá od tohoto okamžiku, ne od velkého třesku. Rovnice nezahrnuje záření ani zakřivení. Při obou hustotách rovných nule dává konstantní škálový faktor."}</p>
       </div>
+      {DE_SITTER && DOUBLING_SAMPLES.length > 0 && (
+        <section className="expansion-example" aria-labelledby="doubling-title">
+          <div>
+            <h3 id="doubling-title">{en ? "When does the scale factor double?" : "Kdy se škálový faktor zdvojnásobí?"}</h3>
+            <p>{en
+              ? "The flat de Sitter model contains only vacuum energy (Ωm = 0, ΩΛ = 1). The Hubble parameter stays constant: H = H₀. This is a model, not a measurement."
+              : "V plochém de Sitterově modelu je jen energie vakua (Ωm = 0, ΩΛ = 1). Hubbleův parametr se nemění: H = H₀. Jde o model, ne o měření."}</p>
+            <p>{en ? "At the start of integration, the dimensionless scale factor is a(0) = " : "Na začátku integrace je bezrozměrný škálový faktor a(0) = "}
+              {fmt(DE_SITTER.data[0].a)}. {en ? "To reach a = " : "Pro a = "}{fmt(2 * DE_SITTER.data[0].a)}
+              {en ? ", the growth factor " : " musí být růstový faktor "}<MathFormula tex="e^{H_0 t}" />
+              {en ? " must equal 2. So " : " roven 2. Proto "}<strong>H₀t = ln 2 ≈ {fmt(Math.LN2, 4)}</strong>.
+              {en ? " One time unit is 1/H₀." : " Jednotkou času je 1/H₀."}</p>
+            <a href="https://arxiv.org/pdf/1803.07085v2#page=5" hrefLang="en" target="_blank" rel="noopener noreferrer">
+              Yoshida &amp; Quintin (2018), {en ? "Eq." : "rov."} (5.1) · PDF
+              <span className="sr-only">{en ? " (opens in a new tab)" : " (otevře se na nové kartě)"}</span>
+            </a>
+          </div>
+          <div role="group" aria-label={en ? "de Sitter samples around doubling" : "Vzorky de Sitterovy křivky okolo zdvojnásobení"}>
+            <p>{en
+              ? "The doubling falls between these two de Sitter samples. Choose one to move the time cursor without changing your model."
+              : "Ke zdvojnásobení dojde mezi těmito dvěma body de Sitterovy křivky. Výběrem bodu posuneš jen časovou značku. Tvůj model se nezmění."}</p>
+            {DOUBLING_SAMPLES.map((point, i) => {
+              const sample = AFTER_DOUBLING - 1 + i;
+              return (
+                <button key={point.t} type="button" aria-pressed={index === sample} onClick={() => setIndex(sample)}>
+                  <span>{i === 0 ? (en ? "Before" : "Před") : (en ? "After" : "Po")}</span>
+                  <b>H₀t = {fmt(point.t)}</b>
+                  <b>a = {reading(point.a)}</b>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </section>
   );
 }
