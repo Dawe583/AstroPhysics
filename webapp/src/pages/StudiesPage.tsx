@@ -239,7 +239,7 @@ export default function StudiesPage() {
 
                     {week.id === 3 && <StudyDerivativeExercise />}
 
-                    <div className="mt-auto">
+                    <div className="study-week-actions mt-auto">
                       {week.status === "todo" && (
                         <div className="flex gap-2">
                           <NeuButton

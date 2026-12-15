@@ -159,6 +159,14 @@
 .study-leaf-head > :first-child { font: 500 1.15rem/1.4 var(--font-mono); color: var(--nm-accent); }
 .study-leaf h2 { font-size: 1.45rem; margin-block: 0; scroll-margin-top: 10rem; }
 .study-leaf h2:focus { outline: 2px solid var(--nm-accent); outline-offset: 4px; }
+/* At large text sizes, keep the week label and icon inside their own hit target. */
+.study-week-actions { container: week-actions / inline-size; }
+@container week-actions (max-width: 11rem) {
+  .study-week-actions > div { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .study-week-actions button { padding-inline: .25rem; gap: .25rem; }
+  .study-week-actions button > span { min-width: 0; overflow-wrap: anywhere; }
+}
+
 .study-task { width: 44px; height: 44px; position: relative; cursor: pointer; }
 .study-task::before {
   content: "";
