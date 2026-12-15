@@ -106,15 +106,15 @@ export function MonteCarloPiLab() {
   };
 
   return (
-    <section aria-labelledby="monte-carlo-title" className="mb-6">
+    <section aria-labelledby="monte-carlo-title" className="study-mc mb-6">
       <div className="nm-raised rounded-2xl p-4 sm:p-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="study-mc-header flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nm-accent)]">TÝDEN 06 · PRAVDĚPODOBNOST A NEJISTOTY</p>
             <h2 id="monte-carlo-title" className="mt-1 text-xl font-bold">Odhadni π náhodnými body</h2>
             <p className="mt-1 max-w-2xl text-sm text-[var(--nm-muted)]">V jednotkovém čtverci vyber body rovnoměrně náhodně. Podíl bodů v kruhové čtvrtině odhaduje její plochu, a tím i π.</p>
           </div>
-          <span className="nm-inset-sm shrink-0 rounded-full px-3 py-1 text-xs font-semibold">Plánovaná brána: náhodná × systematická chyba</span>
+          <span className="nm-inset-sm max-w-full shrink-0 rounded-lg px-3 py-1 text-xs font-semibold">Plánovaná brána: náhodná × systematická chyba</span>
         </div>
 
         <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-2">
@@ -147,8 +147,8 @@ export function MonteCarloPiLab() {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="study-mc-controls flex min-w-0 flex-col gap-4">
+            <div className="study-mc-values grid grid-cols-2 gap-3">
               <div className="nm-inset-sm rounded-xl p-3"><span className="block text-xs text-[var(--nm-muted)]">Počet bodů N</span><output data-testid="mc-samples" aria-label="Počet bodů" className="tnum mono text-2xl font-bold">{samples.toLocaleString("cs-CZ")}</output></div>
               <div className="nm-inset-sm rounded-xl p-3"><span className="block text-xs text-[var(--nm-muted)]">Uvnitř K</span><output aria-label="Počet bodů uvnitř" className="tnum mono text-2xl font-bold">{hits.toLocaleString("cs-CZ")}</output></div>
               <div className="nm-inset-sm rounded-xl p-3"><span className="block text-xs text-[var(--nm-muted)]">Odhad π̂ = 4K/N</span><output aria-label="Odhad pí" className="tnum mono text-2xl font-bold">{short(piEstimate)}</output></div>
@@ -166,7 +166,7 @@ export function MonteCarloPiLab() {
               {!biased && <p className="mt-2 text-xs text-[var(--nm-muted)]">Jeden odhad mimo 3σ se může stát náhodou; srovnávej opakované běhy a zkontroluj model, než označíš systematickou chybu.</p>}
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="study-mc-fields grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-semibold">Počet vzorků</span>
                 <select
@@ -203,7 +203,7 @@ export function MonteCarloPiLab() {
               </label>
             </div>
 
-            <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[var(--nm-border)] p-3 text-sm">
+            <label className="study-mc-bias flex min-h-11 flex-wrap items-start gap-3 rounded-xl border border-[var(--nm-border)] p-3 text-sm">
               <input type="checkbox" checked={biased} onChange={(event) => onBiasChange(event.target.checked)} aria-label="Ukázat systematickou chybu" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--nm-accent)]" />
               <span><span className="font-semibold">Ukázat systematickou chybu</span><span className="mt-0.5 block text-xs text-[var(--nm-muted)]">Zmenši přijatý poloměr na 0,95; seed se resetuje.</span></span>
             </label>

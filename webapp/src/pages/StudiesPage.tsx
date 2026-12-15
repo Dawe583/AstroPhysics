@@ -102,7 +102,7 @@ export default function StudiesPage() {
         title={t("12týdenní plán")}
         sub={t("Bakalářské základy: matematika, fyzika a první astrodata")}
         icon={GraduationCapIcon}
-        className="mb-6"
+        className="study-heading mb-6"
       />
 
       {hasSeedData && (
@@ -290,11 +290,11 @@ export default function StudiesPage() {
         </div>
       )}
 
-      <NeuCard variant="raised-lg" className="mt-8 p-8">
+      <NeuCard variant="raised-lg" className="study-rules mt-8 p-4 sm:p-8">
         <h2 className="mb-4 font-semibold">{t("Jak pracovat")}</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {rules.map((rule, i) => (
-            <div key={rule} className="flex gap-3">
+            <div key={rule} className="flex flex-wrap gap-3">
               <span className="mono nm-raised-sm flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-[var(--nm-accent)]">
                 {i + 1}
               </span>

@@ -170,6 +170,24 @@
 }
 .study-task[aria-pressed=true]::before { border-color: var(--nm-accent); }
 
+/* The absolute error uses up to seven mono characters. Reflow against the
+   actual controls column, which also narrows beside the chart on desktop. */
+.study-mc { container: study-mc / inline-size; }
+.study-mc-header > div { flex: 1 1 16rem; }
+.study-mc-controls { container: study-controls / inline-size; }
+.study-rules p, .study-mc-bias > span { flex: 1 1 8rem; overflow-wrap: anywhere; }
+@container study-controls (max-width: 17rem) {
+  .study-mc-values, .study-mc-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@container study-mc (max-width: 10rem) {
+  .study-mc > div, .study-mc-values > div, .study-mc-bias { padding-inline: .25rem; }
+}
+
+/* Keep the Czech first word together at both normal and doubled text. */
+@media (max-width: 380px) {
+  .study-heading .section-heading__title { font-size: 1.5rem; gap: .25rem; overflow-wrap: anywhere; }
+}
+
 @media (min-width: 620px) {
   .study-rating [data-focus=grades] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
