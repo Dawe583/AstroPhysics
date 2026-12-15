@@ -4,10 +4,9 @@ export function buildArxivUrl(q: string): string {
 export function buildAdsUrl(q: string): string {
   return `https://ui.adsabs.harvard.edu/search/q=${encodeURIComponent(`abs:"${q}"`)}`;
 }
-export function buildExoplanetUrl(_q: string): string {
-  // Exoplanet Archive TAP UI nemá přímé fulltext query; předáme hledaný řetězec jako odkaz na TAP + předvyplněný PS tabulkový dotaz
-  return `https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=PS&constraint=default_flag%3D1`;
-}
+// The interactive PS table selects default parameter sets, not a free-text query.
+export const PLANETARY_SYSTEMS_URL =
+  "https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=PS&constraint=default_flag%3D1";
 export function buildArxivIdUrl(idOrDoi: string): string {
   const t = idOrDoi.trim();
   if (/^10\.\d+\//.test(t)) return `https://doi.org/${t}`;
