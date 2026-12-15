@@ -79,6 +79,16 @@
 .epoch-plot input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
 .epoch-plot input::-moz-range-thumb { border: 0; width: 1px; height: 100%; }
 .epoch-plot:focus-within { outline: 2px solid var(--nm-accent); outline-offset: 4px; }
+/* Stagger the ±450 min labels on narrow figures without moving their grid lines. */
+.epoch-instrument figure { container: epoch-axis / inline-size; }
+@container epoch-axis (max-width: 12rem) {
+  .epoch-grid-col:nth-child(even of .epoch-grid-col) > span { margin-top: 1rem; }
+  .epoch-axis-time { margin-top: 2.8rem; }
+}
+@container epoch-axis (max-width: 6.5rem) {
+  .epoch-grid-col:nth-child(4 of .epoch-grid-col) > span { margin-top: 2rem; }
+  .epoch-axis-time { margin-top: 3.8rem; }
+}
 .epoch-readout { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-block: 1rem .5rem; padding: 1rem; background: var(--plate); border: 1px solid var(--hairline); border-radius: var(--r-md); }
 .epoch-readout dl { display: flex; flex-wrap: wrap; gap: .75rem clamp(1rem, 3.5vw, 3.25rem); }
 .epoch-readout dt { color: var(--nm-muted); font-size: .82rem; }
