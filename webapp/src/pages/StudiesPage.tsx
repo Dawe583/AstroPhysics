@@ -199,11 +199,11 @@ export default function StudiesPage() {
                       <button
                         type="button"
                         aria-haspopup="dialog"
-                        aria-label="Otevřít PCA experiment s exoplanetami"
+                        aria-label={language === "en" ? "Open the PCA lab for exoplanets" : "Otevřít PCA experiment s exoplanetami"}
                         onClick={() => setPcaOpen(true)}
                         className="nm-btn min-h-11 w-full px-4 py-2.5 text-sm font-semibold text-[var(--nm-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
-                        Otevřít PCA experiment
+                        {language === "en" ? "Open the PCA lab" : "Otevřít PCA experiment"}
                       </button>
                     )}
 
