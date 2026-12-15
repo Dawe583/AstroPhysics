@@ -21,3 +21,10 @@
   .calc-grid .calc-card h3 { display: block; text-wrap: balance; }
   .calc-grid .calc-card h3::before { display: block; margin-bottom: .3rem; }
 }
+
+/* Make room for whole constant values and units before breaking long names. */
+#lab-panel-konstanty { container: constants / inline-size; }
+@container constants (max-width: 13rem) {
+  #lab-panel-konstanty > .nm-raised { margin-inline: -.5rem; padding-inline: .25rem; }
+  #lab-panel-konstanty .nm-raised-sm { padding-inline: .25rem; overflow-wrap: anywhere; }
+}
