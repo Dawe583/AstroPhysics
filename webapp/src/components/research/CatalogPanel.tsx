@@ -197,7 +197,7 @@ function CatalogPanelInner() {
                     </p>
                   )}
                   <div className="text-sm leading-relaxed text-[var(--nm-muted)]">
-                    {entry.annotationTex ? <MathText text={entry.annotationTex} /> : entry.annotation}
+                    {entry.annotationTex ? <MathText text={entry.annotationTex} scrollInline /> : entry.annotation}
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                     {entry.contested && <NeuBadge tone="orange">{t("sporné")}</NeuBadge>}

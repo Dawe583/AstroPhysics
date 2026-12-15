@@ -104,6 +104,27 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .math-formula--inline {
   display: inline;
 }
+.math-inline-scroll {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-block: .35em;
+  padding-inline-end: .35rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  color: var(--nm-text);
+  background: var(--plate);
+}
+.math-inline-scroll > svg { flex: none; color: var(--nm-accent); }
+.math-inline-scroll > .math-formula--inline {
+  flex: 1;
+  white-space: nowrap;
+  padding: .3em .35em;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--trace) transparent;
+  scrollbar-width: thin;
+}
 .math-formula--display {
   display: block;
   padding: var(--sp-3) var(--sp-4);

@@ -1,4 +1,5 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowsLeftRight } from "@/lib/icons";
 import { cn } from "@/lib/cn";
 import { getKatexRenderer, loadKatex, type KatexRenderer } from "@/lib/viz/katexLoader";
 import { useI18n } from "@/lib/i18n/store";
@@ -8,9 +9,61 @@ interface MathFormulaProps {
   display?: boolean;
   className?: string;
   label?: string;
+  scrollInline?: boolean;
 }
 
-function MathFormulaInner({ tex, display = false, className, label }: MathFormulaProps) {
+function scrollFormula(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const element = event.currentTarget;
+  if (element.scrollWidth <= element.clientWidth) return;
+  event.preventDefault();
+  const distance = Math.max(48, Math.round(element.clientWidth * 0.6));
+  element.scrollLeft += event.key === "ArrowRight" ? distance : -distance;
+}
+
+// Opt in only within a block of prose. A formula may wrap between KaTeX bases;
+// it needs its own scrollport only if one indivisible base cannot fit a line.
+function BoundedInline({ html, className, name }: { html: string; className: string; name: string }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const markup = useMemo(() => ({ __html: html }), [html]);
+  const [tabIndex, setTabIndex] = useState<0 | -1>();
+  const scrollable = tabIndex === 0;
+  useLayoutEffect(() => {
+    const node = box.current;
+    const line = node?.parentElement?.parentElement;
+    if (!node || !line) return;
+    const bases = Array.from(node.querySelectorAll<HTMLElement>(".katex-base"));
+    const measure = () => {
+      const wide = bases.some(base => base.offsetWidth > line.clientWidth);
+      // Keep focus on refit without leaving a redundant Tab stop.
+      setTabIndex(wide ? 0 : document.activeElement === node ? -1 : undefined);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(line);
+    for (const base of bases) observer.observe(base);
+    measure();
+    return () => observer.disconnect();
+  }, [html]);
+
+  return (
+    <span className={scrollable ? "math-inline-scroll" : undefined}>
+      <span
+        ref={box}
+        className={className}
+        tabIndex={tabIndex}
+        onBlur={tabIndex === -1 ? () => setTabIndex(undefined) : undefined}
+        data-local-scroll={scrollable || undefined}
+        role={scrollable ? "group" : undefined}
+        aria-label={scrollable ? name : undefined}
+        onKeyDown={scrollable ? scrollFormula : undefined}
+        dangerouslySetInnerHTML={markup}
+      />
+      {scrollable && <ArrowsLeftRight aria-hidden="true" size={17} />}
+    </span>
+  );
+}
+
+function MathFormulaInner({ tex, display = false, className, label, scrollInline }: MathFormulaProps) {
   const { t } = useI18n();
   const [renderer, setRenderer] = useState<KatexRenderer | null | false>(() => getKatexRenderer());
 
@@ -40,14 +93,7 @@ function MathFormulaInner({ tex, display = false, className, label }: MathFormul
     role: "region",
     tabIndex: 0,
     "aria-label": label || t("Posouvatelný matematický vzorec"),
-    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      const element = event.currentTarget;
-      if (element.scrollWidth <= element.clientWidth) return;
-      event.preventDefault();
-      const distance = Math.max(48, Math.round(element.clientWidth * 0.6));
-      element.scrollLeft += event.key === "ArrowRight" ? distance : -distance;
-    },
+    onKeyDown: scrollFormula,
   } : label ? { role: "img", "aria-label": label } : {};
 
   let html: string | null = null;
@@ -66,6 +112,9 @@ function MathFormulaInner({ tex, display = false, className, label }: MathFormul
   }
 
   if (html !== null) {
+    if (scrollInline && !display) {
+      return <BoundedInline html={html} className={baseClassName} name={label || t("Posouvatelný matematický vzorec")} />;
+    }
     return (
       <Tag
         className={baseClassName}
