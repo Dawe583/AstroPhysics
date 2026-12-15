@@ -135,6 +135,8 @@ function StudioTooltip() {
       contentStyle={{
         background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)",
         whiteSpace: "normal", overflowWrap: "anywhere", maxWidth,
+        // Keep the default leading at 100%; avoid consuming the legend at large text.
+        lineHeight: "min(1.5em, calc(1em + 8px))",
         ...(compact && { fontSize: ".875rem", lineHeight: 1.1, padding: ".25em .375em" }),
       }}
       labelStyle={compact ? { wordBreak: "break-all" } : undefined}

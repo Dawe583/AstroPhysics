@@ -7,6 +7,7 @@ const scenarios = [
   ["cs", 320, 32, false, "dark"],
   ["en", 320, 32, true, "light"],
   ["en", 1440, 16, false, "light"],
+  ["en", 1440, 32, true, "light"],
 ] as const;
 
 async function reading(card: Locator, label: string | RegExp) {
@@ -62,7 +63,10 @@ for (const [language, width, font, contrast, theme] of scenarios) {
     await expect(page.locator("html")).toHaveAttribute("data-high-contrast", String(contrast));
     await page.evaluate(px => { document.documentElement.style.fontSize = px + "px"; }, font);
 
-    for (const [id, first] of [["black-hole", 0.1], ["warp-bubble", 0.000001], ["orbital", 7000]] as const) {
+    const samples = width > 320 && font === 32
+      ? [["timemachine", 0.05]] as const
+      : [["black-hole", 0.1], ["warp-bubble", 0.000001], ["orbital", 7000]] as const;
+    for (const [id, first] of samples) {
       await page.locator("#studio-tab-" + id).press("Enter");
       const card = page.locator(".ap-charts > *").first();
       const chart = card.locator("svg[role=application]");
@@ -86,7 +90,7 @@ for (const [language, width, font, contrast, theme] of scenarios) {
       expect.soft(right.fits, id + " tap fits").toBe(true);
       expect.soft(right.clearsLegend, id + " tap leaves legend visible").toBe(true);
       expect.soft(right.text, id + " tap moves selection").not.toBe(left.text);
-      expect.soft(right.text, id + " includes all series").toContain({ "black-hole": "CMB : 2.725T_H [K]", "warp-bubble": "|E_asym| [m]", orbital: "TOF [h]" }[id]);
+      expect.soft(right.text, id + " includes all series").toContain({ "black-hole": "CMB : 2.725T_H [K]", "warp-bubble": "|E_asym| [m]", orbital: "TOF [h]", timemachine: "γ" }[id]);
 
       // Activate with the keyboard on a fresh instance, not a lingering touch payload.
       await page.locator("#studio-tab-quasar").press("Enter");
