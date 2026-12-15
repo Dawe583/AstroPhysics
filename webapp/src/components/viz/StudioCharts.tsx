@@ -1,7 +1,7 @@
-import { memo, useMemo } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine } from "recharts";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, ReferenceLine, usePlotArea } from "recharts";
 import {
   hawkingTemperature, MSUN, bptEfficiency, schwarzschildRadius, transitDepthPpm,
   geometricTransitProbability, hohmannDeltaV, MU_EARTH, timeDilationFactor, twinParadox,
@@ -60,7 +60,66 @@ function Card({ title, mathLabel, tex, sub, rows, lines, children }: { title: st
     </div>
   );
 }
-const logTicks = [1e-3, 1e-2, 1e-1, 1, 10, 100, 1000];
+
+const logLabel = (x: number) => x < 0.001 ? x.toExponential() : String(x);
+
+function LogXAxis({ rows }: { rows: Record<string, number>[] }) {
+  const width = usePlotArea()?.width ?? 0;
+  // Measure the first visible monospaced label, not Recharts' shared span:
+  // high contrast + reduced motion can cache its previous font size.
+  const [ch, setCh] = useState(0);
+  const measure = useCallback((label: SVGTextElement | null) => {
+    if (!label) return;
+    const read = () => {
+      const count = label.getNumberOfChars();
+      if (count) setCh(label.getComputedTextLength() / count);
+    };
+    const observer = new ResizeObserver(read);
+    observer.observe(label);
+    read();
+    return () => observer.disconnect();
+  }, []);
+
+  const xs = rows.map(row => row.x);
+  const lo = Math.min(...xs);
+  const hi = Math.max(...xs);
+  if (!(lo > 0 && hi > lo && Number.isFinite(hi))) return null;
+
+  // Reserve both endpoints before trying interior decades. The last label
+  // can extend into the 16px chart margin; the tick stays on the data.
+  const gap = 5;
+  const lastWidth = logLabel(hi).length * ch;
+  const lastDx = Math.min(lastWidth / 2, 14);
+  const end = width + lastDx - lastWidth;
+  const firstDx = Math.min(logLabel(lo).length * ch / 2, Math.max(ch, end - gap));
+  const ticks = [lo];
+  let edge = firstDx;
+  for (let power = Math.floor(Math.log10(lo)) + 1; ch > 0 && power < Math.log10(hi); power++) {
+    const value = Number(`1e${power}`);
+    const center = width * Math.log(value / lo) / Math.log(hi / lo);
+    const half = logLabel(value).length * ch / 2;
+    if (center - half < edge + gap || center + half > end - gap) continue;
+    ticks.push(value);
+    edge = center + half;
+  }
+  ticks.push(hi);
+
+  return (
+    <XAxis dataKey="x" type="number" domain={["auto", "auto"]} scale="log"
+      ticks={ticks} interval={0} tickSize={3}
+      tick={({ x, y, payload }) => {
+        const first = payload.value === lo;
+        const last = payload.value === hi;
+        return (
+          <text ref={first ? measure : undefined} x={x} y={y} dy=".7em"
+            textAnchor={first || last ? "end" : "middle"} dx={first ? firstDx : last ? lastDx : 0}
+            fontFamily="var(--font-mono)" fontSize=".75rem" fill="var(--nm-muted)">
+            {logLabel(payload.value)}
+          </text>
+        );
+      }} />
+  );
+}
 
 const MAX_POINTS = 300;
 
@@ -81,7 +140,8 @@ function StudioChartsInner({ id, mapped }: { id: string; mapped: ParamMap }) {
         <Card key={s.title} title={s.title} mathLabel={s.mathLabel} tex={s.tex} sub={s.sub} rows={s.rows} lines={s.lines}>
           <LineChart data={s.rows} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--nm-glass-border)" strokeDasharray="3 3" opacity={0.3} />
-            <XAxis dataKey="x" tick={{ fontSize: 10 }} type="number" domain={["auto", "auto"]} scale={s.logX ? "log" : "auto"} ticks={s.logX ? logTicks : undefined} />
+            {s.logX ? <LogXAxis rows={s.rows} /> :
+              <XAxis dataKey="x" tick={{ fontSize: 10 }} type="number" domain={["auto", "auto"]} />}
             <YAxis tick={{ fontSize: 10 }} scale={s.logY ? "log" : "auto"} domain={["auto", "auto"]} width={64} tickFormatter={(v: number) => (s.logY ? Number(v).toExponential(0) : String(v))} />
             <Tooltip contentStyle={{ background: "var(--nm-surface)", border: "1px solid var(--nm-glass-border)", color: "var(--nm-text)" }} formatter={(v) => (typeof v === "number" ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0) ? v.toExponential(2) : Number(v.toPrecision(4))) : v)} labelFormatter={(x) => `x = ${x}`} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
