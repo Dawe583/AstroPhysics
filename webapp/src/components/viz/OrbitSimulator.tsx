@@ -1,5 +1,5 @@
 import { EtchedRange } from "@/components/ui/EtchedRange";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { presetSolar, presetCustom, stepBodies, totalEnergy, totalAngularMomentum, type BodyState, type Integrator } from "@/lib/viz/orbits";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
@@ -19,19 +19,29 @@ function OrbitSimulatorInner() {
   );
   const [playing, setPlaying] = useState(!prefersReduced);
   const [bodies, setBodies] = useState<BodyState[]>(() => presetSolar(0.2));
-  const [energy, setEnergy] = useState(0);
-  const [angMom, setAngMom] = useState(0);
+  const [energy, setEnergy] = useState(() => totalEnergy(bodies));
+  const [angMom, setAngMom] = useState(() => totalAngularMomentum(bodies));
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trailsRef = useRef<Map<string, { x: number; y: number }[]>>(new Map());
   const bodiesRef = useRef(bodies);
   const showTrailRef = useRef(showTrail);
+  const redrawRef = useRef<(() => void) | null>(null);
   useEffect(() => { showTrailRef.current = showTrail; }, [showTrail]);
+
+  const redrawPaused = useEffectEvent(() => {
+    // Reduced motion stops the paint loop while paused; a reset needs one still frame.
+    if (prefersReduced && !playing) redrawRef.current?.();
+  });
 
   // Preset / excentricita: bez side-effectu v renderu, pres useEffect.
   useEffect(() => {
-    bodiesRef.current = preset === "solar" ? presetSolar(ecc) : presetCustom(ecc);
+    const next = preset === "solar" ? presetSolar(ecc) : presetCustom(ecc);
+    bodiesRef.current = next;
     trailsRef.current.clear();
-    setBodies([...bodiesRef.current]);
+    setBodies([...next]);
+    setEnergy(totalEnergy(next));
+    setAngMom(totalAngularMomentum(next));
+    redrawPaused();
   }, [preset, ecc]);
 
   const stats = useMemo(
@@ -124,8 +134,10 @@ function OrbitSimulatorInner() {
         ctx.fillText(b.name, X + r + 6, Y + 6);
       }
     };
+    redrawRef.current = draw;
     raf = requestAnimationFrame(loop);
     return () => {
+      redrawRef.current = null;
       running = false;
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVis);
