@@ -93,13 +93,13 @@ export default function StudioPanel({ onParams }: { onParams: (id: string, mappe
         </div>
       ))}
 
-      <div className="nm-card p-5">
+      <div className="nm-card px-[min(1.25rem,20px)] py-5">
         <p className="font-mono text-[11px] tracking-widest text-[var(--nm-muted)] mb-3">{t("LIVE VERIFICATION — ČISTÁ MATEMATIKA, PŘEPOČET PŘI KAŽDÉM POHYBU")}</p>
         <div className="flex flex-col gap-3">
           {rows.map((r) => (
-            <div key={r.name} className="border-b border-black/5 pb-2">
-              <div className="flex justify-between items-start gap-2">
-                <span className="text-sm font-semibold">{r.tex ? <>{r.mathLabel}: <MathFormula tex={r.tex} /></> : r.name}</span>
+            <div key={r.name} className="border-b border-black/5 pb-2 wrap-anywhere">
+              <div className="flex flex-wrap justify-between items-start gap-2">
+                <span className="min-w-[min(100%,7rem)] flex-1 text-sm font-semibold">{r.tex ? <>{r.mathLabel}: <MathFormula tex={r.tex} /></> : r.name}</span>
                 <span lang="en" className={cn("font-mono text-xs font-bold px-2 py-0.5 rounded-full nm-inset",
                   r.info ? "text-[var(--nm-muted)]" : r.ok ? "text-[var(--nm-green)]" : "text-[var(--nm-red)]")}>{r.info ? "INFO" : r.ok ? "PASS" : "FAIL"}</span>
               </div>
