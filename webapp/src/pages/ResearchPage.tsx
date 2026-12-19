@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState
 import { useSearchParams } from "react-router-dom";
 import { NoteRecord } from "@/components/research/NoteRecord";
 import { WritingField } from "@/components/research/WritingField";
+import type { ObservationDraft } from "@/components/research/ObsLogPanel";
 import type { DiaryDraft } from "@/components/research/DiaryPanel";
 import type { JournalExportDraft } from "@/components/surge/JournalExportPanel";
 import "@/styles/notebook.css";
@@ -107,6 +108,7 @@ export default function ResearchPage() {
   const [editingContent, setEditingContent] = useState("");
   const previousEditor = useRef<string | null>(null);
   // Keep drafts across research tabs while unmounting inactive panels.
+  const [observationDraft, setObservationDraft] = useState<ObservationDraft>();
   const [diaryDraft, setDiaryDraft] = useState<DiaryDraft>();
   const [exportDraft, setExportDraft] = useState<JournalExportDraft>();
   const [params, setParams] = useSearchParams();
@@ -260,7 +262,7 @@ export default function ResearchPage() {
       <div role="tabpanel" id="research-panel-pozorovani" aria-labelledby="research-tab-pozorovani" hidden={tab !== "pozorovani"} tabIndex={0}>
         {tab === "pozorovani" && (
           <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Načítání pozorování")} />}>
-            <ObsLogPanel />
+            <ObsLogPanel draft={observationDraft} onChange={setObservationDraft} />
           </Suspense>
         )}
       </div>
