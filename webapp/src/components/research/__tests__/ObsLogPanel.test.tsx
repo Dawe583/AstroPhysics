@@ -34,7 +34,7 @@ it("distinguishes identical observations by visible position, then focuses the p
   const visits = [visit("first", "A"), visit("last", "B")];
   useDashboard.setState({ observations: visits });
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-  render(<ObsLogPanel />);
+  render(<ObsLogPanel onChange={vi.fn()} />);
   const buttons = screen.getAllByRole("button", { name: /Smazat záznam pozorování M31/ });
   expect(buttons[0]).toHaveAccessibleName(/#1/);
   expect(buttons[1]).toHaveAccessibleName(/#2/);
@@ -51,7 +51,7 @@ it("does not apply an old confirmation to a replaced observation", () => {
     useDashboard.setState({ observations: [replacement] });
     return true;
   });
-  render(<ObsLogPanel />);
+  render(<ObsLogPanel onChange={vi.fn()} />);
   fireEvent.click(screen.getByRole("button", { name: /Smazat záznam pozorování M31/ }));
   expect(useDashboard.getState().observations).toEqual([replacement]);
 });

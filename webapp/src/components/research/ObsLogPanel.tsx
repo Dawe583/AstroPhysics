@@ -2,7 +2,7 @@ import { memo, useId, useLayoutEffect, useRef, useState } from "react";
 import { useDashboard } from "@/store";
 import { NeuCard, NeuButton, NeuInput, NeuBadge, EmptyState } from "@/components/ui";
 import { FloppyDisk, Trash, Crosshair } from "@/lib/icons";
-import type { ObsResult } from "@/lib/research/types";
+import type { Observation, ObsResult } from "@/lib/research/types";
 import { format, parseISO } from "date-fns";
 import { useI18n } from "@/lib/i18n/store";
 import { dateLocaleFor } from "@/lib/utils";
@@ -12,23 +12,28 @@ type DateLocale = ReturnType<typeof dateLocaleFor>;
 const results: ObsResult[] = ["úspěch", "částečně", "neúspěch"];
 const tone: Record<ObsResult, "green" | "orange" | "red"> = { "úspěch": "green", "částečně": "orange", "neúspěch": "red" };
 
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+export type ObservationDraft = Omit<Observation, "id" | "note"> & { note: string };
+
+function emptyDraft(date: string): ObservationDraft {
+  return { date, object: "", telescope: "", conditions: "", result: "úspěch", note: "" };
 }
 
-function ObsLogPanelInner() {
+interface ObsLogPanelProps {
+  draft?: ObservationDraft;
+  onChange: (draft: ObservationDraft) => void;
+}
+
+function ObsLogPanelInner({ draft, onChange }: ObsLogPanelProps) {
   const obs = useDashboard((s) => s.observations);
   const addObs = useDashboard((s) => s.addObservation);
   const deleteObs = useDashboard((s) => s.deleteObservation);
   const { t, language } = useI18n();
   const dateLocale = dateLocaleFor(language);
 
-  const [date, setDate] = useState(todayStr());
-  const [object, setObject] = useState("");
-  const [telescope, setTelescope] = useState("");
-  const [conditions, setConditions] = useState("");
-  const [result, setResult] = useState<ObsResult>("úspěch");
-  const [note, setNote] = useState("");
+  const [initial] = useState(() => emptyDraft(new Date().toISOString().slice(0, 10)));
+  const current = draft ?? initial;
+  const { date, object, telescope, conditions, result, note } = current;
+  const patch = (update: Partial<ObservationDraft>) => onChange({ ...current, ...update });
 
   const sorted = [...obs].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -62,7 +67,7 @@ function ObsLogPanelInner() {
       telescope: telescope.trim() || "—", conditions: conditions.trim() || "—",
       result, note: note.trim() || undefined,
     });
-    setObject(""); setTelescope(""); setConditions(""); setNote(""); setResult("úspěch");
+    onChange(emptyDraft(date));
   };
 
   return (
@@ -72,18 +77,18 @@ function ObsLogPanelInner() {
         <div className="grid gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs text-[var(--nm-muted)]">
             {t("Datum")}
-            <input ref={dateInput} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="nm-input px-3 py-2 text-sm" />
+            <input ref={dateInput} type="date" value={date} onChange={(e) => patch({ date: e.target.value })} className="nm-input px-3 py-2 text-sm" />
           </label>
-          <NeuInput placeholder={t("Objekt * (např. M31, δ Cephei)")} ariaLabel={t("Pozorovaný objekt")} value={object} onChange={setObject} />
-          <NeuInput placeholder={t("Dalekohled (např. Newton 150/750)")} ariaLabel={t("Dalekohled")} value={telescope} onChange={setTelescope} />
-          <NeuInput placeholder={t("Podmínky (seeing, oblačnost, Měsíc…)")} ariaLabel={t("Podmínky")} value={conditions} onChange={setConditions} />
+          <NeuInput placeholder={t("Objekt * (např. M31, δ Cephei)")} ariaLabel={t("Pozorovaný objekt")} value={object} onChange={(object) => patch({ object })} />
+          <NeuInput placeholder={t("Dalekohled (např. Newton 150/750)")} ariaLabel={t("Dalekohled")} value={telescope} onChange={(telescope) => patch({ telescope })} />
+          <NeuInput placeholder={t("Podmínky (seeing, oblačnost, Měsíc…)")} ariaLabel={t("Podmínky")} value={conditions} onChange={(conditions) => patch({ conditions })} />
         </div>
-        <textarea aria-label={t("Výsledek nebo poznámka k pozorování")} value={note} onChange={(e) => setNote(e.target.value)} rows={2}
+        <textarea aria-label={t("Výsledek nebo poznámka k pozorování")} value={note} onChange={(e) => patch({ note: e.target.value })} rows={2}
           placeholder={t("Výsledek / poznámka…")} className="nm-input p-4 w-full resize-none mt-3" />
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Výsledek pozorování")}>
           {results.map((r) => (
-            <button key={r} type="button" onClick={() => setResult(r)} aria-pressed={result === r}
+            <button key={r} type="button" onClick={() => patch({ result: r })} aria-pressed={result === r}
               className={`nm-btn rounded-full px-4 py-1.5 text-xs font-semibold ${result === r ? "pressed text-[var(--nm-accent)]" : ""}`}>
               {t(r)}
             </button>
