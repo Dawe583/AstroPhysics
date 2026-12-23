@@ -14,6 +14,7 @@ import "@fontsource/jetbrains-mono/latin-ext-700.css";
 import "./index.css";
 import "./styles/observatory.css";
 import "./styles/atlas.css";
+import "./styles/science-labs.css";
 
 if (import.meta.env.PROD) registerServiceWorker();
 

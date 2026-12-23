@@ -3,7 +3,8 @@ import { noHorizontalScroll } from "./helpers";
 
 export const EXPECTED_HREFS = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
-  "/roadmap", "/settings", "/lab", "/viz", "/ladder", "/learn", "/install",
+  "/roadmap", "/settings", "/lab", "/viz", "/dark-matter", "/compact-objects",
+  "/ladder", "/learn", "/install",
 ];
 
 // Novy dock (upgrade kap.2): nav[data-testid=dock-bar] / "Mobilni navigace".
@@ -57,7 +58,7 @@ for (const m of MOBILE) {
     await expect(page.locator("#main-content")).toBeFocused();
   });
 
-  test(`mobile ${m.name}: stred ma aria-expanded + tap otevre sheet s 13 polozkami`, async ({ page }) => {
+  test(`mobile ${m.name}: stred ma aria-expanded + tap otevre sheet s 15 polozkami`, async ({ page }) => {
     await page.setViewportSize(m.viewport);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
@@ -72,13 +73,13 @@ for (const m of MOBILE) {
     await expect(sheet.first(), "po tapu na stred se musi otevrit sheet [role=dialog]").toBeVisible({ timeout: 8000 });
     expect(await center.getAttribute("aria-expanded")).toBe("true");
     await expect(center).toHaveAttribute("aria-controls", "mobile-menu-sheet");
-    // 13 polozek: over href (funguje i pro ASCII labely i diakritiku)
+    // 15 polozek: over href (funguje i pro ASCII labely i diakritiku)
     const box = sheet.first();
     const links = box.locator("a[href]");
     for (const href of EXPECTED_HREFS) {
       await expect(box.locator(`a[href="${href}"]`).first(), `sheet musi obsahovat polozku ${href}`).toBeVisible();
     }
-    expect(await links.count(), "sheet musi mit 13 polozek").toBe(13);
+    expect(await links.count(), "sheet musi mit 15 polozek").toBe(15);
     // kazda polozka ma pristupny nazev
     const unnamed = await links.evaluateAll((els) =>
       els.filter((el) => !(((el as HTMLElement).innerText ?? "").trim() || (el.getAttribute("aria-label") ?? "").trim())).length);
@@ -92,6 +93,7 @@ for (const m of MOBILE) {
         document.documentElement.style.setProperty("--sat", "24px");
         document.documentElement.style.setProperty("--sab", "34px");
       });
+      await box.locator('a[href="/install"]').scrollIntoViewIfNeeded();
       await expect(box.locator('a[href="/install"]')).toBeInViewport({ ratio: 1 });
       await box.locator('a[href="/research"]').press("Enter");
       await expect(page).toHaveURL(/\/research$/);

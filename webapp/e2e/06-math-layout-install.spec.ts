@@ -342,7 +342,8 @@ test.describe("install", () => {
 const CURRENT_ROUTES = [
   "/", "/studies", "/projects", "/research", "/tasks", "/resources",
   "/roadmap", "/lab", "/viz", "/ladder", "/learn", "/settings", "/install",
-  "/systems", "/gw", "/prehled", "/research?tab=nicer", "/lab?tab=star", "/missing",
+  "/systems", "/gw", "/prehled", "/research?tab=nicer", "/research?tab=archiv",
+  "/lab?tab=star", "/dark-matter", "/compact-objects", "/missing",
 ] as const;
 const VIEWPORT_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440] as const;
 

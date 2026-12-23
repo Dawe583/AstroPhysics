@@ -46,6 +46,9 @@ const ObsLogPanel = lazy(() => import("@/components/research/ObsLogPanel"));
 const JournalExportPanel = lazy(() =>
   import("@/components/surge/JournalExportPanel").then((m) => ({ default: m.JournalExportPanel })),
 );
+const ArchiveAuditHub = lazy(() =>
+  import("@/components/research/ArchiveAuditHub").then((m) => ({ default: m.ArchiveAuditHub })),
+);
 
 type SortMode = "recent" | "alpha" | "pinned";
 
@@ -64,12 +67,13 @@ const resourceIcons: Record<Resource["kind"], Icon> = {
   link: Globe,
 };
 
-type Tab = "nicer" | "poznamky" | "denik" | "knihovna" | "katalog" | "zdroje" | "radar" | "pozorovani" | "export";
+type Tab = "nicer" | "poznamky" | "denik" | "knihovna" | "katalog" | "zdroje" | "radar" | "pozorovani" | "export" | "archiv";
 
 const tabs: { value: Tab; label: string; icon: Icon }[] = [
   { value: "poznamky", label: "Poznámky", icon: NotePencilIcon },
   { value: "denik", label: "Deník", icon: Calendar },
   { value: "nicer", label: "NICER", icon: Database },
+  { value: "archiv", label: "Archiv a audit", icon: Database },
   { value: "knihovna", label: "Knihovna", icon: BookIcon },
   { value: "katalog", label: "Katalog publikací", icon: MagnifyingGlass },
   { value: "zdroje", label: "Externí zdroje", icon: Globe },
@@ -226,6 +230,13 @@ export default function ResearchPage() {
         {tab === "nicer" && (
           <Suspense fallback={<Skeleton className="h-64 w-full" label="NICER" />}>
             <NicerPanel />
+          </Suspense>
+        )}
+      </div>
+      <div role="tabpanel" id="research-panel-archiv" aria-labelledby="research-tab-archiv" hidden={tab !== "archiv"} tabIndex={0}>
+        {tab === "archiv" && (
+          <Suspense fallback={<Skeleton className="h-64 w-full" label={t("Archiv a audit")} />}>
+            <ArchiveAuditHub />
           </Suspense>
         )}
       </div>

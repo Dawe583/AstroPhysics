@@ -6,11 +6,13 @@ import { useI18n } from "@/lib/i18n";
 
 export interface DockNavItem { to: string; label: string; icon: IconType; }
 
-/** Vsech 13 sekci — jeden zdroj pravdy pro dock i sheet. */
+/** Primární sekce — jeden zdroj pravdy pro dock, rail i sheet. */
 export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/", label: "Pozorování", icon: AtlasIcon.scope },
   { to: "/lab", label: "Laboratoř", icon: AtlasIcon.prism },
   { to: "/viz", label: "Vizualizace", icon: AtlasIcon.wave },
+  { to: "/dark-matter", label: "Temná hmota", icon: AtlasIcon.halo },
+  { to: "/compact-objects", label: "Kompaktní objekty", icon: AtlasIcon.accretion },
   { to: "/research", label: "Výzkum", icon: AtlasIcon.paper },
   { to: "/learn", label: "Učení", icon: AtlasIcon.learn },
   { to: "/ladder", label: "Žebříček", icon: AtlasIcon.ladder },
@@ -28,6 +30,8 @@ const SHORT_LABELS: Record<string, { cs: string; en: string }> = {
   "/": { cs: "Obloha", en: "Sky" },
   "/lab": { cs: "Lab", en: "Lab" },
   "/viz": { cs: "Modely", en: "Models" },
+  "/dark-matter": { cs: "Halo", en: "Halo" },
+  "/compact-objects": { cs: "Díry", en: "Holes" },
   "/ladder": { cs: "Žebřík", en: "Ladder" },
   "/resources": { cs: "Zdroje", en: "Library" },
   "/roadmap": { cs: "Plán", en: "Plan" },

@@ -8,6 +8,8 @@ afterEach(() => {
   cleanup()
 })
 
+HTMLCanvasElement.prototype.getContext = () => null;
+
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

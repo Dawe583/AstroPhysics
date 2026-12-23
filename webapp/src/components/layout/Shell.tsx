@@ -4,6 +4,8 @@ import { useDashboard } from "@/store";
 import { useI18n } from "@/lib/i18n/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
 import DockBar, { ALL_SECTIONS } from "./DockBar";
+import { AmbientBackdrop } from "@/components/atlas/AmbientBackdrop";
+import { motion, useReducedMotion } from "framer-motion";
 
 const MenuSheet = lazy(() => import("./MenuSheet"));
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -16,9 +18,9 @@ function PaletteMountReplay() {
 }
 
 const GROUPS = [
-  { cs: "Observatoř", en: "Observatory", items: ALL_SECTIONS.slice(0, 4) },
-  { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(4, 11) },
-  { cs: "Aplikace", en: "Application", items: ALL_SECTIONS.slice(11) },
+  { cs: "Observatoř", en: "Observatory", items: ALL_SECTIONS.slice(0, 6) },
+  { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(6, 13) },
+  { cs: "Aplikace", en: "Application", items: ALL_SECTIONS.slice(13) },
 ];
 
 function AtlasRail() {
@@ -46,6 +48,7 @@ export default function Shell() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const pageTitle = t(pageTitleFromPath(pathname));
+  const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -128,6 +131,7 @@ export default function Shell() {
 
   return (
     <div className="min-h-[100dvh] min-w-0">
+      <AmbientBackdrop />
       <a href="#main-content" className="skip-link">{t("Přeskočit na obsah")}</a>
       <Topbar title={pageTitle} />
       <AtlasRail />
@@ -138,9 +142,16 @@ export default function Shell() {
         </Suspense>
       )}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="atlas-main">
-        <div key={pathname} data-route={pathname} className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]">
+        <motion.div
+          key={pathname}
+          data-route={pathname}
+          className="page-transition mx-auto w-full min-w-0 max-w-[var(--page-max)]"
+          initial={reduceMotion ? false : { opacity: 0.2, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        >
           <Outlet />
-        </div>
+        </motion.div>
       </main>
       {paletteMounted && (
         <Suspense fallback={null}>

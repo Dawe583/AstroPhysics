@@ -21,20 +21,22 @@ This is the current web direction. Older visual studies, including `papers/astro
 
 ## Route inventory
 
-Every route uses the new frame, light/dark materials, typography, focus treatment and compact-screen navigation. The rail and sheet keep thirteen primary sections; the three contextual pages are reached from the observation and the command palette. The distinction below describes what changed beyond the shared frame. It is not a claim that every nested editor was reimplemented.
+Every route uses the new frame, light/dark materials, typography, focus treatment and compact-screen navigation. The rail and sheet keep the primary sections, including the dark-matter and compact-object labs; the contextual pages are reached from the observation and the command palette. The distinction below describes what changed beyond the shared frame. It is not a claim that every nested editor was reimplemented.
 
 | Route | Treatment | Retained behavior |
 | --- | --- | --- |
 | `/` | Bespoke stellar plate, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
 | `/lab` | Numbered calculator desk, instrument selector, new `?tab=star` with radius/mass gauges and redshift profile | Existing calculators, constants, workbench, blackbody, conversions and note storage |
-| `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters | Notes, journal, source archive, other tools, math and Markdown download |
+| `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters; `?tab=archiv` December 2026 audit cards | Notes, journal, source archive, other tools, math and Markdown download |
 | `/viz` | Shareable instrument URLs. Drawn orbit; selectable H–R population and pinned pairs (`?tab=hr`); synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`); five synchronized expansion histories (`?tab=cosmo`). Keyboard cursors and complete sample tables. | Two-body solver, numerical integration, sample generation, detection algorithms and Studio renderer |
+| `/dark-matter` | Rotation-curve explorer (disk + bulge + NFW/Burkert/Einasto), point-mass Einstein ring, published SI minima | Illustrative models and quoted 90% CL limits; not a galaxy fit or a new exclusion |
+| `/compact-objects` | Kerr/Schwarzschild geometry, EHT M87* and Sgr A* ring comparison, labelled white-hole bounce cartoon, Hawking vs illustrative bounce clocks | Reuses existing ISCO and Hawking formulae; bounce times are a theoretical scale |
 | `/systems` | Linked planet, radius and orbit readers with source rows; TESS time cursor; legible log axes and a keyboard reader for every plotted mass–radius point | Full local precision, missing errors, transit vs inferred radii, cadence gaps, original sample selection and deferred chart loading |
 | `/gw` | Event reader in table sort order, a shared scale for three mass intervals within each event, textual bounds and direct source references | All 17 events, published offsets and units, separate distance, remnant availability, and calculated vs catalogue values |
 | `/learn` | Topic index, two-sided recall desk, next-review intervals beside each grade and a separate review record | Existing card corpus, scheduling, grading and linked modules |
 | `/ladder` | Keyboard-navigable method index and a dedicated measurement desk | Live distance calculations and learning text |
 | `/studies` | Keyboard-navigable semester index with a read-only week preview, explicit open action and focused lesson sheets | Preview never edits progress; coursework, lesson modals, timer and task completion remain intact |
-| `/prehled` | Daily study desk with a focused session, at-a-glance counts and links to studies and research | Study flow, activity history and timer |
+| `/prehled` | Daily study desk with a focused session, at-a-glance counts, links to studies, research and the new labs, plus compact archive cards | Study flow, activity history and timer |
 | `/tasks` | Linked task composer, due dates, counted status filters and accessible list/board views | Task CRUD and persistence |
 | `/projects` | Numbered project log with priority, tags, sorting, filters, card/list views and dedicated progress and status controls | Existing projects, links, editing, state and progress |
 | `/resources` | Searchable reference shelf with host labels, type filters, card/list views and a collapsible add form | Links, categories, library operations and keyboard-accessible removal |

@@ -74,6 +74,8 @@ function CommandPalette() {
       { label: "Gravitační vlny", group: "Stránky", icon: Spiral, action: () => navigate("/gw") },
       { label: "Laboratoř", group: "Stránky", icon: Flask, action: () => navigate("/lab") },
       { label: "Vizualizace", group: "Stránky", icon: ChartScatter, action: () => navigate("/viz") },
+      { label: "Temná hmota", group: "Stránky", icon: Gauge, action: () => navigate("/dark-matter") },
+      { label: "Kompaktní objekty", group: "Stránky", icon: Spiral, action: () => navigate("/compact-objects") },
       { label: "Výzkum", group: "Stránky", icon: NotePencilIcon, action: () => navigate("/research") },
       { label: "Úkoly", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/tasks") },
       { label: "Zdroje", group: "Stránky", icon: Gauge, action: () => navigate("/resources") },
