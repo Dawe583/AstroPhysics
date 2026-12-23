@@ -21,6 +21,8 @@ const RoadmapPage = lazy(() => import("@/pages/RoadmapPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const LabPage = lazy(() => import("@/pages/LabPage"));
 const VizPage = lazy(() => import("@/pages/VizPage"));
+const DarkMatterPage = lazy(() => import("@/pages/DarkMatterPage"));
+const CompactObjectsPage = lazy(() => import("@/pages/CompactObjectsPage"));
 const LadderPage = lazy(() => import("@/pages/LadderPage"));
 const LearnPage = lazy(() => import("@/pages/LearnPage"));
 const InstallPage = lazy(() => import("@/pages/InstallPage"));
@@ -61,6 +63,8 @@ export default function App() {
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="lab" element={<LabPage />} />
                 <Route path="viz" element={<VizPage />} />
+                <Route path="dark-matter" element={<DarkMatterPage />} />
+                <Route path="compact-objects" element={<CompactObjectsPage />} />
                 <Route path="ladder" element={<LadderPage />} />
                 <Route path="learn" element={<LearnPage />} />
                 <Route path="install" element={<InstallPage />} />

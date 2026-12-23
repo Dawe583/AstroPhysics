@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { IconProps, IconType } from "@/lib/icons";
 
 /** A 24-unit engraved line set. The same glyphs travel between rail, dock and drawer. */
@@ -12,6 +13,19 @@ function engraving(path: string): IconType {
     );
   };
 }
+
+function plate(children: ReactNode): IconType {
+  return function Plate({ size = 20, weight, ...props }: IconProps) {
+    return (
+      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth={weight === "bold" ? 2 : 1.65}
+        strokeLinecap="round" strokeLinejoin="round" {...props}>
+        {children}
+      </svg>
+    );
+  };
+}
+
 export const AtlasIcon = {
   scope: engraving("M12 2v5m0 10v5M2 12h5m10 0h5M4.6 8a8.4 8.4 0 0 1 11.6-3.3M19.4 8A8.4 8.4 0 0 1 8 19.4M4.6 16l.01.01M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"),
   prism: engraving("M3 19 11 4l8 15H3ZM2 12h8l11-3m-11 3 12 1m-12-1 12 6"),
@@ -34,4 +48,52 @@ export const AtlasIcon = {
   arrow: engraving("M3 12h17m-7-7 7 7-7 7"),
   external: engraving("M5 19 19 5M7 5h12v12"),
   reset: engraving("M4 10a8 8 0 1 1 1 7M4 4v6h6"),
+  halo: plate(
+    <>
+      <circle cx="12" cy="12" r="3.1" />
+      <ellipse cx="12" cy="12" rx="9.2" ry="5.4" />
+      <ellipse cx="12" cy="12" rx="6.4" ry="8.6" transform="rotate(28 12 12)" />
+    </>,
+  ),
+  einsteinRing: plate(
+    <>
+      <circle cx="12" cy="12" r="2.2" />
+      <circle cx="12" cy="12" r="7.4" />
+      <circle cx="12" cy="12" r="9.3" opacity="0.55" />
+    </>,
+  ),
+  accretion: plate(
+    <>
+      <circle cx="12" cy="12" r="3.4" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.1" />
+      <path d="M4.2 10.4c2.4-1.6 5-2.3 7.8-2.3s5.4.7 7.8 2.3" />
+    </>,
+  ),
+  whiteHole: plate(
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2M6.1 6.1l2.2 2.2M15.7 15.7l2.2 2.2M17.9 6.1l-2.2 2.2M8.3 15.7l-2.2 2.2" />
+    </>,
+  ),
+  pulsar: plate(
+    <>
+      <circle cx="12" cy="12" r="2.4" />
+      <path d="M12 9.4 7.2 3.8M12 14.6l4.8 5.6M9.5 12H3.6M14.5 12h5.9" />
+      <path d="M8.4 8.2a5.2 5.2 0 0 1 7.2 0M8.4 15.8a5.2 5.2 0 0 0 7.2 0" />
+    </>,
+  ),
+  interferometer: plate(
+    <>
+      <path d="M4 18h16M7 18V9l5-5 5 5v9" />
+      <path d="M9.2 13.2h5.6M12 8.4v9.6" />
+      <circle cx="12" cy="8.2" r="1.3" />
+    </>,
+  ),
+  transitCurve: plate(
+    <>
+      <path d="M3 8h4.2l1.6 8h6.4l1.6-8H21" />
+      <path d="M3 18h18" />
+      <path d="M8.6 8v8M15.4 8v8" opacity="0.55" />
+    </>,
+  ),
 };

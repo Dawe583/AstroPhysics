@@ -20,6 +20,8 @@ export function pageTitleFromPath(path: string): string {
     case "/settings": return "Nastavení";
     case "/lab": return "Laboratoř";
     case "/viz": return "Vizualizace";
+    case "/dark-matter": return "Temná hmota";
+    case "/compact-objects": return "Kompaktní objekty";
     case "/ladder": return "Žebříček vzdáleností";
     case "/learn": return "Učení";
     case "/install": return "Instalace";

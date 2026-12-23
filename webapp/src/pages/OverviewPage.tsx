@@ -34,6 +34,9 @@ import { WeatherScoringWidget, QuoteApodWidget } from "@/components/surge/Dashbo
 import { UnitsQuickBar } from "@/components/surge/UnitsQuickBar";
 import { OnboardingTour } from "@/components/surge/OnboardingTour";
 import { useI18n } from "@/lib/i18n/store";
+import { ArchiveAuditHub } from "@/components/research/ArchiveAuditHub";
+import { AtlasIcon } from "@/components/layout/AtlasIcon";
+import "@/styles/science-labs.css";
 
 export function OverviewPage() {
   const { t } = useI18n();
@@ -94,6 +97,12 @@ export function OverviewPage() {
           </Link>
           <Link to="/research" className="atlas-action">
             <NotePencilIcon size={16} aria-hidden="true" />{t("Výzkumné poznámky")}
+          </Link>
+          <Link to="/dark-matter" className="atlas-action">
+            <AtlasIcon.halo size={16} aria-hidden="true" />{t("Otevřít laboratoř temné hmoty")}
+          </Link>
+          <Link to="/compact-objects" className="atlas-action">
+            <AtlasIcon.accretion size={16} aria-hidden="true" />{t("Otevřít kompaktní objekty")}
           </Link>
         </div>
       </header>
@@ -262,6 +271,10 @@ export function OverviewPage() {
           </NeuCard>
         </div>
       </motion.div>
+
+      <div className="mt-12 min-w-0">
+        <ArchiveAuditHub compact />
+      </div>
 
       <UnitsQuickBar />
       <OnboardingTour />
