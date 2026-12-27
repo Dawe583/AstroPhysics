@@ -2,12 +2,12 @@ import {
   AdditiveBlending, AmbientLight, BoxGeometry, BufferGeometry, Color, CylinderGeometry,
   DirectionalLight, DoubleSide, Float32BufferAttribute, Group,
   Line, LineBasicMaterial, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
-  Points, PointsMaterial, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+  Points, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Model } from "./models";
 
-const cyan=0x70eeff, violet=0xb08aff, gold=0xffb468, white=0xfff8d7;
+const cyan=0x8bc4e6, violet=0x9fabc9, gold=0xe6b37b, white=0xfff4df;
 const tau=Math.PI*2;
 const v=(x:number,y:number,z=0)=>new Vector3(x,y,z);
 
@@ -38,18 +38,48 @@ function world(route:Model) {
     const geo=new BufferGeometry();
     geo.setAttribute("position",new Float32BufferAttribute(points,3));
     geo.setAttribute("color",new Float32BufferAttribute(colors,3));
-    const cloud=new Points(geo,new PointsMaterial({size,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:AdditiveBlending}));
+    const material=new ShaderMaterial({
+      vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending,
+      uniforms:{diameter:{value:size},time:{value:0},disk:{value:route==="/compact-objects"}},
+      vertexShader:`uniform float diameter,time; uniform bool disk;
+        varying vec3 tint;
+        void main(){
+          vec3 pos=position;
+          tint=color;
+          if(disk){
+            float r=length(pos.xz);
+            float a=time*.84*pow(r,-1.5);
+            pos.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*pos.xz;
+            vec3 velocity=mat3(modelViewMatrix)*vec3(-pos.z,0.,pos.x)/r;
+            tint*=pow(1.+velocity.z*.32/sqrt(r),3.);
+          }
+          vec4 eye=modelViewMatrix*vec4(pos,1.);
+          gl_Position=projectionMatrix*eye;
+          gl_PointSize=clamp(diameter*800./(-eye.z),1.5,16.);
+        }`,
+      fragmentShader:`varying vec3 tint; uniform bool disk;
+        void main(){
+          vec2 d=gl_PointCoord*2.-1.;
+          float r=dot(d,d);
+          if(r>1.) discard;
+          gl_FragColor=vec4(tint, (disk ? .31 : 1.)*(.78*exp(-7.*r)+.06*exp(-2.*r)));
+          #include <colorspace_fragment>
+        }`
+    });
+    if(route==="/compact-objects") orbiters.push(t=>{material.uniforms.time.value=t});
+    const cloud=new Points(geo,material);
     root.add(cloud);return cloud;
   }
   // Procedural atmosphere in object space. Fresnel rim tracks the camera.
   function planet(radius:number,color:number,sun=false){
     const material=new ShaderMaterial({
       uniforms:{base:{value:new Color(color)},star:{value:sun}},
-      vertexShader:`varying vec3 n,p; void main(){
-        n=normalMatrix*normal;p=normal;
+      vertexShader:`varying vec3 n,p,eye; void main(){
+        n=normalMatrix*normal;p=normal;eye=-(modelViewMatrix*vec4(position,1.)).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-      fragmentShader:`varying vec3 n,p; uniform vec3 base; uniform bool star;
+      fragmentShader:`varying vec3 n,p,eye; uniform vec3 base; uniform bool star;
+
       float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
       float noise(vec3 p){
         vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -60,11 +90,22 @@ function world(route:Model) {
       void main(){
         vec3 a=normalize(n);
         float f=noise(p*5.)*.46+noise(p*15.)*.26+noise(p*42.)*.16+noise(p*125.)*.12;
-        float rim=pow(1.-max(a.z,0.),2.6);
-        float light=max(0.,dot(a,normalize(vec3(-.72,.59,.22))));
-        float band=sin(p.y*50.+f*6.)*.11+sin(p.y*120.+f*12.)*.055;
-        vec3 rgb=base*(.55+f*.42+band)*(.022+light)+base*rim*1.35;
-        if(star)rgb=mix(base*.56,vec3(1.7,1.,.32),smoothstep(.21,.76,f))*(.62+.45*a.z)+rim;
+        float mu=clamp(dot(a,normalize(eye)),0.,1.);
+        float rim=pow(1.-mu,3.2);
+        vec3 sunDirection=normalize(mat3(viewMatrix)*vec3(-.72,.59,.32));
+        float incidence=dot(a,sunDirection);
+        float latitude=p.y+.035*(f-.5);
+        float band=sin(latitude*58.+f*2.)*.065+sin(latitude*150.+f*6.)*.028;
+        float clouds=smoothstep(.55,.78,noise(p*26.+f*5.));
+        vec3 albedo=mix(base,vec3(.8,.87,.91),.22*clouds+.15*abs(latitude));
+        vec3 rgb=albedo*(.6+f*.42+band)*(.014+max(0.,incidence));
+        rgb+=vec3(.26,.55,.81)*rim*smoothstep(-.28,.45,incidence);
+        if(star){
+          float cells=noise(p*98.+f*2.)*.68+noise(p*183.)*.32;
+          float spot=smoothstep(.14,.37,noise(p*8.+f*.7));
+          rgb=mix(base*.65,vec3(1.95,.96,.43),smoothstep(.2,.82,cells*.64+f*.36));
+          rgb*=(.33+.67*mu)*(.26+.74*spot);
+        }
         gl_FragColor=vec4(rgb,1.);
         #include <colorspace_fragment>
       }`
@@ -83,7 +124,7 @@ function world(route:Model) {
     case "/": {
       root.rotation.set(0,0,.14);
       planet(1.48,0xff3209,true);
-      dust(12000,.025,()=>{const p=cluster(1).normalize().multiplyScalar(1.48+rand()**5*.2);return [p,new Color(gold).multiplyScalar(rand()*.7)]});
+      dust(12000,.025,()=>{const p=cluster(1).normalize().multiplyScalar(1.48+rand()**7*.115);return [p,new Color(gold).multiplyScalar(rand()*.7)]});
       const b=sphere(.13,0x03041a);
       path([v(-2,0,1.56),v(2,0,1.56)],white,.23);
       orbiters.push(t=>{b.position.set(1.92*Math.sin(t*.38-.48),0,1.72*Math.cos(t*.38-.48))});
@@ -92,19 +133,27 @@ function world(route:Model) {
     case "/viz": case "/lost": {
       planet(1.07,route==="/viz"?cyan:violet);
       root.rotation.z=.32;
-      for(let i=0;i<42;i++)orbit(1.32+rand()*.84,i%2?cyan:violet).material.opacity=rand()*.58;
+      for(let i=0;i<84;i++){
+        const r=1.32+rand()*.81;
+        if(r<1.76||r>1.86) orbit(r,i%3?white:violet).material.opacity=rand()*.27;
+      }
       sphere(.17,0xefecff,v(1.55,0,.76),true);
       break;
     }
     case "/compact-objects": {
       sphere(.74,0x000006);
-      torus(.78,gold,.024);
+
       root.rotation.x=.22;
-      const disk=dust(26000,.025,()=>{
-        const a=rand()*tau,r=.8+rand()**2*1.4;
-        return [v(r*Math.cos(a),(rand()-.5)*.084,r*Math.sin(a)),new Color(white).lerp(new Color(0xff3411),(r-.8)/1.4).multiplyScalar((2.3-r)*rand())];
+      dust(42000,.035,()=>{
+        const a=rand()*tau,r=.83+rand()**1.45*1.37;
+        return [v(r*Math.cos(a),(rand()-.5)*.05*r,r*Math.sin(a)),new Color(white).lerp(new Color(0xc36338),(r-.8)/1.4).multiplyScalar((2.3-r)*rand())];
       });
-      orbiters.push(t=>{disk.rotation.y=t*.42});
+      // Camera-facing approximation of the bright photon ring.
+      const ring=torus(.751,white,.009);
+      ring.onBeforeRender=(_renderer,_scene,camera)=>{
+        root.getWorldQuaternion(ring.quaternion).invert().multiply(camera.quaternion);
+        ring.updateMatrixWorld();
+      };
       break;
     }
     case "/prehled":case "/dark-matter":case "/resources": {
@@ -112,7 +161,7 @@ function world(route:Model) {
       const spiral=dust(17500,.029,i=>{
         const r=rand()**.83*2.08,a=i%3*tau/3+3*r+(rand()-.5)*.62;
         const p=field?cluster(1.78):v(Math.cos(a)*r,(rand()-.5)*.18,Math.sin(a)*r).add(cluster(.22));
-        return [p,new Color(r<.43?gold:violet).lerp(new Color(cyan),rand()).multiplyScalar(rand())];
+        return [p,new Color(r<.43?gold:violet).lerp(new Color(i%5?white:cyan),rand()).multiplyScalar(rand()**2*1.6)];
       });
       root.rotation.x=.65;
       if(route==="/dark-matter"){
@@ -126,10 +175,15 @@ function world(route:Model) {
         const m=new Mesh(new BoxGeometry(w,h,d),new MeshStandardMaterial({color:c,metalness:.36,roughness:.28}));
         root.add(m);m.position.set(x,y,z);
       };
-      box(1,.96,.96,gold);
+      box(1,.96,.96,0xab713a);
+      for(const side of [-1,1]){
+        box(1.02,.04,1,white,0,side*.46);
+        box(.045,.94,1,white,side*.48);
+        for(let i=0;i<7;i++)box(.013,1,.065,0x8091a6,side*(.58+i*.24),0,.05);
+      }
       for(const sign of [-1,1]){
         box(1.7,.08,.08,white,sign*1.2);
-        for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(.22,.235,.05, (i+j)%2?0x467cfa:0x575ae3,sign*(.7+i*.24),j*.25-.375,.06);
+        for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(.22,.235,.05, (i+j)%2?0x1e3558:0x263e62,sign*(.7+i*.24),j*.25-.375,.06);
       }
       const tube=new Mesh(new CylinderGeometry(.4,.4,1.35,48),new MeshStandardMaterial({color:0xbad5f5}));
       tube.rotation.x=Math.PI/2;tube.position.z=.66;root.add(tube);
@@ -137,7 +191,10 @@ function world(route:Model) {
         const dish=new Mesh(new SphereGeometry(.73,48,16,0,tau,0,1.17),new MeshStandardMaterial({color:white,side:DoubleSide}));
         dish.rotation.x=-Math.PI/2;dish.position.z=2;root.add(dish);
         sphere(.08,gold,v(0,0,2.1));
-      }else sphere(.345,0x151652,v(0,0,1.24),true);
+      }else {
+        sphere(.345,0x101822,v(0,0,1.24),true).scale.z=.3;
+        for(let i=0;i<4;i++)torus(.394,0x8895a4,.019).position.z=1.32-i*.19;
+      }
       root.rotation.set(.43,-.58,.22);break;
     }
     case "/research": {
@@ -195,7 +252,11 @@ function world(route:Model) {
       path(track,cyan);
       for(let i=0;i<12;i++)sphere(.07+i*.009,i%3?violet:gold,track[20*i],true);
       const probe=sphere(.1,white);
-      orbiters.push(t=>probe.position.copy(track[Math.floor(t*22)%221]));
+      orbiters.push(t=>{
+        const u=(1-Math.cos(t*.32))*110;
+        const i=Math.min(219,Math.floor(u));
+        probe.position.lerpVectors(track[i],track[i+1],u-i);
+      });
       if(route==="/roadmap")planet(.68,cyan).position.copy(track[220]);
       else root.rotation.z=.52;
       break;
@@ -211,10 +272,16 @@ function world(route:Model) {
       planet(.41,gold,true);
       root.rotation.x=.62;
       [cyan,gold,violet,white].forEach((color,i)=>{
-        const r=.73+i*.45,ratio=route==="/materials"?.69:1;
-        orbit(r,color,0,ratio);
+        const r=route==="/materials"?1+i*.16:.73+i*.45,ratio=route==="/materials"?.88:1;
+        const e=Math.sqrt(1-ratio*ratio);
+        orbit(r,color,0,ratio).position.x=-e*r;
         const b=sphere(.082+i*.032,color,new Vector3(),true);
-        orbiters.push(t=>{const a=t/r**1.5+i*2.4;b.position.set(r*Math.cos(a),0,r*ratio*Math.sin(a))});
+        orbiters.push(t=>{
+          const mean=t/r**1.5+i*2.4;
+          let a=mean;
+          for(let k=0;k<4;k++)a-=(a-e*Math.sin(a)-mean)/(1-e*Math.cos(a));
+          b.position.set(r*(Math.cos(a)-e),0,r*ratio*Math.sin(a));
+        });
       });break;
     }
   }
@@ -230,7 +297,9 @@ export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean){
   const light=new DirectionalLight(0xfff3e8,3);
   light.position.set(-4,5,4);
   const {root,update}=world(route);
-  scene.add(root,light,new AmbientLight(0xdadaff,.68));
+  const fill=new DirectionalLight(0xb9cdef,1.5);
+  fill.position.set(3,1,-4);
+  scene.add(root,light,fill,new AmbientLight(0xdadaff,.27));
   const base=root.rotation.y;
   let frame=0,t=0,last=0,visible=false,playing=false,scale=1;
   function draw(){

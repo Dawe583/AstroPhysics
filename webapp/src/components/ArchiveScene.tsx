@@ -1,3 +1,4 @@
+import type { Entry } from "@/lib/archiveCloud";
 import { useEffect, useRef, useState } from "react";
 import {
   BufferGeometry, Line, LineBasicMaterial, Mesh, MeshBasicMaterial,
@@ -6,15 +7,15 @@ import {
 import { useI18n } from "@/lib/i18n/store";
 
 export default function ArchiveScene({ files, selected, choose }: {
-  files: File[];
-  selected: File;
-  choose: (file: File) => void;
+  files: Entry[];
+  selected: Entry;
+  choose: (file: Entry) => void;
 }) {
   const en = useI18n(s => s.language === "en");
   const canvas = useRef<HTMLCanvasElement>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [hover, setHover] = useState<File>();
-  const hits = useRef<{ file: File; x: number; y: number }[]>([]);
+  const [hover, setHover] = useState<Entry>();
+  const hits = useRef<{ file: Entry; x: number; y: number }[]>([]);
 
   useEffect(() => {
     const surface = canvas.current;
@@ -82,7 +83,7 @@ export default function ArchiveScene({ files, selected, choose }: {
 
   function pick(x: number, y: number) {
     let best = 20;
-    let nearest: File | undefined;
+    let nearest: Entry | undefined;
     for (const point of hits.current) {
       const distance = Math.hypot(point.x - x, point.y - y);
       if (distance < best) {

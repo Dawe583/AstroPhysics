@@ -96,3 +96,22 @@
   .papers-list { max-height: 13rem }
   .papers-preview h2 { width: 100% }
 }
+.archive-access {
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  flex-wrap:wrap;
+  padding:.8rem 1rem;
+  background:rgb(120 140 160 / .08);
+  border:1px solid var(--hairline);
+  border-radius:16px;
+  backdrop-filter:blur(16px);
+}
+.archive-access input, .archive-access strong {
+  flex:1;
+  min-width:9rem;
+  color:inherit;
+  background:transparent;
+  font-size:1rem;
+  padding:.5rem;
+}

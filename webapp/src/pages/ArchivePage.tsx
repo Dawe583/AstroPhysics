@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Download, FileText, Plus, Search, Trash2 } from "lucide-react";
+import { catalogue, uploadFile, deleteFile, downloadFile, type Entry } from "@/lib/archiveCloud";
+import { Cloud, Lock, RefreshCw, Download, FileText, Plus, Search, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
 import "@/styles/archive.css";
 
 const ArchiveScene = lazy(() => import("@/components/ArchiveScene"));
-const fileKey = (file: File) => JSON.stringify([file.name, file.size, file.lastModified]);
+const fileKey = (file: Entry) => file.id ?? JSON.stringify([file.name, file.size, file.lastModified]);
 const isPdf = (file: File) => /\.pdf$/i.test(file.name);
 const previewLimit = 512 * 1024;
 
@@ -73,17 +74,74 @@ function Preview({ file, en, remove, busy }: {
   </section>;
 }
 
+function DocumentView({ entry, access, ...props }: Omit<Parameters<typeof Preview>[0], "file"> & { entry: Entry; access: string }) {
+  const [file, setFile] = useState<File | null>(entry instanceof File ? entry : null);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (!entry.id) return;
+    let active = true;
+    downloadFile(access, entry).then(f => { if (active) setFile(f); }, () => { if (active) fail(true); });
+    return () => { active = false; };
+  }, [access, entry]);
+  if (failed) return <p role="alert">{props.en ? "Download failed" : "Stažení se nezdařilo"}</p>;
+  return file ? <Preview file={file} {...props}/> : <p>…</p>;
+}
+
 export default function ArchivePage() {
   const en = useI18n(s => s.language === "en");
+  const [access, unlock] = useState("");
+  const [failed, fail] = useState(false);
+  const [pending, wait] = useState(false);
+  const [initial, init] = useState<Entry[]>([]);
+  return <div className="papers">
+    <form className="archive-access" onSubmit={async event => {
+      event.preventDefault();
+      const key = String(new FormData(event.currentTarget).get("secret")).trim();
+      wait(true);
+      fail(false);
+      try {
+        init(await catalogue(key));
+        unlock(key);
+      } catch { fail(true); }
+      finally { wait(false); }
+    }}>
+      <Cloud size={20}/>
+      {access ? <>
+        <strong>{en ? "Private cloud" : "Soukromý cloud"}</strong>
+        <button type="button" onClick={() => { unlock(""); init([]); }}><Lock size={16}/>{en ? "Lock" : "Zamknout"}</button>
+      </> : <>
+        <input required name="secret" type="password" autoComplete="current-password"
+          aria-label={en ? "Archive key" : "Klíč k archivu"} placeholder={en ? "Archive key" : "Klíč k archivu"}/>
+        <button disabled={pending}>{en ? "Unlock cloud" : "Odemknout cloud"}</button>
+        {failed && <p role="alert">{en ? "Check key and connection" : "Zkontroluj klíč a připojení"}</p>}
+      </>}
+    </form>
+    <Library key={access ? "cloud" : "device"} access={access} initial={initial} en={en}/>
+  </div>;
+}
+
+function Library({ access, initial, en }: { access: string; initial: Entry[]; en: boolean }) {
   const input = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<Entry[]>(initial);
   const [query, search] = useState("");
   const [selected, select] = useState("");
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState<"storage" | "format" | null>(null);
+  const [busy, setBusy] = useState(!access);
+  const [error, setError] = useState<"storage" | "cloud" | "format" | null>(null);
 
+  const syncing = !!access && busy;
   useEffect(() => {
     let active = true;
+    if (access) {
+      if (syncing) return;
+      async function refresh() {
+        try {
+          const entries = await catalogue(access);
+          if (active) setFiles(entries);
+        } catch { if (active) setError("cloud"); }
+      }
+      window.addEventListener("focus", refresh);
+      return () => { active = false; window.removeEventListener("focus", refresh); };
+    }
     updateArchive().then(result => {
       if (active) setFiles(result);
     }, () => {
@@ -92,9 +150,9 @@ export default function ArchivePage() {
       if (active) setBusy(false);
     });
     return () => { active = false; };
-  }, []);
+  }, [access, syncing]);
 
-  async function save(add: File[], remove?: File) {
+  async function save(add: File[], remove?: Entry, migrate = false) {
     if (add.some(file => !/\.(pdf|txt|md|csv)$/i.test(file.name))) {
       setError("format");
       return;
@@ -102,13 +160,24 @@ export default function ArchivePage() {
     setError(null);
     setBusy(true);
     try {
-      setFiles(await updateArchive(add, remove));
+      let first = "";
+      if (access) {
+        if (migrate) add = await updateArchive();
+        if (remove?.id) await deleteFile(access, remove.id);
+        for (const file of add) {
+          const id = await uploadFile(access, file);
+          if (!first) first = id;
+        }
+        setFiles(await catalogue(access));
+      } else {
+        setFiles(await updateArchive(add, remove instanceof File ? remove : undefined));
+      }
       if (add.length) {
         search("");
-        select(fileKey(add[0]));
+        select(first || fileKey(add[0]));
       }
     } catch {
-      setError("storage");
+      setError(access ? "cloud" : "storage");
     } finally {
       setBusy(false);
     }
@@ -129,8 +198,13 @@ export default function ArchivePage() {
         }}/>
       <button disabled={busy} onClick={() => input.current?.click()}><Plus size={19}/>{upload}</button>
     </header>
-    <p>{en ? "Saved only in this browser" : "Uloženo pouze v tomto prohlížeči"} · PDF, TXT, MD, CSV</p>
-    {error && <p role="alert">{error === "format"
+    {access && <header>
+      <button disabled={busy} onClick={() => void save([])}><RefreshCw size={16}/>{en ? "Refresh" : "Obnovit"}</button>
+      <button disabled={busy} onClick={() => void save([], undefined, true)}>{en ? "Copy local archive to cloud" : "Zkopírovat místní archiv do cloudu"}</button>
+      <p>PDF, TXT, MD, CSV · max. 512 MiB</p>
+    </header>}
+    {!access && <p>{en ? "Saved only in this browser" : "Uloženo pouze v tomto prohlížeči"} · PDF, TXT, MD, CSV</p>}
+    {error && <p role="alert">{error === "cloud" ? (en ? "Cloud operation failed. Refresh to check saved files." : "Chyba cloudu. Obnov seznam a zkontroluj uložené soubory.") : error === "format"
       ? (en ? "Choose only PDF, TXT, MD or CSV files." : "Vyber pouze soubory PDF, TXT, MD nebo CSV.")
       : (en ? "Local storage failed. Check browser permissions and available space." : "Chyba úložiště. Zkontroluj oprávnění prohlížeče a volné místo.")}</p>}
     <div className="papers-layout">
@@ -148,8 +222,8 @@ export default function ArchivePage() {
       </aside>
       {current ? <div>
         <Suspense fallback={null}><ArchiveScene files={results} selected={current} choose={file => select(fileKey(file))}/></Suspense>
-        <Preview key={fileKey(current)} file={current} busy={busy} en={en} remove={() => {
-          if (window.confirm((en ? "Delete this file from the archive?" : "Smazat soubor z archivu?") + "\n" + current.name)) {
+        <DocumentView key={fileKey(current)} access={access} entry={current} busy={busy} en={en} remove={() => {
+          if (window.confirm((access ? (en ? "Delete cloud copy on all devices?" : "Smazat cloudovou kopii na všech zařízeních?") : en ? "Delete this file from the archive?" : "Smazat soubor z archivu?") + "\n" + current.name)) {
             void save([], current);
           }
         }}/>

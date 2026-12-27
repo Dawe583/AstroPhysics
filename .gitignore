@@ -26,3 +26,4 @@ data/*
 /build/
 /download/
 /data/
+.env*
