@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/store";
 import { models, type Model } from "./models";
 import type { mount } from "./render";
 
-function Stage({route,large=false}:{route:Model;large?:boolean}){
+export function Stage({route,large=false,inline=false,variant=0}:{variant?:number;route:Model;large?:boolean;inline?:boolean}){
   const en=useI18n(s=>s.language==="en");
   const ref=useRef<HTMLCanvasElement>(null);
   const api=useRef<ReturnType<typeof mount>|null>(null);
@@ -14,14 +14,14 @@ function Stage({route,large=false}:{route:Model;large?:boolean}){
   useEffect(()=>{
     const canvas=ref.current!;
     let cancelled=false;
-    const reduce=large || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce=large || inline || matchMedia("(prefers-reduced-motion: reduce)").matches;
     import("./render").then(({mount})=>{
       if(cancelled)return;
-      api.current=mount(canvas,route,reduce);
+      api.current=mount(canvas,route,reduce,variant);
       canvas.dataset.ready="true";
     }).catch(()=>{if(!cancelled)fail(true)});
     return ()=>{cancelled=true;api.current?.dispose();api.current=null};
-  },[route,large]);
+  },[route,large,inline,variant]);
   const name=models[route][en?1:0];
   if(unavailable)return <div className="space-fallback">{en?"3D unavailable · WebGL 2 required":"3D nedostupné · vyžaduje WebGL 2"}</div>;
   return <>
@@ -32,7 +32,7 @@ function Stage({route,large=false}:{route:Model;large?:boolean}){
         if(!x&&!y)return;
         e.preventDefault();api.current?.rotate(x*.18,y*.18);
       }}/>
-    {large && <div className="space-tools">
+    {(large||inline) && <div className="space-tools">
       <button onClick={()=>{api.current?.play(!playing);play(!playing)}} aria-label={playing?(en?"Pause":"Pozastavit"):(en?"Play":"Přehrát")}>{playing?<Pause/>:<Play/>}</button>
       <button aria-label={en?"Zoom out":"Oddálit"} onClick={()=>api.current?.zoom(.8)}><Minus/></button>
       <button aria-label={en?"Zoom in":"Přiblížit"} onClick={()=>api.current?.zoom(1.25)}><Plus/></button>

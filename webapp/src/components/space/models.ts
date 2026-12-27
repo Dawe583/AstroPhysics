@@ -18,6 +18,14 @@ export const models = {
   "/ladder": ["Paralaxa","Parallax"],
   "/learn": ["Světelné spektrum","Light spectrum"],
   "/install": ["Sluneční sonda","Solar probe"],
+  "/collision": ["Srážka galaxií","Collision"],
+  "/nbody": ["Gravitační soustava","Nbody"],
+  "/pulsar": ["Pulsar","Pulsar"],
+  "/wormhole": ["Červí díra","Wormhole"],
+  "/explosion": ["Supernova","Explosion"],
+  "/interior": ["Řez planetou","Interior"],
+  "/star": ["Hvězda","Star"],
+  "/world": ["Planeta","Planet"],
   "/lost": ["Bludná planeta","Rogue planet"],
 } as const;
 export type Model = keyof typeof models;

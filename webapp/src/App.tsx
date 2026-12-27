@@ -8,6 +8,7 @@ import { InstallPromptProvider } from "@/lib/installPrompt";
 import { useI18n } from "@/lib/i18n";
 
 const ArchivePage = lazy(() => import("@/pages/ArchivePage"));
+const Studio = lazy(() => import("@/pages/Studio"));
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
 const SkyPage = lazy(() => import("@/pages/SkyPage"));
 const MaterialsPage = lazy(() => import("@/pages/MaterialsPage"));
@@ -55,6 +56,7 @@ export default function App() {
             <Routes>
               <Route element={<LayoutPage />}>
                 <Route path="archive" element={<ArchivePage />} />
+                <Route path="studio/:station?" element={<Studio />} />
                 <Route path="gallery" element={<GalleryPage />} />
                 <Route path="sky" element={<SkyPage />} />
                 <Route path="materials" element={<MaterialsPage />} />

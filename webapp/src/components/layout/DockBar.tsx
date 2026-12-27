@@ -29,6 +29,7 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/resources", label: "Zdroje", icon: AtlasIcon.resources },
   { to: "/roadmap", label: "Roadmapa", icon: AtlasIcon.roadmap },
   { to: "/settings", label: "Nastavení", icon: AtlasIcon.settings },
+  { to: "/studio", label: "Studio", icon: AtlasIcon.einsteinRing },
   { to: "/install", label: "Instalace", icon: AtlasIcon.install },
 ];
 

@@ -11,7 +11,7 @@ const cyan=0x8bc4e6, violet=0x9fabc9, gold=0xe6b37b, white=0xfff4df;
 const tau=Math.PI*2;
 const v=(x:number,y:number,z=0)=>new Vector3(x,y,z);
 
-function world(route:Model) {
+function world(route:Model,variant:number) {
   const root=new Group();
   let seed=4823;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -73,12 +73,12 @@ function world(route:Model) {
   // Procedural atmosphere in object space. Fresnel rim tracks the camera.
   function planet(radius:number,color:number,sun=false){
     const material=new ShaderMaterial({
-      uniforms:{base:{value:new Color(color)},star:{value:sun}},
+      uniforms:{base:{value:new Color(color)},star:{value:sun},rock:{value:route==="/world"&&variant<2}},
       vertexShader:`varying vec3 n,p,eye; void main(){
         n=normalMatrix*normal;p=normal;eye=-(modelViewMatrix*vec4(position,1.)).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-      fragmentShader:`varying vec3 n,p,eye; uniform vec3 base; uniform bool star;
+      fragmentShader:`varying vec3 n,p,eye; uniform vec3 base; uniform bool star,rock;
 
       float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
       float noise(vec3 p){
@@ -100,10 +100,16 @@ function world(route:Model) {
         vec3 albedo=mix(base,vec3(.8,.87,.91),.22*clouds+.15*abs(latitude));
         vec3 rgb=albedo*(.6+f*.42+band)*(.014+max(0.,incidence));
         rgb+=vec3(.26,.55,.81)*rim*smoothstep(-.28,.45,incidence);
+        if(rock){
+          float terrain=noise(p*4.+noise(p*10.))*.65+f*.35;
+          vec3 crust=mix(base*.33,vec3(.62,.42,.25),smoothstep(.47,.52,terrain));
+          rgb=mix(crust,vec3(.8),smoothstep(.7,.93,abs(p.y)+f*.12))*(.013+max(0.,incidence));
+          rgb+=vec3(.27,.5,.75)*rim*smoothstep(-.1,.5,incidence)*.5;
+        }
         if(star){
           float cells=noise(p*98.+f*2.)*.68+noise(p*183.)*.32;
           float spot=smoothstep(.14,.37,noise(p*8.+f*.7));
-          rgb=mix(base*.65,vec3(1.95,.96,.43),smoothstep(.2,.82,cells*.64+f*.36));
+          rgb=mix(base*.65,base*1.35+vec3(.72,.58,.34),smoothstep(.2,.82,cells*.64+f*.36));
           rgb*=(.33+.67*mu)*(.26+.74*spot);
         }
         gl_FragColor=vec4(rgb,1.);
@@ -121,6 +127,103 @@ function world(route:Model) {
   const cluster=(r:number)=>v(rand()-.5,rand()-.5,rand()-.5).normalize().multiplyScalar(rand()**.6*r);
   root.rotation.set(.36,0,-.17);
   switch(route){
+    case "/collision":{
+      root.rotation.x=.83;
+      for(const sign of [-1,1]){
+        const galaxy=dust(14500,.026,i=>{
+          const r=rand()**.8*1.14,a=i%2*Math.PI+4*r+rand()*.63;
+          return [v(Math.sin(a)*r,0,Math.cos(a)*r).add(cluster(.13)),new Color(r<.26?gold:sign===1?cyan:white).multiplyScalar(rand()**2)]
+        });
+        galaxy.rotation.x=.33*sign;
+        orbiters.push(t=>{
+          const phase=t*.54;
+          galaxy.rotation.y=t*.27*sign;
+          galaxy.position.set(sign*Math.cos(phase),sign*.11,sign*Math.sin(phase)*.36)
+        })
+      }break;
+    }
+    case "/nbody":{
+      root.rotation.x=.74;
+      const bodies=[1,.002,.001,.003,.001].map((mass,i)=>{
+        const r=.36+i*.39;
+        return {mass,body:sphere(i?.075:.21,i?cyan:gold,v(i?r:0,0),!!i),velocity:v(0,0,i?Math.sqrt(1/r):0)}
+      });
+      const initial=bodies.map(b=>[b.body.position.clone(),b.velocity.clone()]);
+      let elapsed=0;
+      const step=1/180;
+      orbiters.push(t=>{
+        if(t<elapsed-step){
+          bodies.forEach((b,i)=>{b.body.position.copy(initial[i][0]);b.velocity.copy(initial[i][1])});elapsed=0
+        }
+        while(elapsed+step<=t){
+          for(const b of bodies)for(const other of bodies)if(b!==other){
+            const d=other.body.position.clone().sub(b.body.position);
+            b.velocity.addScaledVector(d,step*other.mass/(d.lengthSq()+.0001)**1.5)
+          }
+          for(const b of bodies)b.body.position.addScaledVector(b.velocity,step);
+          elapsed+=step
+        }
+      });break;
+    }
+    case "/pulsar":{
+      planet(.42,0xd1e8ff,true);
+      for(let j=0;j<12;j++){
+        const a=tau*j/12;
+        path(Array.from({length:121},(_,i)=>{
+          const u=Math.PI*i/120,r=1.55*Math.sin(u)**2;
+          return v(r*Math.sin(u)*Math.cos(a),r*Math.cos(u),r*Math.sin(u)*Math.sin(a))
+        }),cyan,.42)
+      }
+      dust(12000,.021,i=>{
+        const r=rand()*2,a=rand()*tau;
+        return [v(r*.12*Math.sin(a),i%2?r:-r,r*.12*Math.cos(a)),new Color(cyan).multiplyScalar(rand())]
+      });
+      orbiters.push(t=>{root.rotation.z=.48*Math.sin(t*2);root.rotation.x=.45*Math.cos(t*2)});break;
+    }
+    case "/wormhole":{
+      root.rotation.x=.33;
+      for(let i=-28;i<=28;i++){
+        const r=.38*Math.cosh(i*.083);
+        orbit(r,i<0?cyan:gold).position.y=i*.053
+      }
+      for(let i=0;i<32;i++){
+        const a=i*tau/32;
+        path(Array.from({length:81},(_,k)=>{
+          const u=(k-40)*.058,r=.38*Math.cosh(u);
+          return v(Math.cos(a)*r,u*.64,Math.sin(a)*r)
+        }),white,.32)
+      }break;
+    }
+    case "/explosion":{
+      planet(.12,white,true);
+      const shell=dust(29000,.028,()=>{
+        const p=cluster(1).normalize();
+        const r=1.33+Math.sin(9*p.x)*Math.cos(11*p.z)*.18+rand()**3*.47;
+        return [p.multiplyScalar(r),new Color(r>1.55?gold:cyan).multiplyScalar(rand())]
+      });
+      orbiters.push(t=>shell.scale.setScalar(.2+.8*(1-Math.exp(-((t+1)%10)*.65))));break;
+    }
+    case "/interior":{
+      root.rotation.set(.18,-.65,.12);
+      [1.55,1.48,1.11,.61,.34].forEach((r,i)=>{
+        const c=[0x486878,0x966145,0xe68843,0xffbc63,white][i];
+        const mesh=new Mesh(new SphereGeometry(r,90,54,0,Math.PI*1.5),new MeshStandardMaterial({color:c,side:DoubleSide}));
+        root.add(mesh);
+        for(const a of [0,Math.PI/2]){
+          const cut=new Mesh(new CylinderGeometry(r,r,.006,96,1,false,0,Math.PI),new MeshBasicMaterial({color:c,side:DoubleSide}));
+          cut.rotation.order="YXZ";cut.rotation.x=Math.PI/2;cut.rotation.y=a+Math.PI/2;
+          cut.position.set(0,0,i*.009);root.add(cut)
+        }
+      });break;
+    }
+    case "/star":{
+      planet([1.2,.95,1.3,1.66,1.4,.42][variant]??1.25,[gold,0xe3623b,0xffd385,0xff532a,gold,0xbad9ff][variant]??white,true);
+      break;
+    }
+    case "/world":{
+      planet(1.36,[0xc3986c,0x346ab0,0x79aabb,0xd1a073][variant]??cyan);
+      break;
+    }
     case "/": {
       root.rotation.set(0,0,.14);
       planet(1.48,0xff3209,true);
@@ -288,15 +391,15 @@ function world(route:Model) {
   return {root,update:(t:number)=>orbiters.forEach(fn=>fn(t))};
 }
 
-export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean){
-  const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,variant=0){
+  const renderer=new WebGLRenderer({canvas,alpha:true,preserveDrawingBuffer:!!canvas.closest(".studio-stage"),antialias:true,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   const scene=new Scene(),camera=new PerspectiveCamera(38,1,.1,80);
   const controls=new OrbitControls(camera,canvas);
   controls.enablePan=false;controls.enableZoom=false;
   const light=new DirectionalLight(0xfff3e8,3);
   light.position.set(-4,5,4);
-  const {root,update}=world(route);
+  const {root,update}=world(route,variant);
   const fill=new DirectionalLight(0xb9cdef,1.5);
   fill.position.set(3,1,-4);
   scene.add(root,light,fill,new AmbientLight(0xdadaff,.27));

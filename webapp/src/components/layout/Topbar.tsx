@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 export function pageTitleFromPath(path: string): string {
   switch (path) {
     case "/": return "Pozorování";
+    case "/studio": return "Studio";
     case "/gallery": return "Vesmír ve 3D";
     case "/archive": return "Archiv souborů";
     case "/sky": return "Hvězdná mapa";

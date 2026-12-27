@@ -1,3 +1,4 @@
+import { stations } from "@/lib/studio";
 import {memo, useEffect, useMemo, useRef, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -70,6 +71,7 @@ function CommandPalette() {
     () => [
       { label: "Pozorování", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/") },
       { label: "Archiv souborů", group: "Stránky", icon: BookIcon, action: () => navigate("/archive") },
+      ...stations.map(([id,label])=>({label,group:"Studio",icon:Spiral,action:()=>navigate("/studio/"+id)})),
       { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
       { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },
       { label: "Materiály", group: "Stránky", icon: ChartScatter, action: () => navigate("/materials") },

@@ -4,6 +4,7 @@ import { Cloud, Lock, RefreshCw, Download, FileText, Plus, Search, Trash2 } from
 import { useI18n } from "@/lib/i18n/store";
 import "@/styles/archive.css";
 
+const PdfDesk=lazy(()=>import("@/components/PdfDesk"));
 const ArchiveScene = lazy(() => import("@/components/ArchiveScene"));
 const fileKey = (file: Entry) => file.id ?? JSON.stringify([file.name, file.size, file.lastModified]);
 const isPdf = (file: File) => /\.pdf$/i.test(file.name);
@@ -67,7 +68,7 @@ function Preview({ file, en, remove, busy }: {
       <button disabled={busy} onClick={remove}><Trash2 size={16}/>{en ? "Delete" : "Smazat"}</button>
     </header>
     {failed ? <p role="alert">{en ? "Preview unavailable" : "Náhled není dostupný"}</p> :
-      isPdf(file) ? url && <iframe src={url} title={file.name}/> : <>
+      isPdf(file) ? url && <Suspense fallback="…"><PdfDesk file={file} en={en} url={url}/></Suspense> : <>
       <pre>{text === "" ? (en ? "Empty file" : "Prázdný soubor") : text}</pre>
       {file.size > previewLimit && <p>{en ? "Preview limited to 512 KiB." : "Náhled zobrazuje prvních 512 KiB."}</p>}
     </>}
@@ -75,6 +76,7 @@ function Preview({ file, en, remove, busy }: {
 }
 
 function DocumentView({ entry, access, ...props }: Omit<Parameters<typeof Preview>[0], "file"> & { entry: Entry; access: string }) {
+  const [offline,saveOffline]=useState("");
   const [file, setFile] = useState<File | null>(entry instanceof File ? entry : null);
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -84,7 +86,19 @@ function DocumentView({ entry, access, ...props }: Omit<Parameters<typeof Previe
     return () => { active = false; };
   }, [access, entry]);
   if (failed) return <p role="alert">{props.en ? "Download failed" : "Stažení se nezdařilo"}</p>;
-  return file ? <Preview file={file} {...props}/> : <p>…</p>;
+  return file ? <div>
+    {access && <button onClick={async()=>{
+      if(!window.confirm(props.en?"Keep a local copy accessible without the archive key?":"Uložit do místního archivu kopii dostupnou bez klíče?"))return;
+      try {
+        const previous=await updateArchive();
+        const old=previous.find(item=>fileKey(item)===fileKey(file));
+        if(old&&!window.confirm(props.en?"Replace the existing local copy?":"Nahradit existující místní kopii?"))return;
+        await updateArchive([file]);
+        saveOffline(props.en?"Saved locally":"Uloženo místně")
+      } catch { saveOffline(props.en?"Save failed":"Uložení selhalo") }
+    }}>{offline||(props.en?"Keep offline":"Uložit offline")}</button>}
+    <Preview file={file} {...props}/>
+  </div> : <p>…</p>;
 }
 
 export default function ArchivePage() {
@@ -124,6 +138,8 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<Entry[]>(initial);
   const [query, search] = useState("");
+  const [notes]=useState(()=>new Map<string,string>());
+  const [compare, compareWith]=useState("");
   const [selected, select] = useState("");
   const [busy, setBusy] = useState(!access);
   const [error, setError] = useState<"storage" | "cloud" | "format" | null>(null);
@@ -186,6 +202,7 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
 
   const results = useMemo(() => files.filter(file => file.name.toLowerCase().includes(query.trim().toLowerCase())), [files, query]);
   const current = results.find(file => fileKey(file) === selected) ?? results[0];
+  const other=files.find(f=>fileKey(f)===compare&&f!==current);
   const label = en ? "Search by filename" : "Hledat podle názvu";
   const upload = en ? "Add files" : "Přidat soubory";
   return <div className="papers">
@@ -223,11 +240,19 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
       </aside>
       {current ? <div>
         <Suspense fallback={null}><ArchiveScene files={results} selected={current} choose={file => select(fileKey(file))}/></Suspense>
+        {files.length>1&&<select className="compare" aria-label={en?"Compare":"Porovnat"} value={compare} onChange={e=>compareWith(e.target.value)}>
+          <option value="">{en?"Compare documents":"Porovnat dokumenty"}</option>
+          {files.filter(f=>f!==current).map(f=><option key={fileKey(f)} value={fileKey(f)}>{f.name} · {new Date(f.lastModified).toLocaleString()}</option>)}
+        </select>}
+        <div className={other?"pair":""}>
         <DocumentView key={fileKey(current)} access={access} entry={current} busy={busy} en={en} remove={() => {
           if (window.confirm((access ? (en ? "Delete cloud copy on all devices?" : "Smazat cloudovou kopii na všech zařízeních?") : en ? "Delete this file from the archive?" : "Smazat soubor z archivu?") + "\n" + current.name)) {
             void save([], current);
           }
         }}/>
+        {other&&<DocumentView key={fileKey(other)} access={access} entry={other} busy en={en} remove={()=>{}}/>}
+        </div>
+        <textarea className="compare" key={"notes"+fileKey(current)} placeholder={en?"Notes for this session":"Poznámky do zamknutí archivu"} defaultValue={notes.get(fileKey(current))} onChange={e=>notes.set(fileKey(current),e.target.value)}/>
       </div> : <div className="papers-empty">
         <FileText size={42} strokeWidth={1}/>
         {busy ? "…" : files.length ? (en ? "No matching files" : "Žádné odpovídající soubory")
