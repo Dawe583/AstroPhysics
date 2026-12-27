@@ -18,11 +18,11 @@ async function inventory(path) {
 
 // Part zero is written last. Only complete uploads appear in the catalogue.
 function descriptor(value) {
-  const [name, size, lastModified] = JSON.parse(Buffer.from(value, "base64url").toString());
+  const [name, size, lastModified, source] = JSON.parse(Buffer.from(value, "base64url").toString());
   if (typeof name !== "string" || !/\.(pdf|md|txt|csv)$/i.test(name)
     || !Number.isSafeInteger(size) || size < 0 || size > 512 * 1024 ** 2
     || !Number.isSafeInteger(lastModified)) throw Error();
-  return { name, size, lastModified };
+  return { name, size, lastModified, drive: /^[a-f0-9]{64}$/.test(source) };
 }
 
 export default async function archive(req, res) {

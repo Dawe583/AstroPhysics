@@ -1,4 +1,4 @@
-export type Entry = Pick<File, "name" | "size" | "lastModified"> & { id?: string };
+export type Entry = Pick<File, "name" | "size" | "lastModified"> & { id?: string; drive?: boolean };
 const chunk = 3 * 1024 * 1024;
 
 async function request(key: string, method: string, id = "", part = 0, body?: Blob) {

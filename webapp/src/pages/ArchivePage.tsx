@@ -140,7 +140,8 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
         } catch { if (active) setError("cloud"); }
       }
       window.addEventListener("focus", refresh);
-      return () => { active = false; window.removeEventListener("focus", refresh); };
+      const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 300000);
+      return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", refresh); };
     }
     updateArchive().then(result => {
       if (active) setFiles(result);
@@ -215,7 +216,7 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
         <div className="papers-list">
           {results.map(file => <button key={fileKey(file)} aria-pressed={file === current} onClick={() => select(fileKey(file))}>
             <FileText size={18}/><span>{file.name}
-              <small>{new Date(file.lastModified).toLocaleDateString(en ? "en" : "cs")} · {Math.ceil(file.size / 1024)} KiB</small>
+              <small>{file.drive && "Drive · "}{new Date(file.lastModified).toLocaleString(en ? "en" : "cs", {dateStyle:"short", timeStyle:"short"})} · {Math.ceil(file.size / 1024)} KiB</small>
             </span>
           </button>)}
         </div>
