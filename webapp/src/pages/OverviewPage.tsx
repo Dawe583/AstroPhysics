@@ -1,3 +1,4 @@
+import { Scene } from "@/components/space/Scene";
 import { motion, useReducedMotion } from "framer-motion";
 import "@/styles/daily-ledger.css";
 import { memo } from "react";
@@ -91,6 +92,7 @@ export function OverviewPage() {
           <h1 className="text-balance">AstroPhysics Study Lab</h1>
           <p className="text-pretty">{t("Jedno místo pro roadmapu, výpočty, notebooky a výzkumné projekty.")}</p>
         </div>
+        <Scene />
         <div>
           <Link to={studyHref} className="atlas-action">
             {t("Pokračovat ve studiu")} <ArrowRight size={16} aria-hidden="true" />

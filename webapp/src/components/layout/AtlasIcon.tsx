@@ -27,6 +27,8 @@ function plate(children: ReactNode): IconType {
 }
 
 export const AtlasIcon = {
+  sky: engraving("M3 16 8 7l7 7 6-10M3 14v4m-2-2h4M8 5v4M6 7h4m5 5v4m-2-2h4m4-12v4m-2-2h4"),
+  materials: engraving("M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2ZM12 7v14"),
   scope: engraving("M12 2v5m0 10v5M2 12h5m10 0h5M4.6 8a8.4 8.4 0 0 1 11.6-3.3M19.4 8A8.4 8.4 0 0 1 8 19.4M4.6 16l.01.01M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"),
   prism: engraving("M3 19 11 4l8 15H3ZM2 12h8l11-3m-11 3 12 1m-12-1 12 6"),
   wave: engraving("M2 13h3l3-7 4 13 3-16 3 10h4M2 20h3m12 0h5"),

@@ -131,7 +131,9 @@ export default function TasksPage() {
     document.getElementById("daily-task-search")?.focus();
   }
 
-  const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+  const dueToday = tasks.filter(task => task.due === today);
+  const finishedToday = dueToday.filter(task => task.done).length;
+  const percent = dueToday.length ? Math.round(100 * finishedToday / dueToday.length) : 0;
 
   const handleAdd = () => {
     if (!title.trim()) return;
@@ -193,7 +195,7 @@ export default function TasksPage() {
       <section className="daily-total">
         <h2>{t("Průběh dneška")}</h2>
         <NeuProgress value={percent} showLabel ariaLabel={t("Průběh dneška")} />
-        <p>{t("{done} z {total} úkolů splněno", { done: String(doneCount), total: String(total) })}</p>
+        <p>{!dueToday.length ? (language === "en" ? "No tasks due today" : "Na dnešek není žádný termín") : t("{done} z {total} úkolů splněno", { done: String(finishedToday), total: String(dueToday.length) })}</p>
       </section>
 
       <NeuCard variant="raised-sm" className="daily-compose">

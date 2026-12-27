@@ -31,15 +31,12 @@ export function ProgressRing({ value, size = 120, label }: Props) {
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="rgba(163,177,198,0.35)" />
           <circle
             cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round"
-            stroke="url(#plannerRing)" strokeDasharray={c} strokeDashoffset={dashOffset}
+            stroke="var(--nm-accent)" strokeDasharray={c} strokeDashoffset={dashOffset}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
             style={{ transition: reduceMotion ? "none" : "stroke-dashoffset 0.63s linear" }}
           />
           <defs>
-            <linearGradient id="plannerRing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#4f46e5" />
-              <stop offset="100%" stopColor="#818cf8" />
-            </linearGradient>
+
           </defs>
         </svg>
         <span

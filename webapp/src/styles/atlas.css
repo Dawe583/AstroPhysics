@@ -149,7 +149,11 @@ html { scroll-padding-block: calc(var(--head) + 1rem) calc(var(--dock-h) + var(-
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .page-transition { animation: atlas-arrive .25s cubic-bezier(.22,.62,.3,1) both; }
+  .page-transition { animation: atlas-flight .46s cubic-bezier(.18,.72,.24,1) both; }
+  @keyframes atlas-flight {
+    from { opacity:.28; transform:perspective(1100px) translate3d(0,16px,-90px) rotateX(-3deg) }
+    to { opacity:1; transform:none }
+  }
   @keyframes atlas-arrive { from { opacity: .15; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
 .atlas-kicker { display: flex; align-items: center; gap: .7rem; font: 500 .7rem/1.5 var(--font-mono); letter-spacing: .13em; color: var(--nm-muted); text-transform: uppercase; }
@@ -161,7 +165,7 @@ html { scroll-padding-block: calc(var(--head) + 1rem) calc(var(--dock-h) + var(-
 .instrument-rail { position: relative; min-width: 0; margin-bottom: clamp(1.15rem, 2vw, 2rem); }
 .instrument-rail[data-before]::before, .instrument-rail[data-after]::after {
   content: ""; position: absolute; z-index: 1; pointer-events: none; top: 0; bottom: 1px; width: 23px;
-  background: linear-gradient(to right, var(--nm-bg) 5%, transparent);
+  background: var(--nm-accent-soft);
 }
 .instrument-rail[data-before]::before { left: 0; }
 .instrument-rail[data-after]::after { right: 0; transform: scaleX(-1); }

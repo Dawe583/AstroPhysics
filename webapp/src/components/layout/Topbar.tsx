@@ -1,3 +1,4 @@
+import { LibraryBig } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AtlasIcon } from "./AtlasIcon";
@@ -8,6 +9,10 @@ import { useI18n } from "@/lib/i18n";
 export function pageTitleFromPath(path: string): string {
   switch (path) {
     case "/": return "Pozorování";
+    case "/gallery": return "Vesmír ve 3D";
+    case "/archive": return "Archiv souborů";
+    case "/sky": return "Hvězdná mapa";
+    case "/materials": return "Materiály";
     case "/systems": return "Systémy";
     case "/gw": return "Gravitační vlny";
     case "/prehled": return "Přehled";
@@ -36,7 +41,7 @@ function openPalette() {
 }
 
 export default function Topbar({ title }: TopbarProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -76,6 +81,9 @@ export default function Topbar({ title }: TopbarProps) {
         </Link>
         <span className="atlas-crumb">{title}</span>
         <div className="atlas-head-actions">
+          <Link className="atlas-icon-button cosmic-library" to="/materials" aria-label={language === "en" ? "Materials" : "Materiály"}>
+            <LibraryBig size={19} /><span>{language === "en" ? "Materials" : "Materiály"}</span>
+          </Link>
           <div className="atlas-search-control">
             <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
               <button ref={searchRef} type="button" onClick={openPalette} aria-label={t("Hledat")}

@@ -9,7 +9,7 @@
 .surface-bench > *, .surface-reading > * { min-width: 0; }
 .surface-viewport {
   display: flex; justify-content: center; align-items: center; flex-direction: column;
-  padding: 1.5rem; background: radial-gradient(ellipse at center, #183447, #0d1a26 70%, #0c151f);
+  padding: 1.5rem; background: var(--nm-accent-soft);
 }
 .surface-plate { width: 100%; max-height: 355px; }
 .surface-viewport figcaption { max-width: 49ch; text-align: center; font-size: .83rem; line-height: 1.5; color: #b7cbd6; margin: .65rem auto 0; }

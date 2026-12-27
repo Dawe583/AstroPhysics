@@ -71,8 +71,7 @@
 .trace-strip::after {
   content: ""; position: absolute; top: calc(100% + 3px); left: 0; width: 100%; height: .62rem;
   border-radius: 2px; opacity: .86;
-  background: linear-gradient(90deg, #332841, #673e9f 10%, #4461c9 23%, #25a3c4 35%,
-    #6ab75e 47%, #ebd15e 57%, #e99443 64%, #cb4934 74%, #612e32 96%, #342933);
+  background: var(--nm-accent-soft);
 }
 .trace-guide {
   top: 0; height: 100%; color: var(--nm-muted); border-left: 1px dashed var(--edge);

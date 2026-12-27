@@ -1,3 +1,4 @@
+import { Scene } from "@/components/space/Scene";
 import type { ReactNode } from "react";
 import type { Icon } from "@/lib/icons";
 import "@/styles/support-desk.css";
@@ -23,18 +24,7 @@ export function SupportHeader({ eyebrow, edition, title, detail, navLabel, links
           <h1>{title}</h1>
           <p>{detail}</p>
         </div>
-        <svg className="support-reticle" viewBox="0 0 202 108" fill="none" stroke="currentColor" aria-hidden="true">
-          <path d="M1 54h200M101 1v106M26 50v8m150-8v8" />
-          <circle cx="101" cy="54" r="44" />
-          <circle cx="101" cy="54" r="35" strokeDasharray="1 4.5" strokeWidth="5" />
-          <ellipse cx="101" cy="54" rx="89" ry="23" transform="rotate(-17 101 54)" />
-          <g className="support-needle">
-            <path d="M28 54h31m84 0h31" />
-            <circle cx="145" cy="54" r="3" fill="currentColor" />
-            <circle cx="101" cy="54" r="20" fill="var(--nm-bg)" />
-            <path d="M101 34a20 20 0 0 0 0 40a11 20 0 0 1 0-40Z" fill="currentColor" />
-          </g>
-        </svg>
+        <Scene />
       </div>
       <nav className="support-index" aria-label={navLabel}>
         {links.map(({ id, label }, index) => (

@@ -33,6 +33,10 @@ for (const language of ["cs", "en"]) {
       await expect(page.getByRole("link", { name: "AstroPhysics" })).toBeFocused();
       await page.keyboard.press("Tab");
       const header = page.getByRole("banner");
+      const materials = header.getByRole("link", { name: language === "cs" ? "Materiály" : "Materials" });
+      await expect(materials).toBeFocused();
+      await expect(materials).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Tab");
       const search = header.getByRole("button", { name: language === "cs" ? "Hledat" : "Search", exact: true });
       await expect(search).toBeFocused();
       await expect(search).toBeInViewport({ ratio: 1 });
@@ -95,7 +99,7 @@ for (const language of ["cs", "en"]) {
       const sheet = page.getByTestId("menu-sheet");
       await expect(sheet.getByRole("button")).toBeFocused();
       const links = sheet.getByRole("link");
-      await expect(links).toHaveCount(13);
+      await expect(links).toHaveCount(22);
       await fitsWidth(links);
       await fitsWidth(sheet.getByRole("navigation"));
       await page.keyboard.press("Shift+Tab");

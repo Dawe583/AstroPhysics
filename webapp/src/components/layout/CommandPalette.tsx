@@ -69,6 +69,10 @@ function CommandPalette() {
   const items = useMemo<PaletteItem[]>(
     () => [
       { label: "Pozorování", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/") },
+      { label: "Archiv souborů", group: "Stránky", icon: BookIcon, action: () => navigate("/archive") },
+      { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
+      { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },
+      { label: "Materiály", group: "Stránky", icon: ChartScatter, action: () => navigate("/materials") },
       { label: "Přehled", group: "Stránky", icon: ChartScatter, action: () => navigate("/prehled") },
       { label: "Systémy", group: "Stránky", icon: Gauge, action: () => navigate("/systems") },
       { label: "Gravitační vlny", group: "Stránky", icon: Spiral, action: () => navigate("/gw") },

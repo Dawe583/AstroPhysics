@@ -1,0 +1,23 @@
+export const models = {
+  "/": ["TRAPPIST-1 b","TRAPPIST-1 b"],
+  "/materials": ["Keplerovy dráhy","Keplerian orbits"],
+  "/systems": ["Planetární soustava","Planetary system"],
+  "/gw": ["Dvojhvězda a vlny","Binary and waves"],
+  "/prehled": ["Spirální galaxie","Spiral galaxy"],
+  "/studies": ["Dvanáct milníků","Twelve milestones"],
+  "/projects": ["Orbitální observatoř","Orbital observatory"],
+  "/research": ["Kosmická síť","Cosmic web"],
+  "/tasks": ["Oběžné hodiny","Orbital clock"],
+  "/resources": ["Hvězdokupa","Star cluster"],
+  "/roadmap": ["Meziplanetární let","Interplanetary flight"],
+  "/settings": ["Gyroskop","Gyroscope"],
+  "/lab": ["Atomový model","Atomic model"],
+  "/viz": ["Ledový obr","Ice giant"],
+  "/dark-matter": ["Galaktické halo","Galactic halo"],
+  "/compact-objects": ["Akrece","Accretion"],
+  "/ladder": ["Paralaxa","Parallax"],
+  "/learn": ["Světelné spektrum","Light spectrum"],
+  "/install": ["Sluneční sonda","Solar probe"],
+  "/lost": ["Bludná planeta","Rogue planet"],
+} as const;
+export type Model = keyof typeof models;

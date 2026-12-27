@@ -24,19 +24,8 @@ function SurfacePlate({ radius, schwarzschild, description }: {
   return (
     <svg className="surface-plate" viewBox="0 0 460 330" role="img" aria-label={description}>
       <defs>
-        <radialGradient id={id + "-glow"}>
-          <stop offset=".48" stopColor="#88e8ff" stopOpacity=".84" />
-          <stop offset=".56" stopColor="#55c9e6" stopOpacity=".36" />
-          <stop offset=".72" stopColor="#3a90d5" stopOpacity=".15" />
-          <stop offset="1" stopColor="#1453c3" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={id + "-disk"} cx=".37" cy=".29" r=".74">
-          <stop stopColor="#fafff4" />
-          <stop offset=".32" stopColor="#c6f7ff" />
-          <stop offset=".79" stopColor="#59c7e4" />
-          <stop offset=".945" stopColor="#2681bc" />
-          <stop offset="1" stopColor="#80f2ff" />
-        </radialGradient>
+
+
         <pattern id={id + "-lines"} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
           <path d="M0 0v4" stroke="#154971" strokeOpacity=".22" strokeWidth="1" />
         </pattern>
@@ -48,8 +37,8 @@ function SurfacePlate({ radius, schwarzschild, description }: {
           {Array.from({ length: 60 }, (_, i) =>
             <path key={i} d={i % 5 === 0 ? "M0-148v-8" : "M0-148v-3"} transform={`rotate(${i * 6})`} />)}
         </g>
-        <circle r={r * 1.86} fill={`url(#${id}-glow)`} />
-        <circle r={r} fill={`url(#${id}-disk)`} stroke="#e2fdff" strokeWidth="1.5" />
+        <circle r={r * 1.86} fill="none" />
+        <circle r={r} fill="#90d3ed" stroke="#e2fdff" strokeWidth="1.5" />
         <circle r={r} fill={`url(#${id}-lines)`} />
         <g fill="none" stroke="#174568" strokeWidth="1.4">
           <circle r={rs} strokeDasharray="4 4" />

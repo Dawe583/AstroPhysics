@@ -13,11 +13,11 @@ export interface NeuProgressProps {
   ariaLabel?: string;
 }
 
-const toneGradient: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
-  indigo: "linear-gradient(90deg, var(--nm-accent), var(--nm-accent-2))",
+const toneColor: Record<NonNullable<NeuProgressProps["tone"]>, string> = {
+  indigo: "var(--nm-accent)",
   green: "var(--nm-green)",
-  blue: "linear-gradient(90deg, var(--nm-blue), var(--nm-accent))",
-  orange: "linear-gradient(90deg, var(--nm-orange), var(--nm-red))",
+  blue: "var(--nm-blue)",
+  orange: "var(--nm-orange)",
 };
 
 const fillTransition = { duration: 0.35, ease: easeOutExpo };
@@ -77,7 +77,7 @@ function NeuProgressInner({
       >
         <motion.div
           className="h-full origin-left rounded-nm-full"
-          style={{ background: toneGradient[tone] }}
+          style={{ background: toneColor[tone] }}
           initial={reduceMotion ? false : { scaleX: 0 }}
           animate={{ scaleX: clamped / 100 }}
           transition={reduceMotion ? { duration: 0 } : fillTransition}

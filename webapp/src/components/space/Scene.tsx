@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { useInRouterContext, useLocation } from "react-router-dom";
+import { Maximize2, Minus, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/store";
+import { models, type Model } from "./models";
+import type { mount } from "./render";
+
+function Stage({route,large=false}:{route:Model;large?:boolean}){
+  const en=useI18n(s=>s.language==="en");
+  const ref=useRef<HTMLCanvasElement>(null);
+  const api=useRef<ReturnType<typeof mount>|null>(null);
+  const [unavailable,fail]=useState(false);
+  const [playing,play]=useState(false);
+  useEffect(()=>{
+    const canvas=ref.current!;
+    let cancelled=false;
+    const reduce=large || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    import("./render").then(({mount})=>{
+      if(cancelled)return;
+      api.current=mount(canvas,route,reduce);
+      canvas.dataset.ready="true";
+    }).catch(()=>{if(!cancelled)fail(true)});
+    return ()=>{cancelled=true;api.current?.dispose();api.current=null};
+  },[route,large]);
+  const name=models[route][en?1:0];
+  if(unavailable)return <div className="space-fallback">{en?"3D unavailable · WebGL 2 required":"3D nedostupné · vyžaduje WebGL 2"}</div>;
+  return <>
+    <canvas className="space-canvas" ref={ref} tabIndex={0} aria-label={name+(en?" · rotate with arrow keys":" · otoč šipkami")}
+      onKeyDown={e=>{
+        const x=Number(e.key==="ArrowRight")-Number(e.key==="ArrowLeft");
+        const y=Number(e.key==="ArrowUp")-Number(e.key==="ArrowDown");
+        if(!x&&!y)return;
+        e.preventDefault();api.current?.rotate(x*.18,y*.18);
+      }}/>
+    {large && <div className="space-tools">
+      <button onClick={()=>{api.current?.play(!playing);play(!playing)}} aria-label={playing?(en?"Pause":"Pozastavit"):(en?"Play":"Přehrát")}>{playing?<Pause/>:<Play/>}</button>
+      <button aria-label={en?"Zoom out":"Oddálit"} onClick={()=>api.current?.zoom(.8)}><Minus/></button>
+      <button aria-label={en?"Zoom in":"Přiblížit"} onClick={()=>api.current?.zoom(1.25)}><Plus/></button>
+      <button aria-label={en?"Reset":"Obnovit"} onClick={()=>api.current?.reset()}><RotateCcw/></button>
+    </div>}
+  </>;
+}
+
+function Viewer({route,close}:{route:Model;close:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null);
+  const en=useI18n(s=>s.language==="en");
+  useEffect(()=>{
+    const dialog=ref.current!;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  return <dialog ref={ref} className="space-viewer" aria-label={models[route][en?1:0]} onCancel={close}>
+    <div className="space-top">
+      <div><strong>{models[route][en?1:0]}</strong>
+        <p>{en?"Illustration · drag or use arrow keys to rotate":"Ilustrace · otáčej tažením nebo šipkami"}</p>
+      </div>
+      <button onClick={close} aria-label={en?"Close":"Zavřít"}><X/></button>
+    </div>
+    <Stage route={route} large/>
+  </dialog>;
+}
+
+function RouteScene({launcher,model}:{launcher:boolean;model?:Model}){
+  const {pathname}=useLocation();
+  const route=model ?? (Object.hasOwn(models,pathname)?pathname as Model:"/lost");
+  const en=useI18n(s=>s.language==="en");
+  const [open,setOpen]=useState(false);
+  const trigger=useRef<HTMLButtonElement>(null);
+  function close() {
+    setOpen(false);
+    requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
+  }
+  return <div className={launcher?"space-launcher":"space-preview"}>
+    {!launcher&&<Stage route={route}/>}
+    <button ref={trigger} className="space-open" onClick={()=>setOpen(true)} aria-label={(en?"Open 3D model · ":"Otevřít 3D model · ")+models[route][en?1:0]}>
+      <Maximize2 size={16}/> 3D
+    </button>
+    {open&&<Viewer route={route} close={close}/>}
+  </div>;
+}
+
+export function Scene({launcher=false,model}:{launcher?:boolean;model?:Model}){
+  const inside=useInRouterContext();
+  return inside && typeof window!=="undefined" && "WebGL2RenderingContext" in window
+    ? <RouteScene key={model} launcher={launcher} model={model}/> : null;
+}

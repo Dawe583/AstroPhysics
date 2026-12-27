@@ -1,3 +1,4 @@
+import { LaunchDeck } from "@/components/LaunchDeck";
 import { useRef, useState } from "react";
 import { EpochTrials } from "@/components/observatory/EpochTrials";
 import { TransitPlate } from "@/components/observatory/TransitPlate";
@@ -108,7 +109,8 @@ export default function ObservatoryPage() {
   const c = fold.conclusion;
   return (
     <div className="obs-page">
-      <TransitPlate />
+      <LaunchDeck />
+      <div id="transit"><TransitPlate /></div>
       <EpochScanChart />
 
       <div className="obs-kpi-grid obs-transit-metrics">

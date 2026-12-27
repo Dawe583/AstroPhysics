@@ -1,5 +1,7 @@
 # Observatory atlas
 
+**Current web rule.** No gradients in backgrounds, buttons, logos, charts, SVG, canvas or decoration. Use glass panels with solid inks, a reduced-transparency fallback, quiet neutral surfaces, a single accent, real credited space photographs and geometry-based WebGL lighting. Open on the observatory bento, with TRAPPIST below it.
+
 The approved direction pairs an editorial astronomy atlas with a tactile measuring instrument. The object and its data lead; navigation, tools and provenance follow. Three reference views are the TRAPPIST-1 b observation, an adjustable neutron-star model in the lab, and the NICER methods reader.
 
 Matte ink and warm paper support both themes, with one warm brass signal for navigation, distinct scientific traces, quiet rules and sharply drawn instrument icons. Use slight relief only where an action can be taken. Use an editorial serif for reading and display, a sans for controls and tabular digits for measured values. State changes should explain movement or measurement, never drift behind text. No external fonts or data calls are needed to draw the core experience.

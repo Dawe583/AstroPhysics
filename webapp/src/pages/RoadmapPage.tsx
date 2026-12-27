@@ -183,7 +183,7 @@ export default function RoadmapPage() {
 
       <NeuCard variant="inset" className="p-5 sm:p-8">
         <div className="flex items-stretch gap-5">
-          <div className="w-1 shrink-0 rounded-nm-full bg-gradient-to-b from-[var(--nm-accent)] to-[var(--nm-accent-2)] opacity-60" />
+          <div className="w-1 shrink-0 rounded-nm-full bg-[var(--nm-accent)] opacity-60" />
           <p className="text-[15px] italic leading-relaxed text-[var(--nm-muted)]">
             {t("„Nejdřív etablovaná matematika a fyzika, potom specializace a nakonec frontier témata.“")}
           </p>

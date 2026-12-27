@@ -7,6 +7,10 @@ import { Toaster } from "sonner";
 import { InstallPromptProvider } from "@/lib/installPrompt";
 import { useI18n } from "@/lib/i18n";
 
+const ArchivePage = lazy(() => import("@/pages/ArchivePage"));
+const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
+const SkyPage = lazy(() => import("@/pages/SkyPage"));
+const MaterialsPage = lazy(() => import("@/pages/MaterialsPage"));
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
 const ObservatoryPage = lazy(() => import("@/pages/ObservatoryPage"));
 const SystemsPage = lazy(() => import("@/pages/SystemsPage"));
@@ -50,6 +54,10 @@ export default function App() {
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<LayoutPage />}>
+                <Route path="archive" element={<ArchivePage />} />
+                <Route path="gallery" element={<GalleryPage />} />
+                <Route path="sky" element={<SkyPage />} />
+                <Route path="materials" element={<MaterialsPage />} />
                 <Route index element={<ObservatoryPage />} />
                 <Route path="systems" element={<SystemsPage />} />
                 <Route path="gw" element={<GwEventsPage />} />

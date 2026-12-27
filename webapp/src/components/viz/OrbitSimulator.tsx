@@ -122,11 +122,6 @@ function OrbitSimulatorInner() {
       for (const b of bodiesRef.current) {
         const X = cx + b.pos.x * scale, Y = cy + b.pos.y * scale;
         const r = b.name === "Slunce" || b.name === "Hv\u011bzda" ? 16 : 8;
-        const grad = ctx.createRadialGradient(X, Y, 1, X, Y, r * 2);
-        grad.addColorStop(0, b.color);
-        grad.addColorStop(1, "transparent");
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(X, Y, r * 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = b.color;
         ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#e2e8f0";

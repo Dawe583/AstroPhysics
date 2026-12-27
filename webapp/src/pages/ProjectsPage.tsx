@@ -184,7 +184,9 @@ function ProjectsPage() {
                 <NeuCard key={p.id} className="catalogue-project">
                   <div className="catalogue-copy">
                     <div className="catalogue-kind">
-                      <span className="catalogue-number">{p.number}</span>
+                      <span className="catalogue-number project-orbit">
+                        <span>{p.number}</span>
+                      </span>
                       <NeuBadge tone={badge.tone}>{t(badge.label)}</NeuBadge>
                       <span className="catalogue-priority">
                         <span className={`size-2 shrink-0 rounded-full ${dot.cls}`} aria-hidden="true" />

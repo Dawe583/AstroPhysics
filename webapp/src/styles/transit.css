@@ -8,8 +8,7 @@
 }
 .transit-plate::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(ellipse at 92% 20%, #28252a, transparent 56%),
-    linear-gradient(110deg, #162532 0, #111b26 44%, #0a1119 80%);
+  background: var(--nm-accent-soft);
 }
 .transit-copy { position: relative; z-index: 1; padding: clamp(1.55rem, 3vw, 3rem) 0 clamp(1.65rem, 2.8vw, 2.75rem) clamp(1.55rem, 3vw, 3rem); }
 .transit-copy .atlas-kicker, .transit-copy .atlas-index { color: var(--copper); }
@@ -31,7 +30,7 @@
   justify-content: center;
   min-width: 0;
   padding-top: .55rem;
-  background: radial-gradient(closest-side at 52% 46%, #9c381d51, #7a2c1512 80%, transparent);
+  background: var(--nm-accent-soft);
 }
 .transit-star { display: block; width: 100%; overflow: hidden; }
 .transit-art figcaption {

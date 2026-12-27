@@ -20,7 +20,7 @@
 }
 .atlas-spotlight::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(180px circle at var(--spot-x, 50%) var(--spot-y, 0%), color-mix(in srgb, var(--nm-accent) 16%, transparent), transparent 55%);
+  background: var(--nm-accent-soft);
   opacity: 0; transition: opacity var(--dur-200) var(--ease-out-expo);
 }
 .atlas-spotlight:hover::before, .atlas-spotlight:focus-within::before { opacity: 1; }

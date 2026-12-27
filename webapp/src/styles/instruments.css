@@ -54,7 +54,7 @@
 .nm-avatar-online::after { content: ""; position: absolute; bottom: 1px; right: 1px; width: 22%; height: 22%; border-radius: var(--r-full); background: var(--nm-green); border: 2px solid var(--nm-surface); }
 .nm-skeleton { position: relative; overflow: hidden; background: var(--nm-surface-2); }
 @media (prefers-reduced-motion: no-preference) {
-  .nm-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent, var(--nm-light), transparent); animation: nm-shimmer 1.8s infinite; }
+  .nm-skeleton::after { content: ""; position: absolute; inset: 0; background: var(--nm-accent-soft); animation: nm-shimmer 1.8s infinite; }
   @keyframes nm-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -71,10 +71,9 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(-
 @media (forced-colors: none) {
   .etched-range {
     appearance: none;
-    background: repeating-linear-gradient(to right, var(--edge) 0 1px, transparent 1px 5%) 50% 80% / calc(100% - 23px) 4px no-repeat;
-    --groove: linear-gradient(to right, var(--nm-accent) 0 var(--travel), var(--edge) var(--travel) 100%);
-    --dial: radial-gradient(circle, var(--nm-accent) 0 3px, transparent 3.5px),
-      linear-gradient(160deg, var(--nm-surface-2), var(--nm-surface));
+    background: transparent;
+    --groove: var(--edge);
+    --dial: var(--nm-accent);
   }
   .etched-range::-webkit-slider-runnable-track {
     height: 4px; background: var(--groove); border-radius: 2px; box-shadow: var(--shadow-inset);

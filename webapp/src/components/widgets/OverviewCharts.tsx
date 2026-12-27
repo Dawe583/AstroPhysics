@@ -50,12 +50,9 @@ function OverviewChartsInner({ areaData, pieData, total }: Props) {
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={cappedArea} margin={{ top: 8, right: 8, bottom: 18, left: 8 }} role="img" title={t("Postup studia")} desc={t("Kumulativní počet dokončených týdnů")}>
               <defs>
-                <linearGradient id="ovGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
-                </linearGradient>
+
               </defs>
-              <Area dataKey="hodnota" name={t("Dokončené týdny")} stroke="#6366f1" strokeWidth={2.5} fill="url(#ovGrad)" isAnimationActive={false} />
+              <Area dataKey="hodnota" name={t("Dokončené týdny")} stroke="#6366f1" strokeWidth={2.5} fill="var(--nm-accent-soft)" isAnimationActive={false} />
               <XAxis
                 dataKey="name"
                 interval="preserveStartEnd"

@@ -9,7 +9,7 @@ describe("Shell document metadata", () => {
   beforeEach(() => {
     document.head.innerHTML = `
       <meta name="theme-color" content="#f3f2ed" media="(prefers-color-scheme: light)" />
-      <meta name="theme-color" content="#0e151d" media="(prefers-color-scheme: dark)" />
+      <meta name="theme-color" content="#0d0f10" media="(prefers-color-scheme: dark)" />
       <meta name="description" content="AstroLab — reálná TESS fotometrie, exoplanety a výpočty v jedné offline-first aplikaci." />
     `;
     document.documentElement.lang = "cs";
@@ -25,7 +25,7 @@ describe("Shell document metadata", () => {
     await waitFor(() => expect(themeColors()).toEqual(["#f3f2ed", "#f3f2ed"]));
 
     act(() => useDashboard.setState({ dark: true }));
-    await waitFor(() => expect(themeColors()).toEqual(["#0e151d", "#0e151d"]));
+    await waitFor(() => expect(themeColors()).toEqual(["#0d0f10", "#0d0f10"]));
   });
 
   it("applies the saved language to the document on mount", async () => {

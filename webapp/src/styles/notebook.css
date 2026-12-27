@@ -99,7 +99,7 @@ html:has(.notebook :focus-visible) { scroll-behavior: auto; }
   line-height: 1.75rem;
   padding: .75rem 1rem;
   background-color: var(--plate);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), color-mix(in srgb, var(--edge) 37%, transparent) 0 1.75rem);
+  background-image: none;
   background-position-y: .75rem;
   background-attachment: local;
 }

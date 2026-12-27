@@ -133,12 +133,7 @@ export default function OrbitPanel() {
               <pattern id={id + "-grid"} patternUnits="userSpaceOnUse" width="40" height="40">
                 <path d="M40 0H0V40" fill="none" stroke="#293e50" strokeWidth="1.25" />
               </pattern>
-              <radialGradient id={id + "-earth"} cx=".35" cy=".35" r=".65">
-                <stop stopColor="#d9f6ff" />
-                <stop offset=".55" stopColor="#58b9f1" />
-                <stop offset=".96" stopColor="#205b9f" />
-                <stop offset="1" stopColor="#acebff" />
-              </radialGradient>
+
             </defs>
             <rect width={W} height={H} fill={"url(#" + id + "-grid)"} />
             <g stroke="#668097" strokeDasharray="2 6" fill="none">
@@ -149,7 +144,7 @@ export default function OrbitPanel() {
               <path d={scene.path + (scene.clipped ? "" : "Z")} stroke="#f4c18a" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               <path d={`M${scene.focus.x} ${scene.focus.y}h${r0Km * 1000 * scene.scale}`} stroke="#9ab4c8" strokeDasharray="4 5" />
             </g>
-            <circle cx={scene.focus.x} cy={scene.focus.y} r={11} fill={"url(#" + id + "-earth)"} />
+            <circle cx={scene.focus.x} cy={scene.focus.y} r={11} fill="#4597ba" />
             {!circular && <circle cx={scene.periapsis.x} cy={scene.periapsis.y} r="7" stroke="#12212d" strokeWidth="2" fill="#6fe0b0" />}
             {!scene.clipped && !circular && scene.apoapsis && (
               <path d="M0 -9 9 0 0 9 -9 0Z" fill="#ff9a61" stroke="#12212d" strokeWidth="2"

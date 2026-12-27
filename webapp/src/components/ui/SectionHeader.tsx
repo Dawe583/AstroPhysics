@@ -1,3 +1,5 @@
+import { Readout } from "@/components/space/Readout";
+import { Scene } from "@/components/space/Scene";
 import type { ReactNode } from "react";
 import { memo } from "react";
 import type { IconType } from "@/lib/icons";
@@ -35,7 +37,9 @@ function SectionHeaderInner({ eyebrow, title, sub, subtitle, icon: IconCmp, righ
           {title}
         </Heading>
         {desc && <p className="mt-2 max-w-[63ch] text-base leading-relaxed text-[var(--nm-muted)]">{desc}</p>}
+        {level === 1 && <Readout />}
       </div>
+      {level === 1 && <Scene />}
       {right && <div className="flex shrink-0 flex-wrap items-center gap-3">{right}</div>}
     </div>
   );

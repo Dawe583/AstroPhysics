@@ -130,7 +130,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--nm-surface) calc(10% - 1px) 10%);
+  background: transparent;
 }
 .catalogue-progress { container: progress-controls / inline-size; }
 .catalogue-status { display: grid; gap: .55rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.25rem; }

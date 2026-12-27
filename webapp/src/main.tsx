@@ -15,6 +15,10 @@ import "./index.css";
 import "./styles/observatory.css";
 import "./styles/atlas.css";
 import "./styles/science-labs.css";
+import "./styles/cosmos.css";
+import "./styles/space.css";
+import "./styles/edition.css";
+import "./styles/glass.css";
 
 if (import.meta.env.PROD) registerServiceWorker();
 
