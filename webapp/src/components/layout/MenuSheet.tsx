@@ -13,7 +13,7 @@ import {
   pickSmartDock,
   SHORT_LABELS,
 } from "./navigation";
-import { Pencil, Check, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Pencil, Check, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 interface MenuSheetProps {
@@ -357,7 +357,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
                         <AtlasIcon.orbit size={26} />
                       )}
                       <span>{hit[language]}</span>
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true"><ArrowUpRight size={17} /></span>
                     </Link>
                   </li>
                 ))}
