@@ -1,4 +1,4 @@
-import { LibraryBig } from "lucide-react";
+import { Clock3, Languages, PanelLeft, LibraryBig } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AtlasIcon } from "./AtlasIcon";
@@ -31,17 +31,17 @@ export function pageTitleFromPath(path: string): string {
     case "/ladder": return "Žebříček vzdáleností";
     case "/learn": return "Učení";
     case "/install": return "Instalace";
-    default: return "Stránka nenalezena";
+    default: return path.startsWith("/studio/") ? "Studio" : "Stránka nenalezena";
   }
 }
 
-interface TopbarProps { title: string; }
+interface TopbarProps { title: string; compact?: boolean; onToggleRail?: () => void }
 
 function openPalette() {
   window.dispatchEvent(new CustomEvent("open-command-palette"));
 }
 
-export default function Topbar({ title }: TopbarProps) {
+export default function Topbar({ title, compact, onToggleRail }: TopbarProps) {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,11 +80,12 @@ export default function Topbar({ title }: TopbarProps) {
           <ObservatoryMark />
           <span>Astro<wbr />Physics</span>
         </Link>
-        <span className="atlas-crumb">{title}</span>
+        <div className="title-cluster">
+          <button className="rail-switch" aria-label={language==="en"?"Compact navigation":"Kompaktní navigace"} aria-pressed={compact} onClick={onToggleRail}><PanelLeft size={19}/></button>
+          <span className="atlas-crumb">{title}</span>
+        </div>
         <div className="atlas-head-actions">
-          <Link className="atlas-icon-button cosmic-library" to="/materials" aria-label={language === "en" ? "Materials" : "Materiály"}>
-            <LibraryBig size={19} /><span>{language === "en" ? "Materials" : "Materiály"}</span>
-          </Link>
+          <UtcClock />
           <div className="atlas-search-control">
             <NeuTooltip content={t("Hledat (Ctrl+K)")} side="bottom">
               <button ref={searchRef} type="button" onClick={openPalette} aria-label={t("Hledat")}
@@ -95,6 +96,8 @@ export default function Topbar({ title }: TopbarProps) {
             </NeuTooltip>
             <kbd aria-hidden="true">Ctrl K</kbd>
           </div>
+          <Link className="library-link" to="/materials" title={language==="en"?"Materials":"Materiály"}><LibraryBig size={20}/></Link>
+          <button type="button" className="language-toggle" aria-label={language==="en"?"Přepnout do češtiny":"Switch to English"} onClick={()=>useI18n.getState().setLanguage(language==="en"?"cs":"en")}><Languages size={18}/>{language.toUpperCase()}</button>
           <div className="hidden items-center gap-1 sm:flex">
             <NeuTooltip content={t("Notifikace")} side="bottom">
               <button type="button" onClick={() => navigate("/settings")} aria-label={t("Notifikace")} className="atlas-icon-button">
@@ -154,4 +157,13 @@ export default function Topbar({ title }: TopbarProps) {
       </div>
     </header>
   );
+}
+
+function UtcClock(){
+  const [time,setTime]=useState(()=>new Date())
+  useEffect(()=>{
+    const timer=setInterval(()=>setTime(new Date()),1000)
+    return ()=>clearInterval(timer)
+  },[])
+  return <time className="utc-clock"><Clock3 size={16}/>{time.toISOString().slice(11,19)} UTC</time>
 }

@@ -1,0 +1,784 @@
+html:not([data-high-contrast="true"]) {
+  --nm-bg: #f5f7fc;
+  --plate: white;
+  --nm-surface: #fff;
+  --nm-surface-2: #e8ecf7;
+  --hairline: #d6dbe8;
+  --nm-accent: #493db2;
+  --nm-accent-2: #4352a8;
+  --nm-accent-strong: #322586;
+  --nm-text: #141827;
+  --nm-muted: #535b72;
+}
+html.dark:not([data-high-contrast="true"]) {
+  --nm-bg: #070a12;
+  --plate: #0c101b;
+  --nm-surface: #101521;
+  --nm-surface-2: #1a2131;
+  --hairline: #242b3b;
+  --nm-text: #f2f5ff;
+  --nm-muted: #a8b2c8;
+  --nm-accent: #aca6ff;
+  --nm-accent-2: #9cc8ff;
+  --nm-accent-strong: #d4d0ff;
+  --nm-btn-face: #1b2234;
+}
+html.dark:not([data-high-contrast="true"]) .page-transition {
+  --beam: #aca6ff;
+}
+html:not([data-high-contrast="true"]) #root::before {
+  display: none;
+}
+html:not([data-high-contrast="true"])
+  #root
+  :is(.atlas-rail, .atlas-topbar, .atlas-dock) {
+  background: var(--plate);
+  box-shadow: none;
+  border-color: var(--hairline);
+}
+html {
+  --gutter: clamp(16px, 2.4vw, 40px);
+  --rail: clamp(219px, 17vw, 252px);
+}
+.mission,
+.orrery,
+.atlas-topbar,
+.atlas-rail {
+  font-family: "Manrope Variable", var(--font-ui);
+}
+#root .atlas-brand {
+  font:
+    760 clamp(1.05rem, 1.58vw, 1.35rem)/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.045em;
+  gap: 8px;
+}
+#root .atlas-brand svg {
+  color: var(--nm-accent);
+}
+#root .atlas-crumb {
+  color: var(--nm-text);
+  font-size: 1.28rem;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+#root .atlas-rail {
+  padding-block: 24px;
+}
+#root .atlas-rail .atlas-rail-label {
+  font:
+    700 0.65rem "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.16em;
+  padding-bottom: 10px;
+}
+#root .atlas-rail-group + .atlas-rail-group {
+  margin-top: 17px;
+  padding-top: 20px;
+}
+#root .atlas-rail-group a {
+  min-height: 42px;
+  font-size: 0.89rem;
+  font-weight: 540;
+  border: 0;
+  border-radius: 9px;
+}
+#root .atlas-rail-group a[aria-current="page"] {
+  font-weight: 680;
+}
+#root .atlas-rail-group a[aria-current="page"]::before {
+  display: none;
+}
+#root .atlas-rail-group a svg {
+  filter: none;
+}
+#root .atlas-search {
+  border-radius: 11px;
+  background: var(--nm-surface);
+  height: 39px;
+}
+.language-toggle,
+.utc-clock,
+.mission-row,
+.mission-row a,
+.explore,
+.locator,
+.paging,
+.ports span,
+.station-grid a,
+.dial-panel,
+.orrery button,
+.feature button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.utc-clock {
+  font: 0.78rem var(--font-mono);
+  color: var(--nm-muted);
+  margin-right: 1vw;
+}
+.language-toggle {
+  min-height: 44px;
+  padding-inline: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 670;
+}
+@media (max-width: 1110px) {
+  .utc-clock {
+    display: none;
+  }
+}
+@media (max-width: 755px) {
+  .language-toggle svg {
+    display: none;
+  }
+}
+.feature,
+.orrery {
+  background: #070b17 url(/planets/space.webp) center/cover;
+  color: #fafaff;
+  isolation: isolate;
+  border: 1px solid #ffffff26;
+  border-radius: 21px;
+}
+.feature {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(364px, 29vw, 484px);
+  display: flex;
+  align-items: center;
+}
+.planet-window,
+.feature .globe {
+  position: absolute;
+  inset: 0;
+}
+.feature .globe {
+  width: 77%;
+  left: 31%;
+}
+.globe {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+}
+.globe:has(canvas[style*="opacity: 1"]) {
+  background-image: none !important;
+}
+.globe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.feature-info {
+  position: relative;
+  pointer-events: none;
+  padding: 38px 0 38px 4.3%;
+  width: 40%;
+}
+.locator {
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #bbb6ff;
+}
+.locator i {
+  width: 28px;
+  height: 1px;
+  background: #b8b8fb88;
+}
+.feature h2 {
+  font:
+    650 clamp(4.5rem, 6.45vw, 7.3rem)/1.12 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.057em;
+  margin: 12px 0;
+}
+.feature p {
+  font-size: clamp(0.95rem, 1.18vw, 1.15rem);
+  line-height: 1.6;
+  color: #ced5ea;
+  max-width: 23em;
+  min-height: 3.2em;
+  text-wrap: pretty;
+}
+.feature button,
+.orrery button {
+  cursor: pointer;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.explore {
+  pointer-events: auto;
+  background: #b6afff;
+  color: #12102d;
+  border-radius: 10px;
+  margin-top: 27px;
+  font-size: 0.92rem;
+  font-weight: 750;
+  padding: 14px 22px;
+}
+.explore:hover {
+  background: #d1cdff;
+}
+.paging,
+.maximize {
+  position: absolute;
+  right: 22px;
+}
+.maximize {
+  top: 18px;
+}
+.paging {
+  bottom: 20px;
+  gap: 0;
+}
+.feature button:not(.explore, .pip),
+.orrery button {
+  border-radius: 50%;
+  border: 1px solid #ffffff38;
+  background: #0d1124ad;
+}
+.feature button:not(.explore, .pip):hover,
+.orrery button:hover {
+  background: #394261;
+}
+.feature .pip {
+  min-width: 19px;
+}
+.pip i {
+  height: 7px;
+  width: 7px;
+  background: #ffffff65;
+  border-radius: 9px;
+  transition: width 0.25s;
+}
+.pip[aria-pressed="true"] i {
+  width: 24px;
+  background: white;
+}
+.pip:first-of-type {
+  margin-left: 10px;
+}
+.paging button:first-child {
+  margin-right: 11px;
+}
+.paging button:last-child {
+  margin-left: 11px;
+}
+.mission-row {
+  justify-content: space-between;
+  margin: 24px 0 13px;
+  flex-wrap: wrap;
+}
+.mission-row h2 {
+  font:
+    690 clamp(1.22rem, 1.6vw, 1.58rem)/1.25 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.034em;
+}
+.mission-row a,
+.mission-row button {
+  min-height: 42px;
+  color: var(--nm-accent);
+  font-weight: 630;
+  font-size: 0.86rem;
+}
+.ports,
+.station-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.ports a {
+  border: 1px solid var(--hairline);
+  background: var(--nm-surface);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.port-art {
+  aspect-ratio: 2.22;
+  background: center/cover;
+  transition: transform 0.55s;
+}
+.port-art.sky {
+  background-image: url(/planets/sky.webp);
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+.hole {
+  background-image: url(/planets/hole.webp);
+}
+.orbit {
+  background-image: url(/planets/orbit.webp);
+}
+.galaxy {
+  background-image: url(/cosmos/wheel.png);
+}
+.ports span {
+  font-size: clamp(0.92rem, 1.16vw, 1.17rem);
+  font-weight: 670;
+  padding: 17px;
+  position: relative;
+  background: var(--nm-surface);
+}
+.ports svg:first-child {
+  color: var(--nm-accent);
+}
+.ports svg:last-child {
+  margin-left: auto;
+  color: var(--nm-muted);
+}
+.ports a:hover .port-art {
+  transform: scale(1.07);
+}
+.ports a:hover,
+.station-grid a:hover {
+  border-color: var(--nm-accent);
+}
+.station-grid {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+.station-grid a {
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 580;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+.orrery-back,
+.orrery {
+  position: fixed;
+  z-index: 500;
+  inset: 0;
+}
+.orrery-back {
+  background: #000c;
+}
+.orrery {
+  margin: auto;
+  max-width: 1200px;
+  width: 95vw;
+  height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 3%;
+  overflow: auto;
+}
+.orrery .mission-row {
+  margin: 0;
+}
+.orrery .globe {
+  flex: 1;
+  min-height: 200px;
+  cursor: grab;
+  touch-action: none;
+}
+.orrery p,
+.orrery small {
+  font-size: 0.87rem;
+  color: #c2cde5;
+}
+.orrery small {
+  margin-top: 15px;
+}
+.dial-panel {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.dial-panel label {
+  flex: 1;
+  font-size: 0.84rem;
+  min-width: 105px;
+}
+.dial-panel input {
+  accent-color: #b6afff;
+  width: 100%;
+  height: 34px;
+  display: block;
+}
+@media (max-width: 1150px) {
+  .ports span {
+    padding: 14px 10px;
+    gap: 6px;
+  }
+  .ports {
+    gap: 10px;
+  }
+  .feature-info {
+    width: 42%;
+  }
+}
+@media (max-width: 800px) {
+  .ports {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .feature h2 {
+    font-size: 3.8rem;
+  }
+}
+@media (max-width: 680px) {
+  .feature {
+    align-items: flex-end;
+    min-height: 0;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+  .feature-info {
+    width: 100%;
+    padding: 0 20px 24px;
+    margin-top: clamp(221px, 60vw, 320px);
+  }
+  .feature .globe {
+    width: 124%;
+    left: -12%;
+    height: clamp(220px, 60vw, 315px);
+  }
+  .feature h2 {
+    font-size: 3.35rem;
+    margin: 6px 0;
+  }
+  .feature p {
+    font-size: 0.9rem;
+    max-width: 100%;
+  }
+  .maximize {
+    top: 9px;
+    right: 10px;
+  }
+  .paging {
+    right: 12px;
+    bottom: 23px;
+  }
+  .feature .pip {
+    display: none;
+  }
+  .paging button:first-child,
+  .paging button:last-child {
+    margin: 0 2px;
+  }
+  .explore {
+    font-size: 0.83rem;
+    padding: 12px;
+    margin-top: 16px;
+  }
+  .ports span {
+    font-size: 0.82rem;
+    padding: 12px 9px;
+  }
+  .ports svg:first-child {
+    display: none;
+  }
+  .port-art {
+    aspect-ratio: 1.66;
+  }
+  .locator {
+    font-size: 0.64rem;
+  }
+}
+@media (max-width: 385px) {
+  .explore svg,
+  .ports svg:last-child {
+    display: none;
+  }
+  .feature-info {
+    padding-inline: 13px;
+  }
+  .mission-row a {
+    font-size: 0.77rem;
+  }
+  .ports span {
+    font-size: 0.77rem;
+  }
+}
+.mission-row h2,
+.mission-row button,
+.measure span,
+.headlines a,
+.measure .measure-value,
+.channels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mission-row h2 svg,
+.measure span > svg:first-child,
+.headlines svg {
+  color: var(--nm-accent);
+}
+.mission-row button,
+.headlines button {
+  cursor: pointer;
+}
+.instruments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 16px;
+  background: var(--nm-surface);
+  border: 1px solid var(--hairline);
+}
+.measure {
+  padding: 21px;
+  min-width: 0;
+  font-size: 0.88rem;
+  color: var(--nm-muted);
+}
+.measure + .measure {
+  border-left: 1px solid var(--hairline);
+}
+.measure .measure-value {
+  margin: 8px 0;
+  gap: 5px;
+}
+.measure .measure-value svg {
+  width: 37%;
+  margin-left: auto;
+  color: var(--trace);
+}
+.measure.x .measure-value svg {
+  color: var(--nm-orange);
+}
+.measure.p .measure-value svg {
+  color: var(--nm-accent);
+}
+.measure strong {
+  font-size: clamp(1.05rem, 1.55vw, 1.6rem);
+  color: var(--nm-text);
+}
+.measure small,
+.headlines time {
+  font: 0.71rem var(--font-mono);
+}
+.measure small[data-fresh="true"]:before {
+  display: inline-block;
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nm-green);
+  margin-right: 8px;
+}
+.channels button {
+  color: var(--nm-muted);
+  border-bottom: 2px solid transparent;
+  padding: 0 6px;
+}
+.channels button[aria-pressed="true"] {
+  color: var(--nm-accent);
+  border-color: currentColor;
+}
+.headlines {
+  border-block: 1px solid var(--hairline);
+  color: var(--nm-muted);
+}
+.headlines > small {
+  display: block;
+  padding: 13px 0;
+}
+.headlines a {
+  border-top: 1px solid var(--hairline);
+  padding: 17px 0;
+  gap: 20px;
+}
+.headlines span {
+  flex: 1;
+  font-weight: 600;
+  color: var(--nm-text);
+}
+.headlines a:hover span,
+.measure:hover span,
+.headlines button {
+  color: var(--nm-accent);
+}
+.headlines button {
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+@media (max-width: 850px) {
+  .instruments {
+    grid-template-columns: 1fr;
+  }
+  .measure + .measure {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .measure {
+    position: relative;
+    padding: 16px;
+  }
+  .measure .measure-value svg {
+    position: absolute;
+    right: 4%;
+    width: 30%;
+    top: 30%;
+  }
+  .headlines a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 9px;
+  }
+  .headlines span {
+    grid-row: 2;
+    grid-column: 1/4;
+  }
+  .measure strong {
+    font-size: 1.28rem;
+  }
+}
+.planet-window .globe {
+  translate: var(--dx, 0px) var(--dy, 0px);
+  transition: translate 0.5s ease-out;
+}
+.measure {
+  text-align: left;
+  cursor: pointer;
+}
+.plot-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 501;
+  width: min(92vw, 640px);
+  height: fit-content;
+  max-height: 92dvh;
+  overflow: auto;
+  margin: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--nm-surface);
+  padding: clamp(16px, 3vw, 34px);
+  color: var(--nm-text);
+}
+.plot-detail .mission-row {
+  margin-top: 0;
+}
+.plot-detail p,
+.plot-detail small {
+  color: var(--nm-muted);
+}
+.plot-detail > svg {
+  width: 100%;
+  margin: 12px auto;
+  color: var(--nm-accent);
+  overflow: visible;
+}
+.plot-detail output,
+.plot-detail a {
+  display: block;
+  margin-top: 18px;
+  font: 0.9rem var(--font-mono);
+}
+.plot-detail input {
+  accent-color: var(--nm-accent);
+  width: 100%;
+  height: 44px;
+}
+.plot-detail a {
+  color: var(--nm-accent);
+}
+.orrery button {
+  color: white;
+}
+@media (min-width: 681px) and (max-width: 920px) {
+  .feature .globe {
+    width: 68%;
+    left: 37%;
+  }
+}
+@media (max-width: 680px) {
+  .orrery .globe {
+    max-height: 45dvh;
+  }
+  .orrery small {
+    font-size: 0.77rem;
+  }
+  .dial-panel {
+    gap: 9px;
+  }
+  .dial-panel label {
+    min-width: 94px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission * {
+    transition: none !important;
+  }
+}
+.title-cluster,
+.library-link {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .title-cluster,
+  .rail-switch {
+    display: flex;
+    align-items: center;
+  }
+  .title-cluster {
+    margin-left: -10px;
+  }
+  .rail-switch,
+  .library-link {
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    align-items: center;
+    color: var(--nm-muted);
+  }
+  .rail-switch:hover,
+  .library-link:hover,
+  .language-toggle:hover {
+    color: var(--nm-accent);
+  }
+  [data-compact="true"] {
+    --rail: 78px;
+  }
+  #root [data-compact="true"] .atlas-rail-group a,
+  #root [data-compact="true"] .atlas-brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  [data-compact="true"]
+    :is(.atlas-rail-label, .atlas-rail a span, .atlas-brand span) {
+    display: none;
+  }
+  #root [data-compact="true"] .atlas-brand svg {
+    width: 38px;
+  }
+}
+@media (min-width: 1250px) {
+  .library-link {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orrery,
+  .plot-detail {
+    animation: iris 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .feature .explore,
+  .ports svg:last-child {
+    transition: translate 0.24s;
+  }
+  .feature .explore:hover {
+    translate: 0 -2px;
+  }
+  .ports a:hover svg:last-child {
+    translate: 2px -2px;
+  }
+}
+@keyframes iris {
+  from {
+    scale: 0.97;
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,10 @@
+Planet textures (2k_saturn.jpg, 2k_saturn_ring_alpha.png, 2k_jupiter.jpg, 2k_mars.jpg, 2k_neptune.jpg)
+Solar System Scope, https://www.solarsystemscope.com/textures/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+The images with planet names in WebP format are shaded, tilted renders from these textures in AstroPhysics.
+The ring and planet lighting are illustrative. Motion does not represent real elapsed time.
+
+space.webp, orbit.webp, sky.webp — original procedural illustrations, not survey data.
+hole.webp — render of the existing AstroPhysics lens shader.
+Cartwheel galaxy (/cosmos/wheel.png) — NASA, ESA, CSA, STScI, Webb ERO Production Team.
+https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/

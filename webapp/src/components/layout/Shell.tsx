@@ -16,9 +16,10 @@ function PaletteMountReplay() {
 }
 
 const GROUPS = [
-  { cs: "Observatoř", en: "Observatory", items: ALL_SECTIONS.slice(0, 10) },
+  { cs: "Průzkum", en: "Explore", items: [0, 1, 4, 21, 2].map(i => ALL_SECTIONS[i]) },
+  { cs: "Věda", en: "Science", items: [5, 6, 3, 7, 8, 9].map(i => ALL_SECTIONS[i]) },
   { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(10, 20) },
-  { cs: "Aplikace", en: "Application", items: ALL_SECTIONS.slice(20) },
+  { cs: "Aplikace", en: "Application", items: [ALL_SECTIONS[20], ALL_SECTIONS[22]] },
 ];
 
 function AtlasRail() {
@@ -29,7 +30,7 @@ function AtlasRail() {
         <div key={group.en} className="atlas-rail-group">
           <div className="atlas-rail-label">{group[language]}</div>
           {group.items.map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} end aria-label={t(label)}>
+            <NavLink key={to} to={to} end={to !== "/studio"} title={t(label)} aria-label={t(label)}>
               <Icon size={20} aria-hidden="true" />
               <span>{t(label)}</span>
             </NavLink>
@@ -46,6 +47,7 @@ export default function Shell() {
   const language = useI18n((s) => s.language);
   const t = useI18n((s) => s.t);
   const pageTitle = t(pageTitleFromPath(pathname));
+  const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -127,9 +129,9 @@ export default function Shell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-[100dvh] min-w-0">
+    <div className="min-h-[100dvh] min-w-0" data-compact={compact}>
       <a href="#main-content" className="skip-link">{t("Přeskočit na obsah")}</a>
-      <Topbar title={pageTitle} />
+      <Topbar title={pageTitle} compact={compact} onToggleRail={() => setCompact(v => !v)} />
       <AtlasRail />
       <DockBar open={menuOpen} onToggle={toggleMenu} />
       {menuMounted && (

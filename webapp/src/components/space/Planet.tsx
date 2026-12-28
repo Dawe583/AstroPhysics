@@ -1,0 +1,198 @@
+import { useEffect, useRef } from "react";
+import {
+  WebGLRenderer,
+  Scene,
+  OrthographicCamera,
+  Mesh,
+  PlaneGeometry,
+  ShaderMaterial,
+  TextureLoader,
+  Vector2,
+} from "three";
+
+// Orthographic rays through a unit sphere and a tilted annulus. Texture
+// samples are display RGB; this is illustrative shading, not photometry.
+const fragmentShader = `
+uniform sampler2D surface, bands;
+uniform vec2 size;
+uniform float angle, pitch, roll, zoom, light, saturn;
+vec4 ring(vec3 point){
+ float r = length(point);
+ if (r<1.12 || r>2.32 || saturn<.5) return vec4(0.);
+ return texture2D(bands,vec2((r-1.12)/1.20,.5));
+}
+void main(){
+ vec2 screen=(gl_FragCoord.xy-.5*size)/min(size.y,size.x*.69)*2.42/zoom;
+ float c=cos(roll),s=sin(roll);
+ vec2 p=mat2(c,-s,s,c)*screen;
+ vec3 axis=vec3(0.,cos(pitch),sin(pitch));
+ vec3 sun=normalize(vec3(-.84,.84,light));
+ float r=length(p);
+ vec3 rgb=vec3(.44,.55,.88);
+ float alpha=.26*exp(-13.*abs(r-1.))*(1.-smoothstep(-.8,.8,p.x));
+ float z=sqrt(max(0.,1.-r*r));
+ if (r<=1.){
+   vec3 n=vec3(p,z);
+   float latitude=asin(clamp(dot(n,axis),-1.,1.));
+   float longitude=atan(n.x,dot(n,cross(vec3(1.,0.,0.),axis)));
+   vec2 st=vec2(fract(.5+longitude/6.283185+angle),.5+latitude/3.141593);
+   vec3 base=texture2D(surface,st).rgb;
+   float t=-dot(n,axis)/max(.001,dot(sun,axis));
+   float shade=t>0.?ring(n+sun*t).a:0.;
+   float diffuse=pow(max(0.,dot(n,sun)),.58);
+   float rim=pow(1.-z,3.);
+   rgb=base*(vec3(.038,.05,.083)+vec3(1.12,1.06,1.0)*diffuse*(1.-.84*shade));
+   rgb+=rim*(vec3(.09,.13,.22)+diffuse*vec3(.36,.39,.45));
+   alpha=1.;
+ }
+ if (saturn>.5){
+   vec3 q=vec3(p,-p.y/tan(pitch));
+   vec4 b=ring(q);
+   if ((r>1. || q.z>z) && b.a>.0){
+     float d=length(q+max(0.,-dot(q,sun))*sun);
+     float sunlit=smoothstep(.98,1.02,d);
+     vec3 dust=(b.rgb*1.23+vec3(.19,.168,.146))*(.12+sunlit*(.89-.11*q.x));
+     float opacity=1.-pow(1.-b.a,2.);
+     float a=opacity+alpha*(1.-opacity);
+     rgb=mix(rgb,dust,opacity/a);
+     alpha=a;
+   }
+ }
+ gl_FragColor=vec4(rgb*alpha,alpha);
+}`;
+export interface View {
+  pitch: number;
+  roll: number;
+  zoom: number;
+  light: number;
+  angle: number;
+  playing: boolean;
+  reset: number;
+}
+export default function Planet({
+  id,
+  view,
+  onReady,
+}: {
+  id: string;
+  view: View;
+  onReady: (ready: boolean) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const state = useRef(view);
+  const draw = useRef(() => {});
+  useEffect(() => {
+    state.current = view;
+    draw.current();
+  }, [view]);
+  useEffect(() => {
+    const canvas = ref.current!;
+    const context = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+    });
+    if (!context) return;
+    const renderer = new WebGLRenderer({ canvas, context, alpha: true });
+    const scene = new Scene(),
+      camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+    const loader = new TextureLoader();
+    let alive = true,
+      visible = false,
+      raf = 0,
+      previous = 0,
+      rotation = 0,
+      ready = 0;
+    function loaded() {
+      ready++;
+      schedule();
+    }
+    let reset = state.current.reset;
+    const surface = loader.load("/planets/2k_" + id + ".jpg", loaded);
+    const bands =
+      id === "saturn"
+        ? loader.load("/planets/2k_saturn_ring_alpha.png", loaded)
+        : surface;
+    const size = new Vector2();
+    const material = new ShaderMaterial({
+      uniforms: {
+        surface: { value: surface },
+        bands: { value: bands },
+        size: { value: size },
+        saturn: { value: +(id === "saturn") },
+        angle: { value: 0 },
+        pitch: { value: 0 },
+        roll: { value: 0 },
+        zoom: { value: 1 },
+        light: { value: 0 },
+      },
+      vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+      fragmentShader,
+    });
+    const plane = new PlaneGeometry(2, 2);
+    scene.add(new Mesh(plane, material));
+    function schedule() {
+      if (alive && visible && !raf && ready === (id === "saturn" ? 2 : 1))
+        raf = requestAnimationFrame(render);
+    }
+    function render(now: number) {
+      raf = 0;
+      if (!visible) return;
+      const v = state.current;
+      if (v.reset !== reset) {
+        rotation = 0;
+        reset = v.reset;
+      }
+      if (v.playing) rotation += Math.min(50, now - previous) * 0.000016;
+      previous = now;
+      for (const key of ["pitch", "roll", "zoom", "light"] as const)
+        material.uniforms[key].value = v[key];
+      material.uniforms.angle.value = v.angle + rotation;
+      // A slow fly-around reveals the rings even on a nearly featureless gas giant.
+      material.uniforms.roll.value += 0.22 * Math.sin(rotation * 7);
+      material.uniforms.pitch.value +=
+        0.12 * Math.sin(rotation * 10) * Math.min(1, v.pitch / 0.24);
+      renderer.render(scene, camera);
+      if (canvas.style.opacity !== "1") {
+        canvas.style.opacity = "1";
+        onReady(true);
+      }
+      if (v.playing) schedule();
+    }
+    draw.current = schedule;
+    function lost(event: Event) {
+      event.preventDefault();
+      canvas.style.opacity = "0";
+      onReady(false);
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", schedule);
+    const resize = new ResizeObserver(() => {
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      renderer.getDrawingBufferSize(size);
+      schedule();
+    });
+    resize.observe(canvas);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    io.observe(canvas);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", schedule);
+      alive = false;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      resize.disconnect();
+      surface.dispose();
+      if (surface !== bands) bands.dispose();
+      material.dispose();
+      plane.dispose();
+      renderer.dispose();
+    };
+  }, [id, onReady]);
+  return <canvas ref={ref} aria-hidden="true" style={{ opacity: 0 }} />;
+}

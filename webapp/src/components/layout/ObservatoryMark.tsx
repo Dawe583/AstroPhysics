@@ -1,3 +1,4 @@
+import {PlanetIcon} from "@phosphor-icons/react/dist/csr/Planet"
 export function ObservatoryMark() {
-  return <img className="cosmic-mark" src="/favicon.svg" width="38" height="38" alt="" />;
+  return <PlanetIcon className="cosmic-mark" weight="duotone" size={38} aria-hidden="true"/>
 }

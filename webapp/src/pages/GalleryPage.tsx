@@ -27,5 +27,13 @@ export default function GalleryPage(){
         <a target="_blank" rel="noreferrer" href="https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/">NASA, ESA, CSA, STScI, Webb ERO Production Team ↗</a>
       </figcaption>
     </figure>
+    <figure className="photo-note">
+      <img src="/cosmos/sombrero.jpg" loading="lazy" alt={en?"Sombrero galaxy and its dust lane":"Galaxie Sombrero s prachovým pásem"}/>
+      <figcaption><small>HUBBLE　 /　 M104</small>
+        <h2>{en?"Sombrero Galaxy":"Galaxie Sombrero"}</h2>
+        <p>{en?"A dark lane of dust cuts across the bright central bulge of this nearly edge-on galaxy.":"Tmavý pás prachu protíná jasnou centrální výduť galaxie, kterou vidíme téměř z boku."}</p>
+        <a target="_blank" rel="noreferrer" href="https://science.nasa.gov/asset/hubble/the-majestic-sombrero-galaxy-m104/">NASA · Hubble Heritage Team (STScI/AURA) ↗</a>
+      </figcaption>
+    </figure>
   </div>;
 }

@@ -19,6 +19,8 @@ import "./styles/cosmos.css";
 import "./styles/space.css";
 import "./styles/edition.css";
 import "./styles/glass.css";
+import "@fontsource-variable/manrope/index.css";
+import "./styles/mission.css";
 
 if (import.meta.env.PROD) registerServiceWorker();
 

@@ -104,3 +104,11 @@ Všechna data se ukládají do `localStorage` pod klíčem `astrophysics-dashboa
 ## Licence
 
 MIT
+
+## Observatoř a kosmické počasí
+
+Na úvodní stránce lze přepnout Saturn, Jupiter, Mars a Neptun. Rozšířený model podporuje tažení, posuvníky a pozastavení. Bez WebGL 2 zůstane k dispozici předrenderovaný pohled. Velikosti těles jsou přizpůsobené oknu, rychlost otáčení i osvětlení jsou ilustrační. Původ textur je v [seznamu autorů](public/planets/credits.txt).
+
+Při otevření observatoře se prohlížeč obrací přímo na NOAA SWPC (Kp, rentgenový tok 0,1–0,8 nm a protony od 10 MeV) a Crossref (The Astrophysical Journal). Karta Kosmonautika používá Spaceflight News API. Požadavky neposílají studijní data ani API klíče. Přesné adresy a výběr kanálů uvádí [spaceFeed.ts](src/lib/spaceFeed.ts). Data se kontrolují na viditelné stránce po pěti minutách, titulky aktivní karty po patnácti minutách. Kliknutí na graf otevře jednotlivé vzorky v UTC a odkaz na zdroj. Body jsou řazeny podle času, rozestupy odpovídají pořadí vzorků.
+
+Při výpadku zůstávají na obrazovce naposledy načtené údaje nebo výchozí archiv z [space-snapshot.json](src/data/space-snapshot.json) z 27.–28. prosince 2026 UTC. Čas aktualizace zdroje se může lišit od času poslední kontroly. Nové záznamy se trvale neukládají. Tato data nejsou výstražnou službou.
