@@ -40,7 +40,8 @@ export function Stage({
   const [unavailable, fail] = useState(false);
   const [playing, play] = useState(false);
   useEffect(() => {
-    const canvas = ref.current!;
+    const canvas = ref.current;
+    if (!canvas) return;
     let cancelled = false;
     const reduce =
       large || inline || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,7 +67,7 @@ export function Stage({
     };
   }, [route, large, inline, variant]);
   const name = models[route][en ? 1 : 0];
-  if (unavailable && gallery)
+  if (unavailable)
     return (
       <div className="atlas-still">
         <img alt={name} src={poster(route)} />
@@ -75,14 +76,6 @@ export function Stage({
             ? "Static view · WebGL 2 unavailable"
             : "Statický pohled · WebGL 2 není k dispozici"}
         </span>
-      </div>
-    );
-  if (unavailable)
-    return (
-      <div className="space-fallback">
-        {en
-          ? "3D unavailable · WebGL 2 required"
-          : "3D nedostupné · vyžaduje WebGL 2"}
       </div>
     );
   return (
@@ -231,9 +224,7 @@ export function Scene({
   model?: Model;
 }) {
   const inside = useInRouterContext();
-  return inside &&
-    typeof window !== "undefined" &&
-    "WebGL2RenderingContext" in window ? (
+  return inside && typeof window !== "undefined" ? (
     <RouteScene key={model} launcher={launcher} model={model} />
   ) : null;
 }

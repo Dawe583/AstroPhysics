@@ -8,3 +8,10 @@ space.webp, orbit.webp, sky.webp — original procedural illustrations, not surv
 hole.webp — render of the existing AstroPhysics lens shader.
 Cartwheel galaxy (/cosmos/wheel.png) — NASA, ESA, CSA, STScI, Webb ERO Production Team.
 https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/
+
+Mercury, Venus atmosphere, Earth day, Earth night, Earth clouds, Uranus:
+Solar System Scope, CC BY 4.0, same URL and licence as above.
+The Earth shader composites the maps with simulated sunlight, specular reflection,
+atmospheric scattering and drifting clouds. The night map is not live imagery.
+sun.webp — Solar System Scope 2k_sun.jpg, resized for the Kepler scene.
+https://www.solarsystemscope.com/textures/ · CC BY 4.0 as above.

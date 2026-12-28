@@ -73,6 +73,7 @@ function CommandPalette() {
       { label: "Archiv souborů", group: "Stránky", icon: BookIcon, action: () => navigate("/archive") },
       ...stations.map(([id,label])=>({label,group:"Studio",icon:Spiral,action:()=>navigate("/studio/"+id)})),
       { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
+      { label: "Keplerovy dráhy", group: "Stránky", icon: Gauge, action: () => navigate("/kepler") },
       { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },
       { label: "Materiály", group: "Stránky", icon: ChartScatter, action: () => navigate("/materials") },
       { label: "Přehled", group: "Stránky", icon: ChartScatter, action: () => navigate("/prehled") },

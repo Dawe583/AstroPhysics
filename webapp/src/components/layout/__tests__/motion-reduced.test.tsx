@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import DockBar, { ALL_SECTIONS } from "../DockBar";
+import { ALL_SECTIONS } from "../navigation";
+import DockBar from "../DockBar";
 import MenuSheet from "../MenuSheet";
 import { useI18n } from "@/lib/i18n/store";
 

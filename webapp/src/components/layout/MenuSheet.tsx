@@ -1,17 +1,30 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
 import { AtlasIcon } from "./AtlasIcon";
-import { ALL_SECTIONS, recordDockUsage } from "./DockBar";
+import {
+  ALL_SECTIONS,
+  GROUPS,
+  pickSmartDock,
+  SHORT_LABELS,
+} from "./navigation";
+import { Pencil, Check, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 interface MenuSheetProps {
+  pins?: string[] | null;
+  onSave?: (paths: string[] | null) => void;
   open: boolean;
   onClose: () => void;
 }
 
 /** Native-feeling mobile drawer. Vaul owns drag, focus trapping and dismissal. */
-export default function MenuSheet({ open, onClose }: MenuSheetProps) {
+export default function MenuSheet({
+  open,
+  onClose,
+  pins,
+  onSave,
+}: MenuSheetProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const openedFrom = useRef(pathname);
@@ -20,7 +33,9 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
     if (!open) return;
     // Hiding the drawer with CSS alone leaves the rest of the page inert.
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const dismissOnDesktop = () => { if (desktop.matches) onClose(); };
+    const dismissOnDesktop = () => {
+      if (desktop.matches) onClose();
+    };
     dismissOnDesktop();
     desktop.addEventListener("change", dismissOnDesktop);
     return () => desktop.removeEventListener("change", dismissOnDesktop);
@@ -28,7 +43,7 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
 
   useEffect(() => {
     if (!open) return;
-    recordDockUsage(pathname);
+
     document.documentElement.dataset.menuSheetOpen = "true";
     return () => {
       delete document.documentElement.dataset.menuSheetOpen;
@@ -36,7 +51,14 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
   }, [open, pathname]);
 
   return (
-    <Drawer.Root autoFocus open={open} onOpenChange={(next) => { if (!next) onClose(); }} dismissible>
+    <Drawer.Root
+      autoFocus
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      dismissible
+    >
       <Drawer.Portal>
         <Drawer.Overlay
           data-testid="menu-scrim"
@@ -55,66 +77,259 @@ export default function MenuSheet({ open, onClose }: MenuSheetProps) {
               e.stopPropagation();
             }
           }}
-          onOpenAutoFocus={() => { openedFrom.current = pathname; }}
+          onOpenAutoFocus={() => {
+            openedFrom.current = pathname;
+          }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             const main = document.getElementById("main-content");
             const opener = document.getElementById("mobile-menu-opener");
             if (openedFrom.current !== pathname) main?.focus();
             else if (opener?.getClientRects().length) opener.focus();
-            else (document.querySelector<HTMLElement>(".atlas-rail [aria-current=page]") ?? main)?.focus();
+            else
+              (
+                document.querySelector<HTMLElement>(
+                  ".atlas-rail [aria-current=page]",
+                ) ?? main
+              )?.focus();
           }}
           className="nm-glass nm-liquid-panel fixed inset-x-0 bottom-0 mx-auto flex max-h-[calc(100dvh-var(--sat)-44px)] w-full min-w-0 flex-col overflow-clip rounded-t-[var(--r-lg)] border-x border-t border-[color-mix(in_srgb,var(--nm-glass-border)_28%,transparent)] pl-[calc(1rem+var(--sal))] pr-[calc(1rem+var(--sar))] pb-[calc(var(--sp-6)+var(--sab))] pt-2 outline-none lg:hidden"
           style={{ zIndex: "var(--z-sheet)" }}
         >
-          <div className="flex items-center justify-center py-3" aria-hidden="true">
+          <div
+            className="flex items-center justify-center py-3"
+            aria-hidden="true"
+          >
             <span className="h-1.5 w-12 rounded-full bg-[var(--nm-muted)] opacity-35" />
           </div>
-          <div className="mb-4 flex items-center justify-between">
-            <Drawer.Title className="display text-xl font-bold">{t("Menu")}</Drawer.Title>
-            <Drawer.Close asChild>
-              <button
-                type="button"
-                aria-label={t("Zavřít menu")}
-                className="nm-btn nm-btn-ghost flex size-12 items-center justify-center rounded-full text-[var(--nm-muted)]"
-              >
-                <AtlasIcon.close size={22} aria-hidden="true" />
-              </button>
-            </Drawer.Close>
-          </div>
-          <nav
-            aria-label={t("Všechny sekce")}
-            className="min-h-0 overflow-y-auto"
-            onFocus={(e) => {
-              // The focus trap wraps with preventScroll; reveal that link in landscape.
-              if (e.target.matches(":focus-visible")) {
-                e.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-              }
-            }}
+          <Destinations onClose={onClose} pins={pins} onSave={onSave} />
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+}
+const images: Record<string, string> = {
+  "/": "planets/earth.webp",
+  "/sky": "planets/sky.webp",
+  "/gallery": "models/collision.webp",
+  "/kepler": "planets/orbit.webp",
+  "/studio": "planets/hole.webp",
+  "/systems": "models/systems.webp",
+};
+const normalize = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
+  const { t, language } = useI18n(),
+    en = language === "en";
+  const [query, search] = useState("");
+  const [category, select] = useState("");
+  const [draft, edit] = useState<string[] | null>(null);
+  const [slot, pick] = useState(0);
+  const [error, warn] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const needle = normalize(query);
+  const groups = GROUPS.filter((group) => !category || group.en === category)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        normalize(item.label + " " + t(item.label) + " " + item.to).includes(
+          needle,
+        ),
+      ),
+    }))
+    .filter((group) => group.items.length);
+  function filter(text = "", group = "") {
+    select(group);
+    search(text);
+    if (nav.current) nav.current.scrollTop = 0;
+  }
+  function assign(path: string) {
+    if (!draft) return;
+    const next = [...draft];
+    const from = next.indexOf(path);
+    if (from >= 0) next[from] = next[slot];
+    next[slot] = path;
+    edit(next);
+    pick((slot + 1) % 4);
+  }
+  function save(paths: string[] | null) {
+    try {
+      onSave?.(paths);
+      edit(null);
+      filter();
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
+  return (
+    <>
+      <header className="sheet-head">
+        <Drawer.Title>{t("Menu")}</Drawer.Title>
+        <Drawer.Close asChild>
+          <button
+            type="button"
+            className="sheet-close"
+            aria-label={t("Zavřít menu")}
           >
+            <AtlasIcon.close size={21} />
+          </button>
+        </Drawer.Close>
+        <button
+          type="button"
+          className="edit-dock"
+          onClick={() => {
+            if (draft) save(draft);
+            else {
+              filter();
+              pick(0);
+              edit(pins ?? pickSmartDock(false));
+            }
+          }}
+        >
+          {draft ? <Check size={16} /> : <Pencil size={15} />}
+          {draft ? (en ? "Save" : "Uložit") : en ? "Edit bar" : "Upravit lištu"}
+        </button>
+      </header>
+      {draft ? (
+        <div className="dock-editor">
+          <div className="dock-slots">
+            {draft.map((path, i) => {
+              const item = ALL_SECTIONS.find((section) => section.to === path)!;
+              return (
+                <button
+                  key={i}
+                  aria-pressed={i === slot}
+                  onClick={() => pick(i)}
+                >
+                  <item.icon size={20} />
+                  {SHORT_LABELS[path]?.[language] ?? t(item.label)}
+                </button>
+              );
+            })}
+          </div>
+          <div>
+            <p>
+              {en
+                ? "Select a slot, then a section."
+                : "Vyber místo a pak sekci."}
+            </p>
+            <button type="button" onClick={() => save(null)}>
+              <RotateCcw size={14} />
+              {en ? "Auto" : "Automaticky"}
+            </button>
+          </div>
+          {error && (
+            <p role="alert">
+              {en
+                ? "Browser storage unavailable."
+                : "Prohlížeč nepovolil uložení."}
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="section-search" data-vaul-no-drag="">
+            <AtlasIcon.search size={19} />
+            <input
+              ref={field}
+              type="search"
+              enterKeyHint="go"
+              value={query}
+              aria-label={en ? "Find a section" : "Najít sekci"}
+              placeholder={en ? "Find a section" : "Najít sekci"}
+              onChange={(ev) => filter(ev.target.value)}
+              onKeyDown={(ev) => {
+                if (ev.key === "Enter" && needle && !ev.nativeEvent.isComposing)
+                  nav.current?.querySelector("a")?.click();
+              }}
+            />
+            {query && (
+              <button
+                aria-label={en ? "Clear" : "Vymazat"}
+                onClick={() => {
+                  filter();
+                  field.current?.focus();
+                }}
+              >
+                <AtlasIcon.close size={17} />
+              </button>
+            )}
+          </div>
+          {!needle && (
+            <div className="sheet-filters" data-vaul-no-drag="">
+              {[{ en: "", cs: "" }, ...GROUPS].map((group) => (
+                <button
+                  key={group.en}
+                  aria-pressed={category === group.en}
+                  onClick={() => filter("", group.en)}
+                >
+                  {group[language] || (en ? "All" : "Vše")}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      <nav
+        aria-label={t("Všechny sekce")}
+        ref={nav}
+        className="min-h-0 overflow-y-auto"
+        onFocus={(ev) => {
+          if (ev.target.matches(":focus-visible"))
+            ev.target.scrollIntoView({
+              block: "nearest",
+              inline: "nearest",
+              behavior: "instant",
+            });
+        }}
+      >
+        {!groups.length && (
+          <p role="status">
+            {en ? "No matching sections" : "Žádná sekce neodpovídá hledání"}
+          </p>
+        )}
+        {groups.map((group) => (
+          <section key={group.en} data-category={group.en}>
+            <h3>{group[language]}</h3>
             <ul className="atlas-sheet-links">
-              {ALL_SECTIONS.map((item) => {
-                const active = pathname === item.to;
-                const Icon = item.icon;
+              {group.items.map(({ to, label, icon: Icon }) => {
+                const image = !draft && images[to];
+                const contents = (
+                  <>
+                    {image && <img alt="" src={"/" + image} />}
+                    <Icon size={20} />
+                    <span>{t(label)}</span>
+                  </>
+                );
                 return (
-                  <li key={item.to} className="min-w-0">
-                    <NavLink
-                      to={item.to}
-                      onClick={onClose}
-                      aria-label={t(item.label)}
-                      aria-current={active ? "page" : undefined}
-                      className="atlas-sheet-link"
-                    >
-                      <Icon size={21} aria-hidden="true" />
-                      <span>{t(item.label)}</span>
-                    </NavLink>
+                  <li key={to}>
+                    {draft ? (
+                      <button
+                        className="atlas-sheet-link"
+                        aria-pressed={draft.includes(to)}
+                        onClick={() => assign(to)}
+                      >
+                        {contents}
+                      </button>
+                    ) : (
+                      <NavLink
+                        to={to}
+                        end={to !== "/studio"}
+                        className="atlas-sheet-link"
+                        onClick={onClose}
+                      >
+                        {contents}
+                      </NavLink>
+                    )}
                   </li>
                 );
               })}
             </ul>
-          </nav>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+          </section>
+        ))}
+      </nav>
+    </>
   );
 }

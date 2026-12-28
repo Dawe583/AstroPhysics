@@ -1,0 +1,317 @@
+#mobile-menu-sheet {
+  --menu-tint: color-mix(in srgb, var(--nm-accent) 15%, var(--plate));
+  font-family: "Manrope Variable", var(--font-ui);
+  color: var(--nm-text);
+  padding-top: 0;
+  padding-bottom: calc(10px + var(--sab));
+  background: var(--plate);
+  max-width: 680px;
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  height: calc(100dvh - var(--sat) - 44px);
+  box-shadow: 0 -16px 70px #04061244;
+}
+#mobile-menu-sheet button {
+  cursor: pointer;
+  min-height: 44px;
+}
+.sheet-head,
+.sheet-head button,
+.section-search,
+.sheet-filters,
+.section-search button,
+.dock-editor > div,
+.dock-editor button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sheet-head {
+  margin-bottom: 13px;
+}
+.sheet-head h2 {
+  flex: 1;
+  font-size: 1.55rem;
+  font-weight: 730;
+  letter-spacing: -0.05em;
+}
+.sheet-head button,
+.section-search button,
+.dock-editor button {
+  justify-content: center;
+}
+.sheet-head .sheet-close {
+  order: 3;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--nm-surface-2);
+}
+.edit-dock {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--nm-accent);
+  padding-inline: 7px;
+}
+.section-search {
+  padding: 0 12px;
+  color: var(--nm-muted);
+  border: 1px solid var(--hairline);
+  background: var(--nm-surface);
+  border-radius: 14px;
+  gap: 10px;
+  min-height: 48px;
+}
+.section-search:focus-within {
+  border-color: var(--nm-accent);
+}
+.section-search input {
+  font-size: 16px;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  color: var(--nm-text);
+  background: none;
+  outline: none;
+}
+.section-search input::placeholder {
+  color: var(--nm-muted);
+}
+.section-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.section-search button {
+  width: 44px;
+  margin-right: -10px;
+}
+.sheet-filters {
+  margin-top: 5px;
+  justify-content: space-between;
+  overflow: auto;
+  scrollbar-width: none;
+  gap: 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.sheet-filters button {
+  position: relative;
+  font-size: 0.8rem;
+  font-weight: 630;
+  letter-spacing: -0.02em;
+  color: var(--nm-muted);
+  min-width: 44px;
+  padding-inline: 5px;
+}
+.sheet-filters button[aria-pressed="true"] {
+  color: var(--nm-accent);
+}
+.sheet-filters button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: currentColor;
+}
+#mobile-menu-sheet nav {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: 8px;
+  flex: 1;
+}
+#mobile-menu-sheet nav > p {
+  padding: 30px 0;
+  text-align: center;
+  color: var(--nm-muted);
+}
+#mobile-menu-sheet h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 15px 3px 9px;
+  font-size: 0.95rem;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+}
+#mobile-menu-sheet h3::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--hairline);
+}
+#mobile-menu-sheet .atlas-sheet-links {
+  gap: 8px;
+  padding-bottom: 0;
+}
+#mobile-menu-sheet .atlas-sheet-link {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  border-radius: 13px;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.29;
+  font-size: 0.838rem;
+  gap: 8px;
+  min-height: 54px;
+}
+#mobile-menu-sheet .atlas-sheet-link svg {
+  color: var(--nm-accent);
+}
+#mobile-menu-sheet [data-category="Science"] svg {
+  color: var(--nm-accent-2);
+}
+#mobile-menu-sheet .atlas-sheet-link:has(img) {
+  align-items: flex-end;
+  min-height: 91px;
+  background: #0a0f1f url(/planets/space.webp) center/cover;
+  color: white;
+}
+#mobile-menu-sheet .atlas-sheet-link:has(img)::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(transparent 25%, #070917de 80%);
+  z-index: -1;
+}
+#mobile-menu-sheet .atlas-sheet-link:has(img) svg {
+  color: #c3bfff;
+}
+.atlas-sheet-link img {
+  z-index: -2;
+  position: absolute;
+  inset: -14% 0 auto;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+}
+#mobile-menu-sheet
+  .atlas-sheet-link:is([aria-current="page"], [aria-pressed="true"]) {
+  border-color: var(--nm-accent);
+  background-color: var(--menu-tint);
+  box-shadow: inset 0 0 0 1px var(--nm-accent);
+}
+#mobile-menu-sheet .atlas-sheet-link[aria-current="page"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #c6bbff;
+  box-shadow: 0 0 0 3px #151b39;
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border-radius: 50%;
+}
+.dock-editor > div {
+  justify-content: space-between;
+  font-size: 0.81rem;
+  color: var(--nm-muted);
+}
+.dock-editor button {
+  font-weight: 620;
+  color: var(--nm-accent);
+}
+.dock-slots button {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex-direction: column;
+  line-height: 1.1;
+  gap: 4px;
+  padding-block: 9px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  font-size: 0.74rem;
+}
+.dock-slots button[aria-pressed="true"] {
+  background: var(--menu-tint);
+  border-color: currentColor;
+}
+#topbar-overflow-menu {
+  border: 1px solid var(--hairline);
+  background: var(--plate);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #060e2133;
+}
+@media (min-width: 1024px) {
+  #mobile-menu-sheet {
+    display: none;
+  }
+}
+@container sheet (width > 30rem) {
+  .atlas-sheet-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 500px) {
+  #mobile-menu-sheet {
+    height: calc(100dvh - var(--sat) - 8px);
+    max-height: calc(100dvh - var(--sat) - 8px);
+  }
+  #mobile-menu-sheet > div:first-child,
+  .sheet-filters {
+    display: none;
+  }
+  .sheet-head {
+    margin: 4px 0;
+  }
+  .sheet-head h2 {
+    font-size: 1.15rem;
+  }
+  .dock-editor .dock-slots button {
+    flex-direction: row;
+    padding: 2px;
+  }
+  .dock-slots svg {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  html:not([data-high-contrast="true"]) #root nav.atlas-dock {
+    border-radius: 24px;
+    padding: 5px;
+    background: color-mix(in srgb, var(--plate) 93%, transparent);
+    backdrop-filter: blur(20px);
+    border: 1px solid color-mix(in srgb, var(--hairline) 78%, var(--nm-muted));
+    box-shadow: 0 8px 26px #05092140;
+  }
+  #root .atlas-dock > * {
+    border-radius: 18px;
+    font-family: "Manrope Variable", var(--font-ui);
+    font-weight: 650;
+    gap: 3px;
+  }
+  #root .atlas-dock a[aria-current="page"]::before {
+    display: none;
+  }
+  #root .atlas-dock a[aria-current="page"] {
+    background: color-mix(in srgb, var(--nm-accent) 15%, transparent);
+  }
+  #root .atlas-dock button {
+    box-shadow:
+      inset 0 1px #ffffff5e,
+      0 3px 15px #8f86ff32;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-sheet-link,
+  .atlas-dock > * {
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
+  }
+  .atlas-sheet-link:active,
+  .atlas-dock > *:active {
+    transform: scale(0.94);
+  }
+  .atlas-sheet-link img {
+    animation: menu-enter 0.45s ease-out;
+  }
+  @keyframes menu-enter {
+    from {
+      opacity: 0.52;
+      transform: scale(1.09);
+    }
+  }
+}

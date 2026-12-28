@@ -13,7 +13,8 @@ import {
 // Orthographic rays through a unit sphere and a tilted annulus. Texture
 // samples are display RGB; this is illustrative shading, not photometry.
 const fragmentShader = `
-uniform sampler2D surface, bands;
+uniform sampler2D surface, bands, cities, clouds;
+uniform bool earth;
 uniform vec2 size;
 uniform float angle, pitch, roll, zoom, light, saturn;
 vec4 ring(vec3 point){
@@ -43,7 +44,28 @@ void main(){
    float rim=pow(1.-z,3.);
    rgb=base*(vec3(.038,.05,.083)+vec3(1.12,1.06,1.0)*diffuse*(1.-.84*shade));
    rgb+=rim*(vec3(.09,.13,.22)+diffuse*vec3(.36,.39,.45));
+   if(earth){
+     float mu=dot(n,sun);
+     float daylight=smoothstep(-.095,.20,mu);
+     float haze=pow(1.-z,2.4);
+     vec3 air=vec3(.11,.47,1.);
+     vec3 night=texture2D(cities,st).rgb;
+     float cloud=texture2D(clouds,vec2(fract(st.x+angle*.05),st.y)).r;
+     float ocean=smoothstep(.03,.24,base.b-base.r);
+     float glare=pow(max(0.,dot(n,normalize(sun+vec3(0.,0.,1.)))),45.);
+     vec3 land=base*vec3(1.05,1.18,1.33)+ocean*(glare*vec3(1.,.88,.65)+vec3(0.,.025,.11));
+     vec3 diffuseDay=mix(land,vec3(1.),smoothstep(.06,.9,cloud))*pow(max(mu,0.),.43);
+     vec3 lights=night*vec3(1.3,1.03,.82)*(1.-.6*cloud);
+     rgb=mix(lights+vec3(.001,.008,.024),diffuseDay*1.14,daylight);
+     rgb+=vec3(.3,.11,.015)*exp(-abs(mu)*18.)*(1.-z);
+     rgb+=air*(.08+daylight*.68)*haze+vec3(.25,.55,1.)*pow(1.-z,8.)*.68;
+   }
    alpha=1.;
+ }
+ if(earth && r>1.){
+    float facing=clamp(dot(normalize(p),normalize(sun.xy))*.5+.5,0.,1.);
+    rgb=vec3(.19,.52,1.);
+    alpha=(.22+.78*facing)*(.78*exp(-72.*(r-1.))+.3*exp(-8.*(r-1.)));
  }
  if (saturn>.5){
    vec3 q=vec3(p,-p.y/tan(pitch));
@@ -112,11 +134,21 @@ export default function Planet({
       id === "saturn"
         ? loader.load("/planets/2k_saturn_ring_alpha.png", loaded)
         : surface;
+    const earth = id === "earth";
+    const cities = earth
+      ? loader.load("/planets/2k_earth_nightmap.jpg", loaded)
+      : surface;
+    const clouds = earth
+      ? loader.load("/planets/2k_earth_clouds.jpg", loaded)
+      : surface;
     const size = new Vector2();
     const material = new ShaderMaterial({
       uniforms: {
         surface: { value: surface },
         bands: { value: bands },
+        earth: { value: earth },
+        cities: { value: cities },
+        clouds: { value: clouds },
         size: { value: size },
         saturn: { value: +(id === "saturn") },
         angle: { value: 0 },
@@ -131,7 +163,12 @@ export default function Planet({
     const plane = new PlaneGeometry(2, 2);
     scene.add(new Mesh(plane, material));
     function schedule() {
-      if (alive && visible && !raf && ready === (id === "saturn" ? 2 : 1))
+      if (
+        alive &&
+        visible &&
+        !raf &&
+        ready === (earth ? 3 : id === "saturn" ? 2 : 1)
+      )
         raf = requestAnimationFrame(render);
     }
     function render(now: number) {
@@ -187,10 +224,15 @@ export default function Planet({
       cancelAnimationFrame(raf);
       io.disconnect();
       resize.disconnect();
+      if (earth) {
+        cities.dispose();
+        clouds.dispose();
+      }
       surface.dispose();
       if (surface !== bands) bands.dispose();
       material.dispose();
       plane.dispose();
+      renderer.resetState();
       renderer.dispose();
     };
   }, [id, onReady]);

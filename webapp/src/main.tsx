@@ -21,6 +21,8 @@ import "./styles/edition.css";
 import "./styles/glass.css";
 import "@fontsource-variable/manrope/index.css";
 import "./styles/mission.css";
+import "./styles/aurora.css";
+import "./styles/mobileMenu.css";
 
 if (import.meta.env.PROD) registerServiceWorker();
 

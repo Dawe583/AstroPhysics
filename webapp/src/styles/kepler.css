@@ -1,0 +1,426 @@
+.kepler {
+  font-family: "Manrope Variable", var(--font-ui);
+  color: var(--nm-text);
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.kepler header,
+.kepler-modes,
+.kepler button,
+.kepler-controls label span,
+.kepler-buttons,
+.kepler footer div,
+.kepler a,
+.kepler-quiz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kepler header,
+.kepler-controls label span {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.kepler h1 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.16;
+  font-weight: 720;
+  letter-spacing: -0.055em;
+}
+.kepler h2 {
+  font-size: 1.22rem;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+.kepler button,
+.kepler select,
+.kepler-modes {
+  padding: 9px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 11px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+  justify-content: center;
+}
+.kepler button:hover,
+.kepler select:hover {
+  background: var(--nm-surface-2);
+}
+.kepler-modes {
+  gap: 2px;
+  cursor: default;
+  padding: 4px;
+  background: var(--plate);
+}
+.kepler-modes button {
+  position: relative;
+  isolation: isolate;
+  border: none;
+}
+.kepler-modes i {
+  background: #b9b4ff;
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  z-index: -1;
+}
+.kepler button[aria-pressed="true"] {
+  color: #11142a;
+}
+.kepler-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(284px, 25%, 350px);
+  gap: 16px;
+}
+.kepler-screen,
+.kepler-controls,
+.kepler-analysis {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  background: var(--nm-surface);
+}
+.kepler-screen {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.kepler-field {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(125deg, #07091b00, #11173660),
+    url(/planets/space.webp) center right/cover;
+  min-height: clamp(340px, 28vw, 510px);
+  color: #eaf0ff;
+}
+.orbit-diagram {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.kepler-field span {
+  position: absolute;
+  font: 500 0.72rem var(--font-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  left: 20px;
+  top: 18px;
+  color: #c7c3ff;
+  pointer-events: none;
+}
+.kepler-field .phase-label {
+  right: 20px;
+  left: auto;
+  color: #dbe4ff;
+}
+.kepler-field .orbit-note {
+  top: auto;
+  bottom: 15px;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  color: #b1bbd1;
+}
+.kepler-screen dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 17px 0;
+  text-align: center;
+  border-top: 1px solid var(--hairline);
+}
+.kepler-screen dl div + div {
+  border-left: 1px solid var(--hairline);
+}
+.kepler dt,
+.kepler-controls label,
+.kepler p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--nm-muted);
+}
+.kepler dd {
+  font-weight: 690;
+  font-size: clamp(1.05rem, 1.66vw, 1.7rem);
+  letter-spacing: -0.035em;
+}
+.kepler-controls {
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.kepler-preset {
+  position: relative;
+}
+.kepler-preset svg {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  pointer-events: none;
+  color: var(--nm-accent);
+}
+.kepler select {
+  width: 100%;
+  padding-left: 41px;
+  background: var(--plate);
+}
+.kepler strong {
+  color: var(--nm-text);
+}
+.kepler input[type="range"] {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--nm-accent);
+  height: 26px;
+  margin: 0;
+}
+.kepler-buttons button {
+  flex: 1;
+}
+.kepler-buttons button:first-child,
+.kepler-quiz button[aria-pressed="true"] {
+  background: #b9b4ff;
+  color: #11142a;
+}
+.kepler-buttons button:first-child:hover {
+  background: #d2cfff;
+}
+.kepler-analysis {
+  padding: 16px 24px;
+}
+.kepler-analysis small {
+  font: 500 0.82rem var(--font-mono);
+  color: var(--nm-muted);
+  margin-left: 6px;
+}
+.kepler-analysis p {
+  margin-top: 9px;
+}
+.speed-plot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  font: 500 0.75rem var(--font-mono);
+  color: var(--nm-muted);
+  padding: 16px 16px 0 0;
+}
+.speed-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  margin: -6px 0;
+}
+.speed-x {
+  display: flex;
+  justify-content: space-between;
+  grid-column: 2;
+}
+.speed-data {
+  position: relative;
+  height: clamp(90px, 11vh, 165px);
+  background: linear-gradient(var(--hairline) 1px, transparent 1px) 0 0/100% 50%;
+  border-bottom: 1px solid var(--hairline);
+  color: #16718d;
+}
+.dark .speed-data {
+  color: #93e5ff;
+}
+.speed-data svg,
+.kepler .speed-data input[type="range"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.kepler .speed-data input[type="range"] {
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+  width: calc(100% + 16px);
+  left: -8px;
+}
+.speed-data:focus-within {
+  outline: 2px solid currentColor;
+}
+.speed-data i {
+  position: absolute;
+  width: 1px;
+  height: 100%;
+  background: var(--nm-accent);
+}
+.speed-data b {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--nm-text);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px var(--nm-accent);
+}
+.kepler-quiz,
+.kepler footer div {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.kepler footer div {
+  gap: 18px;
+}
+.kepler footer a {
+  font-size: 0.88rem;
+  color: var(--nm-accent);
+  font-weight: 660;
+}
+@media (min-width: 940px) and (max-width: 1180px) {
+  .kepler-modes button {
+    padding-inline: 10px;
+  }
+  .kepler-modes svg {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .kepler-board {
+    grid-template-columns: 100%;
+  }
+  .kepler-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 25px;
+  }
+  .kepler-buttons {
+    grid-area: 1/2;
+  }
+}
+@media (max-width: 680px) {
+  .kepler {
+    gap: 13px;
+  }
+  .kepler-board {
+    gap: 12px;
+  }
+  .kepler-modes {
+    width: 100%;
+  }
+  .kepler-modes button {
+    flex: 1;
+    padding: 7px;
+    gap: 5px;
+    font-size: 0.8rem;
+  }
+  .kepler-field {
+    min-height: clamp(222px, 62vw, 340px);
+  }
+  .kepler-field span {
+    font-size: 0.61rem;
+    left: 12px;
+    top: 12px;
+    letter-spacing: 0.02em;
+  }
+  .kepler-field .phase-label {
+    right: 12px;
+  }
+  .kepler-field .orbit-note {
+    bottom: 9px;
+    font-size: 0.6rem;
+  }
+  .kepler dt,
+  .kepler-controls label {
+    font-size: 0.74rem;
+  }
+  .kepler dd {
+    font-size: clamp(0.78rem, 3.55vw, 1.15rem);
+  }
+  .kepler-screen dl {
+    padding: 11px 0;
+  }
+  .kepler-analysis,
+  .kepler-controls {
+    padding: 14px;
+  }
+  .kepler-controls {
+    gap: 10px 18px;
+  }
+  .kepler-controls label span {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  .kepler-buttons,
+  .kepler-preset {
+    grid-area: auto;
+    grid-column: 1/-1;
+  }
+  .kepler-buttons {
+    grid-row: 2;
+  }
+  .kepler h2 {
+    font-size: 1rem;
+  }
+  .speed-plot {
+    padding-right: 7px;
+    font-size: 0.66rem;
+    column-gap: 10px;
+  }
+  .kepler-analysis button {
+    font-size: 0.79rem;
+    padding: 8px;
+  }
+}
+@media (max-width: 386px) {
+  .kepler-modes svg,
+  .kepler-analysis small {
+    display: none;
+  }
+}
+.kepler-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -3px;
+}
+.kepler-field canvas:active {
+  cursor: grabbing;
+}
+.kepler-field:has(canvas) .orbit-diagram,
+.kepler-field:not(:has(canvas)) .orbit-zoom,
+.kepler-field:has(.orbit-note:not(.orbit-regular)) .orbit-regular {
+  display: none;
+}
+.orbit-zoom {
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  display: flex;
+  gap: 4px;
+}
+.orbit-zoom button {
+  background: #0e1530ce;
+  border-color: #94a9e65e;
+  min-width: 44px;
+  padding: 4px;
+}
+.orbit-zoom button:hover {
+  background: #2b3759;
+}
+.orbit-zoom button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 475px) {
+  .kepler-modes svg {
+    display: none;
+  }
+  .kepler-modes button {
+    padding-inline: 1px;
+  }
+}

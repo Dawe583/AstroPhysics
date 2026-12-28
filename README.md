@@ -7,6 +7,8 @@ Repozitář je navržený jako dlouhodobý pracovní prostor: každý projekt m�
 ## Observatoř a 3D studio
 
 - [Vizuální a vědecký plán dalších verzí](docs/superpowers/plans/2026-12-28-astro-studio.md) zahrnuje modely, zdroje, ovládání a ověřovací úlohy.
+- [Atlas na Vercelu](https://astrophysics-beta.vercel.app/) nabízí osm planet. V mobilním Menu můžeš vyhledat sekci bez diakritiky a přes **Upravit lištu** nastavit čtyři místní zkratky. Volbou **Automaticky** je vrátíš do původního režimu.
+- [Keplerovy dráhy](https://astrophysics-beta.vercel.app/kepler) propojují scénu ve 3D, graf rychlosti, výuku druhého zákona a export CSV. Vstup z atlasu vybere předlohu podle [tabulky 1 JPL](https://ssd.jpl.nasa.gov/planets/approx_pos.html) pro epochu J2000. Model dvou těles neukazuje aktuální polohy planet.
 - [Interaktivní návrh Keplerova studia](docs/design/kepler-studio.html) lze stáhnout a otevřít samostatně v prohlížeči.
 - V aplikaci otevři `/gallery` pro 29 scén nebo `/studio/sandbox?model=clock` pro světelné hodiny. Spuštění webu popisuje [webapp/README.md](webapp/README.md).
 

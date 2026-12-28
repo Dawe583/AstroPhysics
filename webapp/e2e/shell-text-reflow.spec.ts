@@ -33,10 +33,6 @@ for (const language of ["cs", "en"]) {
       await expect(page.getByRole("link", { name: "AstroPhysics" })).toBeFocused();
       await page.keyboard.press("Tab");
       const header = page.getByRole("banner");
-      const materials = header.getByRole("link", { name: language === "cs" ? "Materiály" : "Materials" });
-      await expect(materials).toBeFocused();
-      await expect(materials).toBeInViewport({ ratio: 1 });
-      await page.keyboard.press("Tab");
       const search = header.getByRole("button", { name: language === "cs" ? "Hledat" : "Search", exact: true });
       await expect(search).toBeFocused();
       await expect(search).toBeInViewport({ ratio: 1 });
@@ -47,6 +43,10 @@ for (const language of ["cs", "en"]) {
       await expect(palette.locator("kbd")).toBeInViewport({ ratio: 1 });
       await page.keyboard.press("Escape");
       await expect(search).toBeFocused();
+      await page.keyboard.press("Tab");
+      const locale = header.getByRole("button", { name: language === "cs" ? "Switch to English" : "Přepnout do češtiny" });
+      await expect(locale).toBeFocused();
+      await expect(locale).toBeInViewport({ ratio: 1 });
       await page.keyboard.press("Tab");
       const more = header.getByRole("button", { name: language === "cs" ? "Další akce" : "More actions" });
       await expect(more).toBeFocused();
@@ -97,10 +97,11 @@ for (const language of ["cs", "en"]) {
       const opener = page.getByTestId("dock-opener");
       await opener.press("Enter");
       const sheet = page.getByTestId("menu-sheet");
-      await expect(sheet.getByRole("button")).toBeFocused();
+      await expect(sheet.getByRole("button", { name: language === "cs" ? "Zavřít menu" : "Close menu" })).toBeFocused();
       const links = sheet.getByRole("link");
-      await expect(links).toHaveCount(22);
+      await expect(links).toHaveCount(24);
       await fitsWidth(links);
+      await expect(sheet.getByRole("link", { name: language === "cs" ? "Materiály" : "Materials" })).toHaveAttribute("href", "/materials");
       await fitsWidth(sheet.getByRole("navigation"));
       await page.keyboard.press("Shift+Tab");
       await expect(links.last()).toBeFocused();
@@ -109,7 +110,7 @@ for (const language of ["cs", "en"]) {
       await expect(opener).toBeFocused();
       await page.setViewportSize({ width: 568, height: 320 });
       await page.keyboard.press("Enter");
-      await expect(sheet.getByRole("button")).toBeFocused();
+      await expect(sheet.getByRole("button", { name: language === "cs" ? "Zavřít menu" : "Close menu" })).toBeFocused();
       await page.keyboard.press("Shift+Tab");
       await expect(links.last()).toBeFocused();
       await expect(links.last()).toBeInViewport({ ratio: 1 });

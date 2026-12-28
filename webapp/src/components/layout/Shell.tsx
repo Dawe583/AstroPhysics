@@ -3,7 +3,8 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useDashboard } from "@/store";
 import { useI18n } from "@/lib/i18n/store";
 import Topbar, { pageTitleFromPath } from "./Topbar";
-import DockBar, { ALL_SECTIONS } from "./DockBar";
+import { GROUPS, readPins, savePins } from "./navigation";
+import DockBar from "./DockBar";
 
 const MenuSheet = lazy(() => import("./MenuSheet"));
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -14,13 +15,6 @@ function PaletteMountReplay() {
   }, []);
   return <CommandPalette />;
 }
-
-const GROUPS = [
-  { cs: "Průzkum", en: "Explore", items: [0, 1, 4, 21, 2].map(i => ALL_SECTIONS[i]) },
-  { cs: "Věda", en: "Science", items: [5, 6, 3, 7, 8, 9].map(i => ALL_SECTIONS[i]) },
-  { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(10, 20) },
-  { cs: "Aplikace", en: "Application", items: [ALL_SECTIONS[20], ALL_SECTIONS[22]] },
-];
 
 function AtlasRail() {
   const { language, t } = useI18n();
@@ -48,6 +42,7 @@ export default function Shell() {
   const t = useI18n((s) => s.t);
   const pageTitle = t(pageTitleFromPath(pathname));
   const [compact, setCompact] = useState(false);
+  const [pins, setPins] = useState(readPins);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -133,10 +128,18 @@ export default function Shell() {
       <a href="#main-content" className="skip-link">{t("Přeskočit na obsah")}</a>
       <Topbar title={pageTitle} compact={compact} onToggleRail={() => setCompact(v => !v)} />
       <AtlasRail />
-      <DockBar open={menuOpen} onToggle={toggleMenu} />
+      <DockBar custom={pins} open={menuOpen} onToggle={toggleMenu} />
       {menuMounted && (
         <Suspense fallback={null}>
-          <MenuSheet open={menuOpen} onClose={closeMenu} />
+          <MenuSheet
+            pins={pins}
+            onSave={(paths) => {
+              savePins(paths);
+              setPins(paths);
+            }}
+            open={menuOpen}
+            onClose={closeMenu}
+          />
         </Suspense>
       )}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="atlas-main">

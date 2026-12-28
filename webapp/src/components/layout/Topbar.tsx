@@ -11,6 +11,7 @@ export function pageTitleFromPath(path: string): string {
     case "/": return "Pozorování";
     case "/studio": return "Studio";
     case "/gallery": return "Vesmír ve 3D";
+    case "/kepler": return "Keplerovy dráhy";
     case "/archive": return "Archiv souborů";
     case "/sky": return "Hvězdná mapa";
     case "/materials": return "Materiály";

@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState, useRef } from "react";
+import { worlds } from "@/lib/worlds";
+import { useSearchParams } from "react-router-dom";
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -27,60 +29,22 @@ import "@/styles/studio.css";
 
 const ignoreReady = () => {};
 const Planet = lazy(() => import("./space/Planet"));
-const worlds = [
-  {
-    id: "saturn",
-    cs: "Saturn",
-    en: "Saturn",
-    n: 6,
-    r: 58232,
-    year: 29.45,
-    desc: [
-      "Šestá planeta od Slunce. Její prstence tvoří miliardy úlomků vodního ledu.",
-      "Sixth planet from the Sun. Billions of fragments of water ice form its rings.",
-    ],
-  },
-  {
-    id: "jupiter",
-    cs: "Jupiter",
-    en: "Jupiter",
-    n: 5,
-    r: 69911,
-    year: 11.86,
-    desc: [
-      "Největší planeta Sluneční soustavy. Její Velká rudá skvrna je bouře širší než Země.",
-      "The largest planet in the Solar System. Its Great Red Spot is a storm wider than Earth.",
-    ],
-  },
-  {
-    id: "mars",
-    cs: "Mars",
-    en: "Mars",
-    n: 4,
-    r: 3389.5,
-    year: 1.88,
-    desc: [
-      "Oxidy železa v prachu propůjčují Marsu jeho charakteristickou rudou barvu.",
-      "Iron oxides in the dust give Mars its characteristic red colour.",
-    ],
-  },
-  {
-    id: "neptune",
-    cs: "Neptun",
-    en: "Neptune",
-    n: 8,
-    r: 24622,
-    year: 164.8,
-    desc: [
-      "Na nejvzdálenější planetě Sluneční soustavy vítr překračuje rychlost 2 000 km/h.",
-      "On the outermost planet in the Solar System, winds exceed 2,000 km/h.",
-    ],
-  },
-];
+const stationArt = {
+  lens: "compact-objects",
+  scale: "dark-matter",
+  stars: "star",
+  worlds: "world",
+  math: "viz",
+  epoch: "explosion",
+  live: "pulsar",
+  mission: "install",
+  network: "research",
+  sandbox: "nbody",
+};
 const shortcuts = [
   ["/sky", "Hvězdná mapa", "Star map", Telescope, "sky"],
   ["/studio/lens", "Černá díra", "Black hole", Eclipse, "hole"],
-  ["/viz", "Simulace", "Simulations", Orbit, "orbit"],
+  ["/kepler", "Keplerovy dráhy", "Kepler orbits", Orbit, "orbit"],
   ["/gallery", "Vesmír ve 3D", "Universe in 3D", Boxes, "galaxy"],
 ] as const;
 const initial = {
@@ -96,7 +60,11 @@ export function LaunchDeck() {
   const { language } = useI18n(),
     en = language === "en";
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const pick = worlds.findIndex((w) => w.id === params.get("planet"));
+  const index = pick < 0 ? 2 : pick;
+  const picker = useRef<HTMLDivElement>(null);
+
   const [view, setView] = useState<View>(initial);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -104,8 +72,20 @@ export function LaunchDeck() {
   const world = worlds[index];
   const change = (n: number) => {
     setView(initial);
-    setIndex((n + worlds.length) % worlds.length);
+    const next = (n + worlds.length) % worlds.length;
+    const updated = new URLSearchParams(params);
+    updated.set("planet", worlds[next].id);
+    setParams(updated, { replace: true, preventScrollReset: true });
   };
+  useEffect(() => {
+    const strip = picker.current;
+    const item = strip?.children[index] as HTMLElement | undefined;
+    if (item && strip && strip.scrollTo)
+      strip.scrollTo({
+        left: item.offsetLeft - strip.clientWidth / 2 + item.clientWidth / 2,
+        behavior: reduced ? "instant" : "smooth",
+      });
+  }, [index, reduced]);
   const num = (n: number) => n.toLocaleString(en ? "en-US" : "cs-CZ");
   const scene = (interactive: boolean) => (
     <div
@@ -154,6 +134,7 @@ export function LaunchDeck() {
       >
         <div
           className="feature"
+          data-world={world.id}
           onPointerMove={(e) => {
             if (reduced || open || e.pointerType !== "mouse") return;
             const box = e.currentTarget.getBoundingClientRect();
@@ -190,10 +171,16 @@ export function LaunchDeck() {
               <h2>{world[language]}</h2>
               <p>{world.desc[+en]}</p>
             </motion.div>
-            <Dialog.Trigger className="explore">
-              <CubeIcon size={21} />
-              {en ? "Explore in 3D" : "Prozkoumat ve 3D"}
-            </Dialog.Trigger>
+            <div className="world-actions">
+              <Dialog.Trigger className="explore">
+                <CubeIcon size={21} />
+                {en ? "Explore in 3D" : "Prozkoumat ve 3D"}
+              </Dialog.Trigger>
+              <Link to={"/kepler?planet=" + world.id}>
+                <Orbit size={19} />
+                {en ? "Orbit" : "Dráha"}
+              </Link>
+            </div>
           </div>
           <div className="paging">
             <button
@@ -202,17 +189,7 @@ export function LaunchDeck() {
             >
               <ChevronLeft />
             </button>
-            {worlds.map((w, i) => (
-              <button
-                key={w.id}
-                className="pip"
-                aria-label={w[language]}
-                aria-pressed={i === index}
-                onClick={() => change(i)}
-              >
-                <i />
-              </button>
-            ))}
+            <span className="world-count">0{world.n} / 08</span>
             <button
               aria-label={en ? "Next planet" : "Další planeta"}
               onClick={() => change(index + 1)}
@@ -227,6 +204,35 @@ export function LaunchDeck() {
             <Expand size={18} />
           </Dialog.Trigger>
         </div>
+        <div
+          ref={picker}
+          className="world-strip"
+          role="group"
+          aria-label={en ? "Planets" : "Planety"}
+        >
+          {worlds.map((w, i) => (
+            <button
+              type="button"
+              key={w.id}
+              aria-pressed={i === index}
+              onClick={() => change(i)}
+            >
+              <img
+                src={"/planets/icons/" + w.id + ".webp"}
+                alt=""
+                width="42"
+                height="42"
+              />
+              <span>{w[language]}</span>
+              {i === index && (
+                <motion.i
+                  layoutId="picked-world"
+                  transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
         <Dialog.Portal>
           <Dialog.Overlay className="orrery-back" />
           <Dialog.Content className="orrery">
@@ -239,7 +245,7 @@ export function LaunchDeck() {
             <Dialog.Description>
               {en ? "Mean radius" : "Střední poloměr"} {num(world.r)} km　 ·　
               {en ? "Orbit" : "Oběžná doba"} {num(world.year)}{" "}
-              {en ? "yr" : "roku"}
+              {en ? "yr" : world.year === 1 ? "rok" : "roku"}
             </Dialog.Description>
             {scene(true)}
             {ready ? (
@@ -349,6 +355,12 @@ export function LaunchDeck() {
       <nav className="station-grid">
         {stations.map((s) => (
           <Link key={s[0]} to={"/studio/" + s[0]}>
+            <img
+              aria-hidden="true"
+              loading="lazy"
+              src={"/models/" + stationArt[s[0]] + ".webp"}
+              alt=""
+            />
             {s[en ? 2 : 1]}
             <ArrowUpRight size={16} />
           </Link>

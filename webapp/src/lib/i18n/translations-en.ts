@@ -26,6 +26,7 @@ export function buildEnTranslations(): Record<string, string> {
     ...enW6Ui,
     ...enW6Systems,
     ...enW6Science,
+    "Keplerovy dráhy": "Kepler orbits",
     "Vesmír ve 3D": "Universe in 3D", "Archiv souborů": "File archive",
     "Hvězdná mapa": "Star map", "Materiály": "Materials",
     "Záloha obsahuje více poznámek se stejným ID. Místní data zůstala beze změny.": "The backup contains multiple notes with the same ID. Your local data is unchanged.",

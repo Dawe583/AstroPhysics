@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 test("planet cover and interactive gallery", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".feature h2")).toHaveText("Saturn");
+  await expect(page.locator(".feature h2")).toHaveText("Země");
   await page.locator('.ports a[href="/gallery"]').click();
   await expect(page.locator(".model-list button")).toHaveCount(29);
   await page.locator(".model-search input").fill("rez planetou");

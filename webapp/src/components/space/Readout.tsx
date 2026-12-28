@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 
 const tools:Record<string,[string,string,string][]> = {
   "/lab":[["/materials","Vzorce","Equations"],["/viz","Simulace","Simulations"]],
-  "/viz":[["/sky","Hvězdná mapa","Star map"],["/lab","Výpočty","Calculators"]],
+  "/viz":[["/kepler","Keplerovy dráhy","Kepler orbits"],["/sky","Hvězdná mapa","Star map"],["/lab","Výpočty","Calculators"]],
   "/learn":[["/materials","Materiály","Materials"],["/studies","Studijní plán","Study plan"]],
   "/gw":[["/compact-objects","Kompaktní objekty","Compact objects"],["/lab","Laboratoř","Laboratory"]],
   "/systems":[["/sky","Hvězdná mapa","Star map"],["/viz?tab=lc","Světelné křivky","Light curves"]],
