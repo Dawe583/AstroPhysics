@@ -1,4 +1,4 @@
-import { stations } from "@/lib/studio";
+import {findDestinations,fold,searchGroups} from "./destinations";
 import {memo, useEffect, useMemo, useRef, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -37,9 +37,10 @@ interface PaletteItem {
   icon: IconType;
   action: PaletteAction;
   external?: boolean;
+  image?: string;
 }
 
-const GROUP_ORDER = ["Stránky", "Akce", "Zdroje"];
+const GROUP_ORDER = ["Stránky", "Akce", "Zdroje", ...searchGroups];
 const PALETTE_OVERLAY = Symbol("command-palette");
 
 const FOCUSABLE =
@@ -51,12 +52,8 @@ function getFocusable(root: HTMLElement): HTMLElement[] {
   );
 }
 
-function fold(value: string): string {
-  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-}
-
 function CommandPalette() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -71,7 +68,7 @@ function CommandPalette() {
     () => [
       { label: "Pozorování", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/") },
       { label: "Archiv souborů", group: "Stránky", icon: BookIcon, action: () => navigate("/archive") },
-      ...stations.map(([id,label])=>({label,group:"Studio",icon:Spiral,action:()=>navigate("/studio/"+id)})),
+      { label: "Studio", group: "Stránky", icon: Spiral, action: () => navigate("/studio") },
       { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
       { label: "Keplerovy dráhy", group: "Stránky", icon: Gauge, action: () => navigate("/kepler") },
       { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },
@@ -153,8 +150,13 @@ function CommandPalette() {
   const filtered = useMemo(() => {
     const q = fold(query.trim());
     if (!q) return items;
-    return items.filter((i) => fold(i.label).includes(q) || fold(t(i.label)).includes(q));
-  }, [items, query, t]);
+    const matching = items.filter((i) => fold(i.label).includes(q) || fold(t(i.label)).includes(q));
+    const links = findDestinations(q).map(hit => ({
+      label: hit[language], group: hit.group, icon: Spiral, image: hit.image,
+      action: () => navigate(hit.to),
+    }));
+    return matching.concat(links);
+  }, [items, query, t, language, navigate]);
 
   const groups = useMemo(() => {
     return GROUP_ORDER.map((group) => ({
@@ -358,14 +360,14 @@ function CommandPalette() {
                           active ? "nm-inset" : ""
                         )}
                       >
-                        <Icon
+                        {item.image ? <img alt="" width="32" height="32" loading="lazy" className="size-8 object-contain" src={item.image} /> : <Icon
                           size={17}
                           className={cn(
                             "shrink-0",
                             active ? "text-[var(--nm-accent)]" : "text-[var(--nm-muted)]"
                           )}
-                        />
-                        <span className="flex-1 wrap-anywhere">{t(item.label)}</span>
+                        />}
+                        <span className="flex-1 wrap-anywhere">{searchGroups.includes(item.group) ? item.label : t(item.label)}</span>
                         {item.external && (
                           <ArrowSquareOut size={13} className="text-[var(--nm-muted)]" />
                         )}

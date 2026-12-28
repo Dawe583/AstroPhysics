@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import {
+  findDestinations,
+  fold as normalize,
+  searchGroups,
+} from "./destinations";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
 import { AtlasIcon } from "./AtlasIcon";
 import {
@@ -116,8 +121,6 @@ const images: Record<string, string> = {
   "/studio": "planets/hole.webp",
   "/systems": "models/systems.webp",
 };
-const normalize = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
   const { t, language } = useI18n(),
     en = language === "en";
@@ -129,6 +132,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
   const nav = useRef<HTMLElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const needle = normalize(query);
+  const hits = findDestinations(needle);
   const groups = GROUPS.filter((group) => !category || group.en === category)
     .map((group) => ({
       ...group,
@@ -237,8 +241,12 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
               type="search"
               enterKeyHint="go"
               value={query}
-              aria-label={en ? "Find a section" : "Najít sekci"}
-              placeholder={en ? "Find a section" : "Najít sekci"}
+              aria-label={
+                en ? "Find a section or model" : "Najít sekci nebo model"
+              }
+              placeholder={
+                en ? "Find a section or model" : "Najít sekci nebo model"
+              }
               onChange={(ev) => filter(ev.target.value)}
               onKeyDown={(ev) => {
                 if (ev.key === "Enter" && needle && !ev.nativeEvent.isComposing)
@@ -285,10 +293,8 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
             });
         }}
       >
-        {!groups.length && (
-          <p role="status">
-            {en ? "No matching sections" : "Žádná sekce neodpovídá hledání"}
-          </p>
+        {!groups.length && !hits.length && (
+          <p role="status">{en ? "No matches" : "Žádné výsledky"}</p>
         )}
         {groups.map((group) => (
           <section key={group.en} data-category={group.en}>
@@ -329,6 +335,36 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
             </ul>
           </section>
         ))}
+        {searchGroups.map((group) => {
+          const results = hits.filter((hit) => hit.group === group);
+          if (!results.length) return null;
+          return (
+            <section key={group}>
+              <h3>{t(group)}</h3>
+              <ul className="menu-results">
+                {results.map((hit) => (
+                  <li key={hit.to}>
+                    <Link to={hit.to} onClick={onClose}>
+                      {hit.image ? (
+                        <img
+                          src={hit.image}
+                          loading="lazy"
+                          alt=""
+                          width="50"
+                          height="44"
+                        />
+                      ) : (
+                        <AtlasIcon.orbit size={26} />
+                      )}
+                      <span>{hit[language]}</span>
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </nav>
     </>
   );

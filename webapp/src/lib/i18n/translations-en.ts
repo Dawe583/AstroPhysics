@@ -26,6 +26,7 @@ export function buildEnTranslations(): Record<string, string> {
     ...enW6Ui,
     ...enW6Systems,
     ...enW6Science,
+    "Planety": "Planets",
     "Keplerovy dráhy": "Kepler orbits",
     "Vesmír ve 3D": "Universe in 3D", "Archiv souborů": "File archive",
     "Hvězdná mapa": "Star map", "Materiály": "Materials",

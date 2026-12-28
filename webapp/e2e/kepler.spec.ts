@@ -67,3 +67,36 @@ test("eight worlds, orbit controls, WebGL camera, CSV and lessons", async ({
   );
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
 });
+test("mobile search and keyboard palette open the selected target", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const open = page.getByTestId("dock-opener");
+  const sheet = page.getByTestId("menu-sheet");
+  const field = sheet.getByRole("searchbox");
+  await open.tap();
+  await field.fill("earth");
+  await expect(sheet.getByRole("link", { name: "Země" })).toHaveAttribute(
+    "href",
+    "/?planet=earth",
+  );
+  await field.fill("saturn");
+  await field.press("Enter");
+  await expect(page.locator(".feature h2")).toHaveText("Saturn");
+  await open.tap();
+  await field.fill("svetelne hodiny");
+  await sheet.getByRole("link", { name: "Světelné hodiny" }).tap();
+  await expect(page.locator(".showroom h2")).toHaveText("Světelné hodiny");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("dialog").getByRole("combobox");
+  await expect(input).toBeFocused();
+  await input.fill("black hole");
+  await expect(
+    page.getByRole("dialog").getByRole("option", { selected: true }),
+  ).toHaveText("Černá díra");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/studio\/lens$/);
+  await expect(page.locator(".studio h1")).toHaveText("Černá díra");
+});

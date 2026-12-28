@@ -315,3 +315,31 @@
     }
   }
 }
+.menu-results a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--hairline);
+  padding: 5px 8px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.menu-results img {
+  object-fit: contain;
+  height: 44px;
+  flex: none;
+}
+.menu-results a:hover,
+.menu-results a:focus-visible {
+  background: var(--menu-tint);
+  outline-offset: -2px;
+}
+.menu-results svg,
+.menu-results span:last-child {
+  color: var(--nm-accent);
+}
+.menu-results span:last-child {
+  margin-left: auto;
+}
