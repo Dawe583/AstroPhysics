@@ -4,6 +4,12 @@ Soukromá osobní laboratoř pro dlouhodobé studium astrofyziky, kvantové fyzi
 
 Repozitář je navržený jako dlouhodobý pracovní prostor: každý projekt má mít otázku, zdrojový kód, testy, data, notebook, výstupní grafy a krátkou kritickou reflexi.
 
+## Observatoř a 3D studio
+
+- [Vizuální a vědecký plán dalších verzí](docs/superpowers/plans/2026-12-28-astro-studio.md) zahrnuje modely, zdroje, ovládání a ověřovací úlohy.
+- [Interaktivní návrh Keplerova studia](docs/design/kepler-studio.html) lze stáhnout a otevřít samostatně v prohlížeči.
+- V aplikaci otevři `/gallery` pro 29 scén nebo `/studio/sandbox?model=clock` pro světelné hodiny. Spuštění webu popisuje [webapp/README.md](webapp/README.md).
+
 ## Začni zde
 
 - [Interaktivní dashboard](dashboard/index.html) — offline přehled roadmapy, 12týdenního plánu a projektů.

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Star, Maximize, Download, Pause, Play } from "lucide-react";
 import {
   Body,
@@ -11,6 +11,7 @@ import {
 } from "astronomy-engine";
 import { stations } from "@/lib/studio";
 import { useI18n } from "@/lib/i18n/store";
+import { lightClock } from "@/components/space/lightClock";
 import { Stage } from "@/components/space/Scene";
 import type { Model } from "@/components/space/models";
 import Lens from "@/components/space/Lens";
@@ -181,16 +182,18 @@ const sims: [string, Model][] = [
   ["Wormhole", "/wormhole"],
   ["Supernova", "/explosion"],
   ["Cosmic web", "/research"],
-  ["Relativity", "/materials"],
+  ["Relativity", "/clock"],
   ["Spectroscopy", "/learn"],
   ["Kepler", "/materials"],
   ["Planet interior", "/interior"],
 ];
 function Desk({ id, en }: { id: string; en: boolean }) {
-  const [x, X] = useState(40),
+  const [params]=useSearchParams();
+  const preset=id==="sandbox"?params.get("model"):null;
+  const [x, X] = useState(preset==="clock"?60:40),
     [y, Y] = useState(50),
     [z, Z] = useState(20),
-    [i, I] = useState(0),
+    [i, I] = useState(()=>Math.max(0,sims.findIndex(([,key])=>key.slice(1)===preset))),
     [q, Q] = useState(""),
     [play, P] = useState(
       () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -262,7 +265,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
   } else if (id === "math") {
     const [tex, label, unit, fn] = equations[i];
     model = (
-      ["/", "/compact-objects", "/materials", "/gw", "/learn"] as Model[]
+      ["/", "/compact-objects", "/materials", "/clock", "/learn"] as Model[]
     )[i];
     panel = (
       <>
@@ -475,14 +478,16 @@ function Desk({ id, en }: { id: string; en: boolean }) {
     );
   } else if (id === "sandbox") {
     model = sims[i][1];
+    const label=(index:number)=>en?sims[index][0]:["Gravitační vlny","Srážka galaxií","Gravitační soustava","Temná hmota","Pulsar","Červí díra","Supernova","Kosmická síť","Relativita","Spektroskopie","Keplerovy dráhy","Řez planetou"][index];
     panel = (
       <>
-        {choose(sims.map((s) => s[0]))}
-        <strong>{sims[i][0]}</strong>
+        {choose(sims.map((_,k) => label(k)))}
+        <strong>{label(i)}</strong>
         {i === 8 && (
           <>
             {range("v · % c", x, X, 0, 99)}
-            <p>γ = {(1 / Math.sqrt(1 - (x / 100) ** 2)).toFixed(4)}</p>
+            <p>γ = {lightClock(x).gamma.toFixed(4)} · Δt = {(2*lightClock(x).gamma).toFixed(3)} s</p>
+            <small>{en?"Press play to trace a photon between moving mirrors one light-second apart. One round trip takes 2 s in the clock frame.":"Spusť animaci fotonu mezi zrcadly vzdálenými jednu světelnou sekundu. Cesta tam a zpět trvá v soustavě hodin 2 s."}</small>
             <Chart fn={(t) => Math.sqrt(1 - t * t)} pos={x / 100} />
           </>
         )}
@@ -504,7 +509,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
             <p>T = {(x ** 1.5).toFixed(2)} yr · 1 M☉</p>
           </>
         )}
-        <Link to={i === 9 ? "/learn" : i === 8 ? "/studio/math" : "/gallery"}>
+        <Link to={"/gallery?model="+model.slice(1)}>
           Atlas ↗
         </Link>
       </>
@@ -554,10 +559,10 @@ function Desk({ id, en }: { id: string; en: boolean }) {
     <div className="desk">
       <div>
         <div className="studio-stage" ref={stage}>
-          {art ?? <Stage key={model} route={model} inline variant={id==="stars"?i:id==="worlds"?[.8,1.8,6].filter(n=>Number(list[i]?.[2])>n).length:0}/>}
+          {art ?? <Stage key={model} route={model} inline clockSpeed={x} variant={id==="stars"?i:id==="worlds"?[.8,1.8,6].filter(n=>Number(list[i]?.[2])>n).length:0}/>}
         </div>
         <div className="toolrow">
-          <small>{en ? "Illustrative model" : "Ilustrační model"}</small>
+          <small>{model==="/clock" ? (en?"Calculation · lab frame":"Výpočet · laboratorní soustava") : en ? "Illustrative model" : "Ilustrační model"}</small>
           <button onClick={() => stage.current?.requestFullscreen?.()}>
             <Maximize size={16} /> {en ? "Focus" : "Prezentace"}
           </button>

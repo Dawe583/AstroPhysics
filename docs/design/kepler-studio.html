@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="cs">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Keplerovy dráhy · návrh AstroPhysics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #f1f3ff;
+      background: #070a12;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      --muted: #a9b5ce;
+      --line: #273043;
+      --lav: #bab6ff;
+      --cyan: #81e5ee;
+    }
+    main {
+      width: min(94%, 1320px);
+      margin: auto;
+      padding-bottom: 50px;
+    }
+    header,
+    .row,
+    nav,
+    .metrics,
+    button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      padding: 21px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    strong {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 1.2rem;
+      letter-spacing: -0.04em;
+    }
+    small,
+    .tag,
+    .stamp {
+      font:
+        0.76rem/1.55 ui-monospace,
+        monospace;
+      letter-spacing: 0.085em;
+      text-transform: uppercase;
+      color: var(--lav);
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.055em;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 1.17rem;
+      letter-spacing: -0.02em;
+    }
+    main > .row {
+      padding: 24px 0;
+    }
+    nav {
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      min-height: 44px;
+      font: 600 0.91rem system-ui;
+      cursor: pointer;
+      justify-content: center;
+      padding: 0 15px;
+      border-radius: 10px;
+    }
+    button:hover {
+      background: #242944;
+    }
+    button[aria-pressed="true"],
+    #run {
+      color: #13122d;
+      background: var(--lav);
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 3px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 324px;
+      gap: 16px;
+    }
+    article,
+    aside,
+    .graph,
+    .explain {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #101521;
+      min-width: 0;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      background: #050914;
+    }
+    .view {
+      flex: 1;
+      min-height: clamp(345px, 44vh, 560px);
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+    .tag,
+    .stamp {
+      position: absolute;
+      top: 17px;
+      left: 22px;
+      pointer-events: none;
+    }
+    .stamp {
+      left: auto;
+      right: 22px;
+      color: var(--muted);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 19px;
+      border-top: 1px solid var(--line);
+      background: #101521;
+    }
+    .metrics span {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .metrics b {
+      display: block;
+      color: white;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-weight: 570;
+      letter-spacing: -0.03em;
+    }
+    .metrics span + span {
+      border-left: 1px solid var(--line);
+    }
+    aside {
+      padding: 21px;
+      display: grid;
+      gap: 12px;
+      align-content: space-between;
+    }
+    aside label,
+    aside p,
+    .explain p,
+    .graph p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    output,
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    output {
+      color: white;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--lav);
+      height: 34px;
+      cursor: pointer;
+    }
+    aside button {
+      border: 1px solid var(--line);
+    }
+    .graph {
+      padding: 19px 24px;
+      margin-top: 16px;
+    }
+    .graph .row {
+      margin-bottom: 5px;
+    }
+    .plot {
+      height: 124px;
+      position: relative;
+    }
+    .plot canvas {
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    .explain {
+      margin-top: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .explain summary {
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .explain p {
+      max-width: 83ch;
+    }
+    .explain p + p {
+      margin-top: 12px;
+    }
+    #test {
+      margin: 0 0 16px;
+      padding: 18px 22px;
+      background: #1a2134;
+      border-left: 3px solid var(--cyan);
+      border-radius: 8px;
+    }
+    #test button {
+      border: 1px solid #49587a;
+    }
+    #test .row {
+      justify-content: start;
+      margin-top: 12px;
+    }
+    #answer {
+      margin-top: 10px;
+      color: var(--cyan);
+    }
+    [data-mode="focus"] .layout {
+      grid-template-columns: 1fr;
+    }
+    [data-mode="focus"] .view {
+      min-height: 58vh;
+    }
+    [data-mode="focus"] aside {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    [data-mode="focus"] aside label {
+      flex: 1 1 155px;
+    }
+    [data-mode="focus"] aside h2,
+    [data-mode="focus"] .graph,
+    [data-mode="focus"] aside p {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        padding: 13px 5px;
+        gap: 0;
+      }
+      .metrics span {
+        font-size: 0.74rem;
+      }
+      .view {
+        min-height: 300px;
+      }
+      nav button {
+        padding: 0 11px;
+      }
+      aside {
+        gap: 7px;
+      }
+      .graph {
+        padding: 16px;
+      }
+      .stamp,
+      .tag {
+        font-size: 0.65rem;
+        letter-spacing: 0.02em;
+        left: 10px;
+      }
+      .stamp {
+        left: auto;
+        right: 10px;
+      }
+      .metrics b {
+        font-size: 0.87rem;
+      }
+      aside p {
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+  <main data-mode="science">
+    <header>
+      <strong
+        ><svg
+          width="37"
+          height="37"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="#bab6ff"
+          stroke-width="2.4"
+        >
+          <circle cx="20" cy="20" r="13" />
+          <ellipse
+            cx="20"
+            cy="20"
+            rx="20"
+            ry="5"
+            transform="rotate(-32 20 20)"
+          /></svg
+        >AstroPhysics</strong
+      ><small>Prototyp · orbitální mechanika</small>
+    </header>
+    <div class="row">
+      <h1>Keplerovy dráhy</h1>
+      <nav aria-label="Režim">
+        <button data-pick="focus" aria-pressed="false">Scéna</button
+        ><button data-pick="science" aria-pressed="true">Analýza</button
+        ><button data-pick="study" aria-pressed="false">Výuka</button>
+      </nav>
+    </div>
+    <div id="test" hidden>
+      <h2>Kde se planeta pohybuje nejrychleji?</h2>
+      <p>Porovnej rychlost ve dvou krajních bodech eliptické dráhy.</p>
+      <div class="row">
+        <button id="near">V pericentru</button
+        ><button id="far">V apocentru</button>
+      </div>
+      <p id="answer" role="status"></p>
+    </div>
+    <div class="layout">
+      <article>
+        <div class="view">
+          <canvas
+            id="sky"
+            aria-label="Promítnutá eliptická dráha planety kolem hvězdy o jedné hmotnosti Slunce"
+          ></canvas
+          ><span class="tag">Výpočet · 1 M☉</span
+          ><span class="stamp" id="stamp"></span>
+        </div>
+        <div class="metrics">
+          <span>Vzdálenost<b id="dist"></b></span
+          ><span>Rychlost<b id="velocity"></b></span
+          ><span>Oběžná doba<b id="period"></b></span>
+        </div>
+      </article>
+      <aside>
+        <h2>Parametry dráhy</h2>
+        <label
+          ><span class="row">Velká poloosa<output id="aLabel"></output></span
+          ><input id="a" type="range" min=".25" max="4" step=".01" value="1.5"
+        /></label>
+        <label
+          ><span class="row">Excentricita<output id="eLabel"></output></span
+          ><input id="e" type="range" min="0" max=".88" step=".01" value=".48"
+        /></label>
+        <label
+          ><span class="row">Sklon pohledu<output id="iLabel"></output></span
+          ><input id="tilt" type="range" min="0" max="82" value="42"
+        /></label>
+        <label
+          ><span class="row"
+            >Čas od pericentra<output id="timeLabel"></output></span
+          ><input id="time" type="range" min="0" max="1000" value="340"
+        /></label>
+        <div class="row">
+          <button id="run">▶　Spustit</button
+          ><button id="reset">Obnovit</button>
+        </div>
+        <p>
+          Jeden oběh trvá v animaci 24 sekund. Kamera přizpůsobí výřez dráze.
+          Velikosti těles jsou ilustrační.
+        </p>
+      </aside>
+    </div>
+    <div class="graph">
+      <div class="row">
+        <h2>Rychlost během oběhu</h2>
+        <small>km/s　·　čas v % periody</small>
+      </div>
+      <div class="plot">
+        <canvas
+          id="chart"
+          aria-label="Graf rychlosti. Čas lze změnit také posuvníkem."
+        ></canvas>
+      </div>
+      <p>
+        Vyber bod na křivce nebo přesuň posuvník času. Stejný okamžik se zobrazí
+        na dráze.
+      </p>
+    </div>
+    <details class="explain">
+      <summary>Jak vznikají hodnoty a co model zanedbává</summary>
+      <p>
+        Hvězda leží v ohnisku elipsy. Z času získáme střední anomálii M, pak
+        řešíme E − e sin E = M. Skutečná vzdálenost je r = a(1 − e cos E).
+        Rychlost v = √[μ(2/r − 1/a)] plyne ze zachování energie. Perioda je
+        2π√(a³/μ).
+      </p>
+      <p>
+        Model počítá s μ = 132 712 440 018 km³/s² a 1 AU = 149 597 870,7 km.
+        Hmotnost planety je zanedbatelná vůči hvězdě. Poruchy dalších těles a
+        relativistické korekce nejsou zahrnuty. Graf ukazuje velikost rychlosti
+        v rovině dráhy. Modrá šipka vyjadřuje směr pohybu v projekci.
+      </p>
+    </details>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      tau = Math.PI * 2,
+      au = 149597870.7,
+      mu = 132712440018;
+    const fmt = (n, d = 2) =>
+      n.toLocaleString("cs-CZ", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      });
+    const deg = (v) => (v * Math.PI) / 180;
+    let phase = 0.34,
+      playing = false,
+      previous = 0,
+      frame = 0;
+    function orbit(f, a, e) {
+      const M = tau * f;
+      let E = e < 0.8 ? M : Math.PI;
+      for (let j = 0; j < 12; j++)
+        E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      const r = a * (1 - e * Math.cos(E));
+      return { E, r, v: Math.sqrt((mu / au) * (2 / r - 1 / a)) };
+    }
+    function canvas(id) {
+      const el = $(id),
+        w = el.clientWidth,
+        h = el.clientHeight,
+        d = Math.min(devicePixelRatio, 2);
+      if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
+        el.width = Math.round(w * d);
+        el.height = Math.round(h * d);
+      }
+      const c = el.getContext("2d");
+      c.setTransform(d, 0, 0, d, 0, 0);
+      c.clearRect(0, 0, w, h);
+      return { c, w, h };
+    }
+    function dot(c, x, y, r, color) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y, r, 0, tau);
+      c.fill();
+    }
+    function line(c, pts, color, width = 1) {
+      c.beginPath();
+      for (const [x, y] of pts) c.lineTo(x, y);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    }
+    let seed = 832;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    const stars = Array.from({ length: 930 }, () => [
+      rand(),
+      rand(),
+      rand() ** 5 + 0.2,
+      rand(),
+    ]);
+    function draw() {
+      const a = +$("a").value,
+        e = +$("e").value,
+        i = +$("tilt").value,
+        { E, r, v } = orbit(phase, a, e),
+        period = (tau * Math.sqrt((a * au) ** 3 / mu)) / 86400;
+      $("aLabel").value = fmt(a) + " AU";
+      $("eLabel").value = fmt(e);
+      $("iLabel").value = i + "°";
+      $("timeLabel").value = fmt(phase * period, 1) + " d";
+      $("dist").textContent = fmt(r) + " AU";
+      $("velocity").textContent = fmt(v) + " km/s";
+      $("period").textContent = fmt(period, 1) + " d";
+      $("stamp").textContent = fmt(phase * 100, 1) + " % oběhu";
+      const { c, w, h } = canvas("sky");
+      for (const [x, y, s, b] of stars)
+        dot(c, w * x, h * y, s, "rgba(189,209,255," + (0.15 + 0.65 * b) + ")");
+      const q = Math.sqrt(1 - e * e) * Math.cos(deg(i)),
+        theta = -0.26,
+        R = Math.min(
+          w * 0.411,
+          (h - 90) / 2 / Math.hypot(Math.sin(theta), q * Math.cos(theta)),
+        );
+      const point = (x, y) => [
+        w / 2 + R * (x * Math.cos(theta) - y * Math.sin(theta)),
+        h / 2 + 12 + R * (x * Math.sin(theta) + y * Math.cos(theta)),
+      ];
+      const path = (t) => point(Math.cos(t), q * Math.sin(t)),
+        seq = (a, b, n) =>
+          Array.from({ length: n + 1 }, (_, k) => path(a + ((b - a) * k) / n));
+      const sun = point(e, 0),
+        planet = path(E);
+      line(c, seq(0, tau, 220), "#9496d7", 1.45);
+      c.setLineDash([3, 5]);
+      line(c, [point(-1, 0), point(1, 0)], "#697899");
+      line(c, [sun, planet], "#eec483");
+      c.setLineDash([]);
+      for (let k = 0; k < 36; k++)
+        dot(c, ...path(orbit(k / 36, a, e).E), 1.9, "#c7c5ff");
+      for (let j = 0; j < 32; j++)
+        line(
+          c,
+          seq(E - 0.65 + j * 0.02, E - 0.63 + j * 0.02, 3),
+          "rgba(98,230,252," + j / 32 + ")",
+          3,
+        );
+      const rad = Math.min(w * 0.041, 26, R * (1 - e) * 0.45);
+      const glow = c.createRadialGradient(...sun, rad * 0.5, ...sun, rad * 5);
+      glow.addColorStop(0, "#ffc177");
+      glow.addColorStop(0.21, "#ff8b2885");
+      glow.addColorStop(0.55, "#ac4f192c");
+      glow.addColorStop(1, "#ff551100");
+      dot(c, ...sun, rad * 5, glow);
+      const star = c.createRadialGradient(...sun, 0, ...sun, rad);
+      star.addColorStop(0, "#fffada");
+      star.addColorStop(0.85, "#ffcf68");
+      star.addColorStop(1, "#ff7432");
+      dot(c, ...sun, rad, star);
+      const [x, y] = planet,
+        br = Math.min(w * 0.027, 15, rad * 0.74),
+        light = Math.atan2(sun[1] - y, sun[0] - x);
+      const planetPaint = c.createRadialGradient(
+        x + Math.cos(light) * br * 0.64,
+        y + Math.sin(light) * br * 0.64,
+        0,
+        x,
+        y,
+        br,
+      );
+      planetPaint.addColorStop(0, "#edffff");
+      planetPaint.addColorStop(0.56, "#5baff5");
+      planetPaint.addColorStop(1, "#19274b");
+      dot(c, x, y, br, planetPaint);
+      const angle = Math.atan2(q * Math.cos(E), -Math.sin(E)) + theta;
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+      line(
+        c,
+        [
+          [br + 4, 0],
+          [br + 29, 0],
+          [br + 22, -4],
+          [br + 29, 0],
+          [br + 22, 4],
+        ],
+        "#8eeafa",
+        2,
+      );
+      c.restore();
+      if (!$("chart").clientWidth) return;
+      const g = canvas("chart"),
+        ctx = g.c,
+        low = orbit(0.5, a, e).v,
+        high = orbit(0, a, e).v,
+        pad = Math.max(1, (high - low) * 0.08);
+      const map = (k, val) => [
+        49 + (g.w - 61) * k,
+        8 + ((g.h - 34) * (high + pad - val)) / (high - low + 2 * pad),
+      ];
+      ctx.font = "12px monospace";
+      ctx.fillStyle = "#a9b5ce";
+      for (let n = 0; n < 3; n++) {
+        const val = low - pad + (n * (high - low + 2 * pad)) / 2,
+          pt = map(0, val);
+        line(ctx, [pt, map(1, val)], "#2f394d");
+        ctx.fillText(fmt(val, 1), 1, pt[1] + 4);
+      }
+      for (let j = 0; j <= 4; j++)
+        ctx.fillText(String(j * 25), map(j / 4, 0)[0] - 9, g.h - 5);
+      line(
+        ctx,
+        Array.from({ length: 251 }, (_, j) =>
+          map(j / 250, orbit(j / 250, a, e).v),
+        ),
+        "#88dfed",
+        2,
+      );
+      const p = map(phase, v);
+      line(
+        ctx,
+        [
+          [p[0], 8],
+          [p[0], g.h - 24],
+        ],
+        "#bab6ff",
+      );
+      dot(ctx, ...p, 5, "#fff");
+    }
+    function tick(t) {
+      phase = (phase + Math.min(80, t - previous) / 24000) % 1;
+      previous = t;
+      $("time").value = phase * 1000;
+      draw();
+      frame = requestAnimationFrame(tick);
+    }
+    function play(value) {
+      playing = value;
+      cancelAnimationFrame(frame);
+      $("run").textContent = value ? "Ⅱ　Pozastavit" : "▶　Spustit";
+      if (value) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    $("run").onclick = () => play(!playing);
+    function seek(f) {
+      play(false);
+      phase = f;
+      $("time").value = 1000 * f;
+      draw();
+    }
+    $("time").oninput = (e) => seek(e.target.value / 1000);
+    $("reset").onclick = () => {
+      for (const id of ["a", "e", "tilt"]) $(id).value = $(id).defaultValue;
+      $("answer").textContent = "";
+      seek(0.34);
+    };
+    for (const id of ["a", "e", "tilt"])
+      $(id).oninput = () => {
+        $("answer").textContent = "";
+        draw();
+      };
+    function pick(ev) {
+      const el = $("chart");
+      seek(
+        Math.min(
+          1,
+          Math.max(
+            0,
+            (ev.clientX - el.getBoundingClientRect().left - 49) /
+              (el.clientWidth - 61),
+          ),
+        ),
+      );
+    }
+    $("chart").onpointerdown = pick;
+    $("chart").onpointermove = (ev) => {
+      if (ev.buttons === 1) pick(ev);
+    };
+    for (const b of document.querySelectorAll("nav button"))
+      b.onclick = () => {
+        for (const s of document.querySelectorAll("nav button"))
+          s.setAttribute("aria-pressed", String(b === s));
+        document.querySelector("main").dataset.mode = b.dataset.pick;
+        $("test").hidden = b.dataset.pick !== "study";
+        if (!$("test").hidden) play(false);
+        draw();
+      };
+    for (const id of ["near", "far"])
+      $(id).onclick = () => {
+        const e = +$("e").value;
+        seek(id === "near" ? 0 : 0.5);
+        $("answer").textContent =
+          e === 0
+            ? "Na kruhové dráze je rychlost stálá. Zvětši excentricitu."
+            : (id === "near" ? "Správně. " : "Tady je rychlost nejnižší. ") +
+              "V pericentru je rychlost " +
+              fmt((1 + e) / (1 - e)) +
+              "× vyšší než v apocentru.";
+      };
+    new ResizeObserver(draw).observe($("sky"));
+    window.addEventListener("resize", draw);
+    draw();
+  </script>
+</html>

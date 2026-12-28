@@ -1,0 +1,272 @@
+.exhibit {
+  font-family: "Manrope Variable", var(--font-ui);
+}
+.exhibit header,
+.exhibit a,
+.model-search,
+.model-nav,
+.exhibit .cosmic-frame button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.exhibit header,
+.model-nav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.exhibit h1,
+.exhibit .showroom h2 {
+  font:
+    670 clamp(1.7rem, 2.4vw, 2.5rem)/1.14 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.043em;
+}
+.exhibit a {
+  min-height: 44px;
+  color: var(--nm-accent);
+  font-weight: 620;
+  font-size: 0.92rem;
+}
+.exhibit .showroom {
+  grid-template-columns: minmax(0, 1fr) clamp(272px, 23vw, 368px);
+  gap: 20px;
+}
+.exhibit .showroom[data-focus="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exhibit .showroom section {
+  padding: 0;
+  gap: 0;
+  grid-template-rows: 1fr auto;
+  scroll-margin-block-start: 12px;
+}
+.cosmic-frame {
+  min-height: clamp(495px, 61vh, 780px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  position: relative;
+  background: #03060f;
+  color: #f8faff;
+  isolation: isolate;
+}
+[data-focus="true"] .cosmic-frame {
+  min-height: 75dvh;
+}
+.cosmic-frame:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/planets/space.webp") center/cover;
+  opacity: 0.5;
+  z-index: -1;
+}
+.exhibit .caption {
+  padding: 24px 73px 0 26px;
+}
+.exhibit .caption small {
+  color: #c1bfff;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.exhibit-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  position: relative;
+}
+.exhibit-stage .space-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  filter: none;
+}
+.exhibit .cosmic-frame button,
+.exhibit-stage select {
+  border: 1px solid #ffffff26;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  background: #0d1222c7;
+  color: white;
+  border-radius: 50%;
+}
+.exhibit .cosmic-frame button:hover {
+  background: #282f46;
+}
+.exhibit-stage select {
+  font: 500 0.84rem var(--font-mono);
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #151c30;
+}
+.exhibit-stage .space-tools {
+  padding: 4px;
+  gap: 10px;
+  min-width: 0;
+  border: none;
+}
+.exhibit-stage .space-tools button:first-child {
+  background: #b6afff;
+  color: #080b17;
+}
+.focus-toggle {
+  position: absolute;
+  right: 19px;
+  top: 21px;
+}
+.model-nav {
+  color: #bfc7da;
+  font-size: 0.82rem;
+  padding: 0 20px 14px;
+}
+.exhibit .showroom footer {
+  padding: 14px 22px;
+  gap: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.exhibit .showroom footer p {
+  flex: 1 1 270px;
+}
+.exhibit .showroom aside {
+  padding: 14px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 10px;
+}
+.exhibit aside[hidden] {
+  display: none;
+}
+.model-search,
+.exhibit aside select {
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  font-size: 0.9rem;
+  min-height: 44px;
+}
+.model-search input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+.model-search output,
+.model-search svg {
+  color: var(--nm-muted);
+}
+.exhibit .model-list {
+  position: absolute;
+  inset: 0;
+  grid-row: 3;
+  max-height: none;
+  gap: 4px;
+  padding: 2px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.exhibit .model-list button {
+  gap: 12px;
+  padding: 8px;
+  flex-shrink: 0;
+  font-size: 0.91rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.exhibit .model-list img {
+  width: 65px;
+  border-radius: 7px;
+  background: #070a12;
+}
+.exhibit .model-list small {
+  display: block;
+  font:
+    480 0.76rem "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0;
+  margin-top: 5px;
+}
+.atlas-still {
+  grid-row: 1/-1;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  color: #c1cce3;
+  font-size: 0.84rem;
+}
+.atlas-still img {
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+@media (max-width: 850px) {
+  .exhibit .showroom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exhibit .showroom aside {
+    height: 465px;
+  }
+  .cosmic-frame {
+    min-height: clamp(410px, 56dvh, 610px);
+  }
+  .exhibit .caption {
+    padding: 18px 62px 0 16px;
+  }
+  .exhibit .focus-toggle {
+    right: 12px;
+    top: 14px;
+  }
+  .exhibit .showroom footer {
+    padding: 12px 16px;
+    gap: 0;
+  }
+  .exhibit-stage .space-tools {
+    gap: 6px;
+  }
+  .model-nav {
+    padding: 6px 12px 10px;
+    font-size: 0.75rem;
+  }
+  .model-nav span {
+    flex: 1;
+    text-align: center;
+  }
+}
+@media (max-width: 420px) {
+  .exhibit-stage .space-tools {
+    gap: 4px;
+  }
+  .exhibit-stage select {
+    padding-inline: 1px;
+  }
+  .exhibit header {
+    gap: 0;
+  }
+}
+.exhibit .showroom .space-canvas {
+  position: absolute;
+  inset: 0;
+  height: calc(100% - 52px);
+  min-height: 0;
+  filter: none;
+}
+.exhibit .showroom .space-tools {
+  grid-row: 2;
+  position: relative;
+}
+.exhibit .showroom > section {
+  min-width: 0;
+}
+.exhibit .showroom aside {
+  min-width: 0;
+}
