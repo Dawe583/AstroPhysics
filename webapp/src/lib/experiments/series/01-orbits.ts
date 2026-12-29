@@ -100,4 +100,15 @@ export default [
     note: ["Při podobných periodách se Země a planeta míjejí vzácněji.", "Earth laps planets with similar periods less often."],
     evaluate: (x) => x/(x-1),
   },
+  {
+    id: "transfer",
+    title: ["Cesta k vnější planetě", "Outbound transfer"],
+    input: ["Cílový poloměr", "Target radius"],
+    inputUnit: "AU",
+    unit: "d",
+    range: [1.1, 1.524, 6.0, 258.9],
+    formula: "t = ½ T((1 + r)/2)",
+    note: ["Hohmannův přelet ze Země mezi kruhovými drahami v jedné rovině.", "Hohmann flight from Earth between coplanar circular orbits."],
+    evaluate: (x) => 182.628*((1+x)/2)**1.5,
+  },
 ] satisfies Experiment[];
