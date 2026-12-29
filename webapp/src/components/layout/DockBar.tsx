@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { useDockSlide } from "./useDockSlide";
 import { Orb } from "./Orb";
 import { DockGlass } from "./DockGlass";
 import { AtlasIcon } from "./AtlasIcon";
@@ -30,6 +31,7 @@ export default function DockBar({
   const { t, language } = useI18n();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
+  const { preview, handlers } = useDockSlide();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
   // Vypocet max 1x denne (cache + pouze pri mountu / zmene dne / randomMode).
@@ -58,10 +60,17 @@ export default function DockBar({
   const right = items.slice(2, 4);
 
   const renderItem = ({ to, label, icon: Icon }: DockNavItem) => (
-    <NavLink key={to} to={to} end={to !== "/studio"} title={t(label)}>
+    <NavLink
+      data-dock-to={to}
+      data-preview={preview === to || undefined}
+      key={to}
+      to={to}
+      end={to !== "/studio"}
+      title={t(label)}
+    >
       {({ isActive }) => (
         <>
-          {isActive && (
+          {(preview ? preview === to : isActive) && (
             <motion.i
               aria-hidden="true"
               className="dock-lens"
@@ -81,6 +90,7 @@ export default function DockBar({
       aria-label={t("Mobilní navigace")}
       data-testid="dock-bar"
       className="atlas-dock"
+      {...handlers}
     >
       <DockGlass />
       {left.map(renderItem)}
@@ -92,6 +102,8 @@ export default function DockBar({
         title={open ? t("Zavřít menu") : t("Otevřít menu")}
         id="mobile-menu-opener"
         data-testid="dock-opener"
+        data-dock-to="menu"
+        data-preview={preview === "menu" || undefined}
         aria-controls={open ? "mobile-menu-sheet" : undefined}
       >
         {open ? <AtlasIcon.close size={23} /> : <AtlasIcon.menu size={23} />}

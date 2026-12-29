@@ -99,7 +99,8 @@
       & > svg {
         position: relative;
       }
-      &[aria-current="page"] {
+      &[aria-current="page"],
+      &[data-preview] {
         color: var(--nm-accent-strong);
         font-weight: 800;
       }
@@ -195,5 +196,19 @@
     #root .atlas-dock button:hover:not(:active) .observatory-orb {
       transform: translateY(-2px) rotate(-8deg);
     }
+  }
+}
+
+#root .atlas-dock {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#root .atlas-dock [data-preview] {
+  background: var(--nm-accent-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .atlas-dock button[data-preview] .observatory-orb {
+    transform: translateY(-4px) scale(1.05);
   }
 }
