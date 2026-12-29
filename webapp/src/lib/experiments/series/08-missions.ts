@@ -45,4 +45,15 @@ export default [
     note: ["Dokonalý odraz při kolmém dopadu v 1 AU.", "Perfect reflection at normal incidence at 1 AU."],
     evaluate: (x) => 2*1361*x/299792.458,
   },
+  {
+    id: "panel",
+    title: ["Solární panely", "Solar array"],
+    input: ["Sklon od kolmice", "Incidence angle"],
+    inputUnit: "°",
+    unit: "W",
+    range: [0.0, 60.0, 89.0, 204.15],
+    formula: "P = ηIA cos θ",
+    note: ["Panel o ploše 1 m² a účinnosti 30 % v 1 AU.", "One square metre at 30% efficiency at 1 AU."],
+    evaluate: (x) => 408.3*Math.cos(x*Math.PI/180),
+  },
 ] satisfies Experiment[];
