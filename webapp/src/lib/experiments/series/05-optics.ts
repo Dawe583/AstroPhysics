@@ -56,4 +56,15 @@ export default [
     note: ["Velikost pixelu je 4 μm. Delší ohnisko vzorkuje jemněji.", "Pixels are 4 μm wide. Longer focal lengths sample finer angles."],
     evaluate: (x) => 825.06/x,
   },
+  {
+    id: "field",
+    title: ["Zorné pole", "Field of view"],
+    input: ["Ohnisko", "Focal length"],
+    inputUnit: "mm",
+    unit: "°",
+    range: [50.0, 500.0, 1500.0, 4.124],
+    formula: "θ = 2 atan(w/2F)",
+    note: ["Vodorovné pole 36mm snímače bez zkreslení.", "Horizontal field on a 36 mm sensor without distortion."],
+    evaluate: (x) => 360/Math.PI*Math.atan(18/x),
+  },
 ] satisfies Experiment[];
