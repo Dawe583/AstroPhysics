@@ -78,4 +78,15 @@ export default [
     note: ["Hustota odpovídající prostorově plochému vesmíru.", "Density corresponding to spatial flatness."],
     evaluate: (x) => 3*(x/3.08567758e19)**2/(8*Math.PI*6.6743e-11)*1e27,
   },
+  {
+    id: "hubbletime",
+    title: ["Hubbleův čas", "Hubble time"],
+    input: ["Hubbleova konstanta", "Hubble constant"],
+    inputUnit: "km/s/Mpc",
+    unit: "Gyr",
+    range: [50.0, 70.0, 95.0, 13.97],
+    formula: "tᴴ = 1/H₀",
+    note: ["Charakteristická doba rozpínání. Skutečné stáří závisí na historii expanze.", "Expansion timescale. Actual age depends on expansion history."],
+    evaluate: (x) => 977.792/x,
+  },
 ] satisfies Experiment[];
