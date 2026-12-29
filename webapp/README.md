@@ -12,6 +12,8 @@ AstroPhysics Study Lab je offline-first studijní dashboard pro astrofyziku v el
 
 ## Funkce
 
+- **[Měsíční observatoř](../docs/MOON.md)** propojuje 3D model Země a Měsíce, přehrávání zatmění a plánování pozorování podle místa a času v UTC.
+
 - **12týdenní studijní plán** — přehledné rozdělení učiva po týdnech se stavem dokončení
 - **Projekty s pokrokem** — sledování aktivních, plánovaných i dokončených projektů s procentuálním postupem
 - **Výzkumné poznámky** — rychlé zápisky s tagy a možností připnutí
