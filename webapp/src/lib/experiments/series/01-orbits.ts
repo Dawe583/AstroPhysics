@@ -34,4 +34,15 @@ export default [
     note: ["Poloosa je 1 AU. Vyšší excentricita přibližuje přísluní.", "At a fixed 1 AU axis, eccentricity brings perihelion closer."],
     evaluate: (x) => 1-x,
   },
+  {
+    id: "apo",
+    title: ["Odsluní", "Aphelion"],
+    input: ["Excentricita", "Eccentricity"],
+    inputUnit: "",
+    unit: "AU",
+    range: [0.0, 0.5, 0.95, 3.0],
+    formula: "Q = a(1 + e)",
+    note: ["Pro poloosu 2 AU nemůže odsluní elipsy dosáhnout 4 AU.", "With a 2 AU axis, elliptic aphelion stays below 4 AU."],
+    evaluate: (x) => 2*(1+x),
+  },
 ] satisfies Experiment[];
