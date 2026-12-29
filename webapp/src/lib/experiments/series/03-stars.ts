@@ -23,4 +23,15 @@ export default [
     note: ["Dvakrát teplejší černé těleso září z jednotky plochy šestnáctkrát víc.", "Double the temperature for sixteen times the emitted flux."],
     evaluate: (x) => 5.670374419e-14*x**4,
   },
+  {
+    id: "giant",
+    title: ["Růst obra", "Giant expansion"],
+    input: ["Poloměr", "Radius"],
+    inputUnit: "R☉",
+    unit: "L☉",
+    range: [1.0, 10.0, 100.0, 100.0],
+    formula: "L/L☉ = (R/R☉)²",
+    note: ["Povrchová teplota se drží na hodnotě Slunce.", "Surface temperature stays solar."],
+    evaluate: (x) => x*x,
+  },
 ] satisfies Experiment[];
