@@ -12,4 +12,15 @@ export default [
     note: ["Lokální aproximace pro H₀ = 70 km/s/Mpc bez vlastního pohybu.", "Local approximation with H₀ = 70 km/s/Mpc, ignoring peculiar motion."],
     evaluate: (x) => 70*x,
   },
+  {
+    id: "scale",
+    title: ["Měřítko vesmíru", "Cosmic scale factor"],
+    input: ["Rudý posuv", "Redshift"],
+    inputUnit: "z",
+    unit: "a",
+    range: [0.0, 3.0, 10.0, 0.25],
+    formula: "a = 1/(1 + z)",
+    note: ["Dnešní měřítko je jedna. Při z = 3 byly vzdálenosti mezi spolu se rozpínajícími body čtvrtinové.", "The present scale is one. At z = 3 proper distances between comoving points were a quarter as large."],
+    evaluate: (x) => 1/(1+x),
+  },
 ] satisfies Experiment[];
