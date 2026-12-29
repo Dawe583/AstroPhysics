@@ -12,4 +12,15 @@ export default [
     note: ["U Slunce znamená čtyřnásobná poloosa osmkrát delší rok.", "Around the Sun, quadrupling the axis makes the year eight times longer."],
     evaluate: (x) => x**1.5,
   },
+  {
+    id: "circle",
+    title: ["Kruhová rychlost", "Circular speed"],
+    input: ["Vzdálenost od Slunce", "Solar distance"],
+    inputUnit: "AU",
+    unit: "km/s",
+    range: [0.2, 1.0, 5.0, 29.78],
+    formula: "v = √(GM/r)",
+    note: ["Na vzdálenější kružnici stačí pomalejší pohyb.", "A wider circular orbit needs less speed."],
+    evaluate: (x) => 29.78/Math.sqrt(x),
+  },
 ] satisfies Experiment[];
