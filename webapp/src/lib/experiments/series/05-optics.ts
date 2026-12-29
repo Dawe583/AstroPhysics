@@ -34,4 +34,15 @@ export default [
     note: ["Svazek za okulárem dalekohledu o průměru 200 mm.", "Beam behind the eyepiece of a 200 mm telescope."],
     evaluate: (x) => 200/x,
   },
+  {
+    id: "light",
+    title: ["Sběr světla", "Light gathering"],
+    input: ["Průměr", "Aperture"],
+    inputUnit: "mm",
+    unit: "×",
+    range: [20.0, 70.0, 350.0, 100.0],
+    formula: "G = (D/d)²",
+    note: ["Ideální plocha vůči zornici 7 mm bez ztrát.", "Ideal area gain relative to a 7 mm pupil, ignoring losses."],
+    evaluate: (x) => (x/7)**2,
+  },
 ] satisfies Experiment[];
