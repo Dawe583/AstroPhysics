@@ -78,4 +78,15 @@ export default [
     note: ["Nezávislý náhodný šum a stejně dlouhé expozice. Použij celé N.", "Independent random noise and equal exposures. Use integer N."],
     evaluate: (x) => Math.sqrt(x),
   },
+  {
+    id: "airmass",
+    title: ["Cesta atmosférou", "Air mass"],
+    input: ["Výška nad obzorem", "Altitude"],
+    inputUnit: "°",
+    unit: "×",
+    range: [20.0, 30.0, 90.0, 2.0],
+    formula: "X ≈ 1/sin h",
+    note: ["Rovinná aproximace selhává u horizontu.", "The plane-parallel approximation breaks down near the horizon."],
+    evaluate: (x) => 1/Math.sin(x*Math.PI/180),
+  },
 ] satisfies Experiment[];
