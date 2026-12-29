@@ -12,4 +12,15 @@ export default [
     note: ["Frekvence ve vakuu je nepřímo úměrná vlnové délce.", "Vacuum frequency varies inversely with wavelength."],
     evaluate: (x) => 299792.458/x,
   },
+  {
+    id: "quantum",
+    title: ["Energie fotonu", "Photon energy"],
+    input: ["Vlnová délka", "Wavelength"],
+    inputUnit: "nm",
+    unit: "eV",
+    range: [100.0, 500.0, 800.0, 2.48],
+    formula: "E = hc/λ",
+    note: ["Ultrafialový foton má víc energie než červený.", "An ultraviolet photon carries more energy than a red one."],
+    evaluate: (x) => 1239.84198/x,
+  },
 ] satisfies Experiment[];
