@@ -56,4 +56,15 @@ export default [
     note: ["Panel o ploše 1 m² a účinnosti 30 % v 1 AU.", "One square metre at 30% efficiency at 1 AU."],
     evaluate: (x) => 408.3*Math.cos(x*Math.PI/180),
   },
+  {
+    id: "battery",
+    title: ["Noc na oběžné dráze", "Orbital night"],
+    input: ["Příkon", "Power draw"],
+    inputUnit: "W",
+    unit: "h",
+    range: [10.0, 100.0, 500.0, 5.0],
+    formula: "t = E/P",
+    note: ["Využitelná energie akumulátoru je 500 Wh.", "Usable battery energy is 500 Wh."],
+    evaluate: (x) => 500/x,
+  },
 ] satisfies Experiment[];
