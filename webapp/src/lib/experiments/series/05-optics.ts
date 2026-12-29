@@ -23,4 +23,15 @@ export default [
     note: ["Objektiv má ohniskovou vzdálenost jeden metr.", "Objective focal length is one metre."],
     evaluate: (x) => 1000/x,
   },
+  {
+    id: "pupil",
+    title: ["Výstupní pupila", "Exit pupil"],
+    input: ["Zvětšení", "Magnification"],
+    inputUnit: "×",
+    unit: "mm",
+    range: [25.0, 100.0, 400.0, 2.0],
+    formula: "p = D/M",
+    note: ["Svazek za okulárem dalekohledu o průměru 200 mm.", "Beam behind the eyepiece of a 200 mm telescope."],
+    evaluate: (x) => 200/x,
+  },
 ] satisfies Experiment[];
