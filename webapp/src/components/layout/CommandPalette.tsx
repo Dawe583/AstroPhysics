@@ -1,3 +1,4 @@
+import {AtlasIcon} from "./AtlasIcon";
 import {findDestinations,fold,searchGroups} from "./destinations";
 import {memo, useEffect, useMemo, useRef, useState} from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -70,6 +71,7 @@ function CommandPalette() {
       { label: "Archiv souborů", group: "Stránky", icon: BookIcon, action: () => navigate("/archive") },
       { label: "Studio", group: "Stránky", icon: Spiral, action: () => navigate("/studio") },
       { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
+      { label: "Měsíční observatoř", group: "Stránky", icon: AtlasIcon.lunar, action: () => navigate("/moon") },
       { label: "Keplerovy dráhy", group: "Stránky", icon: Gauge, action: () => navigate("/kepler") },
       { label: "Atlas experimentů", group: "Stránky", icon: ChartScatter, action: () => navigate("/experiments") },
       { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },

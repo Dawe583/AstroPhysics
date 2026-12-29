@@ -343,3 +343,14 @@
 .menu-results span:last-child {
   margin-left: auto;
 }
+#mobile-menu-sheet .atlas-sheet-link[href="/moon"] img {
+  object-fit:contain;
+  height:116%;
+  inset:-14% 0 auto;
+}
+@container sheet (width <= 30rem) {
+  #mobile-menu-sheet .atlas-sheet-links > li:last-child:nth-child(odd) {grid-column:1 / -1}
+}
+@container sheet (width > 30rem) {
+  #mobile-menu-sheet .atlas-sheet-links > li:last-child:nth-child(3n+1) {grid-column:1 / -1}
+}

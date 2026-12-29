@@ -27,6 +27,7 @@ export function buildEnTranslations(): Record<string, string> {
     ...enW6Systems,
     ...enW6Science,
     "Planety": "Planets",
+    "Měsíční observatoř": "Moon observatory",
     "Atlas experimentů": "Experiment atlas",
     "Keplerovy dráhy": "Kepler orbits",
     "Vesmír ve 3D": "Universe in 3D", "Archiv souborů": "File archive",

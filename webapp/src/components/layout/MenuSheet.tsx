@@ -115,6 +115,7 @@ export default function MenuSheet({
 }
 const images: Record<string, string> = {
   "/": "planets/earth.webp",
+  "/moon": "moon/disc.webp",
   "/sky": "planets/sky.webp",
   "/gallery": "models/collision.webp",
   "/kepler": "planets/orbit.webp",

@@ -37,11 +37,13 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/install", label: "Instalace", icon: AtlasIcon.install },
   { to: "/kepler", label: "Keplerovy dráhy", icon: AtlasIcon.orbit },
   { to: "/experiments", label: "Atlas experimentů", icon: AtlasIcon.prism },
+  { to: "/moon", label: "Měsíční observatoř", icon: AtlasIcon.lunar },
 ];
 
 export const DEFAULT_DOCK = ["/", "/studies", "/tasks", "/lab"];
 export const SHORT_LABELS: Record<string, { cs: string; en: string }> = {
   "/": { cs: "Obloha", en: "Sky" },
+  "/moon": { cs: "Měsíc", en: "Moon" },
   "/kepler": { cs: "Dráhy", en: "Orbits" },
   "/experiments": { cs: "Pokusy", en: "Atlas" },
   "/settings": { cs: "Volby", en: "Prefs" },
@@ -168,7 +170,7 @@ export const GROUPS = [
   {
     cs: "Průzkum",
     en: "Explore",
-    items: [0, 1, 4, 23, 21, 2].map((i) => ALL_SECTIONS[i]),
+    items: [0, 25, 1, 4, 23, 21, 2].map((i) => ALL_SECTIONS[i]),
   },
   {
     cs: "Věda",

@@ -99,7 +99,7 @@ for (const language of ["cs", "en"]) {
       const sheet = page.getByTestId("menu-sheet");
       await expect(sheet.getByRole("button", { name: language === "cs" ? "Zavřít menu" : "Close menu" })).toBeFocused();
       const links = sheet.getByRole("link");
-      await expect(links).toHaveCount(25);
+      await expect(links).toHaveCount(26);
       await fitsWidth(links);
       await expect(sheet.getByRole("link", { name: language === "cs" ? "Materiály" : "Materials" })).toHaveAttribute("href", "/materials");
       await fitsWidth(sheet.getByRole("navigation"));
