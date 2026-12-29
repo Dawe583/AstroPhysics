@@ -56,4 +56,15 @@ export default [
     note: ["Kolik sekund naměří stojící hodiny za minutu v nekonečnu?", "How many seconds pass on a hovering clock per minute at infinity?"],
     evaluate: (x) => 60*Math.sqrt(1-1/x),
   },
+  {
+    id: "lorentz",
+    title: ["Dilatace času", "Time dilation"],
+    input: ["Rychlost", "Speed"],
+    inputUnit: "c",
+    unit: "×",
+    range: [0.0, 0.8, 0.99, 1.6667],
+    formula: "γ = 1/√(1 − β²)",
+    note: ["Poměr laboratorního a vlastního času při rovnoměrném pohybu.", "Ratio of lab time to proper time at constant velocity."],
+    evaluate: (x) => 1/Math.sqrt(1-x*x),
+  },
 ] satisfies Experiment[];
