@@ -49,3 +49,53 @@ test("PDF rendered locally and full document searchable", async ({ page }) => {
   await page.locator(".pdfdesk input").fill("Quasar");
   await expect(page.locator(".pdfdesk mark")).toHaveText("Quasar");
 });
+
+test("the black hole stays interactive and exportable without WebGL", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(
+      HTMLCanvasElement.prototype.getContext,
+      {
+        apply(target, canvas, args) {
+          return args[0].includes("webgl")
+            ? null
+            : Reflect.apply(target, canvas, args);
+        },
+      },
+    );
+  });
+  await page.goto("/studio/lens");
+  const disk = page.locator("canvas.lens[data-render='2d']");
+  await expect(disk).toBeVisible();
+  const brightness = () =>
+    disk.evaluate((c: HTMLCanvasElement) => {
+      const { width: w, height: h } = c;
+      const rgba = c.getContext("2d")!.getImageData(0, 0, w, h).data;
+      let bright = 0;
+      for (let i = 0; i < rgba.length; i += 4) if (rgba[i] > 120) bright++;
+      return bright;
+    });
+  await expect.poll(brightness).toBeGreaterThan(300);
+  const initial = await brightness();
+  await page.getByRole("slider", { name: /Náklon/ }).press("End");
+  await expect.poll(brightness).toBeGreaterThan(initial);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "PNG", exact: true }).click();
+  expect((await download).suggestedFilename()).toBe("lens.png");
+  await page.getByRole("button", { name: "Spustit" }).click();
+  await expect(page.getByRole("button", { name: "Pauza" })).toBeVisible();
+});
+
+test("a device without either canvas API sees the disk illustration", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/studio/lens");
+  await expect(page.locator("img.lens")).toHaveAttribute(
+    "src",
+    "/planets/hole.webp",
+  );
+});

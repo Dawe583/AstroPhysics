@@ -1,3 +1,5 @@
+import { softwareLens } from "./softwareLens";
+import { useI18n } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   WebGLRenderer,
@@ -54,7 +56,12 @@ export default function Lens({
   manual = false,
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [failed, fail] = useState(false);
+  const [mode, setMode] = useState<"auto" | "software" | "still">("auto");
+  const language = useI18n((s) => s.language);
+  const label =
+    language === "en"
+      ? "Black hole and accretion disk"
+      : "Černá díra a akreční disk";
   const uniforms = useRef({
     size: { value: new Vector2() },
     time: { value: 0 },
@@ -64,28 +71,61 @@ export default function Lens({
   });
   const draw = useRef(() => {});
   useEffect(() => {
-    const canvas = ref.current!;
-    if (!canvas.getContext("webgl2")) {
-      fail(true);
-      return;
+    const canvas = ref.current;
+    if (!canvas) return;
+    const gl =
+      mode === "auto" &&
+      canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+    let size: (w: number, h: number) => void;
+    let dispose: (() => void) | undefined;
+    if (gl) {
+      canvas.dataset.render = "webgl2";
+      const renderer = new WebGLRenderer({ canvas, context: gl });
+      const scene = new Scene(),
+        camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+      const material = new ShaderMaterial({
+        uniforms: uniforms.current,
+        fragmentShader,
+        vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+      });
+      const quad = new Mesh(new PlaneGeometry(2, 2), material);
+      scene.add(quad);
+      draw.current = () => renderer.render(scene, camera);
+      size = (w, h) => {
+        renderer.setSize(w, h, false);
+        uniforms.current.size.value.set(canvas.width, canvas.height);
+      };
+      const lost = () => setMode("software");
+      canvas.addEventListener("webglcontextlost", lost);
+      dispose = () => {
+        canvas.removeEventListener("webglcontextlost", lost);
+        quad.geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      };
+    } else {
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) {
+        setMode("still");
+        return;
+      }
+      canvas.dataset.render = "2d";
+      const paint = softwareLens(ctx);
+      size = (w, h) => {
+        canvas.width = w;
+        canvas.height = h;
+      };
+      draw.current = () => {
+        const u = uniforms.current;
+        paint(u.time.value, u.tilt.value, u.spin.value, u.zoom.value);
+      };
     }
-    const renderer = new WebGLRenderer({ canvas, preserveDrawingBuffer: true });
-    const scene = new Scene(),
-      camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
-    const material = new ShaderMaterial({
-      uniforms: uniforms.current,
-      fragmentShader,
-      vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
-    });
-    const quad = new Mesh(new PlaneGeometry(2, 2), material);
-    scene.add(quad);
     let frame = 0,
       last = 0,
       visible = false;
-    draw.current = () => renderer.render(scene, camera);
     function tick(t: number) {
       if (!visible) return;
-      if (t - last > 33) {
+      if (t - last > (gl ? 33 : 60)) {
         uniforms.current.time.value += Math.min(0.08, (t - last) / 1000);
         last = t;
         draw.current();
@@ -105,10 +145,13 @@ export default function Lens({
       const k = Math.min(
         devicePixelRatio,
         1.65,
-        1800 / Math.max(1, canvas.clientWidth),
+        (gl ? 1800 : 560) / Math.max(1, canvas.clientWidth),
+        gl ? Infinity : 560 / Math.max(1, canvas.clientHeight),
       );
-      renderer.setSize(canvas.clientWidth * k, canvas.clientHeight * k, false);
-      uniforms.current.size.value.set(canvas.width, canvas.height);
+      size(
+        Math.max(1, Math.round(canvas.clientWidth * k)),
+        Math.max(1, Math.round(canvas.clientHeight * k)),
+      );
       draw.current();
     });
     view.observe(canvas);
@@ -117,11 +160,10 @@ export default function Lens({
       view.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
-      quad.geometry.dispose();
-      material.dispose();
-      renderer.dispose();
+      dispose?.();
+      draw.current = () => {};
     };
-  }, [playing, manual]);
+  }, [playing, manual, mode]);
   useEffect(() => {
     const u = uniforms.current;
     u.spin.value = spin;
@@ -129,9 +171,14 @@ export default function Lens({
     u.zoom.value = zoom;
     draw.current();
   }, [spin, tilt, zoom]);
-  return failed ? (
-    <img src="/cosmos/sombrero.jpg" alt="M104" />
+  return mode === "still" ? (
+    <img
+      className="lens"
+      style={{ objectFit: "contain" }}
+      src="/planets/hole.webp"
+      alt={label}
+    />
   ) : (
-    <canvas className="lens" ref={ref} aria-label="Accretion disk" />
+    <canvas key={mode} className="lens" ref={ref} aria-label={label} />
   );
 }
