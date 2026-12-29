@@ -67,4 +67,15 @@ export default [
     note: ["Dominantní kvadrupólový mód téměř kruhové dvojhvězdy.", "Dominant quadrupole mode of a nearly circular binary."],
     evaluate: (x) => 2*x,
   },
+  {
+    id: "strain",
+    title: ["Rameno interferometru", "Interferometer arm"],
+    input: ["Relativní deformace", "Strain"],
+    inputUnit: "10⁻²¹",
+    unit: "am",
+    range: [0.1, 1.0, 5.0, 4.0],
+    formula: "ΔL = hL",
+    note: ["Efektivní rozdíl délek pro 4km interferometr při optimálním směru.", "Effective length difference for a 4 km interferometer at optimal orientation."],
+    evaluate: (x) => 4*x,
+  },
 ] satisfies Experiment[];
