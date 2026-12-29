@@ -11,6 +11,7 @@ const ArchivePage = lazy(() => import("@/pages/ArchivePage"));
 const Studio = lazy(() => import("@/pages/Studio"));
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
 const KeplerPage = lazy(() => import("@/pages/KeplerPage"));
+const Experiments = lazy(() => import("@/pages/Experiments"));
 const SkyPage = lazy(() => import("@/pages/SkyPage"));
 const MaterialsPage = lazy(() => import("@/pages/MaterialsPage"));
 const LayoutPage = lazy(() => import("@/pages/LayoutPage"));
@@ -60,6 +61,7 @@ export default function App() {
                 <Route path="studio/:station?" element={<Studio />} />
                 <Route path="gallery" element={<GalleryPage />} />
                 <Route path="kepler" element={<KeplerPage />} />
+                <Route path="experiments" element={<Experiments />} />
                 <Route path="sky" element={<SkyPage />} />
                 <Route path="materials" element={<MaterialsPage />} />
                 <Route index element={<ObservatoryPage />} />
