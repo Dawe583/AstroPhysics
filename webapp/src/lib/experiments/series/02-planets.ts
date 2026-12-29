@@ -12,4 +12,15 @@ export default [
     note: ["Poloměr zůstává stejný jako u Země.", "Radius stays equal to Earth’s."],
     evaluate: (x) => 9.82*x,
   },
+  {
+    id: "density",
+    title: ["Stlačená Země", "Compressed Earth"],
+    input: ["Poloměr", "Radius"],
+    inputUnit: "R⊕",
+    unit: "g/cm³",
+    range: [0.5, 1.0, 3.0, 5.514],
+    formula: "ρ = 3M/(4πR³)",
+    note: ["Při stejné hmotnosti roste hustota s třetí mocninou zmenšení.", "At fixed mass, halving radius increases density eightfold."],
+    evaluate: (x) => 5.514/x**3,
+  },
 ] satisfies Experiment[];
