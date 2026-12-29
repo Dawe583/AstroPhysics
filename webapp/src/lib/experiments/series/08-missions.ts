@@ -67,4 +67,15 @@ export default [
     note: ["Využitelná energie akumulátoru je 500 Wh.", "Usable battery energy is 500 Wh."],
     evaluate: (x) => 500/x,
   },
+  {
+    id: "downlink",
+    title: ["Přenos snímků", "Image downlink"],
+    input: ["Datový tok", "Bit rate"],
+    inputUnit: "Mbit/s",
+    unit: "min",
+    range: [1.0, 10.0, 100.0, 13.33],
+    formula: "t = 8S/R",
+    note: ["Přenos 1 GB bez režie a bez zpoždění šířením.", "Transfer of one decimal GB without overhead or propagation delay."],
+    evaluate: (x) => 8000/(60*x),
+  },
 ] satisfies Experiment[];
