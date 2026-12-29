@@ -23,4 +23,15 @@ export default [
     note: ["Při stejné hmotnosti roste hustota s třetí mocninou zmenšení.", "At fixed mass, halving radius increases density eightfold."],
     evaluate: (x) => 5.514/x**3,
   },
+  {
+    id: "horizon",
+    title: ["Obzor z výšky", "Horizon distance"],
+    input: ["Výška očí", "Eye height"],
+    inputUnit: "m",
+    unit: "km",
+    range: [1.0, 100.0, 2000.0, 35.696],
+    formula: "d = √(2Rh + h²)",
+    note: ["Přímá vzdálenost k obzoru na kulové Zemi bez refrakce.", "Straight distance to the horizon on spherical Earth without refraction."],
+    evaluate: (x) => Math.sqrt(12.742*x+(x/1000)**2),
+  },
 ] satisfies Experiment[];
