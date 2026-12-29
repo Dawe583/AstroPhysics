@@ -45,4 +45,15 @@ export default [
     note: ["Orientační mocninný vztah pro hvězdy poblíž hmotnosti Slunce.", "Approximate power law near solar mass."],
     evaluate: (x) => x**4,
   },
+  {
+    id: "lifetime",
+    title: ["Zásoba paliva", "Hydrogen lifetime"],
+    input: ["Hmotnost", "Mass"],
+    inputUnit: "M☉",
+    unit: "Gyr",
+    range: [0.7, 1.0, 1.8, 10.0],
+    formula: "τ ≈ 10 M⁻³",
+    note: ["Odhad délky hlavní posloupnosti při svítivosti úměrné M⁴.", "Estimated main sequence lifetime assuming luminosity scales as M⁴."],
+    evaluate: (x) => 10/x**3,
+  },
 ] satisfies Experiment[];
