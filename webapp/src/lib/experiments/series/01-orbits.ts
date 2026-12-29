@@ -67,4 +67,15 @@ export default [
     note: ["Počítáme bez odporu atmosféry a rotace Země.", "Earth rotation and atmospheric drag are omitted."],
     evaluate: (x) => Math.sqrt(797200/(6371+x)),
   },
+  {
+    id: "satellite",
+    title: ["Oběh družice", "Satellite period"],
+    input: ["Výška", "Altitude"],
+    inputUnit: "km",
+    unit: "min",
+    range: [160.0, 400.0, 36000.0, 92.4],
+    formula: "T = 2π√(r³/GM)",
+    note: ["Kruhová dráha 400 km nad Zemí přibližuje oběh ISS.", "A circular orbit 400 km up approximates the ISS period."],
+    evaluate: (x) => 2*Math.PI*Math.sqrt((6371+x)**3/398600)/60,
+  },
 ] satisfies Experiment[];
