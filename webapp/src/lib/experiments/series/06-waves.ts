@@ -45,4 +45,15 @@ export default [
     note: ["Dva blízké tóny střídavě zesilují a zeslabují.", "Two nearby tones alternately reinforce and cancel."],
     evaluate: (x) => Math.abs(x-440),
   },
+  {
+    id: "period",
+    title: ["Pulzy majáku", "Pulsar period"],
+    input: ["Frekvence pulzů", "Pulse frequency"],
+    inputUnit: "Hz",
+    unit: "ms",
+    range: [2.0, 100.0, 700.0, 10.0],
+    formula: "P = 1/f",
+    note: ["Měříme čas mezi pulzy, který nemusí být celou periodou rotace.", "Pulse spacing need not equal a full rotation."],
+    evaluate: (x) => 1000/x,
+  },
 ] satisfies Experiment[];
