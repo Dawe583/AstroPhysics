@@ -1,4 +1,4 @@
-import { restorePalette } from "./components/ObservatoryPalette";
+import { restoreAppearance } from "./lib/appearance";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
@@ -29,7 +29,7 @@ import "./styles/optics.css";
 import "./styles/instrumentSurfaces.css";
 import "./styles/dock.css";
 
-restorePalette();
+restoreAppearance();
 
 if (import.meta.env.PROD) registerServiceWorker();
 

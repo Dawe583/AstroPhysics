@@ -1,35 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 
-const palettes = [
-  ["deep", "Deep Space", "earth"],
-  ["horizon", "Event Horizon", "hole"],
-  ["aurora", "Aurora", "uranus"],
-] as const;
-const finishes = [
-  ["glass", "Sklo", "Glass"],
-  ["matte", "Mat", "Matte"],
-  ["classic", "Klasika", "Classic"],
-] as const;
-
-const options = { palette: palettes, finish: finishes };
-type Setting = keyof typeof options;
-const storageKey = (setting: Setting) => "astro-observatory-" + setting;
-
-// Apply both before the first render, even in a storage-restricted browser.
-export function restorePalette() {
-  for (const setting of ["palette", "finish"] as const) {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(storageKey(setting));
-    } catch {
-      // The control remains usable for the current session.
-    }
-    const choices = options[setting];
-    document.documentElement.dataset[setting] =
-      choices.find(([id]) => id === saved)?.[0] ?? choices[0][0];
-  }
-}
+import { options, saveAppearance, type Setting } from "@/lib/appearance";
 
 function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
   const [active, setActive] = useState(
@@ -37,14 +9,8 @@ function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
   );
   const [temporary, setTemporary] = useState(false);
   function choose(id: string) {
-    document.documentElement.dataset[setting] = id;
     setActive(id);
-    try {
-      localStorage.setItem(storageKey(setting), id);
-      setTemporary(false);
-    } catch {
-      setTemporary(true);
-    }
+    setTemporary(!saveAppearance(setting, id));
   }
   const isPalette = setting === "palette";
   return (
