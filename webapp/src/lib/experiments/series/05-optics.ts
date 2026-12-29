@@ -89,4 +89,15 @@ export default [
     note: ["Rovinná aproximace selhává u horizontu.", "The plane-parallel approximation breaks down near the horizon."],
     evaluate: (x) => 1/Math.sin(x*Math.PI/180),
   },
+  {
+    id: "parallax",
+    title: ["Hvězdná paralaxa", "Stellar parallax"],
+    input: ["Paralaxa", "Parallax"],
+    inputUnit: "mas",
+    unit: "pc",
+    range: [10.0, 100.0, 800.0, 10.0],
+    formula: "d = 1000/p",
+    note: ["Pro přesně změřenou roční paralaxu v milivteřinách oblouku.", "For a precise annual parallax in milliarcseconds."],
+    evaluate: (x) => 1000/x,
+  },
 ] satisfies Experiment[];
