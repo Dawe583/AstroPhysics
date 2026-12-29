@@ -34,4 +34,15 @@ export default [
     note: ["Motor spotřebovává tunu pohonných látek konstantním průtokem.", "A constant flow drains one tonne of propellant."],
     evaluate: (x) => 1000/x,
   },
+  {
+    id: "sail",
+    title: ["Sluneční plachta", "Solar sail"],
+    input: ["Plocha", "Area"],
+    inputUnit: "m²",
+    unit: "mN",
+    range: [10.0, 100.0, 1000.0, 0.908],
+    formula: "F = 2IA/c",
+    note: ["Dokonalý odraz při kolmém dopadu v 1 AU.", "Perfect reflection at normal incidence at 1 AU."],
+    evaluate: (x) => 2*1361*x/299792.458,
+  },
 ] satisfies Experiment[];
