@@ -89,4 +89,15 @@ export default [
     note: ["Přibližná Hillova sféra Země na kruhové dráze.", "Approximate Hill sphere for an Earth mass on a circular orbit."],
     evaluate: (x) => 1.497*x,
   },
+  {
+    id: "roche",
+    title: ["Rozpad měsíce", "Tidal disruption"],
+    input: ["Hustota měsíce", "Moon density"],
+    inputUnit: "g/cm³",
+    unit: "R⊕",
+    range: [0.5, 5.514, 10.0, 2.44],
+    formula: "d/R = 2,44(ρ⊕/ρ)¹ᐟ³",
+    note: ["Rocheova mez pro tekutý satelit u Země měřená od středu.", "Fluid Roche limit measured from the centre of Earth."],
+    evaluate: (x) => 2.44*Math.cbrt(5.514/x),
+  },
 ] satisfies Experiment[];
