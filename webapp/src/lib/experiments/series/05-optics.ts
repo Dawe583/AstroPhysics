@@ -45,4 +45,15 @@ export default [
     note: ["Ideální plocha vůči zornici 7 mm bez ztrát.", "Ideal area gain relative to a 7 mm pupil, ignoring losses."],
     evaluate: (x) => (x/7)**2,
   },
+  {
+    id: "pixel",
+    title: ["Měřítko snímače", "Pixel scale"],
+    input: ["Ohnisko", "Focal length"],
+    inputUnit: "mm",
+    unit: "arcsec/px",
+    range: [100.0, 1000.0, 3000.0, 0.825],
+    formula: "s ≈ 206,265 p/F",
+    note: ["Velikost pixelu je 4 μm. Delší ohnisko vzorkuje jemněji.", "Pixels are 4 μm wide. Longer focal lengths sample finer angles."],
+    evaluate: (x) => 825.06/x,
+  },
 ] satisfies Experiment[];
