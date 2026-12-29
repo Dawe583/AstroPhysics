@@ -22,8 +22,8 @@ it("keeps the finish usable while storage is blocked", () => {
   const block = () => {
     throw new Error("storage blocked");
   };
-  vi.spyOn(Storage.prototype, "getItem").mockImplementation(block);
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(block);
+  vi.spyOn(localStorage, "getItem").mockImplementation(block);
+  vi.spyOn(localStorage, "setItem").mockImplementation(block);
   restoreAppearance();
   expect(document.documentElement.dataset.finish).toBe("glass");
   expect(saveAppearance("finish", "matte")).toBe(false);
