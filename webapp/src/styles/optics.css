@@ -272,7 +272,9 @@ html[data-palette="aurora"] {
       width: 32px;
     }
     @media (max-width: 22rem), (max-height: 500px) {
-      & :is(.sheet-head,.dock-slots) .observatory-orb {display:none;}
+      & :is(.sheet-head, .dock-slots) .observatory-orb {
+        display: none;
+      }
     }
     & .sheet-head h2 {
       display: flex;
@@ -372,7 +374,9 @@ html[data-palette="aurora"] {
         margin-inline: 5px;
         order: 1;
       }
-      & button:nth-of-type(n+3) { order: 2; }
+      & button:nth-of-type(n + 3) {
+        order: 2;
+      }
     }
     & .dock-slots button {
       padding: 10px 0;
@@ -392,6 +396,19 @@ html[data-palette="aurora"] {
       & .dock-slots button {
         padding-block: 3px;
       }
+    }
+  }
+}
+
+/* When text is enlarged the wordmark can wrap at Astro|Physics.
+   Give the full width to the text and the three 44px actions. */
+@media (max-width: 639px) {
+  .atlas-topbar {
+    container: toolbar / inline-size;
+  }
+  @container toolbar (width < 18rem) {
+    html #root .atlas-topbar .atlas-brand svg {
+      display: none;
     }
   }
 }
