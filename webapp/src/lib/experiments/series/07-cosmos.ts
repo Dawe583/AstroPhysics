@@ -45,4 +45,15 @@ export default [
     note: ["Viditelná vodíková čára se přesune do infračerveného pásma.", "A visible hydrogen line moves into the infrared."],
     evaluate: (x) => 656.3*(1+x),
   },
+  {
+    id: "dimming",
+    title: ["Slábnutí galaxií", "Surface brightness dimming"],
+    input: ["Rudý posuv", "Redshift"],
+    inputUnit: "z",
+    unit: "%",
+    range: [0.0, 1.0, 4.0, 6.25],
+    formula: "B/B₀ = (1 + z)⁻⁴",
+    note: ["Bolometrický plošný jas bez vlastního vývoje galaxie.", "Bolometric surface brightness without intrinsic evolution."],
+    evaluate: (x) => 100/(1+x)**4,
+  },
 ] satisfies Experiment[];
