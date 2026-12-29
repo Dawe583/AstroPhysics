@@ -100,4 +100,15 @@ export default [
     note: ["Jde o celou klidovou energii. Fúze uvolní pouze zlomek.", "This is total rest energy. Fusion releases only a fraction."],
     evaluate: (x) => 89.87551787*x,
   },
+  {
+    id: "addition",
+    title: ["Skládání rychlostí", "Velocity addition"],
+    input: ["Rychlost vůči lodi", "Speed relative to ship"],
+    inputUnit: "c",
+    unit: "c",
+    range: [0.0, 0.5, 0.99, 0.8],
+    formula: "β = (u + v)/(1 + uv)",
+    note: ["Loď letí rychlostí 0,5 c. Sonda pokračuje stejným směrem.", "A ship travels at 0.5 c and launches a probe forward."],
+    evaluate: (x) => (x+0.5)/(1+0.5*x),
+  },
 ] satisfies Experiment[];
