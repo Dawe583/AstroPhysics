@@ -89,4 +89,15 @@ export default [
     note: ["Jednosměrný let světla. Na odpověď čekáš nejméně dvojnásobek.", "One-way light time. A reply takes at least twice as long."],
     evaluate: (x) => x*499.005/60,
   },
+  {
+    id: "synodic",
+    title: ["Návrat opozice", "Opposition cycle"],
+    input: ["Rok vnější planety", "Outer planet year"],
+    inputUnit: "yr",
+    unit: "yr",
+    range: [1.1, 2.0, 10.0, 2.0],
+    formula: "S = P/(P − 1)",
+    note: ["Při podobných periodách se Země a planeta míjejí vzácněji.", "Earth laps planets with similar periods less often."],
+    evaluate: (x) => x/(x-1),
+  },
 ] satisfies Experiment[];
