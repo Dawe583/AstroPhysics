@@ -34,4 +34,15 @@ export default [
     note: ["Přímá vzdálenost k obzoru na kulové Zemi bez refrakce.", "Straight distance to the horizon on spherical Earth without refraction."],
     evaluate: (x) => Math.sqrt(12.742*x+(x/1000)**2),
   },
+  {
+    id: "flux",
+    title: ["Sluneční příkon", "Solar irradiance"],
+    input: ["Vzdálenost", "Distance"],
+    inputUnit: "AU",
+    unit: "W/m²",
+    range: [0.3, 2.0, 5.0, 340.25],
+    formula: "F = F⊕/r²",
+    note: ["Kolmá plocha mimo atmosféru zachytí ve dvojnásobné vzdálenosti čtvrtinu toku.", "A normal surface in space receives a quarter of the flux at twice the distance."],
+    evaluate: (x) => 1361/x**2,
+  },
 ] satisfies Experiment[];
