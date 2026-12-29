@@ -56,4 +56,15 @@ export default [
     note: ["Poměr rychlostí plyne ze zachování momentu hybnosti.", "The speed ratio follows from angular momentum conservation."],
     evaluate: (x) => (1+x)/(1-x),
   },
+  {
+    id: "escape",
+    title: ["Únik ze Země", "Earth escape speed"],
+    input: ["Výška", "Altitude"],
+    inputUnit: "km",
+    unit: "km/s",
+    range: [0.0, 6371.0, 40000.0, 7.91],
+    formula: "v = √(2GM/r)",
+    note: ["Počítáme bez odporu atmosféry a rotace Země.", "Earth rotation and atmospheric drag are omitted."],
+    evaluate: (x) => Math.sqrt(797200/(6371+x)),
+  },
 ] satisfies Experiment[];
