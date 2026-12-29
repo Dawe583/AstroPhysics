@@ -67,4 +67,15 @@ export default [
     note: ["Poměr laboratorního a vlastního času při rovnoměrném pohybu.", "Ratio of lab time to proper time at constant velocity."],
     evaluate: (x) => 1/Math.sqrt(1-x*x),
   },
+  {
+    id: "length",
+    title: ["Kontrakce délky", "Length contraction"],
+    input: ["Rychlost", "Speed"],
+    inputUnit: "c",
+    unit: "m",
+    range: [0.0, 0.6, 0.99, 80.0],
+    formula: "L = L₀/γ",
+    note: ["Loď měří v klidu 100 m. Měříme podél směru pohybu.", "A ship is 100 m long at rest. Measure along its motion."],
+    evaluate: (x) => 100*Math.sqrt(1-x*x),
+  },
 ] satisfies Experiment[];
