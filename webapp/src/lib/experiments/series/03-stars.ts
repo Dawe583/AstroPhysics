@@ -100,4 +100,15 @@ export default [
     note: ["Rovníková rychlost hvězdy o poloměru Slunce.", "Equatorial speed at one solar radius."],
     evaluate: (x) => 2*Math.PI*695700/(86400*x),
   },
+  {
+    id: "dust",
+    title: ["Mezihvězdný prach", "Dust attenuation"],
+    input: ["Extinkce", "Extinction"],
+    inputUnit: "mag",
+    unit: "%",
+    range: [0.0, 2.5, 6.0, 10.0],
+    formula: "F/F₀ = 10⁻⁰·⁴ᴬ",
+    note: ["Výstup udává procento procházejícího světla ve zvoleném pásmu.", "The result is the transmitted percentage in one band."],
+    evaluate: (x) => 100*10**(-0.4*x),
+  },
 ] satisfies Experiment[];
