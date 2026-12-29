@@ -99,8 +99,14 @@ test("finish and palette persist separately, classic and high contrast leave the
   );
   await expect(glass).toBeVisible();
   await expect.poll(blur).toContain("blur");
+  await finish.evaluate(async (el) => {
+    await document.fonts.ready;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  });
   await finish.getByRole("button", { name: "Matte" }).tap();
+  await expect(root).toHaveAttribute("data-finish", "matte");
   await page.getByRole("button", { name: "Aurora", exact: true }).tap();
+  await expect(root).toHaveAttribute("data-palette", "aurora");
   await page.reload();
   await expect(root).toHaveAttribute("data-finish", "matte");
   await expect(root).toHaveAttribute("data-palette", "aurora");
