@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 const ArchivePage = lazy(() => import("@/pages/ArchivePage"));
 const Studio = lazy(() => import("@/pages/Studio"));
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
+const LunarPage = lazy(() => import("@/pages/LunarPage"));
 const KeplerPage = lazy(() => import("@/pages/KeplerPage"));
 const Experiments = lazy(() => import("@/pages/Experiments"));
 const SkyPage = lazy(() => import("@/pages/SkyPage"));
@@ -60,6 +61,7 @@ export default function App() {
                 <Route path="archive" element={<ArchivePage />} />
                 <Route path="studio/:station?" element={<Studio />} />
                 <Route path="gallery" element={<GalleryPage />} />
+                <Route path="moon" element={<LunarPage />} />
                 <Route path="kepler" element={<KeplerPage />} />
                 <Route path="experiments" element={<Experiments />} />
                 <Route path="sky" element={<SkyPage />} />

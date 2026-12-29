@@ -1,0 +1,1136 @@
+.lunar {
+  container: lunar / inline-size;
+  font-family: "Manrope Variable", var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--nm-text);
+  --luna: var(--signal, #bbb8ff);
+  --ice: #b9c9e6;
+  --glass: #c3d6ff40;
+  min-width: 0;
+}
+.lunar-console {
+  --inset: clamp(16px, 2.4cqw, 38px);
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid #ffffff30;
+  color: #fafbff;
+  overflow: hidden;
+  background: #080d19;
+  color-scheme: dark;
+}
+.lunar button,
+.lunar select,
+.lunar input[type="range"],
+.lunar summary {
+  cursor: pointer;
+}
+.lunar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  transition:
+    background-color 0.17s,
+    border-color 0.17s,
+    color 0.17s;
+}
+.lunar button:disabled {
+  background: #1c2335;
+  color: #919fba;
+  cursor: not-allowed;
+}
+.lunar button > svg:not(.phase-disc),
+.lunar summary svg,
+.lunar-kicker svg {
+  height: 19px;
+  width: 19px;
+  flex-shrink: 0;
+}
+.lunar-console :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.lunar-stage {
+  position: relative;
+  height: clamp(438px, 47cqw, 635px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #070b17 url(/planets/space.webp) center 36% / cover;
+}
+.lunar-field,
+.lunar-field > *,
+.lunar-sites {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lunar-field {
+  touch-action: none;
+  cursor: grab;
+}
+.lunar-field:active {
+  cursor: grabbing;
+}
+.lunar-field > * {
+  pointer-events: none;
+}
+.lunar-field canvas {
+  opacity: 0;
+}
+[data-render="ready"] .lunar-field canvas {
+  opacity: 1;
+}
+.lunar-orbit text {
+  font:
+    600 13px "Manrope Variable",
+    sans-serif;
+  fill: white;
+  paint-order: stroke;
+  stroke: #040617;
+  stroke-width: 3px;
+}
+.phase-disc {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  isolation: isolate;
+}
+.lunar-preview > div {
+  position: absolute;
+}
+.lunar-preview .phase-disc,
+.lunar-preview img {
+  width: 100%;
+  height: 100%;
+}
+.lunar-preview img {
+  object-fit: cover;
+  scale: 1.21;
+}
+.lunar-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: inset 64px 0 84px -40px #03071599;
+}
+.lunar-tools,
+.lunar-optics {
+  position: absolute;
+  left: var(--inset);
+  right: var(--inset);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.lunar-tools {
+  top: var(--inset);
+}
+.lunar-optics {
+  bottom: var(--inset);
+}
+.lunar-tools > *,
+.lunar-optics > * {
+  pointer-events: auto;
+}
+.lunar-tabs,
+.lunar-optics > div,
+.lunar-actions button,
+.lunar-optics > button,
+.lunar-optics > span {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--glass);
+  border-radius: 14px;
+  background: #090f21ed;
+}
+.lunar-actions,
+.lunar-optics > div {
+  display: flex;
+  gap: 4px;
+}
+.lunar-actions {
+  gap: 8px;
+}
+.lunar-tabs button {
+  position: relative;
+  padding-inline: 16px;
+  color: #cad3e7;
+  isolation: isolate;
+}
+.lunar-tabs button i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--luna);
+  border-radius: 10px;
+}
+.lunar-tabs button[aria-pressed="true"] {
+  color: #0a0c1d;
+}
+.lunar-optics > button,
+.lunar-optics > span {
+  padding: 8px 16px;
+}
+.lunar-optics > span {
+  font-size: 0.875rem;
+}
+.lunar-optics > button[aria-pressed="true"] {
+  color: var(--luna);
+  border-color: var(--luna);
+}
+.lunar-copy {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  left: clamp(32px, 4.7cqw, 78px);
+  top: 46%;
+  transform: translateY(-50%);
+  text-shadow: 0 2px 14px #020612;
+}
+.lunar-kicker,
+.lunar-phase,
+.lunar-stat {
+  display: flex;
+  align-items: center;
+}
+.lunar-kicker {
+  gap: 8px;
+  color: var(--luna);
+  font-weight: 660;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+.lunar-copy h1 {
+  margin: 12px 0 24px;
+  font-size: clamp(4.4rem, 8.2cqw, 7.8rem);
+  letter-spacing: -0.068em;
+  font-weight: 650;
+  line-height: 1.1;
+  color: #f7f9ff;
+}
+.lunar-phase {
+  gap: 8px;
+  font-size: 1.02rem;
+  font-weight: 580;
+  margin-top: 16px;
+}
+.lunar-phase .phase-disc {
+  width: 24px;
+  height: 24px;
+}
+.lunar-stat {
+  gap: clamp(16px, 2cqw, 36px);
+}
+.lunar-stat div + div {
+  padding-left: clamp(16px, 2cqw, 36px);
+  border-left: 1px solid var(--glass);
+}
+.lunar-stat b,
+.lunar-stat span {
+  display: block;
+}
+.lunar-stat b {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.05rem, 2cqw, 1.58rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  color: #f7f9ff;
+}
+.lunar-stat span {
+  font-size: 0.85rem;
+  color: var(--ice);
+  margin-bottom: 4px;
+}
+.lunar-sites {
+  pointer-events: none;
+  z-index: 3;
+}
+.lunar-sites button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.lunar-sites i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  background: #0a1125;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #090f225e,
+    0 0 0 6px #ffffff90;
+}
+.lunar-sites button[aria-pressed="true"] i {
+  background: var(--luna);
+  box-shadow:
+    0 0 0 6px #11101eb8,
+    0 0 0 7px var(--luna);
+}
+.lunar-sites span {
+  position: absolute;
+  top: 97%;
+  padding: 4px 8px;
+  background: #06091de6;
+  border: 1px solid var(--glass);
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lunar-place {
+  position: absolute;
+  left: var(--inset);
+  bottom: calc(64px + var(--inset));
+  z-index: 5;
+  max-width: min(310px, 100% - var(--inset) * 2);
+  border-radius: 13px;
+  border: 1px solid var(--glass);
+  padding: 16px 44px 16px 16px;
+  background: #0b1021f5;
+}
+.lunar-place > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 -12px -12px;
+  font-size: 0.81rem;
+}
+.lunar-place .place-close {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 1.3rem;
+}
+.lunar-place small {
+  font-family: inherit;
+  color: var(--ice);
+  font-size: 0.73rem;
+}
+.lunar-place p {
+  line-height: 1.5;
+  margin-top: 4px;
+  font-size: 0.86rem;
+}
+.lunar-clock {
+  position: relative;
+  padding: 16px var(--inset) 20px;
+  background: #0e1426;
+  border-top: 1px solid var(--glass);
+}
+.lunar-transport,
+.lunar-transport > div,
+.lunar-date,
+.lunar-track,
+.lunar-phases {
+  display: flex;
+  align-items: center;
+}
+.lunar-transport {
+  justify-content: space-between;
+  gap: 12px;
+}
+.lunar-transport > div {
+  gap: 4px;
+}
+.lunar-transport .lunar-play {
+  border-radius: 50%;
+  color: #0c0d19;
+  background: var(--luna);
+  width: 46px;
+  height: 46px;
+}
+.lunar-play svg {
+  fill: currentColor;
+}
+.lunar select,
+.lunar-date,
+.lunar-now {
+  border-radius: 10px;
+  border: 1px solid var(--glass);
+  background: #080d1a96;
+  padding: 8px 12px;
+}
+.lunar select {
+  font: 500 0.84rem var(--font-mono);
+  margin-left: 8px;
+  min-height: 42px;
+}
+.lunar select option {
+  background: #121729;
+  color: #f7f9ff;
+}
+.lunar-date {
+  position: relative;
+  justify-content: center;
+  min-width: 240px;
+  font: 500 0.82rem var(--font-mono);
+  gap: 8px;
+  color: var(--ice);
+  min-height: 42px;
+}
+.lunar-date input {
+  font: inherit;
+  background: transparent;
+  color: #f7f9ff;
+  cursor: pointer;
+  min-width: 0;
+}
+.lunar-date ::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+.lunar-now[aria-pressed="true"] {
+  color: #80ead6;
+  border-color: #80ead65c;
+}
+.lunar-track {
+  margin: 4px -12px;
+}
+.lunar-track > div {
+  position: relative;
+  flex: 1;
+  height: 44px;
+}
+.lunar-ticks {
+  position: absolute;
+  inset: 8px 8px;
+}
+.lunar-ticks i {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: var(--ice);
+}
+.lunar-track input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: pan-y;
+}
+.lunar-track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 27px;
+  border: 3px solid #0e1322;
+  background: var(--luna);
+  border-radius: 9px;
+  box-shadow: 0 0 16px var(--luna);
+}
+.lunar-track input::-moz-range-thumb {
+  width: 10px;
+  height: 24px;
+  border: 3px solid #0e1322;
+  background: var(--luna);
+  border-radius: 9px;
+}
+.lunar-track input::-moz-range-track {
+  background: transparent;
+}
+.lunar-phases {
+  justify-content: space-between;
+  gap: 4px;
+}
+.lunar-phases button {
+  padding: 8px 12px;
+  text-align: left;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+.lunar-phases strong,
+.lunar-phases time {
+  display: block;
+}
+.lunar-phases strong {
+  font-weight: 610;
+}
+.lunar-phases time {
+  color: var(--ice);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.lunar-phases button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--luna) 15%, transparent);
+  color: var(--luna);
+}
+.lunar-phases[data-eclipse="true"] button {
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  gap: 1px;
+  padding: 8px 0;
+}
+.lunar-phases[data-eclipse="true"] b {
+  font: 600 0.94rem var(--font-mono);
+  color: #ffc096;
+}
+.lunar-phases[data-eclipse="true"] strong {
+  display: none;
+}
+.lunar-alert:not(:empty) {
+  position: absolute;
+  z-index: 8;
+  top: 78px;
+  right: var(--inset);
+  background: #12182a;
+  border: 1px solid var(--glass);
+  border-radius: 9px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+.lunar-events,
+.lunar-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.lunar-events button {
+  text-align: left;
+  padding: 16px 24px;
+  gap: 16px;
+  border-radius: 16px;
+  justify-content: flex-start;
+  border: 1px solid var(--hairline);
+  background: var(--plate);
+  font-size: 1.08rem;
+  letter-spacing: -0.025em;
+}
+.lunar-events span {
+  flex: 1;
+}
+.lunar-events small {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--nm-muted);
+  margin-top: 4px;
+}
+.lunar-events button > svg {
+  color: var(--nm-accent);
+}
+.lunar-events button > svg:first-child {
+  width: 32px;
+  height: 32px;
+}
+.lunar-events .lunar-red {
+  background: #0e1221 url(/planets/space.webp) 50% 20% / cover;
+  color: #ffefe8;
+  border-color: #f8bc953b;
+}
+.lunar-red img {
+  width: 62px;
+  border-radius: 100%;
+}
+.lunar-red small,
+.lunar-events .lunar-red svg {
+  color: #ffd2bc;
+}
+.lunar-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 32px;
+}
+.lunar-facts dt {
+  color: var(--nm-muted);
+  font-size: 0.85rem;
+}
+.lunar-facts dd {
+  font-size: clamp(1.2rem, 2.3cqw, 2rem);
+  font-weight: 630;
+  letter-spacing: -0.045em;
+}
+.lunar-info {
+  border-top: 1px solid var(--hairline);
+  padding-block: 16px;
+}
+.lunar-info summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 620;
+}
+.lunar-info p {
+  max-width: 79ch;
+  color: var(--nm-muted);
+  font-size: 0.91rem;
+  line-height: 1.7;
+  margin-block: 12px;
+}
+.lunar-info a {
+  color: var(--nm-accent);
+  text-decoration: underline;
+}
+.lunar-immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #080d19;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lunar-immersive .lunar-console {
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.lunar-immersive .lunar-stage {
+  height: auto;
+  flex: 1;
+  min-height: 340px;
+}
+.lunar-immersive .lunar-copy {
+  display: none;
+}
+.lunar-immersive .lunar-stage::after {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lunar-console button:enabled:hover:not([aria-pressed="true"], .lunar-play) {
+    background-color: #313c58;
+  }
+  .lunar-play:hover {
+    filter: brightness(1.15);
+  }
+  .lunar-events button:hover {
+    border-color: var(--nm-accent);
+  }
+  .lunar-sites button:hover i {
+    background: var(--luna);
+  }
+}
+@container lunar (max-width:930px) {
+  .lunar-phases button {
+    padding: 8px;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+  .lunar-phases .phase-disc {
+    width: 27px;
+    height: 27px;
+  }
+  .lunar-events button {
+    padding: 16px;
+    gap: 8px;
+    font-size: 1rem;
+  }
+  .lunar-copy {
+    left: 3.75cqw;
+  }
+}
+@container lunar (max-width:700px) {
+  .lunar-console {
+    --inset: 12px;
+    border-radius: 16px;
+  }
+  .lunar-stage {
+    height: clamp(425px, 116cqw, 560px);
+  }
+  .lunar-stage::after {
+    box-shadow: inset 0 -95px 66px -28px #030713cd;
+  }
+  .lunar-tabs button {
+    padding-inline: 12px;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .lunar-tools .lunar-actions {
+    gap: 4px;
+  }
+  .lunar-copy {
+    inset: auto var(--inset) 75px;
+    transform: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px;
+  }
+  .lunar-kicker {
+    display: none;
+  }
+  .lunar-copy h1 {
+    font-size: clamp(1.6rem, 8.4cqw, 2.6rem);
+    margin: 0;
+    letter-spacing: -0.05em;
+  }
+  .lunar-phase {
+    font-size: 0.82rem;
+    margin-top: 2px;
+    gap: 8px;
+  }
+  .lunar-phase .phase-disc {
+    width: 18px;
+    height: 18px;
+  }
+  .lunar-stat {
+    grid-column: 2;
+    grid-row: 1/3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .lunar-stat div + div {
+    border: 0;
+    padding: 0;
+  }
+  .lunar-stat b {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.19rem;
+    line-height: 1.4;
+  }
+  .lunar-stat div + div b {
+    color: #dae4f6;
+    font-weight: 550;
+    font-size: 0.91rem;
+  }
+  .lunar-stat span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .lunar-place {
+    bottom: 70px;
+  }
+  .lunar-optics > button {
+    font-size: 0.81rem;
+    padding: 8px 12px;
+  }
+  .lunar-clock {
+    padding-block: 12px;
+  }
+  .lunar-transport {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .lunar-transport > div {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 2px;
+  }
+  .lunar-transport .lunar-play {
+    width: 42px;
+    height: 42px;
+  }
+  .lunar select {
+    margin-left: 1px;
+    font-size: 0.76rem;
+    padding-inline: 4px;
+  }
+  .lunar-date {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-height: 33px;
+  }
+  .lunar-track {
+    margin: 0 -8px;
+  }
+  .lunar-phases button {
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    padding: 8px 0;
+    gap: 4px;
+  }
+  .lunar-phases time {
+    font-size: 0.74rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .lunar-phases strong {
+    display: none;
+  }
+  .lunar-phases[data-eclipse="true"] time {
+    font-size: 0.665rem;
+  }
+  .lunar-phases[data-eclipse="true"] b {
+    font-size: 0.77rem;
+  }
+  .lunar-events,
+  .lunar-facts {
+    gap: 12px;
+    margin-top: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lunar-events button {
+    gap: 16px;
+    font-size: 0.97rem;
+  }
+  .lunar-red img {
+    width: 45px;
+  }
+  .lunar-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 20px;
+  }
+  .lunar-facts dt {
+    font-size: 0.8rem;
+  }
+}
+@container lunar (max-width:500px) {
+  .lunar-tabs button {
+    padding-inline: 8px;
+  }
+  .lunar-tabs button > svg {
+    display: none;
+  }
+  .lunar-immersive .lunar-stage {
+    min-height: 315px;
+  }
+}
+@container lunar (max-width:340px) {
+  .lunar-console {
+    --inset: 8px;
+  }
+  .lunar-transport .lunar-now {
+    padding: 8px;
+  }
+  .lunar .lunar-now svg {
+    display: none;
+  }
+  .lunar-tabs button {
+    font-size: 0.78rem;
+  }
+  .lunar-phases time {
+    font-size: 0.68rem;
+  }
+  .lunar-phases[data-eclipse="true"] time {
+    font-size: 0.58rem;
+  }
+  .lunar-optics > div {
+    gap: 0;
+  }
+  .lunar-optics > button {
+    max-width: 44%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lunar button {
+    transition: none;
+  }
+}
+.lunar-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 0.875rem;
+}
+.lunar-stat em {
+  display: none;
+  font-style: normal;
+  font-size: 0.84rem;
+  margin-right: 4px;
+}
+.lunar-stage[data-closeup="true"] .lunar-copy {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lunar-copy {
+    transition: opacity 0.15s ease-out;
+  }
+}
+@container lunar (max-width:700px) {
+  .lunar-stat em {
+    display: inline;
+  }
+}
+.moon-planner {
+  margin-top: 24px;
+  padding: clamp(16px, 2.4cqw, 32px);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--plate);
+}
+.moon-planner header,
+.moon-planner label,
+.moon-planner form,
+.planner-caption,
+.planner-values,
+.planner-values span,
+.planner-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.moon-planner header,
+.planner-caption,
+.planner-time {
+  justify-content: space-between;
+}
+.moon-planner h2 {
+  font-size: clamp(1.3rem, 2.45cqw, 1.9rem);
+  font-weight: 680;
+  letter-spacing: -0.045em;
+}
+.moon-planner select,
+.moon-planner form input,
+.moon-planner button {
+  background: var(--nm-surface);
+  border: 1px solid var(--hairline);
+  color: var(--nm-text);
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-height: 42px;
+}
+.moon-planner label > svg {
+  color: var(--nm-accent);
+}
+.moon-planner form {
+  margin-top: 12px;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+.moon-planner form input {
+  width: 7.8em;
+}
+.planner-caption {
+  margin-top: 16px;
+  font-size: 0.93rem;
+  color: var(--nm-muted);
+}
+.planner-caption span {
+  color: var(--nm-accent);
+  font-weight: 620;
+}
+.planner-chart {
+  position: relative;
+  margin: 20px 12px 40px 44px;
+  height: clamp(148px, 20cqw, 240px);
+  touch-action: pan-y;
+}
+.planner-chart > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border-radius: 10px;
+}
+.planner-chart > span,
+.planner-time {
+  font: 0.77rem var(--font-mono);
+  color: var(--nm-muted);
+  position: absolute;
+}
+.planner-chart > span {
+  transform: translateY(-50%);
+  right: calc(100% + 8px);
+}
+.planner-time {
+  inset: calc(100% + 8px) -6px auto;
+}
+.planner-hand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #d9ddff80;
+}
+.planner-hand > div {
+  position: absolute;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.planner-hand .phase-disc {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #e6ecff,
+    0 0 0 6px #b1caff3d;
+}
+.planner-chart input {
+  appearance: none;
+  display: block;
+  margin: 0;
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  height: 100%;
+  opacity: 0;
+}
+.planner-chart:focus-within {
+  outline: 2px solid var(--nm-accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.planner-values {
+  gap: 12px 20px;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.planner-values span {
+  color: var(--nm-muted);
+}
+.planner-values b {
+  font-weight: 660;
+  color: var(--nm-text);
+}
+.planner-values svg {
+  width: 17px;
+  height: 17px;
+  color: var(--nm-accent);
+}
+.planner-values span:nth-child(2) svg {
+  color: #e2933c;
+}
+.moon-planner p {
+  margin-top: 12px;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--nm-muted);
+}
+@container lunar (max-width:700px) {
+  .moon-planner {
+    margin-top: 16px;
+  }
+  .moon-planner select {
+    margin-left: 0;
+    font-size: 0.88rem;
+  }
+  .planner-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.8rem;
+    gap: 8px 4px;
+  }
+  .planner-values span:nth-child(3) {
+    grid-column: span 2;
+  }
+  .planner-values button {
+    flex-wrap: wrap;
+    padding: 4px;
+    gap: 4px;
+  }
+  .planner-values span {
+    gap: 4px;
+  }
+  .planner-caption {
+    font-size: 0.83rem;
+  }
+  .moon-planner form label {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+@container lunar (max-width:355px) {
+  .planner-values svg {
+    display: none;
+  }
+}
+.lunar h1,
+.lunar h2 {
+  text-wrap: balance;
+}
+.lunar-ticks {
+  --ticks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='12'%3E%3Cpath d='M.75 0v12' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+.lunar-ticks::before,
+.lunar-ticks > div {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+  height: 12px;
+  background: #9aa9c777;
+  mask: var(--ticks) 0 0/9px 100% repeat-x;
+}
+.lunar-ticks > div {
+  height: 20px;
+  background: var(--luna);
+}
+.lunar-date input:not(:focus) {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lunar-date:focus-within span {
+  display: none;
+}
+.lunar-date:focus-within::after {
+  content: "UTC";
+}
+.lunar-date span {
+  color: #e8edff;
+  pointer-events: none;
+}
+.lunar-date input:not(:focus)::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+@container lunar (max-width:700px) {
+  .lunar-place {
+    bottom: 72px;
+  }
+  .lunar-sites span {
+    display: none;
+  }
+}
+@container lunar (max-width:340px) {
+  .lunar-transport > div {
+    gap: 0;
+  }
+  .lunar-transport {
+    gap: 4px;
+  }
+  .lunar-transport button {
+    min-width: 40px;
+  }
+  .lunar-transport select {
+    margin: 0;
+    width: 88px;
+    font-size: 0.725rem;
+  }
+  .lunar-tools .lunar-actions {
+    gap: 4px;
+  }
+  .lunar-tools .lunar-actions button {
+    min-width: 40px;
+  }
+  .lunar-tools .lunar-tabs button {
+    padding-inline: 4px;
+  }
+  .lunar-console .lunar-now {
+    padding: 4px;
+  }
+}
