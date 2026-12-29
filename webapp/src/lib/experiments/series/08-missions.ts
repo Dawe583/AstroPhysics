@@ -100,4 +100,15 @@ export default [
     note: ["Úzký svazek fotonů jedné energie, bez rozptýleného záření.", "Narrow monoenergetic photon beam with no scattered radiation."],
     evaluate: (x) => 100*2**(-x),
   },
+  {
+    id: "flyby",
+    title: ["Průlet kolem Země", "Earth flyby"],
+    input: ["Rychlost v nekonečnu", "Hyperbolic excess"],
+    inputUnit: "km/s",
+    unit: "°",
+    range: [1.0, 8.0, 20.0, 56.17],
+    formula: "δ = 2 asin(1/(1 + rₚv²/GM))",
+    note: ["Nejbližší bod leží 7000 km od středu Země. Výstup je úhel stočení.", "Closest approach is 7000 km from Earth’s centre. Output is the deflection angle."],
+    evaluate: (x) => 360/Math.PI*Math.asin(1/(1+7000*x*x/398600)),
+  },
 ] satisfies Experiment[];
