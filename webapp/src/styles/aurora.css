@@ -334,3 +334,24 @@ html body :is(.atlas-main, .space-viewer) .space-canvas {
   .lunar-link {top:14px;left:11px;transform:none;gap:3px;font-size:.735rem}
   .lunar-link .phase-disc {width:clamp(36px,10.6vw,52px)}
 }
+
+/* Let larger type reflow above the fixed navigation, even at 320 CSS px. */
+.mission :is(.experiment-entry, .ports span, .mission-row, .station-grid a) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mission .channels { flex-wrap: wrap; }
+@media (max-width: 21em) {
+  .mission .world-actions { white-space: normal; }
+}
+@media (max-width: 680px) {
+  .mission { container: mission / inline-size; }
+  @container mission (width < 17rem) {
+    .mission .world-actions { flex-direction: column; align-items: stretch; white-space: normal; }
+    .mission .feature h2 { font-size: min(3.1rem, 19cqi); }
+    .mission .locator { font-size: min(.72rem, 4.1cqi); }
+    .mission :is(.ports, .station-grid) { grid-template-columns: minmax(0, 1fr); }
+    .mission .experiment-entry { gap: 8px; padding: 14px; }
+    .mission .lunar-link { font-size: min(.735rem, 4.8cqi); }
+  }
+}
