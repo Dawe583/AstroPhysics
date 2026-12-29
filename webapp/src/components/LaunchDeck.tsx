@@ -345,6 +345,7 @@ export function LaunchDeck() {
           </Link>
         ))}
       </div>
+      <Link to="/experiments" className="experiment-entry"><Orbit size={31}/><span>{en ? "Experiment atlas" : "Atlas experimentů"}<small>{en ? "80 interactive models" : "80 interaktivních modelů"}</small></span><ArrowUpRight size={22}/></Link>
       <ScienceFeed />
       <div className="mission-row">
         <h2>{en ? "Simulation studio" : "Simulační studio"}</h2>

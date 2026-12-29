@@ -4,7 +4,7 @@ import { useDashboard } from "@/store";
 import { ArrowUpRight } from "lucide-react";
 
 const tools:Record<string,[string,string,string][]> = {
-  "/lab":[["/materials","Vzorce","Equations"],["/viz","Simulace","Simulations"]],
+  "/lab":[["/experiments","Atlas experimentů","Experiment atlas"],["/materials","Vzorce","Equations"],["/viz","Simulace","Simulations"]],
   "/viz":[["/kepler","Keplerovy dráhy","Kepler orbits"],["/sky","Hvězdná mapa","Star map"],["/lab","Výpočty","Calculators"]],
   "/learn":[["/materials","Materiály","Materials"],["/studies","Studijní plán","Study plan"]],
   "/gw":[["/compact-objects","Kompaktní objekty","Compact objects"],["/lab","Laboratoř","Laboratory"]],

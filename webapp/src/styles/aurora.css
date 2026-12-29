@@ -285,3 +285,8 @@ html body :is(.atlas-main, .space-viewer) .space-canvas {
     gap: 4px;
   }
 }
+.experiment-entry{display:flex;align-items:center;gap:16px;padding:18px 22px;margin-top:16px;border:1px solid #ffffff35;border-radius:16px;color:#fff;background:#080e1c url(/planets/space.webp) center/cover;font-size:1.14rem;font-weight:680}
+.experiment-entry svg{flex:none;color:var(--signal,#babaff)}
+.experiment-entry svg:last-child{margin-left:auto}
+.experiment-entry small{display:block;color:#c1cce1;font-size:.84rem;font-weight:500}
+.experiment-entry:hover{border-color:var(--nm-accent)}

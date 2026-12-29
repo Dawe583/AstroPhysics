@@ -71,6 +71,7 @@ function CommandPalette() {
       { label: "Studio", group: "Stránky", icon: Spiral, action: () => navigate("/studio") },
       { label: "Vesmír ve 3D", group: "Stránky", icon: Spiral, action: () => navigate("/gallery") },
       { label: "Keplerovy dráhy", group: "Stránky", icon: Gauge, action: () => navigate("/kepler") },
+      { label: "Atlas experimentů", group: "Stránky", icon: ChartScatter, action: () => navigate("/experiments") },
       { label: "Hvězdná mapa", group: "Stránky", icon: CrosshairIcon, action: () => navigate("/sky") },
       { label: "Materiály", group: "Stránky", icon: ChartScatter, action: () => navigate("/materials") },
       { label: "Přehled", group: "Stránky", icon: ChartScatter, action: () => navigate("/prehled") },
