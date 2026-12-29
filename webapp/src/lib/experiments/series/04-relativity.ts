@@ -89,4 +89,15 @@ export default [
     note: ["Podélný Dopplerův posuv čáry o klidové vlnové délce 500 nm.", "Longitudinal Doppler shift of a 500 nm rest line."],
     evaluate: (x) => 500*Math.sqrt((1+x)/(1-x)),
   },
+  {
+    id: "energy",
+    title: ["Klidová energie", "Rest energy"],
+    input: ["Hmotnost", "Mass"],
+    inputUnit: "g",
+    unit: "TJ",
+    range: [0.1, 1.0, 10.0, 89.88],
+    formula: "E = mc²",
+    note: ["Jde o celou klidovou energii. Fúze uvolní pouze zlomek.", "This is total rest energy. Fusion releases only a fraction."],
+    evaluate: (x) => 89.87551787*x,
+  },
 ] satisfies Experiment[];
