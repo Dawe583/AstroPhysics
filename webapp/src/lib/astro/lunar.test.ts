@@ -65,3 +65,12 @@ test("shared observation times stay within supported years", () => {
   for (const input of ["", null, "NaN", "invalid", "2101-01-01", "1899-12-31"])
     expect(readTime(input)).toBeNull();
 });
+test("eclipse playback measures umbral area at contact and at maximum", () => {
+  const [p1, u1, u2, peak, u3, u4, p4] = totalEclipse(Date.UTC(2025, 2, 1));
+  for (const t of [p1, u1, u4, p4]) expect(skyAt(t).umbra).toBeCloseTo(0, 3);
+  for (const t of [u2, peak, u3]) expect(skyAt(t).umbra).toBeCloseTo(1, 3);
+  const mid = skyAt((u1 + u2) / 2).umbra;
+  expect(mid).toBeGreaterThan(0.25);
+  expect(mid).toBeLessThan(0.75);
+  expect(skyAt(april).umbra).toBe(0);
+});

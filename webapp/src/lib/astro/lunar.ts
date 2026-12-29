@@ -99,6 +99,16 @@ export function basis(north: Vector3, front: Vector3) {
     meridian.z,
   );
 }
+// Overlap of the lunar unit disk with the larger circular umbra.
+export function shadowCoverage(d: number, r: number) {
+  if (d >= 1 + r) return 0;
+  if (d <= r - 1) return 1;
+  const x = (d * d + 1 - r * r) / (2 * d);
+  const a = Math.acos(x),
+    b = Math.acos((d - x) / r);
+  return (a + r * r * b - d * Math.sqrt(1 - x * x)) / Math.PI;
+}
+
 export function skyAt(ms: number) {
   const date = new Date(ms);
   const moon = lunarPosition(ms);
@@ -127,6 +137,11 @@ export function skyAt(ms: number) {
     .sub(moon)
     .divideScalar(moonRadius);
   const penumbra = (behind * 695700) / sun.length() / moonRadius;
+  // Astronomy Engine's effective eclipse radius includes 88 km of atmosphere.
+  const projectedEarth =
+    ((earthRadius + 88) * (1 + behind / sun.length())) / moonRadius;
+  const umbra =
+    behind > 0 ? shadowCoverage(shadow.length(), projectedEarth - penumbra) : 0;
   const phase = MoonPhase(date);
   return {
     moon,
@@ -139,6 +154,8 @@ export function skyAt(ms: number) {
     fromMoon,
     shadow,
     penumbra,
+    projectedEarth,
+    umbra,
     phase,
     fraction: Illumination(Body.Moon, date).phase_fraction,
     distance: moon.length(),
