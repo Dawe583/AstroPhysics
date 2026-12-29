@@ -45,4 +45,15 @@ export default [
     note: ["Statický zdroj a vzdálený pozorovatel ve Schwarzschildově geometrii.", "Static source and distant observer in Schwarzschild geometry."],
     evaluate: (x) => 1/Math.sqrt(1-1/x)-1,
   },
+  {
+    id: "clock",
+    title: ["Čas u horizontu", "Near-horizon clock"],
+    input: ["Poloměr hodin", "Clock radius"],
+    inputUnit: "rₛ",
+    unit: "s",
+    range: [1.01, 4.0, 12.0, 51.96],
+    formula: "Δτ = Δt √(1 − rₛ/r)",
+    note: ["Kolik sekund naměří stojící hodiny za minutu v nekonečnu?", "How many seconds pass on a hovering clock per minute at infinity?"],
+    evaluate: (x) => 60*Math.sqrt(1-1/x),
+  },
 ] satisfies Experiment[];
