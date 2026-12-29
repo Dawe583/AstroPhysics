@@ -56,4 +56,15 @@ export default [
     note: ["Rovnováha v 1 AU s rovnoměrným ohřevem bez skleníkového efektu.", "Equilibrium at 1 AU with uniform redistribution and no greenhouse effect."],
     evaluate: (x) => 278.3*(1-x)**0.25,
   },
+  {
+    id: "transit",
+    title: ["Hloubka tranzitu", "Transit depth"],
+    input: ["Poměr poloměrů", "Radius ratio"],
+    inputUnit: "",
+    unit: "%",
+    range: [0.01, 0.1, 0.3, 1.0],
+    formula: "δ = (Rₚ/R★)²",
+    note: ["Celý disk planety před rovnoměrně zářící hvězdou.", "The planet lies entirely within a uniformly bright stellar disc."],
+    evaluate: (x) => 100*x*x,
+  },
 ] satisfies Experiment[];
