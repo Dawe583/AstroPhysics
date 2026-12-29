@@ -89,4 +89,15 @@ export default [
     note: ["Oběžná doba je dva roky. Výsledkem je součet obou hmotností.", "The period is two years. The result is the sum of both masses."],
     evaluate: (x) => x**3/4,
   },
+  {
+    id: "spin",
+    title: ["Rotace hvězdy", "Equatorial rotation"],
+    input: ["Doba rotace", "Rotation period"],
+    inputUnit: "d",
+    unit: "km/s",
+    range: [1.0, 25.0, 40.0, 2.024],
+    formula: "v = 2πR/P",
+    note: ["Rovníková rychlost hvězdy o poloměru Slunce.", "Equatorial speed at one solar radius."],
+    evaluate: (x) => 2*Math.PI*695700/(86400*x),
+  },
 ] satisfies Experiment[];
