@@ -67,4 +67,15 @@ export default [
     note: ["Dvacetidenní jev u zdroje pozorujeme déle.", "A twenty-day event at the source appears longer to us."],
     evaluate: (x) => 20*(1+x),
   },
+  {
+    id: "critical",
+    title: ["Kritická hustota", "Critical density"],
+    input: ["Hubbleova konstanta", "Hubble constant"],
+    inputUnit: "km/s/Mpc",
+    unit: "10⁻²⁷ kg/m³",
+    range: [50.0, 70.0, 95.0, 9.204],
+    formula: "ρ = 3H₀²/(8πG)",
+    note: ["Hustota odpovídající prostorově plochému vesmíru.", "Density corresponding to spatial flatness."],
+    evaluate: (x) => 3*(x/3.08567758e19)**2/(8*Math.PI*6.6743e-11)*1e27,
+  },
 ] satisfies Experiment[];
