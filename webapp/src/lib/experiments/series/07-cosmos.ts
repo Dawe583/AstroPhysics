@@ -56,4 +56,15 @@ export default [
     note: ["Bolometrický plošný jas bez vlastního vývoje galaxie.", "Bolometric surface brightness without intrinsic evolution."],
     evaluate: (x) => 100/(1+x)**4,
   },
+  {
+    id: "stretch",
+    title: ["Čas vzdálené supernovy", "Supernova time stretch"],
+    input: ["Rudý posuv", "Redshift"],
+    inputUnit: "z",
+    unit: "d",
+    range: [0.0, 2.0, 6.0, 60.0],
+    formula: "Δt = Δt₀(1 + z)",
+    note: ["Dvacetidenní jev u zdroje pozorujeme déle.", "A twenty-day event at the source appears longer to us."],
+    evaluate: (x) => 20*(1+x),
+  },
 ] satisfies Experiment[];
