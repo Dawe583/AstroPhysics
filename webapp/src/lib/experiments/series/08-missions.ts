@@ -78,4 +78,15 @@ export default [
     note: ["Přenos 1 GB bez režie a bez zpoždění šířením.", "Transfer of one decimal GB without overhead or propagation delay."],
     evaluate: (x) => 8000/(60*x),
   },
+  {
+    id: "centrifuge",
+    title: ["Umělá gravitace", "Artificial gravity"],
+    input: ["Otáčky", "Spin rate"],
+    inputUnit: "rpm",
+    unit: "m/s²",
+    range: [0.5, 3.0, 6.0, 9.87],
+    formula: "a = ω²r",
+    note: ["Na obvodu stanice o poloměru 100 m.", "At the rim of a station with a radius of 100 m."],
+    evaluate: (x) => 100*(x*Math.PI/30)**2,
+  },
 ] satisfies Experiment[];
