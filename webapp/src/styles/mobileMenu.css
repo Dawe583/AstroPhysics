@@ -354,3 +354,13 @@
 @container sheet (width > 30rem) {
   #mobile-menu-sheet .atlas-sheet-links > li:last-child:nth-child(3n+1) {grid-column:1 / -1}
 }
+
+.dock-hint {
+  font-size: .79rem;
+  color: var(--nm-muted);
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+@media (max-height: 600px), (max-width: 22rem) {
+  .dock-hint { display: none; }
+}

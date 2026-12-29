@@ -6,6 +6,7 @@ import {
 } from "./destinations";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "vaul";
+import { Orb } from "./Orb";
 import { AtlasIcon } from "./AtlasIcon";
 import {
   ALL_SECTIONS,
@@ -171,7 +172,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
   return (
     <>
       <header className="sheet-head">
-        <Drawer.Title>{t("Menu")}</Drawer.Title>
+        <Drawer.Title>{!draft && <Orb menu />}{t("Menu")}</Drawer.Title>
         <Drawer.Close asChild>
           <button
             type="button"
@@ -200,6 +201,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
       {draft ? (
         <div className="dock-editor">
           <div className="dock-slots">
+            <Orb menu />
             {draft.map((path, i) => {
               const item = ALL_SECTIONS.find((section) => section.to === path)!;
               return (
@@ -225,6 +227,11 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
               {en ? "Auto" : "Automaticky"}
             </button>
           </div>
+          <p className="dock-hint">
+            {en
+              ? "Slide along the bar and release to open a section."
+              : "Přejeď po liště a pusť prst nad vybranou sekcí."}
+          </p>
           {error && (
             <p role="alert">
               {en
