@@ -78,4 +78,15 @@ export default [
     note: ["Loď měří v klidu 100 m. Měříme podél směru pohybu.", "A ship is 100 m long at rest. Measure along its motion."],
     evaluate: (x) => 100*Math.sqrt(1-x*x),
   },
+  {
+    id: "doppler",
+    title: ["Vzdalující se zdroj", "Receding source"],
+    input: ["Rychlost", "Speed"],
+    inputUnit: "c",
+    unit: "nm",
+    range: [0.0, 0.6, 0.95, 1000.0],
+    formula: "λ = λ₀ √((1 + β)/(1 − β))",
+    note: ["Podélný Dopplerův posuv čáry o klidové vlnové délce 500 nm.", "Longitudinal Doppler shift of a 500 nm rest line."],
+    evaluate: (x) => 500*Math.sqrt((1+x)/(1-x)),
+  },
 ] satisfies Experiment[];
