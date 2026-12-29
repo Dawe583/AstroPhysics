@@ -45,4 +45,15 @@ export default [
     note: ["Kolmá plocha mimo atmosféru zachytí ve dvojnásobné vzdálenosti čtvrtinu toku.", "A normal surface in space receives a quarter of the flux at twice the distance."],
     evaluate: (x) => 1361/x**2,
   },
+  {
+    id: "albedo",
+    title: ["Ledové zrcadlo", "Ice mirror"],
+    input: ["Bondovo albedo", "Bond albedo"],
+    inputUnit: "",
+    unit: "K",
+    range: [0.0, 0.3, 0.95, 254.6],
+    formula: "T = 278,3(1 − A)¹ᐟ⁴",
+    note: ["Rovnováha v 1 AU s rovnoměrným ohřevem bez skleníkového efektu.", "Equilibrium at 1 AU with uniform redistribution and no greenhouse effect."],
+    evaluate: (x) => 278.3*(1-x)**0.25,
+  },
 ] satisfies Experiment[];
