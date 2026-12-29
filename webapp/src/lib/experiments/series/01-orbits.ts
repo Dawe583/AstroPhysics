@@ -78,4 +78,15 @@ export default [
     note: ["Kruhová dráha 400 km nad Zemí přibližuje oběh ISS.", "A circular orbit 400 km up approximates the ISS period."],
     evaluate: (x) => 2*Math.PI*Math.sqrt((6371+x)**3/398600)/60,
   },
+  {
+    id: "delay",
+    title: ["Zpoždění signálu", "Signal delay"],
+    input: ["Délka trasy", "Path length"],
+    inputUnit: "AU",
+    unit: "min",
+    range: [0.1, 1.0, 40.0, 8.317],
+    formula: "t = d/c",
+    note: ["Jednosměrný let světla. Na odpověď čekáš nejméně dvojnásobek.", "One-way light time. A reply takes at least twice as long."],
+    evaluate: (x) => x*499.005/60,
+  },
 ] satisfies Experiment[];
