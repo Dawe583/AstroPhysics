@@ -78,4 +78,15 @@ export default [
     note: ["Pět magnitud odpovídá stonásobnému poměru toků.", "Five magnitudes mean a factor of one hundred in flux."],
     evaluate: (x) => 10**(0.4*x),
   },
+  {
+    id: "binary",
+    title: ["Hmotnost dvojhvězdy", "Binary total mass"],
+    input: ["Relativní poloosa", "Relative axis"],
+    inputUnit: "AU",
+    unit: "M☉",
+    range: [0.5, 2.0, 4.0, 2.0],
+    formula: "M = a³/P²",
+    note: ["Oběžná doba je dva roky. Výsledkem je součet obou hmotností.", "The period is two years. The result is the sum of both masses."],
+    evaluate: (x) => x**3/4,
+  },
 ] satisfies Experiment[];
