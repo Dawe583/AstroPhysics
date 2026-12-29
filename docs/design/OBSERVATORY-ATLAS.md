@@ -1,17 +1,23 @@
 # Observatory atlas
 
-**Current web rule.** No gradients in backgrounds, buttons, logos, charts, SVG, canvas or decoration. Use glass panels with solid inks, a reduced-transparency fallback, quiet neutral surfaces, a single accent, real credited space photographs and geometry-based WebGL lighting. Open on the observatory bento, with TRAPPIST below it.
+The first view pairs a planet with its controls, a live lunar phase beside Earth, shortcuts to other instruments and a science feed. The transit plate and measurements follow the sky view. The Sun, Earth and Moon keep their own illumination. A reflection in the interface has no scientific meaning.
 
-The approved direction pairs an editorial astronomy atlas with a tactile measuring instrument. The object and its data lead; navigation, tools and provenance follow. Three reference views are the TRAPPIST-1 b observation, an adjustable neutron-star model in the lab, and the NICER methods reader.
+## Surface finishes
 
-Matte ink and warm paper support both themes, with one warm brass signal for navigation, distinct scientific traces, quiet rules and sharply drawn instrument icons. Use slight relief only where an action can be taken. Use an editorial serif for reading and display, a sans for controls and tabular digits for measured values. State changes should explain movement or measurement, never drift behind text. No external fonts or data calls are needed to draw the core experience.
+Choose **Settings → Appearance → Surface finish**. The default **Glass** uses a tinted, blurred backdrop on the navigation and a bevel on the controls. **Matte** uses the same geometry and an opaque navigation plate. **Classic** restores the earlier flat navigation. Each finish works independently of the Deep Space, Event Horizon and Aurora palettes and the light or dark theme. The browser remembers the choices under `astro-observatory-finish` and `astro-observatory-palette`. If storage is unavailable, the controls still work until reload.
 
-Responsive priorities: legible values before decoration; visible destinations before mystery icons; local scroll for genuinely wide mathematics, tables and plots, never page-level clipping. Expose keyboard and touch alternatives and honor reduced-motion and high-contrast preferences.
+- Use the palette for reflected light, the ringed planet mark and the current destination. Keep the text solid. Use Manrope for the shell, JetBrains Mono for instrument labels and the editorial type scale in the reader.
+- Use gradients for the light falling on glass, rims and the simulated lens. Keep them out of measurement encodings. Preserve the plotted colours, units, scales, sources and the distinction between observations and simulations.
+- Keep the disabled, active and keyboard-focus states legible. Honour high contrast, forced colours and reduced motion. Fall back to an opaque navigation surface when the browser lacks backdrop blur or requests reduced transparency.
+- Surface variables live in `webapp/src/styles/optics.css`. The shape of the bar is in `DockGlass.tsx` and `dock.css`. The shared page frames and controls are in `instrumentSurfaces.css`.
 
-Preserve all routes and study records, scientific inputs, quoted vs calculated distinctions, the original photometry, downloadable research notes, source links, and Czech and English choices. Never conflate an illustrative model with a fit to observational data. User-facing study plans remain part of the application.
+## Navigation
 
+The mobile bar has four pins around a fixed **Menu** button. Tap a shortcut or slide horizontally on the bar, then release over a destination. Moving away cancels the gesture. The lens shows a candidate during a slide. Only the current page gets `aria-current`. Ordinary vertical scrolling and pinch zoom remain available. On narrow screens with large text the four pins reflow into two rows.
 
-This is the current web direction. Older visual studies, including `papers/astrophysics-design-system.tex`, the September Apple-quality audit and the earlier UI library research, are archival context, not active implementation rules. Numerical work, study plans and platform requirements remain separate.
+Open **Menu → Edit bar**, select a position and then a destination. Choosing a pinned destination swaps it with the previous occupant. Save the result, or choose **Auto** to restore automatic selection. The sheet, the bar and the desktop rail share the same 26 destinations and icons. Search also finds individual models. Escape returns focus to Menu and following a link moves focus to the new page.
+
+The older visual studies in `DESIGN.md` and `papers/astrophysics-design-system.tex` are historical references. Numerical work, study plans and platform requirements remain separate.
 
 ## Components and references
 
@@ -27,7 +33,12 @@ Every route uses the new frame, light/dark materials, typography, focus treatmen
 
 | Route | Treatment | Retained behavior |
 | --- | --- | --- |
-| `/` | Bespoke stellar plate, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
+| `/` | Planet selector, live feed, 1,088-trial epoch inspector, two interactive table views, evidence ledger | Checked-in TESS scan, catalog fold, method notes and sourced reading list |
+| `/moon` | Three lunar observation modes, UTC time controls and a visibility planner | [Terrain credits, eclipse model, deep links and limits](../MOON.md) |
+| `/experiments` | Model selector and controls for eight chapters | [80 experiments with equations, units and CSV export](../EXPERIMENTS.md) |
+| `/kepler` | Orbit, speed plot and teaching mode | Two-body calculation and CSV export |
+| `/gallery` and `/studio` | Framed interactive scenes and raised controls | Model choice, reading panel and presentations |
+| `/sky` and `/archive` | Sky map and file archive | Catalogue navigation and saved files |
 | `/lab` | Numbered calculator desk, instrument selector, new `?tab=star` with radius/mass gauges and redshift profile | Existing calculators, constants, workbench, blackbody, conversions and note storage |
 | `/research` | Writing desk and visible note actions; `?tab=nicer` reading spread, two-state radius plot, linked chapters; `?tab=archiv` December 2026 audit cards | Notes, journal, source archive, other tools, math and Markdown download |
 | `/viz` | Shareable instrument URLs. Drawn orbit; selectable H–R population and pinned pairs (`?tab=hr`); synthetic photometry (`?tab=lc`) and spectroscopy (`?tab=spec`); five synchronized expansion histories (`?tab=cosmo`). Keyboard cursors and complete sample tables. | Two-body solver, numerical integration, sample generation, detection algorithms and Studio renderer |
