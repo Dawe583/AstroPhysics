@@ -56,4 +56,15 @@ export default [
     note: ["Odhad délky hlavní posloupnosti při svítivosti úměrné M⁴.", "Estimated main sequence lifetime assuming luminosity scales as M⁴."],
     evaluate: (x) => 10/x**3,
   },
+  {
+    id: "magnitude",
+    title: ["Jas na obloze", "Apparent magnitude"],
+    input: ["Vzdálenost", "Distance"],
+    inputUnit: "pc",
+    unit: "mag",
+    range: [1.0, 100.0, 500.0, 9.83],
+    formula: "m = M + 5 log₁₀(d/10)",
+    note: ["Slunce s absolutní vizuální magnitudou 4,83 bez mezihvězdného prachu.", "A Sun with absolute visual magnitude 4.83 and no extinction."],
+    evaluate: (x) => 4.83+5*Math.log10(x/10),
+  },
 ] satisfies Experiment[];
