@@ -200,6 +200,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
     );
   const [note, N] = useState(() => localStorage.getItem("desk:" + id) || "");
   const stage = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(false);
   const list = useMemo(
     () =>
       planets.planets
@@ -232,8 +233,12 @@ function Desk({ id, en }: { id: string; en: boolean }) {
   }
   if (id === "lens") {
     const mass = 10 ** (x / 10);
-    art = (
+    art = still ? (
+      <img className="lens" style={{ objectFit: "contain" }} src="/planets/hole.webp"
+        alt={en ? "Black hole and accretion disk" : "Černá díra a akreční disk"} />
+    ) : (
       <Lens
+        onStill={setStill}
         manual
         playing={play}
         tilt={0.08 + z * 0.006}
@@ -246,14 +251,22 @@ function Desk({ id, en }: { id: string; en: boolean }) {
         <strong>{(2.95325 * mass).toPrecision(4)} km</strong>
         <small>Schwarzschild · {mass.toPrecision(3)} M☉</small>
         {range("log₁₀ M × 10", x, X)}
-        {range(en ? "Disk speed" : "Rychlost disku", y, Y)}
-        {range(en ? "Inclination" : "Náklon", z, Z)}
+        {still ? (
+          <small>{en ? "Static illustration. Canvas is unavailable." : "Statická ilustrace. Prohlížeč nepodporuje Canvas."}</small>
+        ) : (
+          <>
+            {range(en ? "Disk speed" : "Rychlost disku", y, Y)}
+            {range(en ? "Inclination" : "Náklon", z, Z)}
+          </>
+        )}
         {range("r / rₛ", i+2, n=>I(n-2),2,30)}
         <small>Δτ / Δt = {Math.sqrt(1-1/(i+2)).toFixed(4)} · {en?"stationary clock":"nehybné hodiny"}</small>
-        <button onClick={() => P(!play)}>
-          {play ? <Pause /> : <Play />}
-          {play ? (en ? "Pause" : "Pauza") : en ? "Play" : "Spustit"}
-        </button>
+        {!still && (
+          <button onClick={() => P(!play)}>
+            {play ? <Pause /> : <Play />}
+            {play ? (en ? "Pause" : "Pauza") : en ? "Play" : "Spustit"}
+          </button>
+        )}
         <p>
           {en
             ? "Approximate lensing. Radius assumes zero spin."
@@ -568,6 +581,13 @@ function Desk({ id, en }: { id: string; en: boolean }) {
           </button>
           <button
             onClick={() => {
+              if (still) {
+                const link = document.createElement("a");
+                link.href = "/planets/hole.webp";
+                link.download = "lens.webp";
+                link.click();
+                return;
+              }
               const c = stage.current?.querySelector("canvas");
               if (!c) {
                 const svg = stage.current?.querySelector("svg");
@@ -590,7 +610,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
               }
             }}
           >
-            <Download size={16} /> {id === "network" ? "SVG" : "PNG"}
+            <Download size={16} /> {still ? "WebP" : id === "network" ? "SVG" : "PNG"}
           </button>
         </div>
       </div>

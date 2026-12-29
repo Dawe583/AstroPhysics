@@ -98,4 +98,8 @@ test("a device without either canvas API sees the disk illustration", async ({
     "src",
     "/planets/hole.webp",
   );
+  await expect(page.getByRole("slider", { name: /Náklon/ })).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "WebP" }).click();
+  expect((await download).suggestedFilename()).toBe("lens.webp");
 });

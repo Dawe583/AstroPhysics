@@ -54,9 +54,17 @@ export default function Lens({
   zoom = 1,
   playing = true,
   manual = false,
+  onStill,
+}: {
+  tilt?: number;
+  spin?: number;
+  zoom?: number;
+  playing?: boolean;
+  manual?: boolean;
+  onStill: (value: boolean) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState<"auto" | "software" | "still">("auto");
+  const [mode, setMode] = useState<"auto" | "software">("auto");
   const language = useI18n((s) => s.language);
   const label =
     language === "en"
@@ -106,7 +114,7 @@ export default function Lens({
     } else {
       const ctx = canvas.getContext("2d", { alpha: false });
       if (!ctx) {
-        setMode("still");
+        onStill(true);
         return;
       }
       canvas.dataset.render = "2d";
@@ -163,7 +171,7 @@ export default function Lens({
       dispose?.();
       draw.current = () => {};
     };
-  }, [playing, manual, mode]);
+  }, [playing, manual, mode, onStill]);
   useEffect(() => {
     const u = uniforms.current;
     u.spin.value = spin;
@@ -171,14 +179,7 @@ export default function Lens({
     u.zoom.value = zoom;
     draw.current();
   }, [spin, tilt, zoom]);
-  return mode === "still" ? (
-    <img
-      className="lens"
-      style={{ objectFit: "contain" }}
-      src="/planets/hole.webp"
-      alt={label}
-    />
-  ) : (
+  return (
     <canvas key={mode} className="lens" ref={ref} aria-label={label} />
   );
 }
