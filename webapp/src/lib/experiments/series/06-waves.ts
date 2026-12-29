@@ -34,4 +34,15 @@ export default [
     note: ["Ideální půlvlnný dipól bez koncových korekcí.", "Ideal half-wave dipole without end corrections."],
     evaluate: (x) => 149.896229/x,
   },
+  {
+    id: "beat",
+    title: ["Zázněje", "Beat frequency"],
+    input: ["Druhá frekvence", "Second frequency"],
+    inputUnit: "Hz",
+    unit: "Hz",
+    range: [420.0, 445.0, 470.0, 5.0],
+    formula: "f = abs(ν − 440)",
+    note: ["Dva blízké tóny střídavě zesilují a zeslabují.", "Two nearby tones alternately reinforce and cancel."],
+    evaluate: (x) => Math.abs(x-440),
+  },
 ] satisfies Experiment[];
