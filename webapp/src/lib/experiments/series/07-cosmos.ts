@@ -100,4 +100,15 @@ export default [
     note: ["Odhad hmotnosti uvnitř sféry pro rychlost 220 km/s.", "Enclosed mass for a spherical model at 220 km/s."],
     evaluate: (x) => 220**2*x/4300.91,
   },
+  {
+    id: "crossing",
+    title: ["Průlet galaxií", "Galaxy crossing"],
+    input: ["Délka trasy", "Path length"],
+    inputUnit: "kpc",
+    unit: "Myr",
+    range: [1.0, 10.0, 50.0, 44.45],
+    formula: "t = d/v",
+    note: ["Přímý průlet rychlostí 220 km/s bez zrychlení.", "Straight passage at 220 km/s with no acceleration."],
+    evaluate: (x) => 977.792*x/220,
+  },
 ] satisfies Experiment[];
