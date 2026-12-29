@@ -89,4 +89,15 @@ export default [
     note: ["Charakteristická doba rozpínání. Skutečné stáří závisí na historii expanze.", "Expansion timescale. Actual age depends on expansion history."],
     evaluate: (x) => 977.792/x,
   },
+  {
+    id: "rotation",
+    title: ["Plochá rotační křivka", "Flat rotation curve"],
+    input: ["Galaktický poloměr", "Galactic radius"],
+    inputUnit: "kpc",
+    unit: "10⁹ M☉",
+    range: [1.0, 10.0, 50.0, 112.53],
+    formula: "M(<r) = v²r/G",
+    note: ["Odhad hmotnosti uvnitř sféry pro rychlost 220 km/s.", "Enclosed mass for a spherical model at 220 km/s."],
+    evaluate: (x) => 220**2*x/4300.91,
+  },
 ] satisfies Experiment[];
