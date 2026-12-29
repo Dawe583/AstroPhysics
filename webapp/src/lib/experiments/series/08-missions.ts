@@ -12,4 +12,15 @@ export default [
     note: ["Výtoková rychlost 3 km/s, bez gravitačních ztrát.", "Exhaust speed 3 km/s, ignoring gravity losses."],
     evaluate: (x) => 3*Math.log(x),
   },
+  {
+    id: "thrust",
+    title: ["Tah motoru", "Engine thrust"],
+    input: ["Průtok paliva", "Mass flow"],
+    inputUnit: "kg/s",
+    unit: "kN",
+    range: [1.0, 10.0, 100.0, 30.0],
+    formula: "F = ṁvₑ",
+    note: ["Výtoková rychlost je 3 km/s, tlakový člen zanedbán.", "Exhaust speed is 3 km/s, ignoring pressure thrust."],
+    evaluate: (x) => 3*x,
+  },
 ] satisfies Experiment[];
