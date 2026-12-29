@@ -34,4 +34,15 @@ export default [
     note: ["Kruhová dráha světla u Schwarzschildovy díry je nestabilní.", "Circular light paths around a Schwarzschild hole are unstable."],
     evaluate: (x) => 4.4295*x,
   },
+  {
+    id: "redshift",
+    title: ["Gravitační rudý posuv", "Gravitational redshift"],
+    input: ["Poloměr emise", "Emission radius"],
+    inputUnit: "rₛ",
+    unit: "z",
+    range: [1.1, 2.0, 10.0, 0.4142],
+    formula: "z = (1 − rₛ/r)⁻¹ᐟ² − 1",
+    note: ["Statický zdroj a vzdálený pozorovatel ve Schwarzschildově geometrii.", "Static source and distant observer in Schwarzschild geometry."],
+    evaluate: (x) => 1/Math.sqrt(1-1/x)-1,
+  },
 ] satisfies Experiment[];
