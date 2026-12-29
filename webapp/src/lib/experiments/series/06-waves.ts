@@ -89,4 +89,15 @@ export default [
     note: ["Světlo 500 nm, stínítko 2 m daleko a malé úhly.", "500 nm light on a screen 2 m away at small angles."],
     evaluate: (x) => 1/x,
   },
+  {
+    id: "resolution",
+    title: ["Spektrograf", "Spectral resolution"],
+    input: ["Rozlišovací schopnost", "Resolving power"],
+    inputUnit: "",
+    unit: "nm",
+    range: [1000.0, 10000.0, 50000.0, 0.05],
+    formula: "Δλ = λ/R",
+    note: ["Šířka jednoho rozlišovacího prvku u 500 nm.", "One resolution element at 500 nm."],
+    evaluate: (x) => 500/x,
+  },
 ] satisfies Experiment[];
