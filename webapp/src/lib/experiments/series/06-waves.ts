@@ -56,4 +56,15 @@ export default [
     note: ["Měříme čas mezi pulzy, který nemusí být celou periodou rotace.", "Pulse spacing need not equal a full rotation."],
     evaluate: (x) => 1000/x,
   },
+  {
+    id: "gravitywave",
+    title: ["Gravitační vlny", "Gravitational waves"],
+    input: ["Oběžná frekvence", "Orbital frequency"],
+    inputUnit: "Hz",
+    unit: "Hz",
+    range: [1.0, 60.0, 200.0, 120.0],
+    formula: "fᴳᵂ ≈ 2f",
+    note: ["Dominantní kvadrupólový mód téměř kruhové dvojhvězdy.", "Dominant quadrupole mode of a nearly circular binary."],
+    evaluate: (x) => 2*x,
+  },
 ] satisfies Experiment[];
