@@ -23,4 +23,15 @@ export default [
     note: ["Na vzdálenější kružnici stačí pomalejší pohyb.", "A wider circular orbit needs less speed."],
     evaluate: (x) => 29.78/Math.sqrt(x),
   },
+  {
+    id: "peri",
+    title: ["Přísluní", "Perihelion"],
+    input: ["Excentricita", "Eccentricity"],
+    inputUnit: "",
+    unit: "AU",
+    range: [0.0, 0.3, 0.9, 0.7],
+    formula: "q = a(1 − e)",
+    note: ["Poloosa je 1 AU. Vyšší excentricita přibližuje přísluní.", "At a fixed 1 AU axis, eccentricity brings perihelion closer."],
+    evaluate: (x) => 1-x,
+  },
 ] satisfies Experiment[];
