@@ -67,4 +67,15 @@ export default [
     note: ["Slunce s absolutní vizuální magnitudou 4,83 bez mezihvězdného prachu.", "A Sun with absolute visual magnitude 4.83 and no extinction."],
     evaluate: (x) => 4.83+5*Math.log10(x/10),
   },
+  {
+    id: "brightness",
+    title: ["Poměr jasností", "Brightness contrast"],
+    input: ["Rozdíl magnitud", "Magnitude gap"],
+    inputUnit: "mag",
+    unit: "×",
+    range: [0.0, 5.0, 8.0, 100.0],
+    formula: "F₁/F₂ = 10⁰·⁴Δᵐ",
+    note: ["Pět magnitud odpovídá stonásobnému poměru toků.", "Five magnitudes mean a factor of one hundred in flux."],
+    evaluate: (x) => 10**(0.4*x),
+  },
 ] satisfies Experiment[];
