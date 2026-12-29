@@ -62,7 +62,7 @@
   border: none;
 }
 .kepler-modes i {
-  background: #b9b4ff;
+  background: var(--signal, #b9b4ff);
   position: absolute;
   inset: 0;
   border-radius: 8px;
@@ -185,7 +185,7 @@
 }
 .kepler-buttons button:first-child,
 .kepler-quiz button[aria-pressed="true"] {
-  background: #b9b4ff;
+  background: var(--signal, #b9b4ff);
   color: #11142a;
 }
 .kepler-buttons button:first-child:hover {

@@ -1,3 +1,4 @@
+import { ObservatoryPalette } from "./ObservatoryPalette";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDashboard, exportState, importState, resetAll, hasRestoreBackup, restoreBackup } from "@/store";
 import { NeuButton, NeuToggle } from "@/components/ui";
@@ -271,6 +272,7 @@ export function SettingsBody() {
               <NeuToggle checked={dark} onChange={() => toggleTheme()} describedBy="settings-theme-hint"
                 label={language === "en" ? "Dark mode" : "Tmavý režim"} />
             </div>
+            <ObservatoryPalette en={language === "en"} />
             <LanguageSelector />
             <HighContrastToggle />
             <div className="setting-row">

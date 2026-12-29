@@ -1,0 +1,136 @@
+html[data-palette="horizon"]:not([data-high-contrast="true"]) {
+  --signal: #ffc38b;
+  --ink: #914407;
+  --space: #100c0a;
+  --panel: #19120f;
+  --card: #211915;
+  --rule: #40302a;
+  --secondary: #ffe1bb;
+  --muted: #cdb9ad;
+}
+html[data-palette="aurora"]:not([data-high-contrast="true"]) {
+  --signal: #76e6cd;
+  --ink: #02644f;
+  --space: #040f13;
+  --panel: #08191e;
+  --card: #0c2229;
+  --rule: #21414a;
+  --secondary: #a4ecff;
+  --muted: #a1c4c9;
+}
+html[data-palette]:not([data-palette="deep"], [data-high-contrast="true"]) {
+  --nm-accent: var(--ink);
+  --nm-accent-2: var(--ink);
+  --nm-accent-strong: var(--ink);
+  --nm-accent-soft: color-mix(in srgb, var(--nm-accent) 13%, transparent);
+}
+html.dark[data-palette]:not(
+    [data-palette="deep"],
+    [data-high-contrast="true"]
+  ) {
+  --nm-bg: var(--space);
+  --nm-surface: var(--card);
+  --plate: var(--panel);
+  --nm-surface-2: color-mix(in srgb, var(--signal) 9%, var(--card));
+  --nm-muted: var(--muted);
+  --hairline: var(--rule);
+  --nm-accent: var(--signal);
+  --nm-accent-2: var(--secondary);
+  --nm-accent-strong: var(--secondary);
+}
+html[data-palette]:not([data-palette="deep"], [data-high-contrast="true"])
+  .page-transition {
+  --beam: var(--ink);
+}
+html.dark[data-palette]:not([data-palette="deep"], [data-high-contrast="true"])
+  .page-transition {
+  --beam: var(--signal);
+  --nm-accent: var(--signal);
+}
+html[data-palette]:not([data-palette="deep"], [data-high-contrast="true"])
+  .mission
+  :is(.explore, .world-strip i) {
+  background: var(--signal);
+  box-shadow: none;
+}
+html[data-palette]:not([data-palette="deep"], [data-high-contrast="true"])
+  .mission
+  .locator {
+  color: var(--signal);
+}
+html.dark .mission .world-strip {
+  background: var(--plate);
+}
+html.dark .mission .world-strip button:is(:hover, [aria-pressed="true"]) {
+  background: var(--nm-surface-2);
+}
+.observatory-palette {
+  min-width: 0;
+  padding: 16px 0;
+  container-type: inline-size;
+}
+.observatory-palette legend {
+  font-weight: 650;
+  font-size: 0.9rem;
+  padding-top: 12px;
+}
+.observatory-palette > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.observatory-palette button {
+  display: grid;
+  grid-template-rows: 94px 1fr;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--plate);
+  cursor: pointer;
+}
+.observatory-palette button[aria-pressed="true"] {
+  border-color: var(--nm-accent);
+  color: var(--nm-accent);
+  box-shadow: 0 0 0 1px var(--nm-accent);
+}
+.observatory-palette img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #070a15 url(/planets/space.webp) center/cover;
+}
+.observatory-palette svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: #070a15;
+  color: white;
+  padding: 3px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+}
+.observatory-palette span {
+  font-size: 0.86rem;
+  font-weight: 650;
+  align-self: center;
+  padding: 11px 4px;
+  overflow-wrap: anywhere;
+}
+@container (width < 400px) {
+  .observatory-palette > div {
+    grid-template-columns: 1fr;
+  }
+  .observatory-palette button {
+    grid-template-columns: 29% 1fr;
+    grid-template-rows: 62px;
+  }
+  .observatory-palette span {
+    text-align: left;
+    padding-inline: 12px 30px;
+  }
+  .observatory-palette svg {
+    top: 19px;
+  }
+}

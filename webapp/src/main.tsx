@@ -1,3 +1,4 @@
+import { restorePalette } from "./components/ObservatoryPalette";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
@@ -23,6 +24,9 @@ import "@fontsource-variable/manrope/index.css";
 import "./styles/mission.css";
 import "./styles/aurora.css";
 import "./styles/mobileMenu.css";
+import "./styles/palettes.css";
+
+restorePalette();
 
 if (import.meta.env.PROD) registerServiceWorker();
 
