@@ -100,4 +100,15 @@ export default [
     note: ["Rocheova mez pro tekutý satelit u Země měřená od středu.", "Fluid Roche limit measured from the centre of Earth."],
     evaluate: (x) => 2.44*Math.cbrt(5.514/x),
   },
+  {
+    id: "scaleheight",
+    title: ["Tloušťka atmosféry", "Atmospheric scale height"],
+    input: ["Teplota", "Temperature"],
+    inputUnit: "K",
+    unit: "km",
+    range: [100.0, 288.0, 600.0, 8.43],
+    formula: "H = RT/(μg)",
+    note: ["V izotermickém suchém vzduchu za tuto výšku tlak klesne na 1/e.", "In dry isothermal air at Earth gravity, pressure falls by a factor e over this height."],
+    evaluate: (x) => 8.314*x/(28.97*9.81),
+  },
 ] satisfies Experiment[];
