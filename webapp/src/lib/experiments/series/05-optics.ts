@@ -67,4 +67,15 @@ export default [
     note: ["Vodorovné pole 36mm snímače bez zkreslení.", "Horizontal field on a 36 mm sensor without distortion."],
     evaluate: (x) => 360/Math.PI*Math.atan(18/x),
   },
+  {
+    id: "stack",
+    title: ["Skládání snímků", "Image stacking"],
+    input: ["Počet expozic", "Exposures"],
+    inputUnit: "",
+    unit: "×",
+    range: [1.0, 25.0, 100.0, 5.0],
+    formula: "G = √N",
+    note: ["Nezávislý náhodný šum a stejně dlouhé expozice. Použij celé N.", "Independent random noise and equal exposures. Use integer N."],
+    evaluate: (x) => Math.sqrt(x),
+  },
 ] satisfies Experiment[];
