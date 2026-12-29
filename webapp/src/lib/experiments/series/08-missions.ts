@@ -23,4 +23,15 @@ export default [
     note: ["Výtoková rychlost je 3 km/s, tlakový člen zanedbán.", "Exhaust speed is 3 km/s, ignoring pressure thrust."],
     evaluate: (x) => 3*x,
   },
+  {
+    id: "fuel",
+    title: ["Doba zážehu", "Burn duration"],
+    input: ["Průtok paliva", "Mass flow"],
+    inputUnit: "kg/s",
+    unit: "s",
+    range: [1.0, 20.0, 80.0, 50.0],
+    formula: "t = m/ṁ",
+    note: ["Motor spotřebovává tunu pohonných látek konstantním průtokem.", "A constant flow drains one tonne of propellant."],
+    evaluate: (x) => 1000/x,
+  },
 ] satisfies Experiment[];
