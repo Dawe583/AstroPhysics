@@ -34,4 +34,15 @@ export default [
     note: ["Povrchová teplota se drží na hodnotě Slunce.", "Surface temperature stays solar."],
     evaluate: (x) => x*x,
   },
+  {
+    id: "sequence",
+    title: ["Hlavní posloupnost", "Main sequence"],
+    input: ["Hmotnost", "Mass"],
+    inputUnit: "M☉",
+    unit: "L☉",
+    range: [0.6, 1.0, 1.8, 1.0],
+    formula: "L ≈ M⁴",
+    note: ["Orientační mocninný vztah pro hvězdy poblíž hmotnosti Slunce.", "Approximate power law near solar mass."],
+    evaluate: (x) => x**4,
+  },
 ] satisfies Experiment[];
