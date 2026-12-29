@@ -100,4 +100,15 @@ export default [
     note: ["Pro přesně změřenou roční paralaxu v milivteřinách oblouku.", "For a precise annual parallax in milliarcseconds."],
     evaluate: (x) => 1000/x,
   },
+  {
+    id: "angular",
+    title: ["Úhlová velikost Měsíce", "Lunar angular size"],
+    input: ["Vzdálenost", "Distance"],
+    inputUnit: "km",
+    unit: "arcmin",
+    range: [350000.0, 384400.0, 410000.0, 31.08],
+    formula: "θ = 2 asin(R/d)",
+    note: ["Poloměr Měsíce zůstává stejný, mění se jeho zdánlivý průměr.", "The Moon keeps its radius while its apparent diameter changes."],
+    evaluate: (x) => 21600/Math.PI*Math.asin(1737.4/x),
+  },
 ] satisfies Experiment[];
