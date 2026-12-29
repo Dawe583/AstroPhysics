@@ -12,4 +12,15 @@ export default [
     note: ["Rayleighovo kritérium při 550 nm bez atmosférického neklidu.", "Rayleigh criterion at 550 nm without atmospheric seeing."],
     evaluate: (x) => 138.405/x,
   },
+  {
+    id: "eyepiece",
+    title: ["Zvětšení", "Magnification"],
+    input: ["Ohnisko okuláru", "Eyepiece focal length"],
+    inputUnit: "mm",
+    unit: "×",
+    range: [4.0, 20.0, 40.0, 50.0],
+    formula: "M = F/f",
+    note: ["Objektiv má ohniskovou vzdálenost jeden metr.", "Objective focal length is one metre."],
+    evaluate: (x) => 1000/x,
+  },
 ] satisfies Experiment[];
