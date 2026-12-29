@@ -89,4 +89,15 @@ export default [
     note: ["Na obvodu stanice o poloměru 100 m.", "At the rim of a station with a radius of 100 m."],
     evaluate: (x) => 100*(x*Math.PI/30)**2,
   },
+  {
+    id: "shield",
+    title: ["Radiační stínění", "Radiation shielding"],
+    input: ["Počet polotlouštěk", "Half-value layers"],
+    inputUnit: "",
+    unit: "%",
+    range: [0.0, 3.0, 10.0, 12.5],
+    formula: "I/I₀ = 2⁻ⁿ",
+    note: ["Úzký svazek fotonů jedné energie, bez rozptýleného záření.", "Narrow monoenergetic photon beam with no scattered radiation."],
+    evaluate: (x) => 100*2**(-x),
+  },
 ] satisfies Experiment[];
