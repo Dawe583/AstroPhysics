@@ -1,0 +1,290 @@
+/* Reflect light in the frame and controls. The data and the WebGL scene
+   keep their own colours and are never blurred or dimmed by the frame. */
+@media (forced-colors: none) {
+  html:is([data-finish="glass"], [data-finish="matte"]):not(
+      [data-high-contrast="true"]
+    )
+    #root
+    .atlas-main {
+    &
+      :is(
+        .feature,
+        .studio-stage,
+        .cosmic-frame,
+        .lunar-console,
+        .station-grid a,
+        .experiment-entry,
+        .section-heading--page,
+        .daily-lead,
+        .space-archive-head,
+        .support-title
+      ) {
+      border-color: var(--surface-border);
+      box-shadow:
+        inset 0 1px var(--surface-edge),
+        var(--surface-shadow);
+    }
+    &
+      :is(
+        .bento > *,
+        .showroom > *,
+        .photo-note,
+        .daily-spread,
+        .daily-compose,
+        .daily-total,
+        .daily-list,
+        .journey-intro,
+        .journey-phase,
+        .study-desk,
+        .study-readout,
+        .notebook-spread,
+        .nm-raised,
+        .nm-raised-sm,
+        .support-folio,
+        .sky aside,
+        .papers-map,
+        .papers-list,
+        .papers-preview,
+        .papers-empty,
+        .science-controls,
+        .orbit-film,
+        .record-table,
+        .epoch-instrument,
+        .obs-kpi,
+        .archive-search,
+        .catalogue-tools,
+        .instruments,
+        .ports a,
+        .desk aside,
+        .xp-board,
+        .xp aside,
+        .kepler-screen,
+        .kepler-controls,
+        .kepler-analysis,
+        .moon-planner,
+        .lunar-info,
+        .lunar-facts > *
+      ) {
+      border-color: var(--surface-border);
+      background: var(--optical-panel);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow:
+        inset 0 1px var(--surface-edge),
+        var(--surface-shadow);
+    }
+    & :is(.instrument-tabs, .support-index) {
+      background: var(--surface-light), var(--surface-fill);
+      -webkit-backdrop-filter: var(--surface-blur);
+      backdrop-filter: var(--surface-blur);
+      box-shadow: var(--key-light);
+      border-color: var(--surface-border);
+    }
+    &
+      :is(
+        .field-filter,
+        .atlas-action,
+        .xp nav button,
+        .station-strip a,
+        .studio button,
+        .kepler-controls button,
+        .kepler-controls select,
+        .nm-btn-ghost,
+        .archive-filters button,
+        .support-index a
+      ) {
+      background: var(--surface-raised);
+      border-color: var(--surface-border);
+      color: var(--nm-text);
+      box-shadow: var(--key-light);
+      &:is([aria-pressed="true"], [aria-current], :focus-visible) {
+        background: var(--selected-key);
+        border-color: var(--nm-accent);
+        color: var(--nm-accent-strong);
+      }
+      &:active {
+        background: var(--nm-accent-soft);
+        box-shadow: var(--surface-press);
+      }
+    }
+    & :is(.nm-input, .model-search, .kepler-modes) {
+      background: var(--plate);
+      box-shadow: var(--surface-press);
+    }
+    &
+      :is(
+        .lunar-tabs button,
+        .lunar-actions button,
+        .lunar-transport button,
+        .lunar-place,
+        .cosmic-frame button,
+        .exhibit-stage select,
+        .kepler-modes i
+      ) {
+      box-shadow:
+        inset 0 1px #ffffff38,
+        inset 0 -1px #07092144,
+        0 3px 8px #00031433;
+    }
+    & .mission {
+      & .feature {
+        border-radius: 26px 26px 0 0;
+        border-color: #ced7ff4a;
+        box-shadow:
+          inset 0 1px #ffffff2e,
+          0 10px 40px -10px var(--surface-shade);
+      }
+      & .feature:is([data-world]) .locator {
+        color: var(--lens-tint);
+      }
+      & :is(.maximize, .paging button, .world-actions a) {
+        background:
+          linear-gradient(145deg, #d9e3ff28, transparent 65%), #0a0e20ce;
+        color: #fff;
+        box-shadow:
+          inset 0 1px #ffffff47,
+          0 4px 12px #02041670;
+      }
+      & .world-actions > * {
+        border-radius: 16px;
+        min-height: 48px;
+        font-weight: 740;
+      }
+      & .world-actions .explore {
+        color: #10142d;
+        background:
+          radial-gradient(ellipse at 38% 0%, #ffffff60, transparent 68%),
+          linear-gradient(175deg, transparent 50%, #18114d22), var(--lens-tint);
+        box-shadow:
+          inset 0 1px 1px #fff,
+          inset 0 0 1px 1px #fff5,
+          inset 0 -2px 3px #312c5f38,
+          0 4px 14px #020520ab,
+          0 1px 26px color-mix(in srgb, var(--orbit-mid) 25%, transparent);
+      }
+      & :is(.feature button, .world-actions a):active {
+        box-shadow: inset 0 3px 6px #03042370;
+      }
+      & .world-strip {
+        border-radius: 0 0 26px 26px;
+        border-color: #b4c6ff3b;
+        background:
+          linear-gradient(180deg, #c1d3ff14, transparent 42%),
+          color-mix(in srgb, var(--orbit-deep) 10%, #080d19);
+        box-shadow:
+          inset 0 -1px 1px #ffffff22,
+          var(--surface-shadow);
+        color: #bfcae3;
+        padding-inline: 5px;
+        & button {
+          min-height: 82px;
+          background: transparent;
+          &[aria-pressed="true"] {
+            color: white;
+            text-shadow: 0 1px 4px #0a0a17;
+          }
+        }
+        & button[aria-pressed="true"] img {
+          filter: drop-shadow(
+            0 1px 6px color-mix(in srgb, var(--orbit-mid) 60%, transparent)
+          );
+        }
+        & i {
+          z-index: -1;
+          inset: 6px 1px;
+          height: auto;
+          border-radius: 19px;
+          border: 1px solid #dce1ff30;
+          background:
+            radial-gradient(ellipse 75% 4px at 50% 0%, #ffffff73, transparent),
+            linear-gradient(145deg, #ffffff1f, transparent 65%),
+            color-mix(in srgb, var(--lens-tint) 20%, transparent);
+          box-shadow:
+            inset 0 1px #ffffff30,
+            inset 0 -1px #e6ecff30,
+            0 5px 12px #05091e90;
+        }
+      }
+      & .ports span {
+        background: var(--surface-light), var(--optical-fill);
+        border-top: 1px solid var(--surface-border);
+      }
+      & :is(.ports a, .station-grid a) {
+        border-radius: 19px;
+      }
+      & .channels {
+        border-radius: 18px;
+        padding: 4px;
+        gap: 3px;
+        background: var(--plate);
+        box-shadow: var(--surface-press);
+        & button {
+          min-height: 40px;
+          border: 0;
+          padding-inline: 10px;
+          border-radius: 15px;
+          &[aria-pressed="true"] {
+            color: var(--nm-accent-strong);
+            background: var(--selected-key);
+            box-shadow: var(--key-light);
+          }
+        }
+      }
+      & .headlines {
+        padding-inline: clamp(12px, 2vw, 24px);
+        background: var(--optical-panel);
+        border-radius: 20px;
+        box-shadow: var(--key-light);
+        overflow-wrap: anywhere;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &
+        :is(
+          .field-filter,
+          .atlas-action,
+          .station-strip a,
+          .studio button,
+          .kepler-controls button,
+          .nm-btn-ghost,
+          .archive-filters button,
+          .support-index a,
+          .xp nav button,
+          .ports a,
+          .station-grid a
+        ):hover {
+        color: var(--nm-accent-strong);
+        border-color: var(--nm-accent);
+      }
+      &
+        .mission
+        :is(
+          .maximize,
+          .paging button,
+          .world-actions a,
+          .world-actions .explore
+        ):hover {
+        filter: brightness(1.16);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &
+        .mission
+        :is(
+          .world-actions > *,
+          .maximize,
+          .paging button,
+          .ports a,
+          .station-grid a
+        ) {
+        transition:
+          transform 0.18s ease-out,
+          border-color 0.2s ease-out,
+          filter 0.18s ease-out;
+        &:active {
+          transform: scale(0.965);
+        }
+      }
+    }
+  }
+}

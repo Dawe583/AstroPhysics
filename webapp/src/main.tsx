@@ -26,6 +26,7 @@ import "./styles/aurora.css";
 import "./styles/mobileMenu.css";
 import "./styles/palettes.css";
 import "./styles/optics.css";
+import "./styles/instrumentSurfaces.css";
 import "./styles/dock.css";
 
 restorePalette();
