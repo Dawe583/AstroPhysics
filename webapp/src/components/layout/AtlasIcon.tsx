@@ -32,6 +32,20 @@ export const AtlasIcon = {
   sky: engraving("M3 16 8 7l7 7 6-10M3 14v4m-2-2h4M8 5v4M6 7h4m5 5v4m-2-2h4m4-12v4m-2-2h4"),
   materials: engraving("M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2ZM12 7v14"),
   scope: engraving("M12 2v5m0 10v5M2 12h5m10 0h5M4.6 8a8.4 8.4 0 0 1 11.6-3.3M19.4 8A8.4 8.4 0 0 1 8 19.4M4.6 16l.01.01M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"),
+  cube: engraving("m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4.5-17.5 9 5"),
+  archive: engraving("M3 3h18v5H3zM5 8v12h14V8m-9 4h4"),
+  experiments: plate(<>
+    <path d="M3 3h18M8 3v10m5-10v10m0-10 6 6" />
+    <circle cx="8" cy="16" r="2.6" />
+    <circle cx="13.2" cy="16" r="2.6" />
+    <circle cx="20" cy="10" r="2.4" fill="currentColor" />
+    <path d="M17.5 20q3-1 4-4" />
+  </>),
+  studio: plate(<>
+    <circle cx="12" cy="12" r="9.4" />
+    <circle cx="12" cy="12" r="6.5" strokeDasharray="19 5 6 10.85" />
+    <path d="m10.5 9 5 3-5 3Z" fill="currentColor" />
+  </>),
   prism: engraving("M3 19 11 4l8 15H3ZM2 12h8l11-3m-11 3 12 1m-12-1 12 6"),
   wave: engraving("M2 13h3l3-7 4 13 3-16 3 10h4M2 20h3m12 0h5"),
   paper: engraving("M13 3H5v18h14v-8M8 16h3l10-10-3-3L8 13v3ZM15 6l3 3M8 7h3"),

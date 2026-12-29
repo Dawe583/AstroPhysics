@@ -1,35 +1,25 @@
-import { test, expect } from "./fixtures";
+import { test, expect, type Page } from "./fixtures";
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-async function leftDock(page: any) {
-  const navs = page.locator("nav");
-  const n = await navs.count();
-  for (let i = 0; i < n; i++) {
-    const el = navs.nth(i);
-    if (!(await el.isVisible().catch(() => false))) continue;
-    const box = await el.boundingBox();
-    if (box && box.x < 200 && (await el.locator("a,button").count()) === 22) return el; // levy vertikalni dock
-  }
-  // fallback pro srozumitelnou chybu: desktopova navigace
-  return page.locator('nav[aria-label="Hlavn\u00ed navigace"]').first();
+function leftDock(page: Page) {
+  return page.getByRole("navigation", { name: "Hlavní navigace" });
 }
 
-test("desktop 1280: levy dock ma 22 ikonek", async ({ page }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
-  const dock = await leftDock(page);
+test("desktop 1280: each of the 26 destinations has its own icon and accessible name", async ({ page }) => {
+  await page.goto("/");
+  const dock = leftDock(page);
   await expect(dock).toBeVisible();
-  const box = await dock.boundingBox();
-  expect(box, "levy dock musi existovat").not.toBeNull();
-  expect(box!.x, `levy dock musi byt u leveho okraje (x=${box!.x})`).toBeLessThan(200);
-  const icons = dock.locator("a,button");
-  expect(await icons.count(), "levy dock musi mit 22 ikonek").toBe(22);
-  for (let i = 0; i < 22; i++) {
-    const el = icons.nth(i);
-    await expect(el).toBeVisible();
-    const name = (await el.getAttribute("aria-label")) ?? (await el.getAttribute("title")) ?? "";
-    expect(name.trim().length, `ikona #${i} musi mit pristupny nazev`).toBeGreaterThan(0);
+  expect((await dock.boundingBox())!.x).toBeLessThan(200);
+  const links = dock.getByRole("link");
+  await expect(links).toHaveCount(26);
+  const paths = await links.evaluateAll(items => items.map(item => item.getAttribute("href")));
+  expect(new Set(paths).size).toBe(26);
+  const drawings = await links.locator("svg").evaluateAll(items => items.map(item => item.innerHTML));
+  expect(new Set(drawings).size).toBe(26);
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAccessibleName(/\S/);
   }
 });
 
@@ -43,7 +33,7 @@ test("desktop 1280: zadny prekryv Topbar/dock/obsah", async ({ page }) => {
     const header = await rect(page.locator("header").first());
     // obsahovy box = vnitrni kontejner (main je full-bleed schvalne, offset resi padding)
     const inner = await rect(page.locator("#main-content > *").first());
-    const dock = await leftDock(page);
+    const dock = leftDock(page);
     const dockBox = await rect(dock);
     const padLeft = await page.locator("#main-content").first().evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
     const ov = (a: any, b: any) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) > 1 && Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) > 1;
