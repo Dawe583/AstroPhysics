@@ -25,3 +25,4 @@ resampled to 4096 x 2048 and mapped from [-10, +11] km to a grayscale JPEG.
 These are visual derivatives. Relief contrast and illumination are enhanced.
 Positions, phases and eclipse timings calculated with Astronomy Engine by Don Cross.
 https://github.com/cosinekitty/astronomy
+disc.webp and eclipse.webp are rendered by the observatory shader from those LRO maps.
