@@ -287,3 +287,19 @@
     scroll-margin-block: 110px;
   }
 }
+.xp-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 14px;
+  gap: 4px;
+  border-block: 1px solid var(--hairline);
+}
+.xp-switch span {
+  font: 500 0.78rem var(--font-mono);
+  color: var(--nm-muted);
+}
+.xp-switch button {
+  color: var(--nm-accent);
+  padding: 0 6px;
+}

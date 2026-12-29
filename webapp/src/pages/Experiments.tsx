@@ -36,23 +36,26 @@ function Bench({
   item,
   lang,
   chapter,
+  stepModel,
 }: {
   item: Experiment;
   lang: 0 | 1;
   chapter: string[];
+  stepModel: (direction: number) => void;
 }) {
   const [min, initial, max] = item.range;
   const [x, set] = useState(initial);
   const en = lang === 1;
   const f = (v: number) =>
     v.toLocaleString(en ? "en-US" : "cs-CZ", { maximumSignificantDigits: 5 });
+  const intervals = item.id === "stack" ? max - min : 200;
   const points = useMemo(
     () =>
-      Array.from({ length: 201 }, (_, i) => {
-        const t = min + ((max - min) * i) / 200;
+      Array.from({ length: intervals + 1 }, (_, i) => {
+        const t = min + ((max - min) * i) / intervals;
         return [t, item.evaluate(t)];
       }),
-    [item, min, max],
+    [item, min, max, intervals],
   );
   const values = points.map((p) => p[1]);
   const high = Math.max(...values),
@@ -60,7 +63,9 @@ function Bench({
   const y = (n: number) => (100 * (high - n)) / (high - low);
   const percent = ((x - min) / (max - min)) * 100;
   const value = item.evaluate(x);
-  const path = values.map((n, i) => i * 4 + "," + y(n)).join(" ");
+  const path = values
+    .map((n, i) => (i * 800) / intervals + "," + y(n))
+    .join(" ");
   const csv = [
     ["x (" + item.inputUnit + ")", "y (" + item.unit + ")"],
     ...points,
@@ -162,6 +167,15 @@ function Bench({
           </label>
         </div>
       </section>
+      <div className="xp-switch">
+        <button onClick={() => stepModel(-1)}>
+          ← {en ? "Previous" : "Předchozí"}
+        </button>
+        <span>
+          {two(all.indexOf(item) + 1)} / {all.length}
+        </span>
+        <button onClick={() => stepModel(1)}>{en ? "Next" : "Další"} →</button>
+      </div>
       <div className="xp-notes">
         <code>{item.formula}</code>
         <p>{item.note[lang]}</p>
@@ -219,6 +233,12 @@ export default function Experiments() {
           item={item}
           lang={lang}
           chapter={chapters[index]}
+          stepModel={(direction) => {
+            search("");
+            select(
+              all[(all.indexOf(item) + direction + all.length) % all.length],
+            );
+          }}
         />
         <aside>
           <label>
