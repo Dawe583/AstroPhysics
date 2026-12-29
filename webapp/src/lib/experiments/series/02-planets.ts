@@ -78,4 +78,15 @@ export default [
     note: ["Náhodná orientace kruhové dráhy malé planety u hvězdy velikosti Slunce.", "Random circular orbits of a small planet around a Sun-sized star."],
     evaluate: (x) => 0.465/x,
   },
+  {
+    id: "hill",
+    title: ["Sféra vlivu Země", "Earth Hill radius"],
+    input: ["Vzdálenost od Slunce", "Solar distance"],
+    inputUnit: "AU",
+    unit: "10⁶ km",
+    range: [0.3, 1.0, 3.0, 1.497],
+    formula: "rᴴ ≈ a(m/3M)¹ᐟ³",
+    note: ["Přibližná Hillova sféra Země na kruhové dráze.", "Approximate Hill sphere for an Earth mass on a circular orbit."],
+    evaluate: (x) => 1.497*x,
+  },
 ] satisfies Experiment[];
