@@ -34,4 +34,15 @@ export default [
     note: ["Rozpínání prodlužuje vlny a ochlazuje reliktní záření.", "Expansion stretches wavelengths and cools the background."],
     evaluate: (x) => 2.7255*(1+x),
   },
+  {
+    id: "hydrogen",
+    title: ["Posun čáry Hα", "Redshifted Hα"],
+    input: ["Rudý posuv", "Redshift"],
+    inputUnit: "z",
+    unit: "nm",
+    range: [0.0, 1.0, 7.0, 1312.6],
+    formula: "λ = λ₀(1 + z)",
+    note: ["Viditelná vodíková čára se přesune do infračerveného pásma.", "A visible hydrogen line moves into the infrared."],
+    evaluate: (x) => 656.3*(1+x),
+  },
 ] satisfies Experiment[];
