@@ -314,3 +314,23 @@ html body :is(.atlas-main, .space-viewer) .space-canvas {
 .experiment-entry:hover {
   border-color: var(--nm-accent);
 }
+.lunar-link {
+  position:absolute; left:46%;top:23%;
+  transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:7px;align-items:center;
+  text-shadow:0 2px 6px #030510;
+  color:#e0e6ff;font-size:.81rem;font-weight:650;
+  border-radius:14px;
+}
+.lunar-link .phase-disc {
+  width:clamp(50px,4.4vw,82px);height:auto;isolation:isolate;
+  filter:drop-shadow(0 0 14px #bde0ff40);
+}
+.lunar-link span {display:flex;align-items:center;gap:4px;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .lunar-link .phase-disc{transition:transform .24s ease-out}
+ .lunar-link:hover .phase-disc{transform:translateY(-3px) scale(1.09)}
+}
+@media (max-width:680px) {
+  .lunar-link {top:14px;left:11px;transform:none;gap:3px;font-size:.735rem}
+  .lunar-link .phase-disc {width:clamp(36px,10.6vw,52px)}
+}

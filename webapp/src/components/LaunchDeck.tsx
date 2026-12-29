@@ -29,6 +29,7 @@ import "@/styles/studio.css";
 
 const ignoreReady = () => {};
 const Planet = lazy(() => import("./space/Planet"));
+const LunarLink = lazy(() => import("./space/LunarLink"));
 const stationArt = {
   lens: "compact-objects",
   scale: "dark-matter",
@@ -182,6 +183,7 @@ export function LaunchDeck() {
               </Link>
             </div>
           </div>
+          {world.id === "earth" && <Suspense fallback={null}><LunarLink en={en}/></Suspense>}
           <div className="paging">
             <button
               aria-label={en ? "Previous planet" : "Předchozí planeta"}
