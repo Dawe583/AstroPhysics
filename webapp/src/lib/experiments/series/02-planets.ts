@@ -67,4 +67,15 @@ export default [
     note: ["Celý disk planety před rovnoměrně zářící hvězdou.", "The planet lies entirely within a uniformly bright stellar disc."],
     evaluate: (x) => 100*x*x,
   },
+  {
+    id: "probability",
+    title: ["Šance na tranzit", "Transit probability"],
+    input: ["Poloměr dráhy", "Orbital radius"],
+    inputUnit: "AU",
+    unit: "%",
+    range: [0.02, 1.0, 2.0, 0.465],
+    formula: "p ≈ R★/a",
+    note: ["Náhodná orientace kruhové dráhy malé planety u hvězdy velikosti Slunce.", "Random circular orbits of a small planet around a Sun-sized star."],
+    evaluate: (x) => 0.465/x,
+  },
 ] satisfies Experiment[];
