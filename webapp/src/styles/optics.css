@@ -1,0 +1,77 @@
+/* One directional light for the whole instrument. Keep the opaque material
+   until we know the browser can blur and the user allows transparency. */
+html {
+  --orbit-light: #bdcaff;
+  --orbit-mid: #8171f6;
+  --orbit-deep: #302a88;
+  --lens-tint: #afaaff;
+  --surface-fill: var(--plate);
+  --surface-blur: none;
+  --surface-shade: #1b204420;
+  --surface-edge: #fff;
+  --surface-reflex: #ffffffc4;
+  --surface-border: color-mix(in srgb, var(--nm-muted) 24%, transparent);
+  --surface-rim:
+    inset 0 1px 0 var(--surface-edge), inset 0 -1px 0 var(--surface-border);
+  --surface-shadow:
+    0 12px 30px -14px var(--surface-shade), 0 3px 8px -5px var(--surface-shade);
+  --surface-light: linear-gradient(
+    155deg,
+    var(--surface-reflex),
+    transparent 55%
+  );
+  --surface-raised: var(--surface-light), var(--nm-surface-2);
+  --surface-press:
+    inset 0 2px 6px var(--surface-shade), 0 1px var(--surface-edge);
+}
+html.dark {
+  --surface-edge: #ffffff33;
+  --surface-reflex: #d3ddff15;
+  --surface-shade: #0004199e;
+  --surface-border: #b7caff26;
+}
+html[data-palette="horizon"] {
+  --orbit-light: #ffe4a8;
+  --orbit-mid: #e58442;
+  --orbit-deep: #7d3321;
+  --lens-tint: #ffc38b;
+}
+html[data-palette="aurora"] {
+  --orbit-light: #a4ffef;
+  --orbit-mid: #33b9ac;
+  --orbit-deep: #064660;
+  --lens-tint: #76e6cd;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  @media not (prefers-reduced-transparency: reduce) {
+    html[data-finish="glass"] {
+      --surface-fill: color-mix(in srgb, var(--plate) 78%, transparent);
+      --surface-blur: saturate(155%) blur(22px);
+    }
+  }
+}
+
+.observatory-orb,
+#root .dock-lens,
+#root .dock-crown,
+#root .dock-glass {
+  display: none;
+}
+@media (forced-colors: none) {
+  html:is([data-finish="glass"], [data-finish="matte"]):not(
+      [data-high-contrast="true"]
+    ) {
+    & .cosmic-mark {
+      display: none;
+    }
+    & .observatory-orb {
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(
+        0 3px 5px color-mix(in srgb, var(--orbit-mid) 34%, transparent)
+      );
+    }
+  }
+}

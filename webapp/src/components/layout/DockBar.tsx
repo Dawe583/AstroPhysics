@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { Orb } from "./Orb";
+import { DockGlass } from "./DockGlass";
 import { AtlasIcon } from "./AtlasIcon";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -26,6 +29,7 @@ export default function DockBar({
 }: DockBarProps) {
   const { t, language } = useI18n();
   const { pathname } = useLocation();
+  const reduced = useReducedMotion();
   const [dockPaths, setDockPaths] = useState<string[]>(DEFAULT_DOCK);
 
   // Vypocet max 1x denne (cache + pouze pri mountu / zmene dne / randomMode).
@@ -55,8 +59,20 @@ export default function DockBar({
 
   const renderItem = ({ to, label, icon: Icon }: DockNavItem) => (
     <NavLink key={to} to={to} end={to !== "/studio"} title={t(label)}>
-      <Icon size={23} aria-hidden="true" />
-      <span>{SHORT_LABELS[to]?.[language] ?? t(label)}</span>
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.i
+              aria-hidden="true"
+              className="dock-lens"
+              layoutId={reduced ? undefined : "dock-lens"}
+              transition={{ duration: 0.26, ease: [0.2, 0.72, 0.25, 1] }}
+            />
+          )}
+          <Icon size={23} aria-hidden="true" />
+          <span>{SHORT_LABELS[to]?.[language] ?? t(label)}</span>
+        </>
+      )}
     </NavLink>
   );
 
@@ -66,6 +82,7 @@ export default function DockBar({
       data-testid="dock-bar"
       className="atlas-dock"
     >
+      <DockGlass />
       {left.map(renderItem)}
       <button
         type="button"
@@ -78,6 +95,9 @@ export default function DockBar({
         aria-controls={open ? "mobile-menu-sheet" : undefined}
       >
         {open ? <AtlasIcon.close size={23} /> : <AtlasIcon.menu size={23} />}
+        <i className="dock-crown" aria-hidden="true">
+          <Orb menu />
+        </i>
         <span>{t("Menu")}</span>
       </button>
       {right.map(renderItem)}

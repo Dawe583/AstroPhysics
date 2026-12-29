@@ -1,0 +1,199 @@
+/* The sheet owns navigation. The decorative layers never participate in hit testing. */
+@media (max-width: 1023px) and (forced-colors: none) {
+  html:is([data-finish="glass"], [data-finish="matte"]):not(
+      [data-high-contrast="true"]
+    ) {
+    --dock-h: max(110px, 6.6rem);
+    & #root nav.atlas-dock {
+      max-width: 680px;
+      isolation: isolate;
+      padding: 6px 7px;
+      border: 0;
+      border-radius: 34px;
+      box-shadow: none;
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      bottom: calc(10px + var(--sab));
+      --active-glass: color-mix(in srgb, var(--lens-tint) 24%, transparent);
+      --crown-size: clamp(50px, 16.5cqi, 64px);
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -9px -16px calc(-12px - var(--sab));
+        background: linear-gradient(
+          transparent,
+          color-mix(in srgb, var(--nm-bg) 80%, transparent) 85%
+        );
+        z-index: -2;
+        pointer-events: none;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 16% 2% 2%;
+        border-radius: inherit;
+        box-shadow: 0 10px 24px 1px var(--surface-shade);
+        z-index: -2;
+        pointer-events: none;
+      }
+    }
+    & #root nav.atlas-dock .dock-glass {
+      display: block;
+      padding: 0;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      color: var(--nm-accent);
+      border-radius: inherit;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        clip-path: var(--contour, inset(0 round 34px));
+        background:
+          radial-gradient(ellipse 28% 5% at 20% 1%, #ffffff66, transparent),
+          radial-gradient(
+            ellipse 23% 5% at 84% 98%,
+            var(--surface-edge),
+            transparent
+          ),
+          radial-gradient(
+            ellipse 32% 100% at 50% 1%,
+            color-mix(in srgb, var(--orbit-mid) 40%, transparent),
+            transparent
+          ),
+          linear-gradient(
+            180deg,
+            var(--surface-edge),
+            transparent 4%,
+            var(--surface-reflex) 10%,
+            transparent 68%,
+            var(--surface-reflex)
+          ),
+          var(--surface-fill);
+        -webkit-backdrop-filter: var(--surface-blur);
+        backdrop-filter: var(--surface-blur);
+      }
+      & svg {
+        position: absolute;
+        inset: 0;
+      }
+    }
+    & #root nav.atlas-dock > :is(a, button) {
+      position: relative;
+      color: color-mix(in srgb, var(--nm-muted) 69%, var(--nm-text));
+      min-height: 62px;
+      line-height: 1.32;
+      font-weight: 680;
+      letter-spacing: -0.014em;
+      gap: 4px;
+      margin: 0;
+      padding: 5px 0;
+      border-radius: 24px;
+      background: transparent;
+      box-shadow: none;
+      -webkit-tap-highlight-color: transparent;
+      & > span,
+      & > svg {
+        position: relative;
+      }
+      &[aria-current="page"] {
+        color: var(--nm-accent-strong);
+        font-weight: 800;
+      }
+      & .dock-lens {
+        display: block;
+        pointer-events: none;
+        position: absolute;
+        inset: 0 1px;
+        border-radius: inherit;
+        background:
+          radial-gradient(
+            ellipse 100% 32% at 50% 102%,
+            var(--active-glass),
+            transparent
+          ),
+          var(--surface-light), var(--active-glass);
+        box-shadow:
+          inset 0 1px 1px var(--surface-edge),
+          inset 0 0 0 1px var(--active-glass),
+          inset 0 -1px 2px var(--active-glass),
+          0 3px 8px -4px var(--surface-shade);
+      }
+    }
+    & #root nav.atlas-dock button {
+      font-weight: 740;
+      gap: 2px;
+      color: var(--nm-text);
+      & > svg {
+        display: none;
+      }
+      & .dock-crown {
+        display: block;
+        height: 31px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+        &::before {
+          position: absolute;
+          left: 50%;
+          translate: -50% 0;
+          bottom: -5px;
+          width: calc(var(--crown-size) + 10px);
+          aspect-ratio: 1;
+          content: "";
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            var(--plate) 60%,
+            transparent 72%
+          );
+          pointer-events: none;
+        }
+      }
+      & .observatory-orb {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        translate: -50% 0;
+        width: var(--crown-size);
+        height: var(--crown-size);
+        filter: drop-shadow(0 3px 4px var(--surface-shade))
+          drop-shadow(0 1px 10px var(--active-glass));
+      }
+      & .orb-glyph {
+        filter: drop-shadow(0 1px 2px #15074780);
+      }
+    }
+  }
+  @container dock (width < 14rem) {
+    #root nav.atlas-dock .dock-glass::before {
+      --contour: inset(0 round 34px);
+    }
+    #root nav.atlas-dock .dock-glass svg {
+      display: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .dock-crown .observatory-orb,
+  #root .atlas-brand .observatory-orb {
+    transition: transform 0.28s cubic-bezier(0.16, 0.76, 0.32, 1);
+  }
+  #root
+    .atlas-dock
+    button:is(:active, [aria-expanded="true"])
+    .observatory-orb {
+    transform: translateY(3px) scale(0.93) rotate(12deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #root .atlas-brand:hover .observatory-orb {
+      transform: rotate(-15deg);
+    }
+    #root .atlas-dock button:hover:not(:active) .observatory-orb {
+      transform: translateY(-2px) rotate(-8deg);
+    }
+  }
+}
