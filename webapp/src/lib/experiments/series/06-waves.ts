@@ -23,4 +23,15 @@ export default [
     note: ["Ultrafialový foton má víc energie než červený.", "An ultraviolet photon carries more energy than a red one."],
     evaluate: (x) => 1239.84198/x,
   },
+  {
+    id: "radio",
+    title: ["Rádiová anténa", "Radio antenna"],
+    input: ["Frekvence", "Frequency"],
+    inputUnit: "MHz",
+    unit: "m",
+    range: [50.0, 100.0, 1500.0, 1.499],
+    formula: "L = c/2ν",
+    note: ["Ideální půlvlnný dipól bez koncových korekcí.", "Ideal half-wave dipole without end corrections."],
+    evaluate: (x) => 149.896229/x,
+  },
 ] satisfies Experiment[];
