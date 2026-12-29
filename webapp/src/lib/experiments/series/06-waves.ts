@@ -78,4 +78,15 @@ export default [
     note: ["Efektivní rozdíl délek pro 4km interferometr při optimálním směru.", "Effective length difference for a 4 km interferometer at optimal orientation."],
     evaluate: (x) => 4*x,
   },
+  {
+    id: "fringe",
+    title: ["Interferenční proužky", "Fringe spacing"],
+    input: ["Rozteč štěrbin", "Slit spacing"],
+    inputUnit: "mm",
+    unit: "mm",
+    range: [0.1, 0.5, 2.0, 2.0],
+    formula: "Δy ≈ λL/d",
+    note: ["Světlo 500 nm, stínítko 2 m daleko a malé úhly.", "500 nm light on a screen 2 m away at small angles."],
+    evaluate: (x) => 1/x,
+  },
 ] satisfies Experiment[];
