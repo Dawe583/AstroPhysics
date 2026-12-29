@@ -100,4 +100,15 @@ export default [
     note: ["Šířka jednoho rozlišovacího prvku u 500 nm.", "One resolution element at 500 nm."],
     evaluate: (x) => 500/x,
   },
+  {
+    id: "dispersion",
+    title: ["Zpoždění rádiového pulzu", "Radio pulse delay"],
+    input: ["Frekvence", "Frequency"],
+    inputUnit: "GHz",
+    unit: "ms",
+    range: [0.4, 1.0, 3.0, 414.9],
+    formula: "t ≈ 4,149 DM/ν²",
+    note: ["Pro DM 100 pc cm⁻³ vůči limitě nekonečné frekvence v chladném plazmatu.", "For DM 100 pc cm⁻³ relative to infinite frequency in cold plasma."],
+    evaluate: (x) => 414.9/x**2,
+  },
 ] satisfies Experiment[];
