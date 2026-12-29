@@ -45,4 +45,15 @@ export default [
     note: ["Pro poloosu 2 AU nemůže odsluní elipsy dosáhnout 4 AU.", "With a 2 AU axis, elliptic aphelion stays below 4 AU."],
     evaluate: (x) => 2*(1+x),
   },
+  {
+    id: "ratio",
+    title: ["Sprint u Slunce", "Perihelion sprint"],
+    input: ["Excentricita", "Eccentricity"],
+    inputUnit: "",
+    unit: "×",
+    range: [0.0, 0.5, 0.9, 3.0],
+    formula: "vₚ/vₐ = (1 + e)/(1 − e)",
+    note: ["Poměr rychlostí plyne ze zachování momentu hybnosti.", "The speed ratio follows from angular momentum conservation."],
+    evaluate: (x) => (1+x)/(1-x),
+  },
 ] satisfies Experiment[];
