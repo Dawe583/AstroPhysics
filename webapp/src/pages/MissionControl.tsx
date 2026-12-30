@@ -121,6 +121,7 @@ export default function MissionControl() {
           <small>CELESTRAK　 /　 SGP4</small>
           <h1>Mission Control</h1>
         </div>
+        <Link to="/connections">{en?"Knowledge map":"Mapa znalostí"} ↗</Link>
         <Link to="/signals">
           {en ? "Telescope archive" : "Archiv dalekohledů"} ↗
         </Link>

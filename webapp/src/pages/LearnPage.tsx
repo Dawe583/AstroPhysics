@@ -208,6 +208,7 @@ function QuizTab() {
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
       {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
+      <Link className="atlas-action" to="/connections">{language==="en"?"Knowledge map":"Mapa znalostí"} ↗</Link>
       <Link className="atlas-action" to="/materials?group=1">{language==="en"?"Equation library":"Knihovna vzorců"} →</Link>
       <div className="topic-head">
         <span className="atlas-kicker">{t("Téma")}</span>
