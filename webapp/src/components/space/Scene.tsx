@@ -38,6 +38,7 @@ export function Stage({
   }, [route, clockSpeed]);
   const [available, setAvailable] = useState(false);
   const [unavailable, fail] = useState(false);
+  const [flight,fly]=useState(false);
   const [playing, play] = useState(false);
   useEffect(() => {
     const canvas = ref.current;
@@ -114,6 +115,10 @@ export function Stage({
           >
             {playing ? <Pause /> : <Play />}
           </button>
+          {gallery && (route==="/nebula"||route==="/prehled"||route==="/collision") && <button aria-pressed={flight} onClick={()=>{
+            api.current?.flight(!flight);fly(!flight);
+            if(!flight){api.current?.play(true);play(true)}
+          }}>{flight?(en?"Manual":"Ručně"):(en?"Fly":"Průlet")}</button>}
           {gallery && (
             <select
               aria-label={en ? "Playback speed" : "Rychlost přehrávání"}
@@ -141,7 +146,7 @@ export function Stage({
           </button>
           <button
             aria-label={en ? "Reset" : "Obnovit"}
-            onClick={() => api.current?.reset()}
+            onClick={() => {fly(false);api.current?.reset()}}
           >
             <RotateCcw />
           </button>

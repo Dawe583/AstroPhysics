@@ -1,0 +1,11 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="l"><stop stop-color="#ff4c9e" stop-opacity=".1"/><stop offset=".72" stop-color="#f062ac" stop-opacity=".48"/><stop offset="1" stop-color="#9d67ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="s"><stop stop-color="#fff"/><stop offset=".2" stop-color="#93faff"/><stop offset="1" stop-color="#007fff" stop-opacity="0"/></radialGradient>
+<filter id="f" x="-35%" y="-35%" width="170%" height="170%"><feTurbulence baseFrequency=".041" numOctaves="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="36"/></filter>
+</defs>
+<rect width="400" height="300" fill="#06091b"/>
+<g transform="translate(200 150) rotate(-36)" filter="url(#f)" fill="url(#l)">
+<ellipse cx="93" rx="104" ry="68"/><ellipse cx="-93" rx="104" ry="68"/>
+<ellipse rx="87" ry="35" fill="url(#s)"/></g><circle cx="200" cy="150" r="22" fill="url(#s)"/>
+</svg>

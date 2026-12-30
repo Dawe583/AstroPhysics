@@ -292,6 +292,26 @@ function world(route:Model,variant:number) {
       };
       break;
     }
+    case "/nebula": {
+      root.rotation.set(.22,0,-.72);
+      sphere(.034,white);
+      // Corrugated bipolar shells with a denser equatorial waist.
+      dust(23000,.043,i=>{
+        const sign=i%2?1:-1;
+        const u=rand(), a=tau*rand();
+        const y=sign*u*1.72;
+        const ripple=.05*Math.sin(11*a+u*18)+.035*Math.sin(a*7-u*29);
+        const r=(.13+u*.88)*Math.sqrt(1-u**6)*(1+ripple)*(1+.09*(rand()+rand()-1));
+        const tint=new Color(0x49caff).lerp(new Color(0xff4785),u);
+        return [v(r*Math.cos(a),y,r*Math.sin(a)),tint.multiplyScalar((.06+.56*u)*rand()**3)];
+      });
+      dust(3500,.023,()=>{
+        const a=tau*rand(),r=.16+.55*rand()**2;
+        return [v(Math.cos(a)*r,(rand()-.5)*.11,Math.sin(a)*r),new Color(gold).multiplyScalar(rand()*.24)];
+      });
+      dust(1200,.017,()=>[cluster(3.2),new Color(white).multiplyScalar(rand())]);
+      break;
+    }
     case "/prehled": {
       // A luminous bulge, a broad stellar disk and two patchy star-forming arms.
       // Artist's distribution in normalized coordinates, not stellar dynamics.
@@ -470,8 +490,15 @@ export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,varian
   scene.add(root,light,fill,new AmbientLight(0xdadaff,.27));
   const base=root.rotation.y;
   let frame=0,t=0,last=0,visible=false,playing=false,scale=1,speed=1;
+  let cruising=false, departure=0;
   function draw(){
     update(t);
+    if(cruising){
+      const phase=(t-departure)*.24;
+      const radius=3.25+2.75*Math.cos(phase);
+      camera.position.set(radius*Math.sin(phase*.5),.38*Math.sin(phase),radius*Math.cos(phase*.5));
+      camera.lookAt(0,0,0);
+    }
     if(route!=="/"&&route!=="/clock")root.rotation.y=base+.35*Math.sin(t*.44);
     renderer.render(scene,camera);
   }
@@ -494,7 +521,7 @@ export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,varian
     camera.updateProjectionMatrix();draw();
   }
   function reset(){
-    t=0;camera.position.set(0,0,6);camera.lookAt(0,0,0);controls.update();scale=1;resize();
+    cruising=false;controls.enabled=true;t=0;camera.position.set(0,0,6);camera.lookAt(0,0,0);controls.update();scale=1;resize();
   }
   reset();
   controls.addEventListener("change",draw);
@@ -509,11 +536,17 @@ export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,varian
   document.addEventListener("visibilitychange",wake);
   return {
     reset,
+    flight(value:boolean){
+      cruising=value;departure=t;controls.enabled=!value;
+      if(value){scale=1;resize()}else controls.update();
+      draw();
+    },
     clock(value:number){setSpeedRatio?.(value);t=0;draw()},
     speed(value:number){speed=value},
     play(value:boolean){playing=value;wake()},
     zoom(factor:number){scale=Math.max(.55,Math.min(3,scale*factor));resize()},
     rotate(a:number,b:number){
+      if(cruising)return;
       camera.position.applyAxisAngle(v(0,1),a).applyAxisAngle(v(1,0),b);
       controls.update();
     },

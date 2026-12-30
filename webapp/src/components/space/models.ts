@@ -3,6 +3,7 @@ export const models = {
   "/materials": ["Keplerovy dráhy", "Keplerian orbits"],
   "/systems": ["Planetární soustava", "Planetary system"],
   "/gw": ["Dvojhvězda a vlny", "Binary and waves"],
+  "/nebula": ["Bipolární mlhovina","Bipolar nebula"],
   "/prehled": ["Spirální galaxie", "Spiral galaxy"],
   "/studies": ["Dvanáct milníků", "Twelve milestones"],
   "/projects": ["Orbitální observatoř", "Orbital observatory"],
@@ -32,4 +33,4 @@ export const models = {
 export type Model = keyof typeof models;
 
 export const poster = (route: Model) =>
-  "/models/" + (route.slice(1) || "transit") + ".webp";
+  route==="/nebula"?"/models/nebula.svg":"/models/" + (route.slice(1) || "transit") + ".webp";

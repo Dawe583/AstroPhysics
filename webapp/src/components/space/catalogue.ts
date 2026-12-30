@@ -22,6 +22,7 @@ export const catalogue: Record<Model, Entry> = {
     "View the disk edge-on and compare the brightness of its two sides. Explore light bending in Studio.",
     "/studio/lens",
   ],
+  "/nebula": [0,0,"Proleť mezi dvěma laloky plynu a sleduj jejich zúžení u centrální hvězdy. Barvy jsou ilustrativní.","Fly through two lobes of gas and inspect the narrow waist around the central star. Colors are illustrative.","/studio/stars"],
   "/prehled": [
     0,
     0,
