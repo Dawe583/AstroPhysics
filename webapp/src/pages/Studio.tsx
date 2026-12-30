@@ -1,3 +1,4 @@
+import {PhotonOrbit} from "@/components/space/PhotonOrbit";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Star, Maximize, Download, Pause, Play } from "lucide-react";
@@ -279,6 +280,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
             ? "Approximate lensing. Radius assumes zero spin."
             : "Přibližné čočkování. Poloměr platí pro nerotující černou díru."}
         </p>
+        <PhotonOrbit en={en}/>
         <Link to="/compact-objects">Atlas ↗</Link>
       </>
     );
