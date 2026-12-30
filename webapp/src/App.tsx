@@ -1,3 +1,4 @@
+import { ReportReader } from "@/components/ReportReader";
 import { Suspense, lazy } from "react";
 import { initStore, useDashboard } from "@/store";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -55,6 +56,7 @@ export default function App() {
     <ErrorBoundary>
       <InstallPromptProvider>
         <BrowserRouter>
+          <ReportReader />
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<LayoutPage />}>

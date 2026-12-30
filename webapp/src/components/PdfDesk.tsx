@@ -3,31 +3,33 @@ import {
   getDocument,
   GlobalWorkerOptions,
   type PDFDocumentProxy,
-} from "pdfjs-dist";
-import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+} from "pdfjs-dist/legacy/build/pdf.mjs";
+import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 GlobalWorkerOptions.workerSrc = worker;
 
-export default function PdfDesk({
-  file,
-  en,
-  url,
-}: {
-  file: File;
-  en: boolean;
-  url: string;
-}) {
+export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
   const [doc, setDoc] = useState<PDFDocumentProxy>(),
     [page, go] = useState(1),
     [failed, fail] = useState(false);
   const [query, search] = useState(""),
     [hits, result] = useState<number[]>([]),
     [text, read] = useState("");
+  const [zoom, magnify] = useState(1);
+  const [password, ask] = useState<{
+    submit: (value: string) => void;
+    wrong: boolean;
+  }>();
+  const [scanning, scan] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let active = true;
-    const task = file
-      .arrayBuffer()
-      .then((data) => getDocument({ data, useSystemFonts: true }));
+    const task = file.arrayBuffer().then((data) => {
+      const load = getDocument({ data, useSystemFonts: true });
+      load.onPassword = (submit: (value: string) => void, reason: number) => {
+        if (active) ask({ submit, wrong: reason === 2 });
+      };
+      return load;
+    });
     task
       .then((t) => t.promise)
       .then(
@@ -52,15 +54,22 @@ export default function PdfDesk({
       .then(async (sheet) => {
         if (!active || !canvas.current) return;
         const node = canvas.current;
+        const unit = sheet.getViewport({ scale: 1 });
         const viewport = sheet.getViewport({
-          scale: Math.min(2, 1550 / sheet.getViewport({ scale: 1 }).width),
+          scale: Math.min(
+            (1550 * zoom) / unit.width,
+            3900 / Math.max(unit.width, unit.height),
+            Math.sqrt(8000000 / (unit.width * unit.height)),
+          ),
         });
         node.width = viewport.width;
         node.height = viewport.height;
         const task = sheet.render({ canvas: node, viewport });
         stop = () => task.cancel();
         await task.promise;
-        const content = await sheet.getTextContent();
+        const content = await sheet
+          .getTextContent()
+          .catch(() => ({ items: [] }));
         if (active)
           read(
             content.items
@@ -75,10 +84,11 @@ export default function PdfDesk({
       active = false;
       stop();
     };
-  }, [doc, page]);
+  }, [doc, page, zoom]);
   useEffect(() => {
     if (!doc || !query.trim()) return;
     let active = true;
+    scan(true);
     const timer = setTimeout(async () => {
       const pages = [];
       try {
@@ -95,7 +105,9 @@ export default function PdfDesk({
         }
         if (active) result(pages);
       } catch {
-        if (active) fail(true);
+        if (active) result([]);
+      } finally {
+        if (active) scan(false);
       }
     }, 350);
     return () => {
@@ -103,7 +115,37 @@ export default function PdfDesk({
       clearTimeout(timer);
     };
   }, [query, doc]);
-  if (failed) return <iframe src={url} title={file.name} />;
+  if (failed)
+    return (
+      <p role="alert">
+        {en
+          ? "Cannot render this PDF. Check the file or try a smaller copy."
+          : "PDF nelze zobrazit. Zkontroluj soubor nebo zkus menší kopii."}
+      </p>
+    );
+  if (password)
+    return (
+      <form
+        className="pdfdesk"
+        onSubmit={(event) => {
+          event.preventDefault();
+          password.submit(
+            String(new FormData(event.currentTarget).get("pass")),
+          );
+          ask(undefined);
+        }}
+      >
+        {password.wrong && (
+          <p role="alert">{en ? "Incorrect password" : "Nesprávné heslo"}</p>
+        )}
+        <label>
+          {en ? "PDF password" : "Heslo k PDF"}
+          <input name="pass" type="password" autoComplete="off" required />
+        </label>
+        <button>{en ? "Unlock PDF" : "Odemknout PDF"}</button>
+      </form>
+    );
+  if (!doc) return <p role="status">{en ? "Opening PDF…" : "Otevírám PDF…"}</p>;
   const parts = query.trim()
     ? text.split(
         new RegExp(
@@ -115,17 +157,61 @@ export default function PdfDesk({
   return (
     <div className="pdfdesk">
       <header>
-        <button disabled={page <= 1} onClick={() => go(page - 1)}>
+        <button
+          aria-label={en ? "Previous page" : "Předchozí strana"}
+          disabled={page <= 1}
+          onClick={() => go(page - 1)}
+        >
           ←
         </button>
-        {page} / {doc?.numPages ?? "…"}
+        <input
+          key={page}
+          className="pdf-page"
+          type="number"
+          min={1}
+          max={doc.numPages}
+          defaultValue={page}
+          aria-label={en ? "Page" : "Strana"}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          onBlur={(e) => {
+            if (e.target.validity.valid && e.target.value)
+              go(e.target.valueAsNumber);
+            else e.target.value = String(page);
+          }}
+        />{" "}
+        / {doc.numPages}
         <button
-          disabled={!doc || page >= doc.numPages}
+          aria-label={en ? "Next page" : "Další strana"}
+          disabled={page >= doc.numPages}
           onClick={() => go(page + 1)}
         >
           →
         </button>
+        <button
+          aria-label={en ? "Zoom out" : "Oddálit"}
+          disabled={zoom <= 1}
+          onClick={() => magnify(zoom - 0.25)}
+        >
+          −
+        </button>
+        <button
+          title={en ? "Fit width" : "Na šířku"}
+          onClick={() => magnify(1)}
+        >
+          {zoom * 100}%
+        </button>
+        <button
+          aria-label={en ? "Zoom in" : "Přiblížit"}
+          disabled={zoom >= 3}
+          onClick={() => magnify(zoom + 0.25)}
+        >
+          +
+        </button>
         <input
+          type="search"
+          aria-label={en ? "Search PDF" : "Hledat v PDF"}
           placeholder={en ? "Search PDF" : "Hledat v PDF"}
           value={query}
           onChange={(e) => {
@@ -136,7 +222,7 @@ export default function PdfDesk({
       </header>
       {query && (
         <header>
-          {hits.length} ×{" "}
+          {scanning ? "…" : hits.length + " ×"}
           {hits.map((n) => (
             <button key={n} onClick={() => go(n)}>
               {n}
@@ -147,7 +233,13 @@ export default function PdfDesk({
       {query && (
         <pre>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</pre>
       )}
-      <canvas ref={canvas} aria-label={file.name} />
+      <div className="pdf-sheet">
+        <canvas
+          style={{ width: zoom * 100 + "%", maxWidth: "none" }}
+          ref={canvas}
+          aria-label={file.name}
+        />
+      </div>
     </div>
   );
 }

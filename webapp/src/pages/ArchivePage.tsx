@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { catalogue, uploadFile, deleteFile, downloadFile, type Entry } from "@/lib/archiveCloud";
-import { Cloud, Lock, RefreshCw, Download, FileText, Plus, Search, Trash2 } from "lucide-react";
+import { Cloud, Lock, RefreshCw, FileText, Plus, Search, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
+import { openReport, ReportPicker } from "@/components/ReportReader";
 import "@/styles/archive.css";
 
 const PdfDesk=lazy(()=>import("@/components/PdfDesk"));
@@ -40,35 +41,33 @@ function Preview({ file, en, remove, busy }: {
   remove: () => void;
   busy: boolean;
 }) {
-  const [url, setUrl] = useState("");
+
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const pdf = isPdf(file);
-    const href = URL.createObjectURL(new Blob([file], { type: pdf ? "application/pdf" : "text/plain" }));
+    if(pdf) return;
     let active = true;
-    file.slice(0, pdf ? 1024 : previewLimit).text().then(content => {
+    file.slice(0, previewLimit).text().then(content => {
       if (!active) return;
-      if (pdf && !content.includes("%PDF-")) setFailed(true);
-      if (!pdf) setText(content);
+      setText(content);
     }, () => {
       if (active) setFailed(true);
-    }).finally(() => {
-      if (active) setUrl(href);
+
     });
     return () => {
       active = false;
-      URL.revokeObjectURL(href);
+
     };
   }, [file]);
   return <section className="papers-preview">
     <header>
       <h2>{file.name}</h2>
-      {url && <a href={url} download={file.name}><Download size={16}/>{en ? "Download" : "Stáhnout"}</a>}
+      {isPdf(file) && <button onClick={()=>openReport(file)}>{en?"Reading mode":"Režim čtení"}</button>}
       <button disabled={busy} onClick={remove}><Trash2 size={16}/>{en ? "Delete" : "Smazat"}</button>
     </header>
     {failed ? <p role="alert">{en ? "Preview unavailable" : "Náhled není dostupný"}</p> :
-      isPdf(file) ? url && <Suspense fallback="…"><PdfDesk file={file} en={en} url={url}/></Suspense> : <>
+      isPdf(file) ? <Suspense fallback="…"><PdfDesk file={file} en={en}/></Suspense> : <>
       <pre>{text === "" ? (en ? "Empty file" : "Prázdný soubor") : text}</pre>
       {file.size > previewLimit && <p>{en ? "Preview limited to 512 KiB." : "Náhled zobrazuje prvních 512 KiB."}</p>}
     </>}
@@ -214,6 +213,7 @@ function Library({ access, initial, en }: { access: string; initial: Entry[]; en
           event.currentTarget.value = "";
           if (batch.length) void save(batch);
         }}/>
+      <ReportPicker />
       <button disabled={busy} onClick={() => input.current?.click()}><Plus size={19}/>{upload}</button>
     </header>
     {access && <header>

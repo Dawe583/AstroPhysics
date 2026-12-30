@@ -122,3 +122,25 @@
 .pdfdesk pre{max-height:14rem}
 .pdfdesk input{flex:1;min-width:9rem}
 @media(max-width:850px){.papers .pair{grid-template-columns:minmax(0,1fr)}}
+
+body:has(.report-dialog[open]) {overflow:hidden}
+.report-dialog {
+  margin:auto; width:min(1120px,100%); max-width:100%; height:96dvh;
+  max-height:100dvh; padding:0 clamp(10px,2vw,28px) 28px;
+  background:var(--nm-bg); color:var(--nm-text); border:1px solid var(--hairline);
+  border-radius:20px; overscroll-behavior:contain;
+}
+.report-dialog::backdrop {background:#020615d9;backdrop-filter:blur(12px)}
+.report-dialog .papers>header {position:sticky;top:0;z-index:2;background:var(--nm-bg);padding:12px 0;border-bottom:1px solid var(--hairline)}
+.report-dialog h2 {flex:1;min-width:0;font:650 1rem/1.35 var(--font-display)}
+.pdf-sheet {overflow:auto;max-height:72dvh;background:#171924;border-radius:8px;margin-top:12px}
+.pdfdesk {min-width:0}
+.pdfdesk .pdf-page {flex:none;min-width:0;width:5rem;margin:0}
+.pdfdesk header {gap:6px;max-height:14rem;overflow:auto}
+.pdfdesk pre {white-space:pre-wrap;overflow:auto}
+.pdfdesk button {justify-content:center;min-width:44px}
+@media(max-width:640px){
+ .report-dialog {height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top)}
+ .papers-preview {padding:10px}
+ .pdfdesk input[type=search] {flex-basis:100%;margin:0}
+}
