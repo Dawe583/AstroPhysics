@@ -1,3 +1,4 @@
+import { mkdirSync,copyFileSync } from "node:fs"
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -5,6 +6,13 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// Serve worker, engine and language data from this origin in dev and production.
+const ocr=path.join(__dirname,"public/ocr")
+mkdirSync(ocr,{recursive:true})
+for(const file of ["tesseract.js/dist/worker.min.js","tesseract.js-core/tesseract-core-lstm.wasm.js","tesseract.js-core/tesseract-core-simd-lstm.wasm.js",...["ces","eng"].map(lang=>`@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`)]){
+ copyFileSync(path.join(__dirname,"node_modules",file),path.join(ocr,path.basename(file)))
+}
 
 function vendorChunk(id: string): string | undefined {
   if (!id.includes('node_modules')) return undefined;

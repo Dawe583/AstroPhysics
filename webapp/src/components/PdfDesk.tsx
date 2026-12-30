@@ -1,3 +1,4 @@
+import { ScanPage } from "./ScanPage";
 import { PageNotes } from "./PageNotes";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,6 +11,7 @@ GlobalWorkerOptions.workerSrc = worker;
 
 const pages = new WeakMap<File, number>();
 export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
+  const [ocr, store] = useState<Record<number, string>>({});
   const [doc, setDoc] = useState<PDFDocumentProxy>(),
     [page, go] = useState(() => pages.get(file) ?? 1),
     [failed, fail] = useState(false);
@@ -102,9 +104,12 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
         for (let n = 1; n <= doc.numPages && active; n++) {
           const data = await (await doc.getPage(n)).getTextContent();
           if (
-            data.items
-              .map((item) => ("str" in item ? item.str : ""))
-              .join(" ")
+            (
+              ocr[n] ||
+              data.items
+                .map((item) => ("str" in item ? item.str : ""))
+                .join(" ")
+            )
               .toLowerCase()
               .includes(query.trim().toLowerCase())
           )
@@ -121,7 +126,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
       active = false;
       clearTimeout(timer);
     };
-  }, [query, doc]);
+  }, [query, doc, ocr]);
   if (failed)
     return (
       <p role="alert">
@@ -154,7 +159,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
     );
   if (!doc) return <p role="status">{en ? "Opening PDF…" : "Otevírám PDF…"}</p>;
   const parts = query.trim()
-    ? text.split(
+    ? (ocr[page] || text).split(
         new RegExp(
           "(" + query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")",
           "gi",
@@ -240,7 +245,15 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
       {query && (
         <pre>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</pre>
       )}
-      <PageNotes file={file} page={page} go={go} en={en}/>
+      <ScanPage
+        key={page}
+        page={page}
+        doc={doc}
+        en={en}
+        value={ocr[page]}
+        save={(value) => store((prev) => ({ ...prev, [page]: value }))}
+      />
+      <PageNotes file={file} page={page} go={go} en={en} />
       <div className="pdf-sheet">
         <canvas
           style={{ width: zoom * 100 + "%", maxWidth: "none" }}
