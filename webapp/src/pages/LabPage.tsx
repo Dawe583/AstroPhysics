@@ -1,3 +1,4 @@
+import {Fits} from "@/components/lab/Fits";
 import { Trend } from "@/components/lab/Trend";
 import { Link } from "react-router-dom";
 import { Suspense, lazy, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -137,6 +138,7 @@ export default function LabPage() {
         {tab === "analyza" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <Trend en={language==="en"}/>
+          <Fits en={language==="en"}/>
           <SpectralLinesPanel />
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><LightcurveLab /></Suspense>
         </div>
