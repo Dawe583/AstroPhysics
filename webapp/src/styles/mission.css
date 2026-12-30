@@ -834,3 +834,7 @@ html {
   .mission .measure:nth-child(n+3) {border-top:1px solid var(--hairline)}
 }
 .mission .measure.wind .measure-value svg {color:var(--nm-accent-2)}
+.solar-reports {border:1px solid var(--hairline);border-radius:16px;background:var(--plate);padding:0 16px}
+.solar-reports summary {cursor:pointer;padding:14px 0;font-weight:600;overflow-wrap:anywhere}
+.solar-reports details {border-top:1px solid var(--hairline)}
+.solar-reports pre {white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.65 var(--font-mono);padding:12px 0}
