@@ -27,7 +27,7 @@ function useChannel<T extends { time: number }>(
   parse: (data: unknown) => T[],
 ) {
   const [state, set] = useState(() => ({
-    items: parse(snapshot[id]),
+    items: parse(id === "wind" ? [] : snapshot[id]),
     online: false,
     loading: true,
     checked: 0,
@@ -86,6 +86,13 @@ function useChannel<T extends { time: number }>(
   return state;
 }
 const metrics = {
+  wind: {
+    cs: "Sluneční vítr",
+    en: "Solar wind",
+    unit: "km/s",
+    Icon: Activity,
+    parse: (d: unknown) => samples("wind", d),
+  },
   kp: {
     cs: "Geomagnetický index",
     en: "Geomagnetic index",
@@ -118,6 +125,18 @@ function Reading({ id, refresh }: { id: Metric; refresh: number }) {
     meta.parse,
   );
   const [selected, select] = useState<number | null>(null);
+  if (!items.length)
+    return (
+      <div className={"measure " + id}>
+        <span>
+          <meta.Icon size={18} />
+          {meta[language]}
+        </span>
+        <small role="status">
+          {loading ? "…" : en ? "No data available" : "Data nedostupná"}
+        </small>
+      </div>
+    );
   const point = items.findIndex((i) => i.time === selected);
   const index = point < 0 ? items.length - 1 : point;
   const sample = items[index];
@@ -188,17 +207,21 @@ function Reading({ id, refresh }: { id: Metric; refresh: number }) {
             </Dialog.Close>
           </div>
           <Dialog.Description>
-            {id === "kp"
+            {id === "wind"
               ? en
-                ? "Planetary magnetic activity on a scale from 0 to 9, in three-hour intervals."
-                : "Planetární magnetická aktivita na stupnici 0 až 9 ve tříhodinových intervalech."
-              : id === "x"
+                ? "Solar wind plasma speed near the Sun–Earth L1 point."
+                : "Rychlost plazmatu slunečního větru poblíž bodu L1 mezi Zemí a Sluncem."
+              : id === "kp"
                 ? en
-                  ? "Solar X-ray flux in the 0.1–0.8 nm band, measured by GOES."
-                  : "Tok slunečního rentgenového záření v pásmu 0,1–0,8 nm ze satelitů GOES."
-                : en
-                  ? "GOES proton flux above 10 MeV. One pfu is one proton per cm², second and steradian."
-                  : "Tok protonů od 10 MeV ze satelitů GOES. Jednotka pfu odpovídá jednomu protonu na cm², sekundu a steradián."}
+                  ? "Planetary magnetic activity on a scale from 0 to 9, in three-hour intervals."
+                  : "Planetární magnetická aktivita na stupnici 0 až 9 ve tříhodinových intervalech."
+                : id === "x"
+                  ? en
+                    ? "Solar X-ray flux in the 0.1–0.8 nm band, measured by GOES."
+                    : "Tok slunečního rentgenového záření v pásmu 0,1–0,8 nm ze satelitů GOES."
+                  : en
+                    ? "GOES proton flux above 10 MeV. One pfu is one proton per cm², second and steradian."
+                    : "Tok protonů od 10 MeV ze satelitů GOES. Jednotka pfu odpovídá jednomu protonu na cm², sekundu a steradián."}
           </Dialog.Description>
           <output>
             {new Date(sample.time).toISOString().slice(0, 16).replace("T", " ")}{" "}
@@ -342,7 +365,7 @@ export function ScienceFeed() {
         </button>
       </div>
       <div className="instruments">
-        {(["kp", "x", "p"] as const).map((key) => (
+        {(["kp", "x", "p", "wind"] as const).map((key) => (
           <Reading key={key} id={key} refresh={refresh} />
         ))}
       </div>

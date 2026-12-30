@@ -1,5 +1,6 @@
 const swpc = "https://services.swpc.noaa.gov/";
 export const sources = {
+  wind: swpc + "products/solar-wind/plasma-2-hour.json",
   kp: swpc + "products/noaa-planetary-k-index.json",
   x: swpc + "json/goes/primary/xrays-1-day.json",
   p: swpc + "json/goes/primary/integral-protons-1-day.json",
@@ -8,7 +9,7 @@ export const sources = {
     "https://api.crossref.org/journals/0004-637X/works?sort=published&order=desc&rows=10&select=title,DOI,published",
 };
 export type Channel = keyof typeof sources;
-export type Metric = "kp" | "x" | "p";
+export type Metric = "wind" | "kp" | "x" | "p";
 type Row = Record<string, unknown>;
 function record(raw: unknown): Row {
   return raw && typeof raw === "object" ? (raw as Row) : {};
@@ -17,6 +18,25 @@ function rows(raw: unknown) {
   return Array.isArray(raw) ? raw.map(record) : [];
 }
 export function samples(id: Metric, raw: unknown) {
+  if (id === "wind") {
+    if (!Array.isArray(raw) || !Array.isArray(raw[0])) return [];
+    const speed = raw[0].indexOf("speed"),
+      stamp = raw[0].indexOf("time_tag");
+    return raw
+      .slice(1)
+      .flatMap((row) => {
+        if (!Array.isArray(row) || typeof row[stamp] !== "string") return [];
+        const value = Number(row[speed]);
+        const time = Date.parse(
+          row[stamp].replace(" ", "T").replace(/Z?$/, "Z"),
+        );
+        return Number.isFinite(time) && Number.isFinite(value) && value > 0
+          ? [{ time, value }]
+          : [];
+      })
+      .sort((a, b) => a.time - b.time)
+      .slice(-90);
+  }
   return rows(raw)
     .flatMap((r) => {
       const tag = r.time_tag;

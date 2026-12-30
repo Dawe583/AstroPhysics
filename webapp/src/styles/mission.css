@@ -828,3 +828,9 @@ html {
   .orrery .dial-panel {gap:8px;}
   .orrery .dial-panel label {min-width:95px;}
 }
+@media(min-width:851px) {
+  .mission .instruments {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mission .measure:nth-child(odd) {border-left:0}
+  .mission .measure:nth-child(n+3) {border-top:1px solid var(--hairline)}
+}
+.mission .measure.wind .measure-value svg {color:var(--nm-accent-2)}
