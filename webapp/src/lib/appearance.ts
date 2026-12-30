@@ -2,6 +2,8 @@ const palettes = [
   ["deep", "Deep Space", "earth"],
   ["horizon", "Event Horizon", "hole"],
   ["aurora", "Aurora", "uranus"],
+  ["oled", "OLED Black", "space"],
+  ["night", "Night Vision", "mars"],
 ] as const;
 const finishes = [
   ["glass", "Sklo", "Glass"],

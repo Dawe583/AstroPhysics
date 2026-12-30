@@ -1,3 +1,4 @@
+import { useDashboard } from "@/store";
 import { useState } from "react";
 import { NeuToggle } from "./ui/NeuToggle";
 import { Check } from "lucide-react";
@@ -10,6 +11,8 @@ function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
   );
   const [temporary, setTemporary] = useState(false);
   function choose(id: string) {
+    const dashboard = useDashboard.getState();
+    if ((id === "oled" || id === "night") && !dashboard.dark) dashboard.toggleTheme();
     setActive(id);
     setTemporary(!saveAppearance(setting, id));
   }

@@ -215,3 +215,27 @@ html.dark .mission .world-strip button:is(:hover, [aria-pressed="true"]) {
     top: calc(50% - 9px);
   }
 }
+html[data-palette=oled]:not([data-high-contrast=true]) {
+  --signal:#92efff;--ink:#155870;--space:#000;--panel:#08090b;--card:#101215;
+  --secondary:#bccfff;--muted:#bbc2cc;--rule:#30343b;
+}
+html[data-palette=night]:not([data-high-contrast=true]) {
+  --signal:#ff7564;--ink:#911b0a;--space:#080000;--panel:#140403;--card:#200705;
+  --secondary:#ffa083;--muted:#e48573;--rule:#61261d;
+}
+html.dark[data-palette=night]:not([data-high-contrast=true]) {
+  --nm-text:#ff9b83;--trace:#ff7867;--edge:#6c3029;
+}
+html.dark:is([data-palette=oled],[data-palette=night]):not([data-high-contrast=true]) #root .atlas-main {
+  background:var(--space);
+}
+html.dark[data-palette=night]:not([data-high-contrast=true]) :is(canvas,video,img) {
+  filter:grayscale(1) sepia(1) saturate(6) hue-rotate(320deg) brightness(.65);
+}
+html .observatory-palette>div {grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+@media(prefers-reduced-motion:no-preference){
+ .atlas-main :is(.nm-btn,.archive-filters button,.observatory-palette button) {
+   transition:background-color .2s,border-color .2s,box-shadow .2s,transform .15s;
+ }
+ .atlas-main :is(.nm-btn,.archive-filters button,.observatory-palette button):active {transform:scale(.97)}
+}
