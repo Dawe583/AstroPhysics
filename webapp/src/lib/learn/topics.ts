@@ -1,4 +1,6 @@
+import {handbookTopics} from "./handbook";
 export const topicInfo: Record<string, { id: string; en: string }> = {
+  ...handbookTopics,
   "Glosář": { id: "glossary", en: "Glossary" },
   "Žebříček": { id: "distance-ladder", en: "Distance ladder" },
   "Kvantování": { id: "quantization", en: "Quantization" },
