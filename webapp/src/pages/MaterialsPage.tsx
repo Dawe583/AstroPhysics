@@ -235,6 +235,7 @@ export default function MaterialsPage() {
         <Scene />
       </div>
       <nav className="reference-tools">
+        <Link to="/universe">Universe Explorer ↗</Link>
         <Link to="/archive">{en ? "My reports" : "Moje reporty"} ↗</Link>
         <ReportPicker />
         <Link to="/learn">{en ? "Flashcards" : "Opakování"} ↗</Link>

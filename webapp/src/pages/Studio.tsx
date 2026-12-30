@@ -679,6 +679,7 @@ export default function Studio() {
       </nav>
       <div className={side ? "workspaces" : ""}>
         <div className="studio-workspace">
+          {id === "scale" && <Link className="atlas-action" to="/universe">Universe Explorer ↗</Link>}
           {id === "scale" && <SolarAtlas en={en} />}
           <Desk id={id} key={id} en={en} />
         </div>

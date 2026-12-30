@@ -1,0 +1,15 @@
+.cosmic-scale {background:radial-gradient(ellipse at 30% 34%,#192855,transparent 52%),#050919;color:#e6eeff;padding:clamp(14px,3vw,40px);border:1px solid #849dcd45;border-radius:26px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.cosmic-scale header,.scale-ticks,.cosmic-scale nav {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.cosmic-scale header,.scale-ticks,.scale-caption small {font:500 .8rem/1.5 var(--font-mono);color:#b4c9ef}
+.cosmic-scale h1 {font:650 clamp(2rem,4vw,4rem)/1.08 var(--font-display);letter-spacing:-.045em}
+.scale-view {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:20px}
+.scale-object {min-width:0;background:radial-gradient(circle,#4271ba22,transparent 62%);border-radius:20px;border:1px solid #b6d2ff30}
+.scale-object :is(.space-canvas,svg[viewBox="0 0 300 260"]) {display:block;width:100%;height:clamp(240px,39dvh,520px)}
+.scale-caption {display:grid;gap:12px}
+.scale-caption h2 {font:600 clamp(1.4rem,3vw,2.4rem)/1.15 var(--font-display)}
+.cosmic-scale a,.scale-caption strong {color:#81efff}
+.cosmic-scale input {display:block;width:100%;accent-color:#8aeefa;height:44px}
+.cosmic-scale nav {justify-content:start}
+#root .atlas-main .cosmic-scale button {background:#121c39;color:#edf4ff;border:1px solid #556187;border-radius:18px;padding:8px 13px;min-height:44px}
+#root .atlas-main .cosmic-scale button[aria-pressed=true] {color:#051420;background:#91f5ff}
+@media(max-width:720px){.scale-view{grid-template-columns:minmax(0,1fr)}.scale-caption{gap:6px}.scale-ticks{font-size:.68rem}}

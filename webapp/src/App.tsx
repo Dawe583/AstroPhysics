@@ -9,6 +9,7 @@ import { Toaster } from "sonner";
 import { InstallPromptProvider } from "@/lib/installPrompt";
 import { useI18n } from "@/lib/i18n";
 
+const Universe = lazy(()=>import("@/pages/Universe"));
 const ArchivePage = lazy(() => import("@/pages/ArchivePage"));
 const Studio = lazy(() => import("@/pages/Studio"));
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
@@ -61,6 +62,7 @@ export default function App() {
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<LayoutPage />}>
+                <Route path="universe" element={<Universe />} />
                 <Route path="archive" element={<ArchivePage />} />
                 <Route path="studio/:station?" element={<Studio />} />
                 <Route path="gallery" element={<GalleryPage />} />
