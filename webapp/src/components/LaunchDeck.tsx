@@ -156,7 +156,7 @@ export function LaunchDeck() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
           >
-            {scene(false)}
+            {!open && scene(false)}
           </motion.div>
           <div className="feature-info">
             <div className="locator">

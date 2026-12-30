@@ -90,6 +90,7 @@ export interface View {
   angle: number;
   playing: boolean;
   reset: number;
+  cinema?: boolean;
 }
 export default function Planet({
   id,
@@ -111,7 +112,7 @@ export default function Planet({
     const canvas = ref.current!;
     const context = canvas.getContext("webgl2", {
       alpha: true,
-      antialias: true,
+      antialias: false,
     });
     if (!context) return;
     const renderer = new WebGLRenderer({ canvas, context, alpha: true });
@@ -122,6 +123,8 @@ export default function Planet({
       visible = false,
       raf = 0,
       previous = 0,
+      flight = 0,
+      dirty = true,
       rotation = 0,
       ready = 0;
     function loaded() {
@@ -165,7 +168,7 @@ export default function Planet({
     function schedule() {
       if (
         alive &&
-        visible &&
+        visible && !document.hidden && !context?.isContextLost() &&
         !raf &&
         ready === (earth ? 3 : id === "saturn" ? 2 : 1)
       )
@@ -173,13 +176,22 @@ export default function Planet({
     }
     function render(now: number) {
       raf = 0;
-      if (!visible) return;
+      if (!visible || document.hidden) return;
+      if (!dirty && now - previous < 1000 / 30 - 1) {
+        schedule();
+        return;
+      }
+      dirty = false;
       const v = state.current;
       if (v.reset !== reset) {
-        rotation = 0;
+        rotation = flight = 0;
         reset = v.reset;
       }
-      if (v.playing) rotation += Math.min(50, now - previous) * 0.000016;
+      const dt = previous ? Math.min(80, now - previous) / 1000 : 0;
+      if (v.playing) {
+        rotation += dt * (v.cinema ? .043 : .016);
+        if (v.cinema) flight += dt;
+      }
       previous = now;
       for (const key of ["pitch", "roll", "zoom", "light"] as const)
         material.uniforms[key].value = v[key];
@@ -188,6 +200,14 @@ export default function Planet({
       material.uniforms.roll.value += 0.22 * Math.sin(rotation * 7);
       material.uniforms.pitch.value +=
         0.12 * Math.sin(rotation * 10) * Math.min(1, v.pitch / 0.24);
+      if (v.cinema) {
+        const phase = flight * Math.PI / 12;
+        const arc = .5 - .5 * Math.cos(phase);
+        material.uniforms.zoom.value = v.zoom * (1 + arc * .62);
+        material.uniforms.pitch.value = Math.min(1.55, v.pitch + .34 * arc);
+        material.uniforms.roll.value = v.roll + .24 * Math.sin(phase);
+        material.uniforms.light.value = v.light + .65 * Math.sin(phase);
+      }
       renderer.render(scene, camera);
       if (canvas.style.opacity !== "1") {
         canvas.style.opacity = "1";
@@ -195,7 +215,19 @@ export default function Planet({
       }
       if (v.playing) schedule();
     }
-    draw.current = schedule;
+    function refresh() {
+      dirty = true;
+      schedule();
+    }
+    function visibility() {
+      previous = 0;
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else refresh();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    draw.current = refresh;
     function lost(event: Event) {
       event.preventDefault();
       canvas.style.opacity = "0";
@@ -204,22 +236,26 @@ export default function Planet({
       raf = 0;
     }
     canvas.addEventListener("webglcontextlost", lost);
-    canvas.addEventListener("webglcontextrestored", schedule);
+    canvas.addEventListener("webglcontextrestored", refresh);
     const resize = new ResizeObserver(() => {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      const {clientWidth:w,clientHeight:h} = canvas;
+      if (!w || !h) return;
+      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w*h)));
+      renderer.setSize(Math.round(w*ratio), Math.round(h*ratio), false);
       renderer.getDrawingBufferSize(size);
-      schedule();
+      refresh();
     });
     resize.observe(canvas);
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      schedule();
+      previous = 0;
+      refresh();
     });
     io.observe(canvas);
     return () => {
       canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", schedule);
+      canvas.removeEventListener("webglcontextrestored", refresh);
+      document.removeEventListener("visibilitychange",visibility);
       alive = false;
       cancelAnimationFrame(raf);
       io.disconnect();
