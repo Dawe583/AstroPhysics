@@ -255,3 +255,6 @@
 .exhibit .showroom aside {
   min-width: 0;
 }
+.exhibit .exhibit-stage .space-tools button[aria-pressed] {border-radius:24px;padding-inline:14px}
+.exhibit .exhibit-stage .space-tools button[aria-pressed=true] {background:#9df4ff;color:#050c20}
+@media(max-width:520px){.exhibit-stage .space-tools {max-width:100%;flex-wrap:wrap}}
