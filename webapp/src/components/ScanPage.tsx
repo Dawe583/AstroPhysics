@@ -90,7 +90,7 @@ export function ScanPage({
         </button>
         <small role="status">{status || "CZ + EN"}</small>
       </header>
-      {value && (
+      {value !== undefined && (
         <details open>
           <summary>
             {en ? "OCR draft · verify equations" : "Přepis OCR · ověř vzorce"}

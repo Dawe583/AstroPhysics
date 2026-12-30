@@ -147,3 +147,8 @@ body:has(.report-dialog[open]) {overflow:hidden}
 .page-notes summary {cursor:pointer;padding:12px 0;color:var(--nm-accent)}
 .page-notes header {margin-top:8px}
 .page-notes button[aria-pressed=true] {background:var(--nm-accent);color:var(--nm-bg)}
+.pdf-strip {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.papers .pdf-strip button {flex-direction:column;justify-content:end;min-width:0;padding:5px;font-size:.8rem}
+.pdf-strip canvas {max-height:110px;object-fit:contain}
+.scan-page header {margin-top:10px}
+.page-notes pre {user-select:text;max-height:16rem;padding:12px;background:var(--plate);border-radius:10px}

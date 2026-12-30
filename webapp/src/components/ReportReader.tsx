@@ -103,6 +103,7 @@ export function ReportReader() {
       ref={modal}
       aria-labelledby="report-title"
       onClose={() => {
+        window.dispatchEvent(new Event("astro:reader-closed"));
         show(undefined);
         setRemote(undefined);
         fail(false);

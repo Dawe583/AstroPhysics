@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 type Notes = Record<number, string>;
 const library = new WeakMap<File, Notes>();
 export function PageNotes({
@@ -82,6 +82,11 @@ export function PageNotes({
       wait(false);
     }
   }
+  useEffect(() => {
+    const sync = () => set(library.get(file) ?? {});
+    window.addEventListener("astro:reader-closed", sync);
+    return () => window.removeEventListener("astro:reader-closed", sync);
+  }, [file]);
   const marked = Object.hasOwn(notes, page);
   function change(value?: string) {
     const next = { ...notes };

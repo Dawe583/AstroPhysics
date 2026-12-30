@@ -1,3 +1,4 @@
+import { PageStrip } from "./PageStrip";
 import { ScanPage } from "./ScanPage";
 import { PageNotes } from "./PageNotes";
 import { useEffect, useRef, useState } from "react";
@@ -9,9 +10,24 @@ import {
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 GlobalWorkerOptions.workerSrc = worker;
 
+const transcripts = new WeakMap<File, Record<number, string>>();
 const pages = new WeakMap<File, number>();
 export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
-  const [ocr, store] = useState<Record<number, string>>({});
+  const [ocr, store] = useState<Record<number, string>>(
+    () => transcripts.get(file) ?? {},
+  );
+  useEffect(() => {
+    transcripts.set(file, ocr);
+  }, [file, ocr]);
+  useEffect(() => {
+    function resume() {
+      const saved = transcripts.get(file);
+      if (saved) store(saved);
+      go(pages.get(file) ?? 1);
+    }
+    window.addEventListener("astro:reader-closed", resume);
+    return () => window.removeEventListener("astro:reader-closed", resume);
+  }, [file]);
   const [doc, setDoc] = useState<PDFDocumentProxy>(),
     [page, go] = useState(() => pages.get(file) ?? 1),
     [failed, fail] = useState(false);
@@ -26,6 +42,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
   const [scanning, scan] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    read("");
     pages.set(file, page);
     const sheet = canvas.current?.parentElement;
     if (sheet) sheet.scrollTop = 0;
@@ -99,6 +116,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
     let active = true;
     scan(true);
     const timer = setTimeout(async () => {
+      const transcripts = new WeakMap<File, Record<number, string>>();
       const pages = [];
       try {
         for (let n = 1; n <= doc.numPages && active; n++) {
@@ -245,6 +263,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
       {query && (
         <pre>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</pre>
       )}
+      <PageStrip doc={doc} page={page} go={go} en={en} />
       <ScanPage
         key={page}
         page={page}
