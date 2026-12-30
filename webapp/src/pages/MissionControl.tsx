@@ -1,3 +1,4 @@
+import { LocalView } from "@/components/fleet/LocalView";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n/store";
@@ -15,7 +16,9 @@ export default function MissionControl() {
     [frame, display] = useState<Frame>();
   const [failed, fail] = useState(false),
     [revision, reload] = useState(0);
-  const [id, pick] = useState("25544"),
+  const [id, pick] = useState(
+      () => new URLSearchParams(location.search).get("norad") || "25544",
+    ),
     [offset, shift] = useState(0);
   const [group, filter] = useState("all"),
     [query, search] = useState("");
@@ -49,9 +52,14 @@ export default function MissionControl() {
       if (!document.hidden)
         worker.current?.postMessage({ id: target.id, offset });
     };
-    send();
+    const first = setTimeout(send, 100);
+    document.addEventListener("visibilitychange", send);
     const timer = setInterval(send, 5000);
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", send);
+    };
   }, [catalog, target, offset]);
   const indices = useMemo(() => {
     if (!catalog) return [];
@@ -202,11 +210,15 @@ export default function MissionControl() {
                   </div>
                 ))}
               </dl>
+              <LocalView frame={frame} en={en} />
               <SaveFinding
                 title={target.name + " · " + utc(frame.time)}
                 tag="SGP4"
                 body={[
                   "CelesTrak GP · SGP4",
+                  window.location.origin +
+                    "/mission-control?norad=" +
+                    target.id,
                   catalog.archive ? "Archive" : "Model",
                   "Epoch " + utc(target.epoch),
                   ...details.map((row) => row.join(" ")),

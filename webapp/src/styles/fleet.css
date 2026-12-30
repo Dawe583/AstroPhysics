@@ -191,3 +191,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.fleet-local {border-block:1px solid var(--hairline);padding-block:6px}
+.fleet-local summary {cursor:pointer;padding:9px 0;color:var(--ice)}
+.fleet-local small {display:block;margin:8px 0}
+.fleet-local output {font:500 .84rem var(--font-mono)}
