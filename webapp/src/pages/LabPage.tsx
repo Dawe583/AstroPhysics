@@ -15,6 +15,7 @@ import { EphemerisPanel } from "@/components/surge/EphemerisPanel";
 import { SatellitePanel } from "@/components/surge/SatellitePanel";
 import { SnrCalculator } from "@/components/surge/SnrCalculator";
 import { SpectralLinesPanel } from "@/components/surge/SpectralLinesPanel";
+const TessTrend = lazy(()=>import("@/components/lab/TessTrend"));
 const LightcurveLab = lazy(() => import("@/components/surge/LightcurveLab").then((m) => ({ default: m.LightcurveLab })));
 import { KeplerCalc, EscapeCalc, RedshiftCalc, DistModCalc, EddingtonCalc, RocheCalc, WienCalc, KeplerEquationCalc, PlanckSynodicCalc } from "@/components/lab/Calculators";
 import WorkbenchCalcs from "@/components/lab/WorkbenchCalcs";
@@ -137,7 +138,7 @@ export default function LabPage() {
         <h2 className="sr-only">{t("Analýza dat")}</h2>
         {tab === "analyza" && (
         <div className="content-grid grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Trend en={language==="en"}/>
+          {/^[012]$/.test(params.get("tess")??"")?<Suspense fallback="…"><TessTrend index={Number(params.get("tess"))} en={language==="en"}/></Suspense>:<Trend en={language==="en"}/>}
           <Fits en={language==="en"}/>
           <SpectralLinesPanel />
           <Suspense fallback={<Skeleton className="h-64 w-full" />}><LightcurveLab /></Suspense>

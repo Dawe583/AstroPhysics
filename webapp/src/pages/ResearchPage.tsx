@@ -1,3 +1,4 @@
+import {Link} from "react-router-dom";
 import { InstrumentTabs } from "@/components/ui/InstrumentTabs";
 import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -198,6 +199,7 @@ export default function ResearchPage() {
 
   return (
     <div className="instrument-page research-page">
+      <Link to="/signals" className="atlas-action">{en?"Science desk":"Vědecká observatoř"} →</Link>
       <SectionHeader level={1} title={t("Výzkum")} />
 
       <InstrumentTabs label={t("Výzkumné prostředí")} active={tab}>

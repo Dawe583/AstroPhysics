@@ -35,8 +35,10 @@ function fit(text: string) {
     top === bottom ? 80 : 150 - (140 * (v - bottom)) / (top - bottom);
   return { m, b, se, points, X, Y, left, right };
 }
-export function Trend({ en }: { en: boolean }) {
-  const [data, set] = useState("x,y\n1,2.1\n2,3.8\n3,6.2\n4,8.1\n5,9.8");
+export function Trend({ en, initial }: { en: boolean; initial?: string }) {
+  const [data, set] = useState(
+    initial ?? "x,y\n1,2.1\n2,3.8\n3,6.2\n4,8.1\n5,9.8",
+  );
   const f = fit(data);
   return (
     <section className="nm-raised p-5 md:col-span-2">

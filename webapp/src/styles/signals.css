@@ -1,0 +1,197 @@
+.signals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  color: var(--nm-text);
+}
+.signals header,
+.signal-switch,
+.signal-instrument dl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.signals header {
+  justify-content: space-between;
+}
+.signals h1,
+.signals h2 {
+  font: 680 clamp(1.7rem, 3vw, 2.7rem)/1.12 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.signals small,
+.signals dt {
+  font: 500 0.76rem/1.5 var(--font-mono);
+  color: var(--nm-muted);
+}
+.signals :is(button, a) {
+  overflow-wrap: anywhere;
+}
+#root .signals .signal-switch :is(button, a),
+.signal-path a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  font: 620 0.9rem/1.25 var(--font-display);
+  padding: 10px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--plate);
+  color: var(--nm-text);
+}
+#root .signals .signal-switch [aria-pressed="true"],
+.signal-path a:hover {
+  background: var(--nm-accent);
+  color: var(--nm-bg);
+}
+.signal-path a:hover small {
+  color: inherit;
+}
+.signal-instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border-radius: 26px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 75% 100%, #1d334c, #070e23 80%);
+  box-shadow: 0 12px 38px #05082a26;
+  color: #f4f7ff;
+  --nm-muted: #b8cce4;
+  --plate: #152440;
+  --hairline: #465579;
+  --nm-bg: #051221;
+  --nm-text: #f4f7ff;
+  --nm-accent: #94f9e4;
+}
+.signal-copy,
+.signal-chart,
+.frames {
+  padding: clamp(16px, 2.5vw, 36px);
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+.signal-copy {
+  background:
+    linear-gradient(180deg, #04091db0, #060d2199 45%, #060d21fa),
+    url(/models/transit.webp) center/cover;
+}
+.signal-copy h2 {
+  font-size: clamp(2rem, 4vw, 4.2rem);
+}
+.signal-copy p {
+  line-height: 1.55;
+  max-width: 36ch;
+}
+.signal-copy dl {
+  gap: 22px;
+}
+.signal-copy dd,
+.signal-chart output {
+  font: 600 0.94rem/1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.signal-chart {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.signal-chart svg {
+  width: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.signal-chart input {
+  width: 100%;
+  height: 44px;
+  accent-color: #ffca92;
+}
+.signal-chart output {
+  color: #96f4e3;
+}
+.signal-path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.frames,
+.signal-feed {
+  border-radius: 22px;
+  border: 1px solid var(--hairline);
+  background: var(--plate);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame-reader {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.frame-reader > img {
+  width: 100%;
+  height: clamp(230px, 40vw, 500px);
+  object-fit: contain;
+  background: #030611;
+  border-radius: 16px;
+}
+.frame-reader h3 {
+  font: 650 1.4rem/1.25 var(--font-display);
+  margin-block: 10px;
+}
+.frame-reader p {
+  max-height: 14rem;
+  overflow: auto;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.filmstrip {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 5px;
+}
+#root .signals .filmstrip button {
+  flex: none;
+  width: 86px;
+  height: 68px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.filmstrip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmstrip button[aria-pressed="true"] {
+  outline: 2px solid var(--nm-accent);
+  outline-offset: 2px;
+}
+.signal-feed summary {
+  font-weight: 650;
+  padding: 16px;
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  .signal-instrument,
+  .frame-reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .signal-copy {
+    gap: 10px;
+  }
+  .signal-chart {
+    padding-top: 10px;
+  }
+  .signal-path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .signal-path a {
+    font-size: 0.84rem;
+    padding: 10px 5px;
+  }
+}

@@ -275,7 +275,25 @@ function Reading({ id, refresh }: { id: Metric; refresh: number }) {
             {en ? "Sample" : "Vzorek"} {index + 1} / {items.length} ·{" "}
             {en ? "Range" : "Rozsah"} {format(lo)} – {format(hi)} {meta.unit}
           </small>
-          <SaveFinding tag="NOAA" title={meta[language]+" · "+new Date(sample.time).toISOString()} body={sample.value+" "+meta.unit+"\nNOAA SWPC · "+(fresh?(en?"Updated":"Aktualizováno"):(en?"Archive":"Archiv"))+"\n"+sources[id]}/>
+          <SaveFinding
+            tag="NOAA"
+            title={meta[language] + " · " + new Date(sample.time).toISOString()}
+            body={
+              sample.value +
+              " " +
+              meta.unit +
+              "\nNOAA SWPC · " +
+              (fresh
+                ? en
+                  ? "Updated"
+                  : "Aktualizováno"
+                : en
+                  ? "Archive"
+                  : "Archiv") +
+              "\n" +
+              sources[id]
+            }
+          />
           <a href={sources[id]} target="_blank" rel="noreferrer">
             NOAA SWPC · JSON ↗
           </a>
@@ -316,17 +334,23 @@ function Headlines({
       </small>
       {items.slice(0, more ? 10 : 4).map((article) => (
         <div className="headline-record" key={article.url}>
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <time>{new Date(article.time).toISOString().slice(0, 10)}</time>
-          <span lang="en">{article.title}</span>
-          <small>{article.site}</small>
-          <ArrowUpRight size={18} />
-        </a>
-        <SaveFinding title={article.title} tag={id} body={article.site+" · "+new Date(article.time).toISOString().slice(0,10)+"\n"+article.url}/>
+          <a href={article.url} target="_blank" rel="noreferrer">
+            <time>{new Date(article.time).toISOString().slice(0, 10)}</time>
+            <span lang="en">{article.title}</span>
+            <small>{article.site}</small>
+            <ArrowUpRight size={18} />
+          </a>
+          <SaveFinding
+            title={article.title}
+            tag={id}
+            body={
+              article.site +
+              " · " +
+              new Date(article.time).toISOString().slice(0, 10) +
+              "\n" +
+              article.url
+            }
+          />
         </div>
       ))}
       {items.length > 4 && (
