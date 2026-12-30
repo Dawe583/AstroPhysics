@@ -782,3 +782,49 @@ html {
     opacity: 0.5;
   }
 }
+
+.orrery .flight-strip {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:4px;
+  background:var(--surface-fill);
+  backdrop-filter:var(--surface-blur);
+  border-radius:28px;
+  box-shadow:var(--surface-rim),var(--surface-shadow);
+  margin:12px auto;
+  color:var(--nm-text);
+}
+.orrery .flight-strip button {
+  background:transparent;
+  border:none;
+  font-size:.84rem;
+  font-weight:690;
+  gap:6px;
+  color:inherit;
+}
+.orrery .flight-strip button[aria-pressed] {border-radius:24px;padding-inline:12px;}
+.orrery .flight-strip button[aria-pressed=true] {
+  background:var(--lens-tint);
+  color:#12142b;
+  box-shadow:inset 0 1px #ffffff90;
+}
+.orrery .flight-strip button:active {box-shadow:var(--surface-press)}
+.orrery[data-clean=true] {
+  max-width:none;
+  width:100%;
+  height:100dvh;
+  border:none;
+  border-radius:0;
+  padding:calc(10px + var(--sat)) calc(8px + var(--sar)) var(--sab) calc(8px + var(--sal));
+}
+.orrery[data-clean=true] :is(.dial-panel,small) {display:none}
+.orrery[data-clean=true] > p {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.orrery .mission-row h2 {font-family:"Manrope Variable", sans-serif;}
+@media(max-width:639px) {
+  .orrery:not([data-clean=true]) {padding:14px 10px;height:94dvh;}
+  .orrery .dial-panel {gap:8px;}
+  .orrery .dial-panel label {min-width:95px;}
+}

@@ -9,6 +9,8 @@ import { PlanetIcon } from "@phosphor-icons/react/dist/csr/Planet";
 import {
   ArrowUpRight,
   ArrowRight,
+  Clapperboard,
+  SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -68,6 +70,7 @@ export function LaunchDeck() {
 
   const [view, setView] = useState<View>(initial);
   const [open, setOpen] = useState(false);
+  const [clean, setClean] = useState(false);
   const [ready, setReady] = useState(false);
   const drag = useRef<{ x: number; y: number; start: View } | null>(null);
   const world = worlds[index];
@@ -87,6 +90,16 @@ export function LaunchDeck() {
         behavior: reduced ? "instant" : "smooth",
       });
   }, [index, reduced]);
+  function step(direction: number) {
+    setReady(false);
+    change(index + direction);
+    setView({
+      ...initial,
+      zoom: 0.88,
+      cinema: view.cinema,
+      playing: view.playing,
+    });
+  }
   const num = (n: number) => n.toLocaleString(en ? "en-US" : "cs-CZ");
   const scene = (interactive: boolean) => (
     <div
@@ -104,6 +117,7 @@ export function LaunchDeck() {
         const { x, y, start } = drag.current;
         setView({
           ...start,
+          playing: false,
           angle: Math.min(1, Math.max(-1, start.angle - (e.clientX - x) / 460)),
           roll: Math.min(
             3.15,
@@ -130,6 +144,7 @@ export function LaunchDeck() {
         onOpenChange={(v) => {
           setReady(false);
           setOpen(v);
+          setClean(false);
           setView({ ...initial, playing: v && !reduced, zoom: 0.88 });
         }}
       >
@@ -183,7 +198,11 @@ export function LaunchDeck() {
               </Link>
             </div>
           </div>
-          {world.id === "earth" && <Suspense fallback={null}><LunarLink en={en}/></Suspense>}
+          {world.id === "earth" && (
+            <Suspense fallback={null}>
+              <LunarLink en={en} />
+            </Suspense>
+          )}
           <div className="paging">
             <button
               aria-label={en ? "Previous planet" : "Předchozí planeta"}
@@ -237,7 +256,7 @@ export function LaunchDeck() {
         </div>
         <Dialog.Portal>
           <Dialog.Overlay className="orrery-back" />
-          <Dialog.Content className="orrery">
+          <Dialog.Content className="orrery" data-clean={clean && ready}>
             <div className="mission-row">
               <Dialog.Title>{world[language]}</Dialog.Title>
               <Dialog.Close aria-label={en ? "Close" : "Zavřít"}>
@@ -250,6 +269,64 @@ export function LaunchDeck() {
               {en ? "yr" : world.year === 1 ? "rok" : "roku"}
             </Dialog.Description>
             {scene(true)}
+            <div className="flight-strip">
+              <button
+                aria-label={en ? "Previous planet" : "Předchozí planeta"}
+                onClick={() => step(-1)}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              {ready && (
+                <>
+                  <button
+                    aria-pressed={!!view.cinema}
+                    onClick={() =>
+                      setView({
+                        ...initial,
+                        zoom: 0.88,
+                        cinema: !view.cinema,
+                        playing: !view.cinema,
+                        reset: view.reset + 1,
+                      })
+                    }
+                  >
+                    <Clapperboard size={17} />
+                    {en ? "Cinema" : "Film"}
+                  </button>
+                  <button
+                    aria-label={en ? "Hide controls" : "Skrýt ovládání"}
+                    aria-pressed={clean}
+                    onClick={() => setClean(!clean)}
+                  >
+                    <SlidersHorizontal size={18} />
+                  </button>
+                  {clean && (
+                    <button
+                      aria-label={
+                        view.playing
+                          ? en
+                            ? "Pause"
+                            : "Pozastavit"
+                          : en
+                            ? "Play"
+                            : "Spustit"
+                      }
+                      onClick={() =>
+                        setView({ ...view, playing: !view.playing })
+                      }
+                    >
+                      {view.playing ? <Pause size={18} /> : <Play size={18} />}
+                    </button>
+                  )}
+                </>
+              )}
+              <button
+                aria-label={en ? "Next planet" : "Další planeta"}
+                onClick={() => step(1)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
             {ready ? (
               <div className="dial-panel">
                 <button
@@ -347,7 +424,28 @@ export function LaunchDeck() {
           </Link>
         ))}
       </div>
-      <Link to="/experiments" className="experiment-entry"><Orbit size={31}/><span>{en ? "Experiment atlas" : "Atlas experimentů"}<small>{en ? "80 interactive models" : "80 interaktivních modelů"}</small></span><ArrowUpRight size={22}/></Link>
+      <Link to="/experiments" className="experiment-entry">
+        <Orbit size={31} />
+        <span>
+          {en ? "Experiment atlas" : "Atlas experimentů"}
+          <small>
+            {en ? "80 interactive models" : "80 interaktivních modelů"}
+          </small>
+        </span>
+        <ArrowUpRight size={22} />
+      </Link>
+      <Link to="/studio/live" className="night-entry">
+        <Telescope size={25} />
+        <span>
+          {en ? "Plan an observation" : "Naplánovat pozorování"}
+          <small>
+            {en
+              ? "Planet positions over the next 24 hours"
+              : "Polohy planet na příštích 24 hodin"}
+          </small>
+        </span>
+        <ArrowUpRight size={19} />
+      </Link>
       <ScienceFeed />
       <div className="mission-row">
         <h2>{en ? "Simulation studio" : "Simulační studio"}</h2>

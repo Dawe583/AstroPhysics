@@ -311,3 +311,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.night-entry,.night-plan {
+  color:#eef3ff;
+  background:linear-gradient(135deg,#141d37e8,#060b19bc),url(/planets/space.webp) center/cover;
+  border:1px solid #bdcaff3b;
+  border-radius:20px;
+  padding:16px;
+  box-shadow:inset 0 1px #ffffff38,0 8px 18px #0204152e;
+}
+.night-entry {margin-top:12px;display:flex;align-items:center;gap:14px;font-weight:720}
+.night-entry svg {flex:none;color:var(--lens-tint)}
+.night-entry svg:last-child,.studio .night-item span:last-child {margin-left:auto}
+.night-entry small,.studio .night-plan small {font-size:.79rem;display:block;color:#bbc8e2;font-weight:500;line-height:1.55}
+.night-plan h2 {font:720 1.15rem "Manrope Variable", sans-serif}
+.studio .night-plan output {color:var(--lens-tint);font-size:.8rem}
+.night-plan svg {width:100%;max-width:330px;margin:12px auto;display:block}
+.night-plan input {width:100%;height:44px;accent-color:var(--lens-tint)}
+.night-jump {display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+html #root .atlas-main .studio .night-jump button {padding:6px 11px;font-size:.8rem;max-width:100%;white-space:normal;background:#242f4a;color:#eef3ff}
+html #root .atlas-main .studio .night-jump button[aria-pressed=true] {background:var(--lens-tint);color:#091227}
+.night-plan summary {cursor:pointer;padding:14px 0;color:var(--lens-tint);font-weight:690}
+.studio .desk a.night-item {border:0;border-top:1px solid #bdcaff29;border-radius:0;background:none;color:#edf2ff;flex-wrap:wrap;padding:6px 0;gap:5px;font-size:.81rem}
+.night-item span:last-child {font-variant-numeric:tabular-nums}

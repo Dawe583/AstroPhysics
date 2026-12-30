@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n/store";
 import { lightClock } from "@/components/space/lightClock";
 import { Stage } from "@/components/space/Scene";
 import type { Model } from "@/components/space/models";
+import {NightPlan} from "@/components/space/NightPlan";
 import Lens from "@/components/space/Lens";
 import { MathFormula } from "@/components/ui/MathFormula";
 import planets from "@/data/exo-mass-radius.json";
@@ -74,6 +75,7 @@ function Live({ en }: { en: boolean }) {
   const obs = new Observer(coords[0], coords[1], 0);
   return (
     <>
+      <small>{coords[0]===50.08 && coords[1]===14.44 ? (en?"Default site · Prague":"Výchozí místo · Praha") : (en?"Your location":"Tvoje poloha")}</small>
       <Link to="/sky">{en ? "Sky map" : "Hvězdná mapa"} ↗</Link>
       <button
         onClick={() =>
@@ -92,6 +94,7 @@ function Live({ en }: { en: boolean }) {
         {coords.map((x) => x.toFixed(2) + "°").join("  ")} ·{" "}
         {now.toLocaleString()} {message}
       </p>
+      <NightPlan now={now} coords={coords} en={en}/>
       <strong>
         ☾ {Math.round(50 * (1 - Math.cos((MoonPhase(now) * Math.PI) / 180)))} %
       </strong>
