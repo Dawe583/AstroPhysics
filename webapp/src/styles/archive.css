@@ -117,7 +117,7 @@
 }
 .papers .compare,.pdfdesk input{background:var(--plate);color:inherit;border:1px solid var(--hairline);border-radius:10px;padding:12px;width:100%;margin-block:12px;min-width:0;font-size:16px}
 .papers .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.papers .pair>div:nth-child(2) section>header button{display:none}
+.papers .pair>div:nth-child(2) section>header button:last-child{display:none}
 .pdfdesk canvas{width:100%;height:auto}
 .pdfdesk pre{max-height:14rem}
 .pdfdesk input{flex:1;min-width:9rem}

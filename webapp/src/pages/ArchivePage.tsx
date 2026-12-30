@@ -61,6 +61,13 @@ function Preview({ file, en, remove, busy }: {
     <header>
       <h2>{file.name}</h2>
       {isPdf(file) && <button onClick={()=>openReport(file)}>{en?"Reading mode":"Režim čtení"}</button>}
+      {!isPdf(file) && <button onClick={()=>{
+        const link=document.createElement("a");
+        link.href=URL.createObjectURL(file);
+        link.download=file.name;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      }}>{en?"Download":"Stáhnout"}</button>}
       <button disabled={busy} onClick={remove}><Trash2 size={16}/>{en ? "Delete" : "Smazat"}</button>
     </header>
     {failed ? <p role="alert">{en ? "Preview unavailable" : "Náhled není dostupný"}</p> :
