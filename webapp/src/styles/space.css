@@ -213,3 +213,6 @@ html:not([data-high-contrast=true]) .page-transition {
   .atlas-main .launch-deck a {min-height:88px;padding:10px}
   .space-preview .space-canvas {width:75%}
 }
+.sky-motion {display:grid;gap:8px;min-width:0}
+.sky-motion small {color:var(--nm-muted);font:inherit;font-size:.88rem}
+.sky-motion output {font:500 .9rem var(--font-mono);font-variant-numeric:tabular-nums}

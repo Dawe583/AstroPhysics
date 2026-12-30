@@ -1,3 +1,4 @@
+import { SkyMotion } from "@/components/space/SkyMotion";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, Grid2X2, Minus, Plus, RotateCcw, ScanLine, Tags } from "lucide-react";
 import { useI18n } from "@/lib/i18n/store";
@@ -37,6 +38,7 @@ export default function SkyPage() {
       <h1>{title}</h1>
       <span>XHIP · {stars.length.toLocaleString(en?"en":"cs")} {en?"stars":"hvězd"}</span>
     </div>
+    <SkyMotion en={en} move={move}/>
     <div className="sky-layout">
       <section className="sky-window" aria-label={title}>
         <canvas ref={surface} tabIndex={0} aria-label={title} aria-describedby="sky-help"
