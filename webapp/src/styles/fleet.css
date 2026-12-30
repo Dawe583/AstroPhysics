@@ -1,0 +1,193 @@
+.fleet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  --ice: #97f4e4;
+  --gold: #ffcb86;
+}
+.fleet header,
+.fleet-tabs,
+.fleet-clock,
+.fleet-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fleet header,
+.fleet-search {
+  justify-content: space-between;
+}
+.fleet h1 {
+  font: 720 clamp(2rem, 4vw, 4rem)/1.07 var(--font-display);
+  letter-spacing: -0.05em;
+}
+.fleet :is(small, dt, .fleet-stamp, .fleet-count) {
+  font: 500 0.76rem/1.6 var(--font-mono);
+  color: var(--nm-muted);
+}
+.fleet a {
+  color: var(--nm-accent);
+}
+#root .atlas-main .fleet button,
+.fleet-search input {
+  min-height: 44px;
+  background: var(--plate);
+  color: var(--nm-text);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 8px 14px;
+  max-width: 100%;
+  font-size: 0.92rem;
+  white-space: normal;
+}
+#root .atlas-main .fleet button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--nm-accent);
+  color: var(--nm-accent);
+  box-shadow: inset 0 0 24px var(--haze);
+}
+.fleet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 30%);
+  scroll-margin-top: 95px;
+  background: #060c1b;
+  border: 1px solid #ffffff24;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #0002;
+  color: #edf4ff;
+  --nm-text: #edf4ff;
+  --nm-muted: #adbed6;
+  --plate: #101e36;
+  --nm-accent: var(--ice);
+  --hairline: #ffffff26;
+}
+.fleet-map {
+  position: relative;
+  height: clamp(410px, 58dvh, 780px);
+  background: radial-gradient(
+    ellipse at center,
+    #1e4474 0,
+    #09152b 52%,
+    #020611 84%
+  );
+}
+.fleet-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.fleet-stamp,
+.fleet-count,
+.fleet-focus {
+  position: absolute;
+  padding: 8px 12px;
+  border: 1px solid #cff5ff22;
+  border-radius: 12px;
+  background: #031023b8;
+  backdrop-filter: blur(14px);
+}
+.fleet-stamp,
+.fleet-count {
+  pointer-events: none;
+  left: 14px;
+}
+.fleet-stamp {
+  top: 14px;
+}
+.fleet-stamp b {
+  color: var(--ice);
+}
+.fleet-count {
+  bottom: 14px;
+}
+.fleet-focus {
+  right: 14px;
+  bottom: 14px;
+}
+.fleet-clock {
+  flex-wrap: nowrap;
+  padding: 14px;
+}
+.fleet-clock input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--gold);
+}
+.fleet-clock output {
+  min-width: 74px;
+  color: var(--gold);
+  font: 500 0.84rem var(--font-mono);
+}
+.fleet-view > small {
+  display: block;
+  padding: 0 16px 16px;
+}
+.fleet aside {
+  display: grid;
+  align-content: center;
+  gap: 15px;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 30px);
+  background: linear-gradient(145deg, #24426277, #0c102600);
+  border-left: 1px solid var(--hairline);
+}
+.fleet h2 {
+  font: 650 1.65rem/1.1 var(--font-display);
+  color: var(--gold);
+}
+.fleet dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.fleet dl div {
+  border-top: 1px solid var(--hairline);
+  padding-top: 10px;
+}
+.fleet dd {
+  font: 600 0.94rem/1.7 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.fleet-search input {
+  flex: 1;
+  min-width: 12rem;
+  font-size: 16px;
+}
+.fleet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+.fleet-list button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.fleet-list small {
+  display: block;
+}
+@media (max-width: 850px) {
+  .fleet-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fleet-map {
+    height: clamp(340px, 51dvh, 540px);
+  }
+  .fleet-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .fleet-tabs button {
+    flex: none;
+  }
+  .fleet aside {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .fleet-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
