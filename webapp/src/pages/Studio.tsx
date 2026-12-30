@@ -1,3 +1,4 @@
+import {Derivation} from "@/components/space/Derivation";
 import {PhotonOrbit} from "@/components/space/PhotonOrbit";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -299,6 +300,7 @@ function Desk({ id, en }: { id: string; en: boolean }) {
         </strong>
         <Chart fn={(t) => fn(t * 98 + 1)} pos={(x - 1) / 98} />
         <small>1 – 99 · {label}</small>
+        <Derivation i={i} en={en}/>
         <Link to="/materials">{en ? "Examples" : "Řešené příklady"} ↗</Link>
       </>
     );

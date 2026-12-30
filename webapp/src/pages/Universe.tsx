@@ -151,6 +151,17 @@ export default function Universe() {
               ? "Illustrative models shown at independent scales."
               : "Ilustrační modely mají vlastní měřítko."}
           </small>
+          <output>
+            {en ? "Vacuum crossing time" : "Doba průletu ve vakuu"} · t = L / c
+            ≈ {format(length / 299792458)} s
+          </output>
+          {power > 22 && (
+            <small>
+              {en
+                ? "Fixed distance, ignoring cosmic expansion."
+                : "Pevná vzdálenost bez rozpínání vesmíru."}
+            </small>
+          )}
           <Link to={url}>{en ? "Explore topic" : "Prozkoumat téma"} ↗</Link>
         </div>
       </div>
