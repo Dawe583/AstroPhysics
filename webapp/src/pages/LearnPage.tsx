@@ -1,3 +1,4 @@
+import {topicInfo} from "@/lib/learn/topics";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -57,29 +58,6 @@ function buildQueue(store: SrsStore, topic: string | null, now: number): string[
 }
 
 // Public IDs stay independent of the displayed language and deck order.
-const topicInfo: Record<string, { id: string; en: string }> = {
-  "Glosář": { id: "glossary", en: "Glossary" },
-  "Žebříček": { id: "distance-ladder", en: "Distance ladder" },
-  "Kvantování": { id: "quantization", en: "Quantization" },
-  "Kritická dimenze": { id: "critical-dimension", en: "Critical dimension" },
-  "Amplitudy": { id: "amplitudes", en: "Amplitudes" },
-  "Spektrum": { id: "spectrum", en: "Spectrum" },
-  "Hyperpohon": { id: "warp-drive", en: "Warp drive" },
-  "Černé díry": { id: "black-holes", en: "Black holes" },
-  "Akrece": { id: "accretion", en: "Accretion" },
-  "Gravitační vlny": { id: "gravitational-waves", en: "Gravitational waves" },
-  "Vakuum": { id: "vacuum", en: "Vacuum" },
-  "Fermi": { id: "fermi", en: "Fermi" },
-  "Exoplanety": { id: "exoplanets", en: "Exoplanets" },
-  "Dynamika": { id: "dynamics", en: "Dynamics" },
-  "Hvězdy": { id: "stars", en: "Stars" },
-  "Pozorování": { id: "observing", en: "Observing" },
-  "Relativita": { id: "relativity", en: "Relativity" },
-  "Kosmologie": { id: "cosmology", en: "Cosmology" },
-  "Atmosféry": { id: "atmospheres", en: "Atmospheres" },
-  "Sluneční soustava": { id: "solar-system", en: "Solar system" },
-  "Koncepty": { id: "concepts", en: "Concepts" },
-};
 const topics = quizTopics();
 const topicLabel = (topic: string, language: string) => language === "en" ? topicInfo[topic]?.en ?? topic : topic;
 
@@ -230,6 +208,7 @@ function QuizTab() {
       {saveFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Pokrok se neukládá, ukládání do prohlížeče selhalo.")}</p>}
       {resetFailed && <p role="status" className="text-sm text-[var(--nm-red)]">{t("Reset se nezdařil, pokrok zůstal uložený. Zkus to znovu.")}</p>}
 
+      <Link className="atlas-action" to="/materials?group=1">{language==="en"?"Equation library":"Knihovna vzorců"} →</Link>
       <div className="topic-head">
         <span className="atlas-kicker">{t("Téma")}</span>
         <button type="button" aria-expanded={expanded} aria-controls="topic-index" onClick={() => setExpanded(!expanded)}>

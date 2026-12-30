@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Suspense, lazy, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Atom, ArrowsLeftRight, Calculator, MoonStars, ChartLine } from "@/lib/icons";
 import { NeuCard } from "@/components/ui/NeuCard";
@@ -60,6 +61,7 @@ export default function LabPage() {
   return (
     <div className="instrument-page">
       <SectionHeader level={1} title={t("Laboratoř")} />
+      <Link className="atlas-action" to="/materials?group=1">{language==="en"?"Equation library":"Knihovna vzorců"} →</Link>
       <InstrumentTabs label={t("Sekce laboratoře")} active={tab}>
         {TABS.map((tabDef, idx) => {
           const Icon = tabDef.icon;
