@@ -64,3 +64,7 @@ html:not([data-high-contrast=true]) .atlas-main :is(.material-shelf article,.pap
   .archive-room .material-shelf {grid-template-columns:minmax(0,1fr)}
   .archive-room .orbit-film>div {min-width:0}
 }
+.orbit-tracker {display:grid;gap:12px;padding:clamp(12px,3vw,24px);margin-top:16px;background:radial-gradient(ellipse at 70% 40%,#1b345a,#090e22);border-radius:18px;color:#eef8ff}
+.orbit-tracker svg {width:100%;max-height:360px;background:#070c1f75;border-radius:12px}
+.orbit-tracker small {color:#b4cbe3}
+.orbit-tracker output {font:600 .94rem/1.6 var(--font-mono);color:#89f4ff}

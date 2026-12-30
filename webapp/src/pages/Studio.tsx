@@ -78,6 +78,7 @@ function Live({ en }: { en: boolean }) {
     <>
       <small>{coords[0]===50.08 && coords[1]===14.44 ? (en?"Default site · Prague":"Výchozí místo · Praha") : (en?"Your location":"Tvoje poloha")}</small>
       <Link to="/sky">{en ? "Sky map" : "Hvězdná mapa"} ↗</Link>
+      <Link to="/lab?tab=pozorovani">{en ? "Satellite tracks" : "Dráhy družic"} ↗</Link>
       <button
         onClick={() =>
           navigator.geolocation ? navigator.geolocation.getCurrentPosition(
