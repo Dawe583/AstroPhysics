@@ -116,7 +116,6 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
     let active = true;
     scan(true);
     const timer = setTimeout(async () => {
-      const transcripts = new WeakMap<File, Record<number, string>>();
       const pages = [];
       try {
         for (let n = 1; n <= doc.numPages && active; n++) {
