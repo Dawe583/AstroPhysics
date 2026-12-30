@@ -45,19 +45,16 @@ function Preview({ file, en, remove, busy }: {
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const pdf = isPdf(file);
-    if(pdf) return;
+    if (isPdf(file)) return;
     let active = true;
     file.slice(0, previewLimit).text().then(content => {
       if (!active) return;
       setText(content);
     }, () => {
       if (active) setFailed(true);
-
     });
     return () => {
       active = false;
-
     };
   }, [file]);
   return <section className="papers-preview">

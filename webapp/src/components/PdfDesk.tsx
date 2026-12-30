@@ -7,9 +7,10 @@ import {
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 GlobalWorkerOptions.workerSrc = worker;
 
+const pages = new WeakMap<File, number>();
 export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
   const [doc, setDoc] = useState<PDFDocumentProxy>(),
-    [page, go] = useState(1),
+    [page, go] = useState(() => pages.get(file) ?? 1),
     [failed, fail] = useState(false);
   const [query, search] = useState(""),
     [hits, result] = useState<number[]>([]),
@@ -21,6 +22,11 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
   }>();
   const [scanning, scan] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    pages.set(file, page);
+    const sheet = canvas.current?.parentElement;
+    if (sheet) sheet.scrollTop = 0;
+  }, [file, page]);
   useEffect(() => {
     let active = true;
     const task = file.arrayBuffer().then((data) => {
