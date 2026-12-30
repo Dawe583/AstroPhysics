@@ -1,3 +1,4 @@
+import {Approaches} from "./Approaches";
 import { SolarBulletins } from "./SolarBulletins";
 import { worlds } from "@/lib/worlds";
 import { useSearchParams } from "react-router-dom";
@@ -457,6 +458,7 @@ export function LaunchDeck() {
       </Link>
       <ScienceFeed />
       <SolarBulletins en={en}/>
+      <Approaches en={en}/>
       <div className="mission-row">
         <h2>{en ? "Simulation studio" : "Simulační studio"}</h2>
         <Link to="/prehled">
