@@ -1,4 +1,5 @@
 import { ReportReader } from "@/components/ReportReader";
+import "@/styles/reference.css";
 import { Suspense, lazy } from "react";
 import { initStore, useDashboard } from "@/store";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
