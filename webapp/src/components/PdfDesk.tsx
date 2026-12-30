@@ -253,7 +253,15 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
         value={ocr[page]}
         save={(value) => store((prev) => ({ ...prev, [page]: value }))}
       />
-      <PageNotes file={file} page={page} go={go} en={en} />
+      <PageNotes
+        ocr={ocr}
+        restore={store}
+        text={ocr[page] || text}
+        file={file}
+        page={page}
+        go={go}
+        en={en}
+      />
       <div className="pdf-sheet">
         <canvas
           style={{ width: zoom * 100 + "%", maxWidth: "none" }}

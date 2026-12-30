@@ -3,16 +3,85 @@ type Notes = Record<number, string>;
 const library = new WeakMap<File, Notes>();
 export function PageNotes({
   file,
+  ocr,
+  restore,
+  text,
   page,
   go,
   en,
 }: {
   file: File;
+  ocr: Notes;
+  restore: (value: Notes) => void;
+  text: string;
   page: number;
   go: (n: number) => void;
   en: boolean;
 }) {
   const [notes, set] = useState(() => library.get(file) ?? {});
+  const [message, report] = useState("");
+  const [busy, wait] = useState(false);
+  async function local(action: "save" | "load" | "remove") {
+    wait(true);
+    try {
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        await file.arrayBuffer(),
+      );
+      const key =
+        "pdf-notes-v1-" +
+        Array.from(new Uint8Array(hash), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("");
+      if (action === "remove") {
+        if (
+          !confirm(
+            en ? "Delete local snapshot?" : "Smazat místní kopii poznámek?",
+          )
+        )
+          return;
+        localStorage.removeItem(key);
+      } else if (action === "save") {
+        if (
+          !confirm(
+            en
+              ? "Store notes and OCR without encryption on this device and overwrite the previous snapshot?"
+              : "Uložit poznámky a OCR bez šifrování na tomto zařízení a přepsat starší kopii?",
+          )
+        )
+          return;
+        localStorage.setItem(key, JSON.stringify({ notes, ocr, page }));
+      } else {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          report(en ? "No saved snapshot" : "Uložená kopie nenalezena");
+          return;
+        }
+        if (
+          !confirm(
+            en
+              ? "Replace current notes and OCR?"
+              : "Nahradit otevřené poznámky a OCR?",
+          )
+        )
+          return;
+        const saved = JSON.parse(raw);
+        library.set(file, saved.notes);
+        set(saved.notes);
+        restore(saved.ocr);
+        go(saved.page);
+      }
+      report(en ? "Done" : "Hotovo");
+    } catch {
+      report(
+        en
+          ? "Storage unavailable or full"
+          : "Úložiště není dostupné nebo je plné",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const marked = Object.hasOwn(notes, page);
   function change(value?: string) {
     const next = { ...notes };
@@ -28,8 +97,39 @@ export function PageNotes({
         {Object.keys(notes).length}
       </summary>
       <small>
-        {en ? "For this open file only" : "Pouze pro tento otevřený soubor"}
+        {en
+          ? "Save notes, OCR and reading position manually."
+          : "Poznámky, OCR a pozici ve čtení ukládej ručně."}
       </small>
+      <header>
+        <button disabled={busy} onClick={() => local("save")}>
+          {en ? "Save locally" : "Uložit místně"}
+        </button>
+        <button disabled={busy} onClick={() => local("load")}>
+          {en ? "Restore" : "Načíst"}
+        </button>
+        <button disabled={busy} onClick={() => local("remove")}>
+          {en ? "Forget" : "Smazat kopii"}
+        </button>
+        <small role="status">{message}</small>
+      </header>
+      {text && (
+        <details>
+          <summary>{en ? "Select an excerpt" : "Vybrat úryvek"}</summary>
+          <pre onMouseUp={() => report("")}>{text}</pre>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              const quote = window.getSelection()?.toString().trim();
+              if (quote && text.includes(quote))
+                change((notes[page] ?? "") + "\n«" + quote + "»\n");
+              else report(en ? "Select text first" : "Nejdřív označ text");
+            }}
+          >
+            {en ? "Quote in notes" : "Citovat v poznámkách"}
+          </button>
+        </details>
+      )}
       <header>
         {Object.keys(notes).map((n) => (
           <button
