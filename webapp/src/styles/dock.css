@@ -212,3 +212,19 @@
     transform: translateY(-4px) scale(1.05);
   }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  #root .atlas-dock .dock-glass::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    clip-path:var(--contour,inset(0 round 34px));
+    background:radial-gradient(ellipse 52px 25px at var(--glint,50%) 0%,var(--lens-tint),transparent);
+    opacity:0;
+    transition:opacity .2s ease-out;
+  }
+  #root .atlas-dock:has([data-preview]) .dock-glass::after {opacity:.55}
+  @media (hover:hover) and (pointer:fine) {
+    #root .atlas-dock:hover .dock-glass::after {opacity:.36}
+  }
+}

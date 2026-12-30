@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NeuToggle } from "./ui/NeuToggle";
 import { Check } from "lucide-react";
 
 import { options, saveAppearance, type Setting } from "@/lib/appearance";
@@ -54,10 +55,44 @@ function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
 }
 
 export function ObservatoryPalette({ en }: { en: boolean }) {
+  const [touch, setTouch] = useState(() => {
+    try {
+      return localStorage.getItem("astro-dock-touch") === "on";
+    } catch {
+      return false;
+    }
+  });
+  const [error, setError] = useState(false);
   return (
     <>
       <AppearanceOptions setting="finish" en={en} />
       <AppearanceOptions setting="palette" en={en} />
+      {typeof navigator.vibrate === "function" && (
+        <div className="setting-row">
+          <div>
+            {en ? "Vibrate on dock selection" : "Vibrace spodní lišty"}
+            {error && (
+              <small role="alert">
+                {en ? "Storage unavailable" : "Úložiště není dostupné"}
+              </small>
+            )}
+          </div>
+          <NeuToggle
+            label={en ? "Vibrate on dock selection" : "Vibrace spodní lišty"}
+            checked={touch}
+            onChange={(value) => {
+              try {
+                localStorage.setItem("astro-dock-touch", value ? "on" : "off");
+                setTouch(value);
+                setError(false);
+                if (value) navigator.vibrate(8);
+              } catch {
+                setError(true);
+              }
+            }}
+          />
+        </div>
+      )}
     </>
   );
 }

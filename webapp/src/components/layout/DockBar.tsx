@@ -91,6 +91,27 @@ export default function DockBar({
       data-testid="dock-bar"
       className="atlas-dock"
       {...handlers}
+      onClickCapture={(e) => {
+        if (
+          !navigator.vibrate ||
+          !(e.target as Element).closest("[data-dock-to]")
+        )
+          return;
+        try {
+          if (localStorage.getItem("astro-dock-touch") === "on")
+            navigator.vibrate(8);
+        } catch {
+          /* Optional system feedback. */
+        }
+      }}
+      onPointerMove={(e) => {
+        handlers.onPointerMove(e);
+        if (!reduced)
+          e.currentTarget.style.setProperty(
+            "--glint",
+            e.clientX - e.currentTarget.getBoundingClientRect().left + "px",
+          );
+      }}
     >
       <DockGlass />
       {left.map(renderItem)}
