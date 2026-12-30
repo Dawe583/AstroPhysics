@@ -1,3 +1,4 @@
+import {Link} from "react-router-dom";
 import { memo, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { Bookmark, BookIcon, Pencil, Trash, X } from "@/lib/icons";
@@ -25,6 +26,7 @@ export const NoteRecord = memo(function NoteRecord({ note, editor, locked, onEdi
   const wasReading = useRef(false);
   const [reading, setReading] = useState(false);
   const editing = Boolean(editor);
+  const origin=note.tags.includes("TESS")?note.content.split("\n").find(line=>line.startsWith(window.location.origin+"/signals?")):undefined;
   const date = parseISO(note.date);
   const formatted = isValid(date) ? format(date, en ? "d MMMM yyyy" : "d. MMMM yyyy", { locale: dateLocaleFor(language) }) : note.date;
 
@@ -55,6 +57,7 @@ export const NoteRecord = memo(function NoteRecord({ note, editor, locked, onEdi
       {editor || (
         <>
           <div className="note-actions">
+            {origin&&<Link className="nm-btn" to={origin.slice(window.location.origin.length)}>{en?"Return to TESS":"Zpět k TESS"} ↗</Link>}
             <button ref={reader} type="button" className="nm-btn" aria-expanded={reading}
               aria-label={readerLabel + note.title} aria-controls={id + "-body"}
               onClick={() => setReading(!reading)}>

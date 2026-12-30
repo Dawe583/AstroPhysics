@@ -1,3 +1,4 @@
+import { TransitExercise } from "@/components/TransitExercise";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n/store";
@@ -18,7 +19,17 @@ export default function Signals() {
   );
   const fold = data.folds[index],
     rows = fold.biny.body;
-  const [sample, select] = useState(16);
+  const raw = Number(params.get("sample") ?? 16);
+  const sample =
+    Number.isInteger(raw) && raw >= 0 && raw < rows.length ? raw : 16;
+  const select = (n: number) =>
+    update(
+      { planet: fold.pl_name, sample: String(n) },
+      { replace: true, preventScrollReset: true },
+    );
+  const depth = data.ephemeris.planety.find(
+    (p) => p.pl_name === fold.pl_name,
+  )?.pl_trandep;
   const [feed, show] = useState(false);
   const notes = useDashboard((s) => s.notes);
   const [phase, flux, count] = rows[sample];
@@ -28,7 +39,8 @@ export default function Signals() {
   const Y = (v: number) => 24 + (158 * (high - v)) / (high - low);
   const time = (days: number) => (days * 24).toFixed(2) + " h";
   const label = time(phase) + " · " + flux.toFixed(6);
-  const route = "/signals?planet=" + encodeURIComponent(fold.pl_name);
+  const route =
+    "/signals?planet=" + encodeURIComponent(fold.pl_name) + "&sample=" + sample;
   const body = [
     data.product.mast_product,
     "TESS · SPOC · " + fold.pl_name,
@@ -69,7 +81,10 @@ export default function Signals() {
                 aria-label={item.pl_name}
                 aria-pressed={index === i}
                 onClick={() =>
-                  update({ planet: item.pl_name }, { replace: true })
+                  update(
+                    { planet: item.pl_name, sample: String(sample) },
+                    { replace: true, preventScrollReset: true },
+                  )
                 }
               >
                 {item.pl_name.slice(-1)}
@@ -213,6 +228,14 @@ export default function Signals() {
           </Link>
         ))}
       </nav>
+      {depth != null && (
+        <TransitExercise
+          key={fold.pl_name}
+          planet={fold.pl_name}
+          en={en}
+          depth={depth}
+        />
+      )}
       <TelescopeLibrary en={en} />
       <details
         className="mission signal-feed"
