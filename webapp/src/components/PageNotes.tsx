@@ -1,3 +1,4 @@
+import { SaveFinding } from "./SaveFinding";
 import { useEffect, useState } from "react";
 type Notes = Record<number, string>;
 const library = new WeakMap<File, Notes>();
@@ -154,6 +155,13 @@ export function PageNotes({
         value={notes[page] ?? ""}
         onChange={(event) => change(event.target.value)}
       />
+      {notes[page]?.trim() && (
+        <SaveFinding
+          tag="PDF"
+          title={file.name + " · " + (en ? "p. " : "s. ") + page}
+          body={notes[page].trim()}
+        />
+      )}
       <button
         onClick={() => {
           if (!marked) change("");

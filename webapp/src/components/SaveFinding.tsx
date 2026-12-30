@@ -18,7 +18,11 @@ export function SaveFinding({
   );
   const add = useDashboard((s) => s.addNote);
   return saved ? (
-    <Link className="save-finding" to="/research">
+    <Link
+      className="save-finding"
+      to="/research"
+      onClick={(e) => e.currentTarget.closest("dialog")?.close()}
+    >
       <Check size={16} />
       {en ? "In notes" : "V poznámkách"}
     </Link>
@@ -29,7 +33,16 @@ export function SaveFinding({
       aria-label={
         (en ? "Save to research notes · " : "Do výzkumných poznámek · ") + title
       }
-      onClick={() =>
+      onClick={() => {
+        if (
+          tag === "PDF" &&
+          !window.confirm(
+            en
+              ? "Copy the file name, page number and this note into the research notebook? It can be exported or synced separately from the private archive."
+              : "Zkopírovat název PDF, číslo stránky a tuto poznámku do zápisníku? Může být součástí exportu a synchronizace i po zamknutí archivu.",
+          )
+        )
+          return;
         add({
           id: crypto.randomUUID(),
           title,
@@ -37,8 +50,8 @@ export function SaveFinding({
           date: new Date().toISOString(),
           tags: [tag],
           pinned: false,
-        })
-      }
+        });
+      }}
     >
       <Bookmark size={16} />
       {en ? "Save note" : "Do poznámek"}
