@@ -15,6 +15,7 @@ import {
 const fragmentShader = `
 uniform sampler2D surface, bands, cities, clouds;
 uniform bool earth;
+uniform vec3 atmosphere;
 uniform vec2 size;
 uniform float angle, pitch, roll, zoom, light, saturn;
 vec4 ring(vec3 point){
@@ -29,8 +30,9 @@ void main(){
  vec3 axis=vec3(0.,cos(pitch),sin(pitch));
  vec3 sun=normalize(vec3(-.84,.84,light));
  float r=length(p);
- vec3 rgb=vec3(.44,.55,.88);
- float alpha=.26*exp(-13.*abs(r-1.))*(1.-smoothstep(-.8,.8,p.x));
+ vec3 rgb=atmosphere;
+ float limb=dot(p/max(r,.001),sun.xy);
+ float alpha=length(atmosphere)*.28*exp(-32.*abs(r-1.))*smoothstep(-.32,.68,limb);
  float z=sqrt(max(0.,1.-r*r));
  if (r<=1.){
    vec3 n=vec3(p,z);
@@ -43,7 +45,8 @@ void main(){
    float diffuse=pow(max(0.,dot(n,sun)),.58);
    float rim=pow(1.-z,3.);
    rgb=base*(vec3(.038,.05,.083)+vec3(1.12,1.06,1.0)*diffuse*(1.-.84*shade));
-   rgb+=rim*(vec3(.09,.13,.22)+diffuse*vec3(.36,.39,.45));
+   float sunward=smoothstep(-.14,.28,dot(n,sun));
+   rgb+=atmosphere*(rim*(.06+.48*sunward)+.14*exp(-abs(dot(n,sun))*14.)*(1.-z));
    if(earth){
      float mu=dot(n,sun);
      float daylight=smoothstep(-.095,.20,mu);
@@ -149,6 +152,11 @@ export default function Planet({
       uniforms: {
         surface: { value: surface },
         bands: { value: bands },
+        atmosphere: {value: ({
+          mercury:[0,0,0],venus:[1,.73,.36],earth:[.2,.5,1],
+          mars:[.88,.43,.22],jupiter:[.95,.75,.54],saturn:[.97,.85,.58],
+          uranus:[.41,.84,.96],neptune:[.24,.44,1]
+        } as Record<string,number[]>)[id]??[0,0,0]},
         earth: { value: earth },
         cities: { value: cities },
         clouds: { value: clouds },
