@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { readSkyLink, skyLink } from "@/lib/skyLink";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Body,
   Ecliptic,
@@ -31,11 +32,13 @@ function sampleTracks() {
 
 export function SolarAtlas({ en }: { en: boolean }) {
   const tracks = useMemo(sampleTracks, []);
-  const [base] = useState(Date.now);
+  const [params] = useSearchParams();
+  const { planet, at } = readSkyLink(params);
+  const [base, setBase] = useState(() => at?.getTime() ?? Date.now());
   const [offset, setOffset] = useState(0);
   const [inner, setInner] = useState(false);
   const [tilt, setTilt] = useState(38);
-  const [selected, select] = useState("earth");
+  const [selected, select] = useState<string>(planet ?? "earth");
   const date = useMemo(() => new Date(base + offset * day), [base, offset]);
   const positions = useMemo(
     () =>
@@ -74,9 +77,10 @@ export function SolarAtlas({ en }: { en: boolean }) {
           {en ? "All planets" : "Celá soustava"}
         </button>
         <time dateTime={date.toISOString()}>
-          {date.toLocaleDateString(locale, {
+          {date.toLocaleString(locale, {
             timeZone: "UTC",
-            dateStyle: "long",
+            dateStyle: "medium",
+            timeStyle: "short",
           })}{" "}
           UTC
         </time>
@@ -127,7 +131,7 @@ export function SolarAtlas({ en }: { en: boolean }) {
       </svg>
       <div className="solar-atlas-toolbar">
         <label>
-          {en ? "Days from today" : "Dny od dneška"} <output>{offset}</output>
+          {en ? "Day offset" : "Posun ve dnech"} <output>{offset}</output>
           <input
             type="range"
             min="-365"
@@ -146,7 +150,14 @@ export function SolarAtlas({ en }: { en: boolean }) {
             onChange={(event) => setTilt(+event.target.value)}
           />
         </label>
-        <button onClick={() => setOffset(0)}>{en ? "Today" : "Dnes"}</button>
+        <button
+          onClick={() => {
+            setBase(Date.now());
+            setOffset(0);
+          }}
+        >
+          {en ? "Today" : "Dnes"}
+        </button>
       </div>
       <div className="solar-atlas-picker">
         {planets.map((planet) => (
@@ -169,6 +180,16 @@ export function SolarAtlas({ en }: { en: boolean }) {
             {distance.toLocaleString(locale, { maximumFractionDigits: 3 })} AU
           </strong>
         </span>
+        <Link to={skyLink("live", selected, date)}>
+          {selected === "earth"
+            ? en
+              ? "Sky from Earth"
+              : "Obloha ze Země"
+            : en
+              ? "Plan observation"
+              : "Naplánovat pozorování"}{" "}
+          ↗
+        </Link>
         <Link to={`/?planet=${selected}`}>
           {en ? "Open planet" : "Otevřít planetu"} ↗
         </Link>

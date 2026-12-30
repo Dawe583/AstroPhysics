@@ -80,13 +80,14 @@ function Live({ en }: { en: boolean }) {
       <Link to="/sky">{en ? "Sky map" : "Hvězdná mapa"} ↗</Link>
       <button
         onClick={() =>
-          navigator.geolocation?.getCurrentPosition(
+          navigator.geolocation ? navigator.geolocation.getCurrentPosition(
             (p) => {
               set([p.coords.latitude, p.coords.longitude]);
               msg("");
             },
             () => msg(en ? "Location unavailable" : "Poloha nedostupná"),
-          )
+            {timeout: 10000},
+          ) : msg(en ? "Location unavailable" : "Poloha nedostupná")
         }
       >
         {en ? "Use location" : "Použít moji polohu"}
@@ -96,6 +97,7 @@ function Live({ en }: { en: boolean }) {
         {now.toLocaleString()} {message}
       </p>
       <NightPlan now={now} coords={coords} en={en}/>
+      <h2>{en ? "Sky now" : "Obloha právě teď"} · {now.toLocaleTimeString(en ? "en-GB" : "cs-CZ", {hour:"2-digit", minute:"2-digit"})}</h2>
       <strong>
         ☾ {Math.round(50 * (1 - Math.cos((MoonPhase(now) * Math.PI) / 180)))} %
       </strong>

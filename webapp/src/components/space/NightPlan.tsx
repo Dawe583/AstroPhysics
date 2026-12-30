@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { readSkyLink, skyLink, saveObservation } from "@/lib/skyLink";
+import { Link, useSearchParams } from "react-router-dom";
 import { Body, Observer, Equator, Horizon } from "astronomy-engine";
 import { worlds } from "@/lib/worlds";
 
@@ -30,6 +31,13 @@ export function NightPlan({
   coords: number[];
   en: boolean;
 }) {
+  const [params] = useSearchParams();
+  const [anchor, setAnchor] = useState(() => readSkyLink(params).at);
+  const [target, setTarget] = useState(() => {
+    const { planet } = readSkyLink(params);
+    return planet === "earth" ? undefined : planet;
+  });
+  const start = anchor ?? now;
   const [step, select] = useState(0);
   const [guess, answer] = useState("");
   const plan = useMemo(() => {
@@ -39,7 +47,7 @@ export function NightPlan({
       return Horizon(date, obs, p.ra, p.dec, "normal");
     }
     return Array.from({ length: 49 }, (_, i) => {
-      const date = new Date(now.getTime() + i * 1800000);
+      const date = new Date(start.getTime() + i * 1800000);
       const sun = position(Body.Sun, date).altitude;
       const planets = bodies.map((body, index) => {
         const world = worlds.find((w) => w.id === body.toLowerCase())!;
@@ -47,35 +55,83 @@ export function NightPlan({
       });
       return { date, sun, planets };
     });
-  }, [coords, now]);
+  }, [coords, start]);
   const { date, sun, planets } = plan[step];
   const highest = planets.reduce((a, b) => (a.altitude > b.altitude ? a : b));
+  const pick = target ? planets.findIndex((p) => p.world.id === target) : -1;
   const best = plan.reduce(
     (winner, row, i) => {
       if (row.sun > -12) return winner;
-      const altitude = Math.max(...row.planets.map((p) => p.altitude));
+      const altitude =
+        pick >= 0
+          ? row.planets[pick].altitude
+          : Math.max(...row.planets.map((p) => p.altitude));
       return altitude > winner.altitude ? { index: i, altitude } : winner;
     },
     { index: -1, altitude: 10 },
   );
+  const candidates = plan[Math.max(0, best.index)].planets;
+  const auto = candidates.reduce((a, b) => (a.altitude > b.altitude ? a : b));
+  const index = pick >= 0 ? pick : candidates.indexOf(auto);
+  const focus = planets[index];
+  const direction = (
+    en
+      ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+      : ["S", "SV", "V", "JV", "J", "JZ", "Z", "SZ"]
+  )[Math.round(focus.azimuth / 45) % 8];
+  const trace = plan.map((row, i) => [
+    i * 6,
+    50 - row.planets[index].altitude / 2,
+  ]);
   const name = (world: (typeof worlds)[number]) => (en ? world.en : world.cs);
   const time = (d: Date) =>
     d.toLocaleString(en ? "en-GB" : "cs-CZ", {
+      year: "numeric",
       day: "numeric",
       month: "short",
       hour: "2-digit",
       minute: "2-digit",
     });
   function jump(i: number) {
+    if (i && !anchor) setAnchor(now);
     select(i);
     answer("");
   }
   return (
     <section className="night-plan">
-      <h2>{en ? "Next 24 hours" : "Příštích 24 hodin"}</h2>
+      <h2>{en ? "Observation window · 24 h" : "Plán pozorování · 24 h"}</h2>
       <output>
         {time(date)} · {en ? "device time" : "čas zařízení"}
       </output>
+      <div className="sky-target" style={{ borderColor: focus.colour + "55" }}>
+        <img
+          alt=""
+          width="58"
+          height="58"
+          src={`/planets/icons/${focus.world.id}.webp`}
+        />
+        <div>
+          <select
+            aria-label={en ? "Target planet" : "Cílová planeta"}
+            value={target ?? ""}
+            onChange={(event) => setTarget(event.target.value || undefined)}
+          >
+            <option value="">
+              {en ? "Auto" : "Automaticky"}
+              {!target && " · " + name(auto.world)}
+            </option>
+            {planets.map((p) => (
+              <option key={p.world.id} value={p.world.id}>
+                {name(p.world)}
+              </option>
+            ))}
+          </select>
+          <small>
+            {en ? "Altitude" : "Výška"} {focus.altitude.toFixed(1)}° ·{" "}
+            {direction} {focus.azimuth.toFixed()}°
+          </small>
+        </div>
+      </div>
       <svg
         viewBox="-145 -145 290 290"
         role="img"
@@ -117,6 +173,14 @@ export function NightPlan({
               <title>
                 {name(world)} · {altitude.toFixed(1)}°
               </title>
+              {focus.world.id === world.id && (
+                <circle
+                  r="15"
+                  stroke={colour}
+                  strokeDasharray="4 3"
+                  fill="none"
+                />
+              )}
               <circle r="11" fill={colour} opacity=".18" />
               <circle r="8" fill={colour} />
               <text
@@ -132,6 +196,80 @@ export function NightPlan({
           );
         })}
       </svg>
+      <small>
+        {name(focus.world)} ·{" "}
+        {focus.altitude < 0
+          ? en
+            ? "Below horizon"
+            : "Pod obzorem"
+          : sun >= 0
+            ? en
+              ? "Daylight"
+              : "Denní světlo"
+            : sun > -18
+              ? en
+                ? "Twilight"
+                : "Soumrak"
+              : en
+                ? "Night"
+                : "Noc"}
+      </small>
+      <svg
+        className="sky-track"
+        viewBox="0 0 288 100"
+        role="img"
+        aria-label={
+          en
+            ? "Altitude over 24 hours. Gold marks daylight."
+            : "Výška během 24 hodin. Zlatá označuje den."
+        }
+      >
+        {plan.slice(0, -1).map((row, i) => (
+          <rect
+            key={i}
+            x={i * 6}
+            width="6"
+            height="100"
+            fill={
+              row.sun >= 0
+                ? "#fdb95735"
+                : row.sun > -12
+                  ? "#bc91ff35"
+                  : "#4864c01f"
+            }
+          />
+        ))}
+        <path d="M0 50H288" stroke="#d6e0ff88" strokeDasharray="3 3" />
+        <polygon
+          points={`0,100 ${trace.join(" ")} 288,100`}
+          fill={focus.colour}
+          opacity=".1"
+        />
+        <polyline
+          points={trace.join(" ")}
+          stroke={focus.colour}
+          fill="none"
+          strokeWidth="2"
+        />
+        <path d={`M${step * 6} 0v100`} stroke="white" opacity=".8" />
+        <circle
+          cx={trace[step][0]}
+          cy={trace[step][1]}
+          r="4"
+          fill="white"
+          stroke="#121b30"
+        />
+      </svg>
+      <div className="sky-times">
+        {[0, 12, 24, 36, 48].map((i) => (
+          <span key={i}>
+            {plan[i].date.toLocaleTimeString(en ? "en-GB" : "cs-CZ", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
+        ))}
+      </div>
       <input
         type="range"
         min="0"
@@ -142,13 +280,37 @@ export function NightPlan({
         aria-valuetext={time(date)}
       />
       <div className="night-jump">
-        <button onClick={() => jump(0)}>{en ? "Now" : "Teď"}</button>
+        <button
+          onClick={() => {
+            setAnchor(null);
+            jump(0);
+          }}
+        >
+          {en ? "Now" : "Teď"}
+        </button>
         {best.index >= 0 && (
           <button onClick={() => jump(best.index)}>
             {en ? "Suggested" : "Tip"} · {time(plan[best.index].date)}
           </button>
         )}
       </div>
+      <div className="night-jump">
+        <Link to={skyLink("scale", focus.world.id, date)}>
+          {en ? "Orbit atlas" : "Atlas drah"} ↗
+        </Link>
+        <button
+          onClick={() =>
+            saveObservation(focus.world.id, name(focus.world), date, en)
+          }
+        >
+          {en ? "Calendar" : "Kalendář"} · 30 min ↓
+        </button>
+      </div>
+      <small>
+        {en
+          ? "Gold marks daylight, violet marks twilight down to −12°. Dashed line = horizon."
+          : "Zlatá značí den, fialová soumrak do −12°. Čárkovaná čára je obzor."}
+      </small>
       <small>
         {en ? "Sun" : "Slunce"} {sun.toFixed(1)}° ·{" "}
         {en
@@ -158,11 +320,11 @@ export function NightPlan({
       <small>
         {best.index >= 0
           ? en
-            ? "Highest planet in half-hour samples with Sun below −12°."
-            : "Nejvyšší poloha planety v půlhodinových krocích při Slunci pod −12°."
+            ? "Suggested time uses the greatest altitude above 10° in 30-minute steps with the Sun at or below −12°."
+            : "Tip vybírá největší výšku nad 10° v půlhodinových krocích při poloze Slunce −12° nebo níž."
           : en
-            ? "No planet above 10° with Sun below −12°."
-            : "Žádná planeta nad 10° při Slunci pod −12°."}
+            ? "No suitable sample above 10° with Sun below −12°."
+            : "V tomto období není planeta nad 10° při poloze Slunce −12° nebo níž."}
       </small>
       <details>
         <summary>
