@@ -1,3 +1,4 @@
+import { Spectrum } from "./Spectrum";
 import { useState } from "react";
 function fit(text: string) {
   const rows = text.trim().split(/\r?\n/);
@@ -96,6 +97,7 @@ export function Trend({ en }: { en: boolean }) {
             m = {f.m.toPrecision(5)} ± {f.se.toPrecision(3)} (1 SE) · b ={" "}
             {f.b.toPrecision(5)} · n = {f.points.length}
           </output>
+          <Spectrum key={data} points={f.points} en={en} />
         </>
       ) : (
         <p role="alert">
