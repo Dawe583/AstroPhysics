@@ -456,6 +456,7 @@ export function LaunchDeck() {
         </span>
         <ArrowUpRight size={19} />
       </Link>
+      <Link className="night-entry" to="/mission-control"><Orbit size={22}/><span>Mission Control<small>{en?"Active satellites in 3D":"Aktivní družice ve 3D"}</small></span><ArrowUpRight size={19}/></Link>
       <Link className="night-entry" to="/signals"><Telescope size={22}/><span>{en?"Science desk":"Vědecká observatoř"}<small>TESS · Webb · Hubble · Chandra</small></span><ArrowUpRight size={19}/></Link>
       <ScienceFeed />
       <SolarBulletins en={en}/>

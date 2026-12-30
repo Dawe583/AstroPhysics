@@ -218,7 +218,7 @@ export default function Signals() {
           ["/systems", "Fotometrie", "Photometry"],
           ["/materials?group=1&topic=Exoplanety", "Vzorce", "Equations"],
           ["/learn?topic=exoplanets", "Procvičit", "Practice"],
-          ["/lab?tab=pozorovani", "Družice", "Satellites"],
+          ["/mission-control", "Družice", "Satellites"],
           ["/studio/live", "Noční plán", "Night planner"],
           ["/universe", "Měřítka", "Scale"],
         ].map(([to, cs, eng], i) => (
