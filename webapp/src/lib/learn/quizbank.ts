@@ -1,5 +1,6 @@
+import { relations } from "./relations";
 /**
- * Banka karet: definice (z glosare) + vzorce/cisla (~20 klicovych rovnic) + koncepty.
+ * Banka karet: definice (z glosare) + vzorce/cisla (včetně rozšířené sbírky) + koncepty.
  * Port SLQuizBank (read-only zdroj). Id stabilni: def.*, eq.*, kb.*.
  */
 import { GLOSSARY_TERMS } from "./glossary";
@@ -28,8 +29,8 @@ interface FormulaSeed {
   numeric?: boolean;
 }
 
-// ~20 klicovych rovnic: vztahy zebricku + vybrane polozky FormulaCatalog + zakladni astro vztahy.
 const FORMULA_SEEDS: FormulaSeed[] = [
+  ...relations,
   { id: "parallax", title: "Paralaktická vzdálenost", group: "Žebříček", equation: "d\\,[\\mathrm{pc}] = 1 / p\\,[^{\\prime\\prime}]", back: "Definice parsecu: vzdálenost, ze které má $1\\,\\mathrm{AU}$ úhlovou velikost 1″. Gaia DR3 ~0,02 mas ⇒ 10% horizont ~5 kpc." },
   { id: "distmod", title: "Modul vzdálenosti", group: "Žebříček", equation: "\\mu = 5\\log_{10}(d/\\mathrm{pc}) - 5", back: "Rozdíl zdánlivé a absolutní magnitudy bez extinkce; \\(\\mu(10\\,\\mathrm{pc}) = 0\\) přesně." },
   { id: "leavitt", title: "Leavittův zákon (cefeidy)", group: "Žebříček", equation: "M_V = -2{,}81\\,\\log_{10}(P/\\mathrm{den}) - 1{,}43", back: "Galaktický V-pás vztah Feast & Catchpole (1997), nula z Hipparcosovy paralaxy. P = 10 d ⇒ M = −4,24." },
