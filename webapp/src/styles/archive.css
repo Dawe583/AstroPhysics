@@ -144,3 +144,6 @@ body:has(.report-dialog[open]) {overflow:hidden}
  .papers-preview {padding:10px}
  .pdfdesk input[type=search] {flex-basis:100%;margin:0}
 }
+.page-notes summary {cursor:pointer;padding:12px 0;color:var(--nm-accent)}
+.page-notes header {margin-top:8px}
+.page-notes button[aria-pressed=true] {background:var(--nm-accent);color:var(--nm-bg)}

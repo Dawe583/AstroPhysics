@@ -1,3 +1,4 @@
+import { PageNotes } from "./PageNotes";
 import { useEffect, useRef, useState } from "react";
 import {
   getDocument,
@@ -239,6 +240,7 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
       {query && (
         <pre>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</pre>
       )}
+      <PageNotes file={file} page={page} go={go} en={en}/>
       <div className="pdf-sheet">
         <canvas
           style={{ width: zoom * 100 + "%", maxWidth: "none" }}
