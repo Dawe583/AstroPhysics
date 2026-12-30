@@ -1,38 +1,45 @@
-import { useState } from "react";
-function spectrum(data: number[][]) {
-  const n = data.length;
-  const step = (data[n - 1][0] - data[0][0]) / (n - 1);
-  if (
-    step <= 0 ||
-    data.some(([x], i) => Math.abs(x - data[0][0] - i * step) > step * 0.001)
-  )
-    return null;
-  const mean = data.reduce((s, p) => s + p[1], 0) / n;
-  const values = data.map((p) => p[1] - mean);
-  const bins = Array.from({ length: Math.floor(n / 2) }, (_, i) => {
-    const k = i + 1,
-      angle = (2 * Math.PI * k) / n;
-    let re = 0,
-      im = 0;
-    for (let j = 0; j < n; j++) {
-      re += values[j] * Math.cos(angle * j);
-      im -= values[j] * Math.sin(angle * j);
-    }
-    return {
-      f: k / (step * n),
-      a: (Math.hypot(re, im) * (2 * k === n ? 1 : 2)) / n,
-    };
-  });
-  const peak = bins.reduce((a, b) => (a.a > b.a ? a : b));
-  return peak.a > 0 ? { bins, peak } : null;
-}
+import { useEffect, useState } from "react";
 export function Spectrum({ points, en }: { points: number[][]; en: boolean }) {
-  const [result, set] = useState<ReturnType<typeof spectrum>>();
+  type Bin = { f: number; a: number };
+  const [result, set] = useState<{ bins: Bin[]; peak: Bin } | null>();
+  const [busy, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const worker = new Worker(
+      new URL("./spectrum.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    worker.onmessage = (e) => {
+      set(e.data);
+      wait(false);
+    };
+    worker.onerror = () => {
+      fail(true);
+      wait(false);
+    };
+    worker.postMessage(points);
+    return () => worker.terminate();
+  }, [busy, points]);
   return (
     <div className="reference-tools">
-      <button onClick={() => set(spectrum(points))}>
-        {en ? "Fourier spectrum" : "Fourierovo spektrum"}
+      <button
+        onClick={() => {
+          fail(false);
+          wait(!busy);
+        }}
+      >
+        {busy
+          ? en
+            ? "Cancel"
+            : "Zrušit"
+          : en
+            ? "Fourier spectrum"
+            : "Fourierovo spektrum"}
       </button>
+      {failed && (
+        <p role="alert">{en ? "Calculation failed" : "Výpočet selhal"}</p>
+      )}
       {result === null ? (
         <p>
           {en
