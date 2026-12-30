@@ -1,3 +1,4 @@
+import {pixelRatio} from "./pixelBudget";
 import {
   AdditiveBlending, AmbientLight, BoxGeometry, BufferGeometry, Color, CylinderGeometry,
   DirectionalLight, DoubleSide, Float32BufferAttribute, Group,
@@ -490,7 +491,6 @@ function world(route:Model,variant:number) {
 
 export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,variant=0){
   const renderer=new WebGLRenderer({canvas,alpha:true,preserveDrawingBuffer:!!canvas.closest(".studio-stage"),antialias:true,powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   const scene=new Scene(),camera=new PerspectiveCamera(38,1,.1,80);
   const controls=new OrbitControls(camera,canvas);
   controls.enablePan=false;controls.enableZoom=false;
@@ -528,6 +528,8 @@ export function mount(canvas:HTMLCanvasElement,route:Model,reduce:boolean,varian
   function resize(){
     const {clientWidth:w,clientHeight:h}=canvas;
     if(!w||!h)return;
+    const ratio=pixelRatio(w,h,1.6);
+    if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     renderer.setSize(w,h,false);camera.aspect=w/h;
     camera.zoom=scale*Math.min(1,camera.aspect*.83);
     camera.updateProjectionMatrix();draw();

@@ -1,3 +1,4 @@
+import {pixelRatio} from "./pixelBudget";
 import { useEffect, useRef } from "react";
 import {
   WebGLRenderer,
@@ -248,7 +249,7 @@ export default function Planet({
     const resize = new ResizeObserver(() => {
       const {clientWidth:w,clientHeight:h} = canvas;
       if (!w || !h) return;
-      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w*h)));
+      const ratio = pixelRatio(w,h,2);
       renderer.setSize(Math.round(w*ratio), Math.round(h*ratio), false);
       renderer.getDrawingBufferSize(size);
       refresh();
