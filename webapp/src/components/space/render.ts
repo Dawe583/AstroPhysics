@@ -75,12 +75,12 @@ function world(route:Model,variant:number) {
   // Procedural atmosphere in object space. Fresnel rim tracks the camera.
   function planet(radius:number,color:number,sun=false){
     const material=new ShaderMaterial({
-      uniforms:{base:{value:new Color(color)},star:{value:sun},rock:{value:route==="/world"&&variant<2}},
+      uniforms:{age:{value:0},base:{value:new Color(color)},star:{value:sun},rock:{value:route==="/world"&&variant<2}},
       vertexShader:`varying vec3 n,p,eye; void main(){
         n=normalMatrix*normal;p=normal;eye=-(modelViewMatrix*vec4(position,1.)).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-      fragmentShader:`varying vec3 n,p,eye; uniform vec3 base; uniform bool star,rock;
+      fragmentShader:`varying vec3 n,p,eye; uniform vec3 base; uniform bool star,rock; uniform float age;
 
       float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
       float noise(vec3 p){
@@ -109,7 +109,8 @@ function world(route:Model,variant:number) {
           rgb+=vec3(.27,.5,.75)*rim*smoothstep(-.1,.5,incidence)*.5;
         }
         if(star){
-          float cells=noise(p*98.+f*2.)*.68+noise(p*183.)*.32;
+          vec3 conv=p*98.+f*2.+.72*sin(p.yzx*23.+age*.68);
+          float cells=noise(conv)*.68+noise(p*183.-age*.37)*.32;
           float spot=smoothstep(.14,.37,noise(p*8.+f*.7));
           rgb=mix(base*.65,base*1.35+vec3(.72,.58,.34),smoothstep(.2,.82,cells*.64+f*.36));
           rgb*=(.33+.67*mu)*(.26+.74*spot);
@@ -119,7 +120,7 @@ function world(route:Model,variant:number) {
       }`
     });
     const body=new Mesh(new SphereGeometry(radius,80,56),material);root.add(body);
-    orbiters.push(t=>{body.rotation.y=t*.16});
+    orbiters.push(t=>{body.rotation.y=t*.16;material.uniforms.age.value=t});
     return body;
   }
   function torus(r:number,c:number,tube=.025){
@@ -250,7 +251,18 @@ function world(route:Model,variant:number) {
       break;
     }
     case "/star":{
-      planet([1.2,.95,1.3,1.66,1.4,.42][variant]??1.25,[gold,0xe3623b,0xffd385,0xff532a,gold,0xbad9ff][variant]??white,true);
+      const radius=[1.2,.95,1.3,1.66,1.4,.42][variant]??1.25;
+      const star=planet(radius,[gold,0xe3623b,0xffd385,0xff532a,gold,0xbad9ff][variant]??white,true);
+      // Illustrative prominence loops, anchored to the rotating photosphere.
+      for(let j=0;j<14;j++){
+        const a=rand()*tau,h=.08+rand()*.19;
+        const arc=path(Array.from({length:65},(_,i)=>{
+          const u=Math.PI*i/64,lon=a+.11*Math.cos(u),r=radius*(.99+h*Math.sin(u));
+          return v(r*Math.cos(lon),r*Math.sin(lon),.04*radius*Math.sin(2*u));
+        }),j%3?0xff8041:0xffd68c);
+        star.add(arc);
+        orbiters.push(t=>{arc.material.opacity=.4+.32*Math.sin(t*1.6+j)});
+      }
       break;
     }
     case "/world":{
