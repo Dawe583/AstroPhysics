@@ -1,3 +1,4 @@
+import { SkyLog } from "./SkyLog";
 import { useMemo, useState } from "react";
 import { readSkyLink, skyLink, saveObservation } from "@/lib/skyLink";
 import { Link, useSearchParams } from "react-router-dom";
@@ -326,6 +327,7 @@ export function NightPlan({
             ? "No suitable sample above 10° with Sun below −12°."
             : "V tomto období není planeta nad 10° při poloze Slunce −12° nebo níž."}
       </small>
+      <SkyLog planet={focus.world.id} date={date} en={en}/>
       <details>
         <summary>
           {en ? "Which planet is highest?" : "Která planeta je nejvýš?"}
