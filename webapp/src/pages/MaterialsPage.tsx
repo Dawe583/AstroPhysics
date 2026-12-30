@@ -1,3 +1,4 @@
+import { ExampleDial } from "@/components/ExampleDial";
 import { Scene } from "@/components/space/Scene";
 import { useState } from "react";
 import { ReportPicker } from "@/components/ReportReader";
@@ -31,6 +32,7 @@ const categories = [
   ["Poznámky", "Notes", NotebookPen],
 ] as const;
 type Entry = {
+  id?:string;
   group: number;
   title: string;
   text: string;
@@ -123,6 +125,16 @@ export default function MaterialsPage() {
       { replace: true },
     );
   }
+  const [saved,store]=useState<string[]>(()=>{
+    try{const data=JSON.parse(localStorage.getItem("formula-list")??"[]");return Array.isArray(data)?data:[]}catch{return []}
+  });
+  const [temporary,warn]=useState(false);
+  const [only,filter]=useState(false);
+  function toggle(id:string){
+    const next=saved.includes(id)?saved.filter(key=>key!==id):[...saved,id];
+    store(next);
+    try{localStorage.setItem("formula-list",JSON.stringify(next));warn(false)}catch{warn(true)}
+  }
   const lang = en ? 1 : 0;
 
   const resources = useDashboard((s) => s.resources);
@@ -153,7 +165,7 @@ export default function MaterialsPage() {
   });
   const items: Entry[] = [
     ...QUIZ_CARDS.filter((c) => c.kind !== "definition").map((c) => ({
-      group: c.kind === "concept" ? 3 : 1,
+      id:c.id,group: c.kind === "concept" ? 3 : 1,
       title: c.front.replace(/^Uveď vztah: |\.$/g, ""),
       text: c.back,
       tex: c.equation,
@@ -206,6 +218,7 @@ export default function MaterialsPage() {
   const subjects = Array.from(new Set(formulas.map((i) => i.topic!)));
   const results = items.filter(
     (i) =>
+      (group!==1 || !only || saved.includes(i.id??"")) &&
       (!group || i.group === group) &&
       (group !== 1 || !topic || i.topic === topic) &&
       (!q ||
@@ -255,6 +268,8 @@ export default function MaterialsPage() {
       </div>
       {group === 1 && (
         <div className="reference-tools">
+          <button aria-pressed={only} onClick={()=>filter(!only)}>{en?"Saved":"Moje vzorce"} · {saved.length}</button>
+          {temporary&&<small>{en?"Session only":"Pouze do obnovení stránky"}</small>}
           <select
             aria-label={en ? "Topic" : "Téma"}
             value={topic}
@@ -300,10 +315,10 @@ export default function MaterialsPage() {
         {results
           .slice(0, limit)
           .map(
-            ({ title, text, tex, url, group, topic, example, relation }, i) => {
+            ({ id,title, text, tex, url, group, topic, example, relation }, i) => {
               const [cs, english, Icon] = categories[group];
               return (
-                <article key={group + title + i}>
+                <article key={id??example??group + title + i}>
                   <small>
                     <Icon size={16} />{" "}
                     {group === 1 && topic
@@ -314,10 +329,12 @@ export default function MaterialsPage() {
                         ? english
                         : cs}
                   </small>
+                  {group===1&&id&&<button className="formula-pin" aria-pressed={saved.includes(id)} onClick={()=>toggle(id)}>{saved.includes(id)?(en?"★ Saved":"★ Uloženo"):(en?"☆ Save":"☆ Uložit")}</button>}
                   <h2>{title}</h2>
                   {tex && <MathFormula tex={tex} label={title} display />}
                   {relation && <code>{relation}</code>}
                   <div>{group === 6 ? text : <MathText text={text} />}</div>
+                  {example&&<ExampleDial item={series.flat().find(x=>x.id===example)!} en={en}/>}
                   {example && (
                     <Link to={"/experiments?id=" + example}>
                       {en ? "Change values" : "Změnit hodnoty"} →
