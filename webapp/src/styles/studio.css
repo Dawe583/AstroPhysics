@@ -333,3 +333,30 @@ html #root .atlas-main .studio .night-jump button[aria-pressed=true] {background
 .night-plan summary {cursor:pointer;padding:14px 0;color:var(--lens-tint);font-weight:690}
 .studio .desk a.night-item {border:0;border-top:1px solid #bdcaff29;border-radius:0;background:none;color:#edf2ff;flex-wrap:wrap;padding:6px 0;gap:5px;font-size:.81rem}
 .night-item span:last-child {font-variant-numeric:tabular-nums}
+
+.studio-workspace { min-width: 0; }
+.solar-atlas {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: clamp(12px, 2.4vw, 24px);
+  border: 1px solid #bec9ff42;
+  border-radius: 22px;
+  color: #edf2ff;
+  background: linear-gradient(140deg, #121b32e8, #060a15be), url(/planets/space.webp) center/cover;
+  box-shadow: inset 0 1px #ffffff38;
+}
+.solar-atlas svg { width: 100%; max-height: 480px; }
+.solar-atlas-sun { filter: drop-shadow(0 0 14px #ffae5e); }
+.solar-atlas-toolbar,.solar-atlas-picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.solar-atlas time { margin-left:auto; }
+.solar-atlas label { flex:1 1 11rem; display:grid; grid-template-columns:1fr auto; }
+.solar-atlas input { grid-column:1/-1; width:100%; min-height:44px; accent-color:#bdb2ff; }
+.studio .solar-atlas button,.studio .solar-atlas a {
+  background:#1b2440;
+  color:#edf2ff;
+  font-size:.84rem;
+  padding:6px 12px;
+}
+.studio .solar-atlas button[aria-pressed=true] { background:#bdb2ff; color:#11152b; }
+.solar-atlas small,.solar-atlas time { color:#b9c9e6; }

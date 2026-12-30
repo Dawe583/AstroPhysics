@@ -434,6 +434,14 @@ export function LaunchDeck() {
         </span>
         <ArrowUpRight size={22} />
       </Link>
+      <Link to="/studio/scale" className="night-entry">
+        <Orbit size={25} />
+        <span>
+          {en ? "Solar System atlas" : "Atlas sluneční soustavy"}
+          <small>{en ? "Planet positions by date" : "Polohy planet podle data"}</small>
+        </span>
+        <ArrowUpRight size={19} />
+      </Link>
       <Link to="/studio/live" className="night-entry">
         <Telescope size={25} />
         <span>

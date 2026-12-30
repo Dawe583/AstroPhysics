@@ -15,6 +15,7 @@ import { lightClock } from "@/components/space/lightClock";
 import { Stage } from "@/components/space/Scene";
 import type { Model } from "@/components/space/models";
 import {NightPlan} from "@/components/space/NightPlan";
+import { SolarAtlas } from "@/components/space/SolarAtlas";
 import Lens from "@/components/space/Lens";
 import { MathFormula } from "@/components/ui/MathFormula";
 import planets from "@/data/exo-mass-radius.json";
@@ -674,10 +675,14 @@ export default function Studio() {
         ))}
       </nav>
       <div className={side ? "workspaces" : ""}>
-        <Desk id={id} key={id} en={en} />
+        <div className="studio-workspace">
+          {id === "scale" && <SolarAtlas en={en} />}
+          <Desk id={id} key={id} en={en} />
+        </div>
         {side && (
           <div>
             <h2>{stations.find((s) => s[0] === side)?.[en ? 2 : 1]}</h2>
+            {side === "scale" && <SolarAtlas en={en} />}
             <Desk id={side} key={"second" + side} en={en} />
           </div>
         )}
