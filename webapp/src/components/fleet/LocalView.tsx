@@ -80,7 +80,7 @@ export function LocalView({ frame, en, worker, target, archive, offset }: { fram
         {coords ? cities[city][0] : en ? "Use location" : "Použít moji polohu"}
       </button>
       <PassPlanner key={[target.id, offset, site.latitude, site.longitude].join(":")}
-        worker={worker} time={frame.time} target={target} site={site} archive={archive} en={en}/>
+        place={coords ? (en ? "My location" : "Moje poloha") : cities[city][0]} worker={worker} time={frame.time} target={target} site={site} archive={archive} en={en}/>
       {error && (
         <p role="status">{en ? "Location unavailable" : "Poloha nedostupná"}</p>
       )}

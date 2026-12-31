@@ -240,3 +240,15 @@
   .pass-sky polyline {animation:pass-trace .6s ease-out}
   @keyframes pass-trace {from {stroke-dasharray:0 600} to {stroke-dasharray:600 600}}
 }
+
+.pass-planner strong {color:var(--gold);line-height:1.45}
+@media (min-width:851px) and (min-height:760px) {
+  .fleet-grid:has(.fleet-local[open]) {
+    overflow:clip;
+    align-items:start;
+  }
+  .fleet-grid:has(.fleet-local[open]) .fleet-view {
+    position:sticky;
+    top:90px;
+  }
+}

@@ -32,8 +32,8 @@ function SkyTrack({pass, en}: {pass: Pass; en: boolean}) {
   </svg>;
 }
 
-export function PassPlanner({worker, target, time, site, archive, en}: {
-  worker: Worker | null; target: Satellite; time: number; site: Site; archive: boolean; en: boolean;
+export function PassPlanner({worker, target, time, site, archive, en, place}: {
+  place: string; worker: Worker | null; target: Satellite; time: number; site: Site; archive: boolean; en: boolean;
 }) {
   const [start, plan] = useState<number>();
   const [passes, show] = useState<Pass[] | null>();
@@ -48,16 +48,20 @@ export function PassPlanner({worker, target, time, site, archive, en}: {
   }, [worker, target.id, latitude, longitude, height, start]);
   const clock = (ms:number) => new Date(ms).toISOString().slice(5,19).replace("T"," ");
   const pass = passes?.[index];
+  const favourable = passes?.findIndex((p,i) => i > index && p.lit && p.solarAltitude < -6) ?? -1;
+  const localTime = new Intl.DateTimeFormat(en ? "en-GB" : "cs-CZ", {
+    day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZoneName:"short",
+  });
   const first = pass?.path[0].time;
   const last = pass?.path[pass.path.length-1].time;
   const route = "/mission-control?norad=" + encodeURIComponent(target.id);
   const info = pass && first && last ? [
-    target.name + " · NORAD " + target.id,
+    target.name + " · NORAD " + target.id + " · " + place,
     new Date(first).toISOString() + " → " + new Date(last).toISOString(),
     (en?"Peak":"Maximum") + " " + clock(pass.peak.time) + " UTC · Alt " + pass.peak.alt.toFixed(1) + "° · Az " + pass.peak.az.toFixed(1) + "°",
     (en?"Sun":"Slunce") + " " + pass.solarAltitude.toFixed(1) + "° · " +
       (pass.lit ? (en?"Sunlit":"Osvětlená") : (en?"In shadow":"Ve stínu")),
-    (archive?"Archive · ":"") + "CelesTrak GP · SGP4 · " + new Date(target.epoch).toISOString(),
+    (archive?(en?"Archive · ":"Archiv · "):"") + "CelesTrak GP · SGP4 · " + new Date(target.epoch).toISOString(),
     location.origin + route,
   ].join("\n") : "";
   return <section className="pass-planner">
@@ -65,7 +69,7 @@ export function PassPlanner({worker, target, time, site, archive, en}: {
       show(undefined); select(0); plan(time);
     }}><ScanLine size={16}/> {en?"Find passes · 24 h":"Najít přelety · 24 h"}</button>
     {start !== undefined && <>
-      <small>{archive ? (en?"Archive":"Archiv") : (en?"Model":"Model")} · {new Date(start).toISOString().slice(0,16).replace("T"," ")} UTC · ≥ 10°</small>
+      <small>{archive ? (en?"Archive":"Archiv") : "Model"} · {new Date(start).toISOString().slice(0,16).replace("T"," ")} UTC · ≥ 10°</small>
       <small role="status">{passes === undefined ? (en?"Calculating…":"Počítám…") :
         passes === null ? (en?"Orbit unavailable for this interval":"Pro tento interval chybí spolehlivá dráha") :
         (en?"Passes":"Přelety") + " · " + passes.length}</small>
@@ -78,8 +82,12 @@ export function PassPlanner({worker, target, time, site, archive, en}: {
           </option>)}
         </select>
       </label>
-      <SkyTrack pass={pass} en={en}/>
+      {favourable >= 0 && <button onClick={()=>select(favourable)}>
+        ★ {en?"Next sunlit pass in twilight or darkness":"Další osvětlený přelet za šera či tmy"}
+      </button>}
+      <SkyTrack key={pass.peak.time} pass={pass} en={en}/>
       <small>{en?"Mint dot · start. Ring · peak. Centre · zenith.":"Zelený bod · začátek. Kroužek · maximum. Střed · zenit."}</small>
+      <strong>{en?"Peak":"Maximum"} · {localTime.format(pass.peak.time)}</strong>
       <output>{clock(first)} → {clock(last)} UTC</output>
       <output>Az {pass.peak.az.toFixed(1)}° · Alt {pass.peak.alt.toFixed(1)}°</output>
       <small>{en?"At peak":"V maximu"} · {pass.lit ? (en?"Sunlit":"Osvětlená") : (en?"In shadow":"Ve stínu")} · {en?"Sun":"Slunce"} {pass.solarAltitude.toFixed(1)}°</small>
