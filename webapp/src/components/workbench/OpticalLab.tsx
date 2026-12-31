@@ -1,3 +1,4 @@
+import { Galaxy } from "./Galaxy";
 import { useEffect, useRef, useState } from "react";
 
 // Ray trace a Gaussian source through a point lens in Einstein-radius units.
@@ -45,5 +46,6 @@ export default function OpticalLab({en, append}: {en: boolean; append: (value: s
       <button onClick={()=>set(0)}>{en ? "Align" : "Zarovnat"}</button>
       <button onClick={()=>append(title + "\n" + result)}>{en ? "Insert" : "Vložit do zápisu"} ↘</button>
     </div>
+    <Galaxy en={en} />
   </section>;
 }
