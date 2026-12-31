@@ -388,3 +388,24 @@
     }
   }
 }
+
+.night-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-block: 12px;
+}
+.night-date input {
+  border-radius: 12px;
+  background: #101e36;
+  color: #edf4ff;
+  color-scheme: dark;
+  padding: 8px 12px;
+  border: 1px solid #ffffff45;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.work-tool label > input[type=range] { width: 100%; min-height: 44px; }

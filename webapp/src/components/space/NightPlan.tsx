@@ -280,6 +280,17 @@ export function NightPlan({
         aria-label={en ? "Observation time" : "Čas pozorování"}
         aria-valuetext={time(date)}
       />
+      <label className="night-date">
+        {en ? "Observation night · local time from 18:00" : "Noc pozorování · od 18:00 místního času"}
+        <input type="date" min="1900-01-01" max="2100-12-31"
+          value={new Date(start.getTime() - start.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+          onChange={event => {
+            const input = event.currentTarget;
+            if (!input.value || !input.validity.valid) return;
+            setAnchor(new Date(input.value + "T18:00:00"));
+            jump(0);
+          }} />
+      </label>
       <div className="night-jump">
         <button
           onClick={() => {
