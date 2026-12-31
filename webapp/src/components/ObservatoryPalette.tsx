@@ -3,11 +3,14 @@ import { useState } from "react";
 import { NeuToggle } from "./ui/NeuToggle";
 import { Check } from "lucide-react";
 
-import { options, saveAppearance, type Setting } from "@/lib/appearance";
+import { options, saveAppearance, saveStrength, type Setting } from "@/lib/appearance";
 
 function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
   const [active, setActive] = useState(
     document.documentElement.dataset[setting] ?? options[setting][0][0],
+  );
+  const [intensity, setIntensity] = useState(() =>
+    Math.round(100 * Number(document.documentElement.style.getPropertyValue("--glass-strength") || 1)),
   );
   const [temporary, setTemporary] = useState(false);
   function choose(id: string) {
@@ -46,6 +49,21 @@ function AppearanceOptions({ setting, en }: { setting: Setting; en: boolean }) {
           </button>
         ))}
       </div>
+      {active === "glass" && (
+        <label className="glass-preview">
+          <span>
+            {en ? "Glass intensity" : "Intenzita skla"}
+            <b>{intensity} %</b>
+          </span>
+          <input type="range" min={0} max={100} step={5}
+            value={intensity} aria-valuetext={intensity + " %"}
+            onChange={(event) => {
+              const next = event.currentTarget.valueAsNumber;
+              setIntensity(next);
+              setTemporary(!saveStrength(next));
+            }} />
+        </label>
+      )}
       {temporary && (
         <small role="status">
           {en

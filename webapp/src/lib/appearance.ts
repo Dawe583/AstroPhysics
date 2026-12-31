@@ -6,7 +6,7 @@ const palettes = [
   ["night", "Night Vision", "mars"],
 ] as const;
 const finishes = [
-  ["glass", "Sklo", "Glass"],
+  ["glass", "Astra Glass", "Astra Glass"],
   ["matte", "Mat", "Matte"],
   ["classic", "Klasika", "Classic"],
 ] as const;
@@ -17,6 +17,12 @@ const storageKey = (setting: Setting) => "astro-observatory-" + setting;
 
 // Apply both before the first render, even in a storage-restricted browser.
 export function restoreAppearance() {
+  try {
+    const saved = localStorage.getItem(strengthKey);
+    if (saved) applyStrength(Number(saved));
+  } catch {
+    // CSS provides the default intensity.
+  }
   for (const setting of ["palette", "finish"] as const) {
     let saved: string | null = null;
     try {
@@ -34,6 +40,23 @@ export function saveAppearance(setting: Setting, id: string) {
   document.documentElement.dataset[setting] = id;
   try {
     localStorage.setItem(storageKey(setting), id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const strengthKey = "astro-observatory-glass-strength";
+
+function applyStrength(percent: number) {
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100) return;
+  document.documentElement.style.setProperty("--glass-strength", String(percent / 100));
+}
+
+export function saveStrength(percent: number) {
+  applyStrength(percent);
+  try {
+    localStorage.setItem(strengthKey, String(percent));
     return true;
   } catch {
     return false;
