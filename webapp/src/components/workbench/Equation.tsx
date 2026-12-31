@@ -1,9 +1,10 @@
+import { laws } from "./laws";
 import { useState } from "react";
 import { series } from "@/lib/experiments";
 import type { Experiment } from "@/lib/experiments/types";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { QUIZ_CARDS } from "@/lib/learn/quizbank";
-const models = series.flat();
+const models = series.flat().concat(laws);
 const cards = QUIZ_CARDS.filter((c) => c.equation && c.kind !== "concept");
 const fold = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
