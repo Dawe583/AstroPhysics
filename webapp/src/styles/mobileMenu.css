@@ -364,3 +364,18 @@
 @media (max-height: 600px), (max-width: 22rem) {
   .dock-hint { display: none; }
 }
+
+#mobile-menu-sheet nav {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 8px;
+}
+#mobile-menu-sheet .sheet-filters {
+  overflow-x: auto;
+  scroll-padding-inline: 8px;
+  overscroll-behavior-inline: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mobile-menu-sheet .sheet-filters { scroll-behavior: smooth; }
+  #mobile-menu-sheet .sheet-filters button { transition: color .16s, box-shadow .16s; }
+}

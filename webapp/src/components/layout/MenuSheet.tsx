@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Touch } from "react";
 import {
   findDestinations,
   fold as normalize,
@@ -132,6 +132,13 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
   const [slot, pick] = useState(0);
   const [error, warn] = useState(false);
   const nav = useRef<HTMLElement>(null);
+  const swipe = useRef<Touch | null>(null);
+  const filters = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    filters.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({
+      inline: "nearest", block: "nearest",
+    });
+  }, [category, query, draft]);
   const field = useRef<HTMLInputElement>(null);
   const needle = normalize(query);
   const hits = findDestinations(needle);
@@ -274,7 +281,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
             )}
           </div>
           {!needle && (
-            <div className="sheet-filters" data-vaul-no-drag="">
+            <div ref={filters} className="sheet-filters" data-vaul-no-drag="">
               {[{ en: "", cs: "" }, ...GROUPS].map((group) => (
                 <button
                   key={group.en}
@@ -291,6 +298,23 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
       <nav
         aria-label={t("Všechny sekce")}
         ref={nav}
+        onTouchStart={(event) => {
+          swipe.current = !draft && !needle && event.touches.length === 1
+            ? event.touches[0] : null;
+        }}
+        onTouchCancel={() => { swipe.current = null; }}
+        onTouchEnd={(event) => {
+          const start = swipe.current;
+          swipe.current = null;
+          const end = event.changedTouches[0];
+          if (!start || !end || start.identifier !== end.identifier) return;
+          const dx = end.clientX - start.clientX;
+          const dy = end.clientY - start.clientY;
+          if (Math.abs(dx) < 64 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+          const tabs = ["", ...GROUPS.map(group => group.en)];
+          const next = tabs[tabs.indexOf(category) - Math.sign(dx)];
+          if (next !== undefined) filter("", next);
+        }}
         className="min-h-0 overflow-y-auto"
         onFocus={(ev) => {
           if (ev.target.matches(":focus-visible"))
