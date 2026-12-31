@@ -11,6 +11,19 @@ import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 GlobalWorkerOptions.workerSrc = worker;
 
 const transcripts = new WeakMap<File, Record<number, string>>();
+// Limit the in-memory text index to roughly 8 MiB per open document.
+const indexes = new WeakMap<PDFDocumentProxy, Map<number, string>>();
+async function embeddedText(doc: PDFDocumentProxy, n: number) {
+  const index = indexes.get(doc) ?? new Map<number, string>();
+  indexes.set(doc, index);
+  const cached = index.get(n);
+  if (cached !== undefined) return cached;
+  const data = await (await doc.getPage(n)).getTextContent();
+  const text = data.items.map(item => "str" in item ? item.str : "").join(" ");
+  if (index.size < 512 && text.length <= 8192) index.set(n, text);
+  return text;
+}
+
 const pages = new WeakMap<File, number>();
 export default function PdfDesk({
   file,
@@ -84,6 +97,7 @@ export default function PdfDesk({
     if (!doc) return;
     let active = true,
       stop = () => {};
+    read("");
     doc
       .getPage(page)
       .then(async (sheet) => {
@@ -102,15 +116,8 @@ export default function PdfDesk({
         const task = sheet.render({ canvas: node, viewport });
         stop = () => task.cancel();
         await task.promise;
-        const content = await sheet
-          .getTextContent()
-          .catch(() => ({ items: [] }));
-        if (active)
-          read(
-            content.items
-              .map((item) => ("str" in item ? item.str : ""))
-              .join(" "),
-          );
+        const content = await embeddedText(doc, page).catch(() => "");
+        if (active) read(content);
       })
       .catch(() => {
         if (active) fail(true);
@@ -121,25 +128,19 @@ export default function PdfDesk({
     };
   }, [doc, page, zoom]);
   useEffect(() => {
-    if (!doc || !query.trim()) return;
+    const needle = query.trim().toLowerCase();
+    if (!doc || !needle) {
+      scan(false);
+      return;
+    }
     let active = true;
     scan(true);
     const timer = setTimeout(async () => {
       const pages = [];
       try {
         for (let n = 1; n <= doc.numPages && active; n++) {
-          const data = await (await doc.getPage(n)).getTextContent();
-          if (
-            (
-              ocr[n] ||
-              data.items
-                .map((item) => ("str" in item ? item.str : ""))
-                .join(" ")
-            )
-              .toLowerCase()
-              .includes(query.trim().toLowerCase())
-          )
-            pages.push(n);
+          const content = ocr[n] || await embeddedText(doc, n);
+          if (content.toLowerCase().includes(needle)) pages.push(n);
         }
         if (active) result(pages);
       } catch {
