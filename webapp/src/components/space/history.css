@@ -98,3 +98,5 @@
     min-height: 210px;
   }
 }
+.epoch-scenes summary {padding:14px;cursor:pointer;color:var(--nm-accent);font-weight:650}
+.workspaces .cosmic-history {grid-template-columns:minmax(0,1fr)}

@@ -687,13 +687,13 @@ export default function Studio() {
           {id==="epoch"&&<CosmicHistory en={en}/>}
           {id === "scale" && <Link className="atlas-action" to="/universe">Universe Explorer ↗</Link>}
           {id === "scale" && <SolarAtlas en={en} />}
-          <Desk id={id} key={id} en={en} />
+          {id==="epoch"?<details className="epoch-scenes"><summary>{en?"Illustrative 3D scenes":"Ilustrační 3D scény"}</summary><Desk id={id} key={id} en={en}/></details>:<Desk id={id} key={id} en={en} />}
         </div>
         {side && (
           <div>
             <h2>{stations.find((s) => s[0] === side)?.[en ? 2 : 1]}</h2>
             {side === "scale" && <SolarAtlas en={en} />}
-            <Desk id={side} key={"second" + side} en={en} />
+            {side==="epoch"?<CosmicHistory en={en}/>:<Desk id={side} key={"second" + side} en={en} />}
           </div>
         )}
       </div>
