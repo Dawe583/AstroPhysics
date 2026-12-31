@@ -38,14 +38,16 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/kepler", label: "Keplerovy dráhy", icon: AtlasIcon.orbit },
   { to: "/experiments", label: "Atlas experimentů", icon: AtlasIcon.experiments },
   { to: "/moon", label: "Měsíční observatoř", icon: AtlasIcon.lunar },
-  { to: "/signals", label: "Vědecká observatoř", icon: AtlasIcon.scope },
-  { to: "/mission-control", label: "Mission Control", icon: AtlasIcon.orbit },
-  { to: "/workspace", label: "Research Workspace", icon: AtlasIcon.paper },
+  { to: "/signals", label: "Vědecká observatoř", icon: AtlasIcon.pulsar },
+  { to: "/mission-control", label: "Mission Control", icon: AtlasIcon.fleet },
+  { to: "/workspace", label: "Research Workspace", icon: AtlasIcon.workspace },
+  { to: "/connections", label: "Mapa znalostí", icon: AtlasIcon.network },
 ];
 
 export const DEFAULT_DOCK = ["/", "/studies", "/tasks", "/lab"];
 export const SHORT_LABELS: Record<string, { cs: string; en: string }> = {
   "/workspace": {cs:"Plocha",en:"Desk"},
+  "/connections": {cs:"Vazby",en:"Map"},
   "/mission-control": {cs:"Družice",en:"Fleet"},
   "/signals": {cs:"Věda",en:"Science"},
   "/": { cs: "Obloha", en: "Sky" },
@@ -181,7 +183,7 @@ export const GROUPS = [
   {
     cs: "Věda",
     en: "Science",
-    items: [28, 27, 26, 5, 24, 6, 3, 7, 8, 9].map((i) => ALL_SECTIONS[i]),
+    items: [28, 29, 27, 26, 5, 24, 6, 3, 7, 8, 9].map((i) => ALL_SECTIONS[i]),
   },
   { cs: "Studovna", en: "Study", items: ALL_SECTIONS.slice(10, 20) },
   {

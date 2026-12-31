@@ -6,17 +6,17 @@ function leftDock(page: Page) {
   return page.getByRole("navigation", { name: "Hlavní navigace" });
 }
 
-test("desktop 1280: each of the 26 destinations has its own icon and accessible name", async ({ page }) => {
+test("desktop 1280: each of the 30 destinations has its own icon and accessible name", async ({ page }) => {
   await page.goto("/");
   const dock = leftDock(page);
   await expect(dock).toBeVisible();
   expect((await dock.boundingBox())!.x).toBeLessThan(200);
   const links = dock.getByRole("link");
-  await expect(links).toHaveCount(26);
+  await expect(links).toHaveCount(30);
   const paths = await links.evaluateAll(items => items.map(item => item.getAttribute("href")));
-  expect(new Set(paths).size).toBe(26);
+  expect(new Set(paths).size).toBe(30);
   const drawings = await links.locator("svg").evaluateAll(items => items.map(item => item.innerHTML));
-  expect(new Set(drawings).size).toBe(26);
+  expect(new Set(drawings).size).toBe(30);
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
     await expect(link).toHaveAccessibleName(/\S/);

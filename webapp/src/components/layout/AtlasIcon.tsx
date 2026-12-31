@@ -27,6 +27,9 @@ function plate(children: ReactNode): IconType {
 }
 
 export const AtlasIcon = {
+  network: engraving("M6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 6l12 2M5 8l6 9m2 0 6-7"),
+  fleet: engraving("M7 12l5-5 5 5-5 5zM10 9 5 4 2 7l5 5m7 3 5 5 3-3-5-5M15 3a6 6 0 0 1 6 6M15 6a3 3 0 0 1 3 3"),
+  workspace: engraving("M3 4h18v13H3zM10 4v13M6 8h1m-1 4h1m6 0 2-3 2 2 2-4M12 17v3m-4 0h8"),
   orbit: plate(<><ellipse cx="12" cy="12" rx="11" ry="6.3" transform="rotate(-32 12 12)" /><circle cx="16" cy="10" r="2" /><circle cx="6" cy="9" r="1.7" fill="currentColor" /></>),
   lunar: plate(<><path d="M15.7 2.8a9.5 9.5 0 1 0 5.5 12.1A8 8 0 0 1 15.7 2.8Z"/><circle cx="7.5" cy="12.3" r="1.55"/><path d="M12 17.4h.03M18.5 5.7v4m-2-2h4"/></>),
   sky: engraving("M3 16 8 7l7 7 6-10M3 14v4m-2-2h4M8 5v4M6 7h4m5 5v4m-2-2h4m4-12v4m-2-2h4"),
