@@ -118,6 +118,10 @@ export default function MissionControl() {
     [en ? "Eccentricity" : "Excentricita", target.eccentricity.toFixed(5)],
     [en ? "Perigee ≈" : "Perigeum ≈", Math.round(axis * (1 - target.eccentricity) - 6371) + " km"],
     [en ? "Apogee ≈" : "Apogeum ≈", Math.round(axis * (1 + target.eccentricity) - 6371) + " km"],
+    ...(frame.track.some(Boolean) ? [[
+      en ? "Shadow per orbit ≈" : "Stín za oběh ≈",
+      (frame.shadow.slice(0, 180).reduce((sum, n) => sum + n, 0) * target.period / 180).toFixed(1) + " min",
+    ]] : []),
     ["NORAD", target.id],
   ];
   return (
@@ -198,8 +202,8 @@ export default function MissionControl() {
           </div>
           <small>
             {en
-              ? "Rotate by dragging, pinch to zoom. Gold traces the selected target over one orbit relative to Earth."
-              : "Táhni pro otočení, přibližuj dvěma prsty. Zlatá křivka ukazuje jeden oběh vybraného objektu vůči Zemi."}
+              ? "Rotate by dragging, pinch to zoom. One orbit relative to Earth · gold in sunlight, violet in Earth’s shadow (cylindrical model)."
+              : "Táhni pro otočení, přibližuj dvěma prsty. Jeden oběh vůči Zemi · zlatá na slunci, fialová ve stínu Země (válcový model)."}
           </small>
         </div>
         <aside>

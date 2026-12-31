@@ -9,6 +9,7 @@ export type Satellite = {
 };
 export type Frame = {
   xyz: Float32Array;
+  shadow: Uint8Array;
   track: Float32Array;
   time: number;
   sun: number[];

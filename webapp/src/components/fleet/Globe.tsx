@@ -70,7 +70,7 @@ function mount(canvas: HTMLCanvasElement, pick: (id: string) => void) {
   );
   const line = new T.Line(
     new T.BufferGeometry(),
-    new T.LineBasicMaterial({ color: 0xffbd66 }),
+    new T.LineBasicMaterial({ vertexColors: true }),
   );
   const marker = new T.Points(
     new T.BufferGeometry(),
@@ -158,6 +158,13 @@ function mount(canvas: HTMLCanvasElement, pick: (id: string) => void) {
           "position",
           new T.BufferAttribute(frame.track, 3),
         );
+        const sunlight = new T.Color(0xffbd66);
+        const eclipse = new T.Color(0xac93ff);
+        const colors = new Float32Array(frame.track.length);
+        frame.shadow.forEach((dark, i) => {
+          (dark ? eclipse : sunlight).toArray(colors, i * 3);
+        });
+        line.geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
         line.geometry.computeBoundingSphere();
         marker.geometry.dispose();
         marker.geometry.setAttribute(

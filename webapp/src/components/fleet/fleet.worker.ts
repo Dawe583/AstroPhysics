@@ -104,6 +104,7 @@ self.onmessage = (event: MessageEvent<{ id: string; offset: number }>) => {
     angle = gstime(date);
   const xyz = new Float32Array(items.length * 3);
   const track = new Float32Array(181 * 3);
+  const shadow = new Uint8Array(181);
   let speed = 0,
     height = 0,
     lat = 0,
@@ -130,6 +131,11 @@ self.onmessage = (event: MessageEvent<{ id: string; offset: number }>) => {
           track.fill(0);
           break;
         }
+        // Cylindrical Earth shadow. Both vectors are inertial at sample time.
+        const [sx, sy, sz] = sunPos(jday(t)).rsun;
+        const { x, y, z } = next.position;
+        const along = (sx*x + sy*y + sz*z) / Math.hypot(sx, sy, sz);
+        shadow[j] = Number(along < 0 && x*x + y*y + z*z - along*along < R*R);
         write(track, j * 3, eciToEcf(next.position, gstime(t)));
       }
     } catch {
@@ -141,6 +147,7 @@ self.onmessage = (event: MessageEvent<{ id: string; offset: number }>) => {
   self.postMessage({
     xyz,
     track,
+    shadow,
     id,
     speed,
     height,
