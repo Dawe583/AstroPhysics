@@ -135,7 +135,7 @@ function Destinations({ pins, onSave, onClose }: Omit<MenuSheetProps, "open">) {
   const swipe = useRef<Touch | null>(null);
   const filters = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    filters.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({
+    filters.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({
       inline: "nearest", block: "nearest",
     });
   }, [category, query, draft]);
