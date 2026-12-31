@@ -4,7 +4,7 @@ export default async function planets(req, res) {
   const url = new URL("https://exoplanetarchive.ipac.caltech.edu/TAP/sync");
   url.searchParams.set("format", "json");
   url.searchParams.set("query",
-    "select top 40 pl_name,hostname,pl_orbper,pl_rade,disc_year,rowupdate from pscomppars order by rowupdate desc,pl_name");
+    "select top 40 pl_name,hostname,pl_orbper,pl_rade,disc_year,rowupdate from ps where default_flag=1 order by rowupdate desc,pl_name");
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(18000) });
     if (!response.ok) throw Error();

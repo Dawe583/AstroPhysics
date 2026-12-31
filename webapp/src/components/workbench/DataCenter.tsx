@@ -1,3 +1,4 @@
+import { PlanetFeed } from "./PlanetFeed";
 import { useEffect, useState } from "react";
 import { samples, sources, type Metric } from "@/lib/spaceFeed";
 import snapshot from "@/data/space-snapshot.json";
@@ -177,6 +178,7 @@ export function DataCenter({
         ))}
       </div>
       <Channel key={id} id={id} en={en} append={append} />
+      <PlanetFeed en={en} append={append} />
       <div className="work-actions">
         <Link to="/mission-control">CelesTrak ↗</Link>
         <Link to="/signals">TESS / NASA ↗</Link>
