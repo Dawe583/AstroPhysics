@@ -42,13 +42,25 @@ html[data-palette="aurora"] {
   --orbit-deep: #064660;
   --lens-tint: #76e6cd;
 }
+html[data-palette="night"] {
+  --orbit-light: #ffaba1;
+  --orbit-mid: #d4443a;
+  --orbit-deep: #540e0b;
+  --lens-tint: #ff8277;
+}
+html[data-palette="oled"] {
+  --orbit-light: #d8edff;
+  --orbit-mid: #7494bf;
+  --orbit-deep: #070a10;
+  --lens-tint: #b6dcff;
+}
 @supports (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
   @media not (prefers-reduced-transparency: reduce) {
-    html[data-finish="glass"] {
-      --surface-fill: color-mix(in srgb, var(--plate) 78%, transparent);
-      --surface-blur: saturate(155%) blur(22px);
+    html[data-finish="glass"]:not([data-high-contrast="true"]) {
+      --surface-fill: color-mix(in srgb, var(--plate) calc(100% - 22% * var(--glass-strength, 1)), transparent);
+      --surface-blur: saturate(calc(100% + 55% * var(--glass-strength, 1))) blur(calc(22px * var(--glass-strength, 1)));
     }
   }
 }

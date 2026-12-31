@@ -1,32 +1,25 @@
 /* One optical surface per region. Never stack blur on rows or chart marks. */
 @media not (prefers-reduced-transparency: reduce) {
-  html:not([data-high-contrast=true]) {
-    --pane:rgb(255 255 253 / 72%);
-    --pane-heavy:rgb(252 252 249 / 86%);
-    --pane-rule:rgb(54 60 62 / 19%);
-    --pane-edge:rgb(255 255 255 / 90%);
-    --pane-shadow:0 6px 26px rgb(23 25 25 / 7%);
+  html[data-finish=glass]:not([data-high-contrast=true]) {
+    --pane:var(--surface-fill);
+    --pane-heavy:color-mix(in srgb,var(--surface-fill) 60%,var(--plate));
+    --pane-rule:var(--surface-border);
+    --pane-edge:var(--surface-edge);
+    --pane-shadow:var(--surface-shadow);
   }
-  html.dark:not([data-high-contrast=true]) {
-    --pane:rgb(29 33 37 / 58%);
-    --pane-heavy:rgb(17 21 24 / 81%);
-    --pane-rule:rgb(228 238 249 / 17%);
-    --pane-edge:rgb(255 255 255 / 12%);
-    --pane-shadow:0 8px 26px rgb(0 0 0 / 15%);
-  }
-  html:not([data-high-contrast=true]) #root::before {
+  html[data-finish=glass]:not([data-high-contrast=true]) #root::before {
     content:"";position:fixed;inset:0;pointer-events:none;
     background:url(/cosmos/wheel.png) 72% 45% / cover no-repeat;
-    filter:grayscale(.83);opacity:.12;
+    filter:grayscale(.83);opacity:calc(.12 * var(--glass-strength, 1));
   }
-  html.dark:not([data-high-contrast=true]) #root::before {opacity:.33}
-  html:not([data-high-contrast=true]) #root .atlas-main {background:transparent}
-  html:not([data-high-contrast=true]) #root :is(.atlas-rail,.atlas-topbar,.atlas-dock,.nm-modal-panel,.atlas-sheet,.atlas-search,.support-index,.instrument-tabs) {
+  html.dark[data-finish=glass]:not([data-high-contrast=true]) #root::before {opacity:calc(.33 * var(--glass-strength, 1))}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main {background:transparent}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root :is(.atlas-rail,.atlas-topbar,.atlas-dock,.nm-modal-panel,.atlas-sheet,.atlas-search,.support-index,.instrument-tabs) {
     background:var(--pane-heavy);border-color:var(--pane-rule);
-    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:var(--surface-blur);backdrop-filter:var(--surface-blur);
     box-shadow:inset 0 1px var(--pane-edge),var(--pane-shadow);
   }
-  html:not([data-high-contrast=true]) #root .atlas-main :is(
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main :is(
     .bento>*,.showroom>*,.photo-note,.space-archive-head,.support-title,.daily-lead,.daily-spread,
     .daily-compose,.daily-total,.daily-list,.section-heading--page,.journey-intro,.journey-phase,
     .study-desk,.study-readout,.notebook-spread,.nm-raised,.nm-raised-sm,.support-folio,
@@ -35,23 +28,23 @@
   ) {
     background:var(--pane);border:1px solid var(--pane-rule);
     box-shadow:inset 0 1px var(--pane-edge),var(--pane-shadow);
-    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
   }
-  html:not([data-high-contrast=true]) #root .atlas-main :is(.material-shelf article,.daily-row,.support-section,.sky aside,.record-table,.study-task,.distance-reader,.calc-card,.papers-preview) {
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main :is(.material-shelf article,.daily-row,.support-section,.sky aside,.record-table,.study-task,.distance-reader,.calc-card,.papers-preview) {
     background:var(--pane-heavy);border-color:var(--pane-rule)
   }
-  html:not([data-high-contrast=true]) #root .atlas-main :is(.support-section,.daily-row,.study-task) {
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main :is(.support-section,.daily-row,.study-task) {
     background:transparent;box-shadow:none;border-width:0 0 1px;border-radius:0
   }
-  html:not([data-high-contrast=true]) #root .atlas-main :is(.catalogue-tools,.daily-list){padding:12px;border-radius:14px}
-  html:not([data-high-contrast=true]) #root .atlas-main .support-folio>div {background:transparent}
-  html:not([data-high-contrast=true]) #root .atlas-main .space-preview {background:transparent}
-  html:not([data-high-contrast=true]) #root .atlas-main .modelcard {color:var(--nm-text)}
-  html:not([data-high-contrast=true]) #root .atlas-main :is(.nm-input,.field-filter,.atlas-action,.space-open,.archive-filters button:not([aria-pressed=true])) {
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main :is(.catalogue-tools,.daily-list){padding:12px;border-radius:14px}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main .support-folio>div {background:transparent}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main .space-preview {background:transparent}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main .modelcard {color:var(--nm-text)}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main :is(.nm-input,.field-filter,.atlas-action,.space-open,.archive-filters button:not([aria-pressed=true])) {
     background-color:var(--pane);border-color:var(--pane-rule);box-shadow:inset 0 1px var(--pane-edge)
   }
-  html:not([data-high-contrast=true]) #root .atlas-main .field-filter[aria-pressed=true] {color:var(--nm-accent);background:var(--nm-accent-soft);border-color:currentColor}
-  html:not([data-high-contrast=true]) #root .atlas-main .bento :is(a,.modelcard):hover {border-color:var(--nm-accent)}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main .field-filter[aria-pressed=true] {color:var(--nm-accent);background:var(--nm-accent-soft);border-color:currentColor}
+  html[data-finish=glass]:not([data-high-contrast=true]) #root .atlas-main .bento :is(a,.modelcard):hover {border-color:var(--nm-accent)}
 }
 @media (prefers-reduced-motion:no-preference){
  .page-transition {animation-duration:.32s}
