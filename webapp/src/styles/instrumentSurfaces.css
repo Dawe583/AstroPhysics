@@ -345,3 +345,46 @@
     font-size: max(16px, 1rem);
   }
 }
+
+.planet-feed, .scan-page {
+  min-width: 0;
+  padding: clamp(10px, 2vw, 18px);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.planet-feed summary { cursor: pointer; font-weight: 700; }
+.planet-feed label, .planet-results, .planet-feed summary {
+  display: grid;
+  gap: 8px;
+  margin-block: 10px;
+}
+.planet-feed summary { display: list-item; }
+.planet-results {
+  max-height: min(52dvh, 32rem);
+  overflow: auto;
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.planet-results article {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+}
+.planet-results p { margin-block: 8px; }
+.scan-page header { display: flex; flex-wrap: wrap; align-items: center; }
+.scan-page button { min-height: 44px; white-space: normal; }
+.scan-page textarea { width: 100%; min-height: 10rem; }
+@media (forced-colors: none) {
+  html:is([data-finish=glass],[data-finish=matte]):not([data-high-contrast=true]) #root .atlas-main {
+    & :is(.planet-feed, .scan-page) {
+      background: var(--optical-panel);
+      box-shadow: var(--surface-rim), var(--surface-shadow);
+      border-color: var(--surface-border);
+    }
+    & :is(.planet-results article, .scan-page textarea) {
+      background: var(--plate);
+      box-shadow: var(--surface-press);
+    }
+  }
+}
