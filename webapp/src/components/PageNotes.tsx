@@ -1,6 +1,10 @@
 import { SaveFinding } from "./SaveFinding";
 import { useEffect, useState } from "react";
 type Notes = Record<number, string>;
+function fold(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 const library = new WeakMap<File, Notes>();
 export function PageNotes({
   file,
@@ -88,6 +92,18 @@ export function PageNotes({
     window.addEventListener("astro:reader-closed", sync);
     return () => window.removeEventListener("astro:reader-closed", sync);
   }, [file]);
+  const [filter, setFilter] = useState("");
+  const needle = fold(filter.trim());
+  const matches = Object.entries(notes).flatMap(([number, body]) => {
+    const start = needle ? fold(body).indexOf(needle) : 0;
+    if (start < 0 && number !== needle) return [];
+    const from = Math.max(0, start - 34);
+    const end = from + 118;
+    return [{
+      number: Number(number),
+      excerpt: (from ? "…" : "") + body.slice(from, end) + (body.length > end ? "…" : ""),
+    }];
+  });
   const marked = Object.hasOwn(notes, page);
   function change(value?: string) {
     const next = { ...notes };
@@ -136,18 +152,25 @@ export function PageNotes({
           </button>
         </details>
       )}
-      <header>
-        {Object.keys(notes).map((n) => (
-          <button
-            key={n}
-            title={notes[+n]}
-            onClick={() => go(+n)}
-            aria-pressed={page === +n}
-          >
-            {n}
-          </button>
-        ))}
-      </header>
+      {(matches.length > 0 || filter) && (
+        <div className="note-index">
+          <label>
+            {en ? "Find a note or page number" : "Hledat poznámku nebo číslo strany"}
+            <input type="search" value={filter}
+              onChange={(event) => setFilter(event.target.value)} />
+          </label>
+          <small role="status">{en ? "Results" : "Výsledky"} · {matches.length}</small>
+          <div>
+            {matches.map(({ number, excerpt }) => (
+              <button type="button" key={number} onClick={() => go(number)}
+                aria-pressed={page === number}>
+                <strong>{en ? "p. " : "s. "}{number}</strong>
+                <span>{excerpt || (en ? "Bookmark" : "Záložka")}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <textarea
         className="compare"
         aria-label={en ? "Page note" : "Poznámka ke straně"}
