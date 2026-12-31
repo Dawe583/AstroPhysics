@@ -3,6 +3,7 @@ import { test, expect } from "./fixtures";
 test("optical models fit a phone and reproduce the aligned Einstein ring", async ({page}) => {
   await page.setViewportSize({width:360,height:740});
   await page.goto("/workspace?tool=optics");
+  await expect(page).toHaveTitle(/Výzkumná plocha|Research workspace/);
   const lab = page.locator(".work-tools");
   await expect(lab.locator("canvas")).toHaveCount(2);
   await lab.getByRole("button", {name:/Zarovnat|Align/}).click();

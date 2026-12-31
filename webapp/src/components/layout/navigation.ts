@@ -40,7 +40,7 @@ export const ALL_SECTIONS: DockNavItem[] = [
   { to: "/moon", label: "Měsíční observatoř", icon: AtlasIcon.lunar },
   { to: "/signals", label: "Vědecká observatoř", icon: AtlasIcon.pulsar },
   { to: "/mission-control", label: "Mission Control", icon: AtlasIcon.fleet },
-  { to: "/workspace", label: "Research Workspace", icon: AtlasIcon.workspace },
+  { to: "/workspace", label: "Výzkumná plocha", icon: AtlasIcon.workspace },
   { to: "/connections", label: "Mapa znalostí", icon: AtlasIcon.network },
 ];
 
