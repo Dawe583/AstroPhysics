@@ -29,6 +29,12 @@ export function saveObservation(
   date: Date,
   en: boolean,
 ) {
+  saveEvent(planet, name, date, en, 1800, skyLink("live", planet, date));
+}
+
+export function saveEvent(
+  id: string, name: string, date: Date, en: boolean, seconds: number, path: string,
+) {
   const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const start = stamp(date);
   const lines = [
@@ -36,13 +42,13 @@ export function saveObservation(
     "VERSION:2.0",
     "PRODID:-//AstroPhysics//Studio//EN",
     "BEGIN:VEVENT",
-    "UID:" + planet + "-" + start + "@astrophysics-beta.vercel.app",
+    "UID:" + id + "-" + start + "@astrophysics-beta.vercel.app",
     "DTSTAMP:" + stamp(new Date()),
     "DTSTART:" + start,
-    "DURATION:PT30M",
-    "SUMMARY:" + (en ? "Observe " : "Pozorování · ") + name,
+    "DURATION:PT" + Math.max(1, Math.round(seconds)) + "S",
+    "SUMMARY:" + (en ? "Observe " : "Pozorování · ") + name.replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " "),
     "URL:" +
-      new URL(skyLink("live", planet, date), window.location.origin).href,
+      new URL(path, window.location.origin).href,
     "END:VEVENT",
     "END:VCALENDAR",
     "",
@@ -57,7 +63,7 @@ export function saveObservation(
   );
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
-  a.download = planet + "-" + start + ".ics";
+  a.download = id + "-" + start + ".ics";
   document.body.append(a);
   a.click();
   a.remove();
