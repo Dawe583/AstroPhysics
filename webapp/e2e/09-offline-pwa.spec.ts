@@ -106,7 +106,7 @@ test("offline cold: unvisited route shows root error boundary; reload after reco
   const controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
   expect(controlled, "service worker must control the page on a preview build").toBe(true);
 
-  await waitForRouteSettled(page, "TRAPPIST-1 b", baseline);
+  await waitForRouteSettled(page, "Observatoř", baseline);
 
   await context.setOffline(true);
   await page.goto(`${base}/viz`);
