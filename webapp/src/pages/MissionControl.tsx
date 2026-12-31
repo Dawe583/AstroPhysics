@@ -106,12 +106,18 @@ export default function MissionControl() {
       ),
     0,
   );
+  // Two-body approximation from mean motion, heights above mean Earth radius.
+  const axis = Math.cbrt(398600.4418 * (target.period * 60 / (2 * Math.PI)) ** 2);
   const details = [
     [en ? "Altitude" : "Výška", frame.height.toFixed(1) + " km"],
     [en ? "Speed" : "Rychlost", frame.speed.toFixed(2) + " km/s"],
     [en ? "Latitude" : "Šířka", frame.lat.toFixed(2) + "°"],
     [en ? "Longitude" : "Délka", frame.lon.toFixed(2) + "°"],
     [en ? "Period" : "Perioda", target.period.toFixed(1) + " min"],
+    [en ? "Inclination" : "Sklon", target.inclination.toFixed(2) + "°"],
+    [en ? "Eccentricity" : "Excentricita", target.eccentricity.toFixed(5)],
+    [en ? "Perigee ≈" : "Perigeum ≈", Math.round(axis * (1 - target.eccentricity) - 6371) + " km"],
+    [en ? "Apogee ≈" : "Apogeum ≈", Math.round(axis * (1 + target.eccentricity) - 6371) + " km"],
     ["NORAD", target.id],
   ];
   return (

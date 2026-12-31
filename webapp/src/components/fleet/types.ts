@@ -3,6 +3,8 @@ export type Satellite = {
   name: string;
   epoch: number;
   period: number;
+  inclination: number;
+  eccentricity: number;
   group: string;
 };
 export type Frame = {

@@ -50,6 +50,8 @@ function parse(text: string) {
         name,
         epoch,
         period: 1440 / +row.MEAN_MOTION,
+        inclination: +row.INCLINATION,
+        eccentricity: +row.ECCENTRICITY,
         group: classify(name, id),
       });
     } catch {
