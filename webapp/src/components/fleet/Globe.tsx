@@ -8,6 +8,7 @@ const colors: Record<string, string> = {
   science: "#68ffdb",
   navigation: "#d7afff",
   starlink: "#6499ed",
+  weather: "#ff9cba",
   other: "#90dfff",
 };
 function mount(canvas: HTMLCanvasElement, pick: (id: string) => void) {

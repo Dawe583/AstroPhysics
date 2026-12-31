@@ -75,8 +75,8 @@ export default function MissionControl() {
     );
   }, [catalog, query, group]);
   const labels = en
-    ? ["All", "Stations", "Science", "Navigation", "Starlink", "Other"]
-    : ["Vše", "Stanice", "Věda", "Navigace", "Starlink", "Ostatní"];
+    ? ["All", "Stations", "Science", "Navigation", "Starlink", "Weather", "Other"]
+    : ["Vše", "Stanice", "Věda", "Navigace", "Starlink", "Počasí", "Ostatní"];
   if (failed || !catalog || !target || !frame)
     return (
       <section className="fleet">

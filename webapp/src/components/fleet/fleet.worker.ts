@@ -16,6 +16,7 @@ const records: SatRec[] = [],
 const day = 86400000;
 function classify(name: string, id: string) {
   if (["25544", "48274"].includes(id)) return "stations";
+  if (/^(NOAA|GOES|METEOSAT|METOP|HIMAWARI|FENGYUN|FY-|SUOMI|JPSS|METEOR-M)/i.test(name)) return "weather";
   if (
     /HST|CHANDRA|XMM-NEWTON|SWIFT|FERMI|NUSTAR|IXPE|HINODE|SENTINEL|LANDSAT|AQUA$|TERRA$|NOAA|GOES|SUOMI|TESS|XRISM|EUCLID|ASTROSAT|CHEOPS|COROT|GCOM|ICESAT|HUBBLE/i.test(
       name,
