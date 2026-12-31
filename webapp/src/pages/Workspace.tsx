@@ -19,6 +19,8 @@ const Fits = lazy(() =>
 const Trend = lazy(() =>
   import("@/components/lab/Trend").then((m) => ({ default: m.Trend })),
 );
+// In-memory only. Navigating away need not persist private document excerpts to disk.
+let draft: { title: string; body: string; id: string | null } | undefined;
 export default function Workspace() {
   const en = useI18n((s) => s.language === "en");
   const [params, update] = useSearchParams();
@@ -33,14 +35,19 @@ export default function Workspace() {
   const [width, resize] = useState(54);
   const [file, open] = useState<File>();
   const [version, reset] = useState(0);
-  const [title, name] = useState(""),
-    [body, write] = useState("");
-  const [status, report] = useState("");
+  const [title, name] = useState(draft?.title ?? ""),
+    [body, write] = useState(draft?.body ?? "");
+  const [status, report] = useState(
+    draft ? (en ? "Draft restored" : "Obnovený koncept") : "",
+  );
   const [mobile, view] = useState("tools");
   const [page, go] = useState(1);
-  const noteId = useRef<string | null>(null);
+  const noteId = useRef<string | null>(draft?.id ?? null);
   const store = useDashboard();
-  const dirty = useRef(false);
+  const dirty = useRef(!!draft);
+  useEffect(() => {
+    draft = dirty.current ? { title, body, id: noteId.current } : undefined;
+  }, [title, body, status]);
   useEffect(() => {
     const guard = (event: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -79,6 +86,7 @@ export default function Workspace() {
       noteId.current = id;
     }
     dirty.current = false;
+    draft = undefined;
     report(en ? "Saved to notebook" : "Uloženo v zápisníku");
   }
   function replace() {
@@ -235,6 +243,7 @@ export default function Workspace() {
                 name(n?.title ?? "");
                 write(n?.content ?? "");
                 dirty.current = false;
+                draft = undefined;
                 report("");
               }}
             >
@@ -282,7 +291,13 @@ export default function Workspace() {
           </section>
         </div>
       </div>
-      <button className="work-mobile" onClick={() => view("note")}>
+      <button
+        className="work-mobile"
+        onClick={() => {
+          view("note");
+          window.scrollTo(0, 0);
+        }}
+      >
         {en ? "Draft" : "Zápis"} · {body.length}
       </button>
     </div>

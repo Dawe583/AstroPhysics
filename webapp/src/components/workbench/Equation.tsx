@@ -12,6 +12,10 @@ const fmt = (x: number) => Number(x.toPrecision(8)).toString();
 // Find separate crossings, including non-monotone laws such as beats.
 function roots(m: Experiment, y: number) {
   const [lo, , hi] = m.range;
+  if (m.id === "beat")
+    return y < 0
+      ? []
+      : [...new Set([440 - y, 440 + y])].filter((x) => x >= lo && x <= hi);
   const result: number[] = [];
   const f = (x: number) => m.evaluate(x) - y;
   let prev = lo;
