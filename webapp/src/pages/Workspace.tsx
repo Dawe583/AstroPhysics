@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
+  ArrowUpRight, ArrowDownRight, Orbit,
   Calculator,
   Activity,
   NotebookPen,
@@ -29,7 +30,7 @@ export default function Workspace() {
     ["calculate", "Výpočty", "Equations", Calculator],
     ["data", "Datové centrum", "Data center", Activity],
     ["analysis", "CSV / FITS", "CSV / FITS", Columns2],
-    ["optics", "Vesmír", "Universe", Activity],
+    ["optics", "Vesmír", "Universe", Orbit],
   ] as const;
   const tool =
     tools.find((t) => t[0] === params.get("tool"))?.[0] ?? "calculate";
@@ -105,8 +106,8 @@ export default function Workspace() {
           <h1>{en ? "Research workspace" : "Výzkumná plocha"}</h1>
         </div>
         <div className="work-actions">
-          <Link to="/research">{en ? "Notebook" : "Zápisník"} ↗</Link>
-          <Link to="/archive">{en ? "Archive" : "Archiv"} ↗</Link>
+          <Link to="/research">{en ? "Notebook" : "Zápisník"} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link to="/archive">{en ? "Archive" : "Archiv"} <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </header>
       <nav className="work-actions work-mobile">
@@ -159,7 +160,7 @@ export default function Workspace() {
                   append(file.name + " · " + (en ? "p. " : "s. ") + page)
                 }
               >
-                {en ? "Cite page" : "Citovat stranu"} {page} ↘
+                {en ? "Cite page" : "Citovat stranu"} {page} <ArrowDownRight size={16} aria-hidden="true" />
               </button>
             )}
           </div>
