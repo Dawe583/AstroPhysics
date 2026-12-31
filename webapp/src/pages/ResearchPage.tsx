@@ -199,6 +199,7 @@ export default function ResearchPage() {
 
   return (
     <div className="instrument-page research-page">
+      <Link to="/workspace" className="atlas-action">{en?"Research workspace":"Výzkumná plocha"} →</Link>
       <Link to="/signals" className="atlas-action">{en?"Science desk":"Vědecká observatoř"} →</Link>
       <SectionHeader level={1} title={t("Výzkum")} />
 

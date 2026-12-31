@@ -1,0 +1,174 @@
+.workbench,
+.work-card,
+.work-stack,
+.work-tool,
+.work-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.workbench > header,
+.work-actions,
+.workbench h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.workbench > header {
+  justify-content: space-between;
+}
+.workbench h1 {
+  font: 700 clamp(2rem, 4vw, 3.8rem)/1.12 var(--font-display);
+  letter-spacing: -0.05em;
+}
+.workbench h2 {
+  font: 650 1.18rem/1.35 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.workbench small {
+  font: 500 0.78rem/1.6 var(--font-mono);
+  color: var(--nm-muted);
+}
+.work-columns {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.work-card {
+  padding: clamp(14px, 1.5vw, 25px);
+  background:
+    linear-gradient(140deg, var(--haze), transparent 40%), var(--plate);
+  box-shadow: var(--rim);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+}
+.work-pdf {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+}
+.work-empty {
+  min-height: 320px;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 17px;
+  background:
+    linear-gradient(180deg, #04081922, #030b1bf7 95%),
+    url(/models/projects.webp) center/cover;
+  color: #e6eeff;
+}
+.work-empty strong {
+  font: 650 1.55rem/1.2 var(--font-display);
+}
+.work-result {
+  background: radial-gradient(ellipse at 100% 0, #223e65, #091628 75%);
+  border: 1px solid #8bc4e64a;
+  border-radius: 17px;
+  color: #e6eeff;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.work-result output {
+  font: 600 clamp(1.3rem, 2.1vw, 2rem)/1.35 var(--font-mono);
+  color: #92efea;
+}
+.work-result small {
+  color: #b4cbe3;
+}
+.workbench input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--nm-accent);
+}
+html #root .atlas-main .workbench :is(button, .work-actions a, .work-upload),
+.workbench :is(select, textarea, input:not([type])),
+.workbench input:is([type="text"], [type="search"]) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--hairline);
+  background: var(--nm-surface);
+  color: var(--nm-text);
+  border-radius: 13px;
+  font: 580 0.88rem/1.4 var(--font-display);
+  white-space: normal;
+}
+.work-actions :is(a, button, .work-upload) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.work-upload {
+  position: relative;
+  overflow: hidden;
+}
+.work-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.work-upload:focus-within {
+  outline: 2px solid var(--nm-accent);
+}
+.workbench
+  :is(
+    select,
+    textarea,
+    input:not([type]),
+    input[type="text"],
+    input[type="search"]
+  ) {
+  width: 100%;
+  font-size: 16px;
+}
+.work-tool summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--nm-accent);
+}
+.work-tool article {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+html #root .atlas-main .workbench button[aria-pressed="true"],
+html #root .atlas-main .work-note button:enabled {
+  background: var(--nm-accent);
+  color: var(--nm-bg);
+}
+.workbench button:disabled {
+  opacity: 0.55;
+}
+.work-mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .work-columns {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .work-pdf {
+    position: static;
+    max-height: none;
+  }
+  .work-mobile {
+    display: flex;
+    justify-content: center;
+  }
+  .work-width,
+  .workbench:not([data-mobile="pdf"]) .work-pdf,
+  .workbench:not([data-mobile="tools"]) .work-tools,
+  .workbench:not([data-mobile="note"]) .work-note,
+  .workbench[data-mobile="note"] > button.work-mobile {
+    display: none;
+  }
+}

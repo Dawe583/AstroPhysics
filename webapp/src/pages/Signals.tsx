@@ -59,6 +59,7 @@ export default function Signals() {
         </div>
         <div className="signal-switch">
           <ReportPicker />
+          <Link to="/workspace?tool=data">{en?"Data center":"Datové centrum"}</Link>
           <Link to="/connections">{en?"Knowledge map":"Mapa znalostí"}</Link>
           <Link to="/archive">{en ? "Archive" : "Archiv"}</Link>
           <Link to="/research">

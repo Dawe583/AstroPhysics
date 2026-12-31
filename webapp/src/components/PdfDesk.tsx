@@ -12,7 +12,15 @@ GlobalWorkerOptions.workerSrc = worker;
 
 const transcripts = new WeakMap<File, Record<number, string>>();
 const pages = new WeakMap<File, number>();
-export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
+export default function PdfDesk({
+  file,
+  en,
+  onPage,
+}: {
+  file: File;
+  en: boolean;
+  onPage?: (page: number) => void;
+}) {
   const [ocr, store] = useState<Record<number, string>>(
     () => transcripts.get(file) ?? {},
   );
@@ -43,10 +51,11 @@ export default function PdfDesk({ file, en }: { file: File; en: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     read("");
+    onPage?.(page);
     pages.set(file, page);
     const sheet = canvas.current?.parentElement;
     if (sheet) sheet.scrollTop = 0;
-  }, [file, page]);
+  }, [file, page, onPage]);
   useEffect(() => {
     let active = true;
     const task = file.arrayBuffer().then((data) => {

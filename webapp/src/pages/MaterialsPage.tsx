@@ -250,6 +250,7 @@ export default function MaterialsPage() {
         <Scene />
       </div>
       <nav className="reference-tools">
+        <Link to="/workspace">{en?"Equation calculator":"Kalkulačka vzorců"} ↗</Link>
         <Link to="/universe">Universe Explorer ↗</Link>
         <Link to="/archive">{en ? "My reports" : "Moje reporty"} ↗</Link>
         <ReportPicker />

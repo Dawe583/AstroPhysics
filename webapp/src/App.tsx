@@ -9,6 +9,7 @@ import { Toaster } from "sonner";
 import { InstallPromptProvider } from "@/lib/installPrompt";
 import { useI18n } from "@/lib/i18n";
 
+const Workspace = lazy(()=>import("@/pages/Workspace"));
 const Connections = lazy(()=>import("@/pages/Connections"));
 const MissionControl = lazy(()=>import("@/pages/MissionControl"));
 const Signals = lazy(()=>import("@/pages/Signals"));
@@ -65,6 +66,7 @@ export default function App() {
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route element={<LayoutPage />}>
+                <Route path="workspace" element={<Workspace />} />
                 <Route path="connections" element={<Connections />} />
                 <Route path="mission-control" element={<MissionControl />} />
                 <Route path="signals" element={<Signals />} />
