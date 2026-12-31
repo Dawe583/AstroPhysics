@@ -10,6 +10,7 @@ import {
   degreesLong,
   type SatRec,
 } from "satellite.js";
+import { forecast, inShadow, type Site } from "./passes";
 import type { Satellite } from "./types";
 const records: SatRec[] = [],
   items: Satellite[] = [];
@@ -97,8 +98,22 @@ function write(
   out[i + 1] = p.z / R;
   out[i + 2] = -p.y / R;
 }
-self.onmessage = (event: MessageEvent<{ id: string; offset: number }>) => {
-  const { id, offset } = event.data;
+self.onmessage = (event: MessageEvent<{ id: string; offset: number; site?: Site; start?: number }>) => {
+  const { id, offset, site, start } = event.data;
+  if (site && start !== undefined) {
+    const port = event.ports[0];
+    try {
+      const index = items.findIndex(item => item.id === id);
+      const age = start - items[index].epoch;
+      if (age < -7*day || age > 6*day) throw Error("Outside epoch window");
+      port.postMessage(forecast(records[index], site, start));
+    } catch {
+      port.postMessage(null);
+    } finally {
+      port.close();
+    }
+    return;
+  }
   const time = (archive ? base : Date.now()) + offset * 60000,
     date = new Date(time),
     angle = gstime(date);
@@ -132,10 +147,7 @@ self.onmessage = (event: MessageEvent<{ id: string; offset: number }>) => {
           break;
         }
         // Cylindrical Earth shadow. Both vectors are inertial at sample time.
-        const [sx, sy, sz] = sunPos(jday(t)).rsun;
-        const { x, y, z } = next.position;
-        const along = (sx*x + sy*y + sz*z) / Math.hypot(sx, sy, sz);
-        shadow[j] = Number(along < 0 && x*x + y*y + z*z - along*along < R*R);
+        shadow[j] = Number(inShadow(next.position, sunPos(jday(t)).rsun));
         write(track, j * 3, eciToEcf(next.position, gstime(t)));
       }
     } catch {
