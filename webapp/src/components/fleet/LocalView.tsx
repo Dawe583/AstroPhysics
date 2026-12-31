@@ -4,8 +4,9 @@ import {
   degreesToRadians,
   radiansToDegrees,
 } from "satellite.js";
-import type { Frame } from "./types";
-export function LocalView({ frame, en }: { frame: Frame; en: boolean }) {
+import { PassPlanner } from "./PassPlanner";
+import type { Frame, Satellite } from "./types";
+export function LocalView({ frame, en, worker, target, archive, offset }: { frame: Frame; en: boolean; worker: Worker | null; target: Satellite; archive: boolean; offset: number }) {
   const [coords, set] = useState<GeolocationCoordinates>();
   const [error, fail] = useState(false);
   const site = {
@@ -66,6 +67,8 @@ export function LocalView({ frame, en }: { frame: Frame; en: boolean }) {
       >
         {coords ? "Praha" : en ? "Use location" : "Použít moji polohu"}
       </button>
+      <PassPlanner key={[target.id, offset, site.latitude, site.longitude].join(":")}
+        worker={worker} time={frame.time} target={target} site={site} archive={archive} en={en}/>
       {error && (
         <p role="status">{en ? "Location unavailable" : "Poloha nedostupná"}</p>
       )}

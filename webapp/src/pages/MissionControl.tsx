@@ -221,7 +221,7 @@ export default function MissionControl() {
                   </div>
                 ))}
               </dl>
-              <LocalView frame={frame} en={en} />
+              <LocalView frame={frame} en={en} target={target} worker={worker.current} archive={catalog.archive} offset={offset} />
               <SaveFinding
                 title={target.name + " · " + utc(frame.time)}
                 tag="SGP4"
