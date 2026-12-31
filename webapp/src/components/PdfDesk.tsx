@@ -273,12 +273,13 @@ export default function PdfDesk({
       )}
       <PageStrip doc={doc} page={page} go={go} en={en} />
       <ScanPage
-        key={page}
         page={page}
         doc={doc}
         en={en}
-        value={ocr[page]}
-        save={(value) => store((prev) => ({ ...prev, [page]: value }))}
+        ocr={ocr}
+        save={(n, value, preserve) => store((prev) =>
+          preserve && Object.hasOwn(prev, n) ? prev : { ...prev, [n]: value }
+        )}
       />
       <PageNotes
         ocr={ocr}
