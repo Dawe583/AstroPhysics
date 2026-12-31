@@ -61,6 +61,12 @@
         .kepler-screen,
         .kepler-controls,
         .kepler-analysis,
+        .work-card,
+        .solar-reports,
+        .connect-grid article,
+        .archive-access,
+        .material-shelf article,
+        .research-note,
         .moon-planner,
         .lunar-info,
         .lunar-facts > *
@@ -286,5 +292,56 @@
         }
       }
     }
+  }
+}
+
+/* Use local colours for controls on dark instruments in light mode. */
+@media (forced-colors: none) {
+  html:is([data-finish=glass], [data-finish=matte]):not([data-high-contrast=true]) #root .atlas-main {
+    & :is(.fleet-grid, .signal-instrument, .cosmic-history, .connect-map, .work-result, .orbit-tracker, .solar-atlas) {
+      border-color: color-mix(in srgb, var(--lens-tint) 32%, transparent);
+      box-shadow: inset 0 1px #ffffff30, inset 0 -1px #0005, var(--surface-shadow);
+    }
+    & :is(.work-actions, .reference-tools, .fleet-tabs, .signal-switch, .page-notes) button {
+      background: linear-gradient(160deg, #ffffff12, transparent 62%), var(--plate);
+      border: 1px solid var(--hairline);
+      color: var(--nm-text);
+      box-shadow: inset 0 1px #ffffff20, 0 2px 6px #03092112;
+      &:is([aria-pressed=true], [aria-selected=true], [aria-current=page], :active) {
+        background: color-mix(in srgb, var(--nm-accent) 15%, var(--plate));
+        border-color: var(--nm-accent);
+        box-shadow: inset 0 2px 5px #0002;
+      }
+      @media (hover: hover) {
+        &:enabled:hover { border-color: var(--nm-accent); }
+      }
+    }
+    & :is(.workbench, .page-notes, .fleet-search, .reference-tools) :is(textarea, input[type=search], input[type=text], input[type=number]) {
+      background: var(--plate);
+      color: var(--nm-text);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 2px 5px #0001;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}
+
+#root .atlas-main :is(.work-actions, .reference-tools, .fleet-tabs, .signal-switch, .page-notes) {
+  min-width: 0;
+  flex-wrap: wrap;
+  & :is(button, input[type=search]) {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
+@media (pointer: coarse) {
+  #root .atlas-main :is(.workbench, .pdfdesk, .fleet-search, .reference-tools) :is(textarea, input, select) {
+    font-size: max(16px, 1rem);
   }
 }
