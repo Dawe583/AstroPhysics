@@ -1,3 +1,4 @@
+import { CosmicHistory } from "@/components/space/CosmicHistory";
 import {Derivation} from "@/components/space/Derivation";
 import {PhotonOrbit} from "@/components/space/PhotonOrbit";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -683,6 +684,7 @@ export default function Studio() {
       </nav>
       <div className={side ? "workspaces" : ""}>
         <div className="studio-workspace">
+          {id==="epoch"&&<CosmicHistory en={en}/>}
           {id === "scale" && <Link className="atlas-action" to="/universe">Universe Explorer ↗</Link>}
           {id === "scale" && <SolarAtlas en={en} />}
           <Desk id={id} key={id} en={en} />

@@ -1,0 +1,100 @@
+.cosmic-history {
+  background: radial-gradient(ellipse at 85% 0%, #233954, #070e23 80%);
+  color: #eaf3ff;
+  border-radius: 24px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border: 1px solid #718caf55;
+  margin-bottom: 20px;
+  box-shadow: 0 12px 40px #01061925;
+}
+.history-panel,
+.history-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(16px, 2.4vw, 36px);
+  gap: 14px;
+}
+.history-art {
+  align-content: end;
+  background-position: center;
+  background-size: cover;
+  min-height: 290px;
+}
+.history-art h2 {
+  font: 680 clamp(1.7rem, 3vw, 2.6rem)/1.12 var(--font-display);
+}
+.cosmic-history small {
+  color: #b4cbe3;
+  font: 0.78rem/1.6 var(--font-mono);
+}
+.history-panel output {
+  font: 680 2rem var(--font-mono);
+  color: #98f7eb;
+}
+.history-panel input {
+  width: 100%;
+  height: 44px;
+  display: block;
+  accent-color: #98f7eb;
+}
+.history-bar {
+  height: 10px;
+  border-radius: 10px;
+  display: flex;
+  overflow: hidden;
+}
+.history-bar i:first-child {
+  background: #ffc486;
+}
+.history-bar i:nth-child(2) {
+  background: #98f7eb;
+}
+.history-bar i:last-child {
+  background: #c1aeff;
+}
+.history-keys,
+.history-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.history-keys {
+  font: 0.8rem/1.55 var(--font-mono);
+}
+.history-keys span:first-child {
+  color: #ffc486;
+}
+.history-keys span:nth-child(2) {
+  color: #98f7eb;
+}
+.history-keys span:last-child {
+  color: #c1aeff;
+}
+#root .atlas-main .history-steps button {
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: normal;
+  background: #172843;
+  color: #ecf6ff;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+}
+#root .atlas-main .history-steps button[aria-pressed="true"] {
+  background: #98f7eb;
+  color: #071329;
+}
+#root .atlas-main .cosmic-history a {
+  background: transparent;
+  color: #a6f6ed;
+}
+@media (max-width: 850px) {
+  .cosmic-history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-art {
+    min-height: 210px;
+  }
+}
