@@ -12,6 +12,7 @@ import { useDashboard } from "@/store";
 import { Equation } from "@/components/workbench/Equation";
 import { DataCenter } from "@/components/workbench/DataCenter";
 import "@/styles/workspace.css";
+const OpticalLab = lazy(() => import("@/components/workbench/OpticalLab"));
 const PDF = lazy(() => import("@/components/PdfDesk"));
 const Fits = lazy(() =>
   import("@/components/lab/Fits").then((m) => ({ default: m.Fits })),
@@ -28,6 +29,7 @@ export default function Workspace() {
     ["calculate", "Výpočty", "Equations", Calculator],
     ["data", "Datové centrum", "Data center", Activity],
     ["analysis", "CSV / FITS", "CSV / FITS", Columns2],
+    ["optics", "Vesmír", "Universe", Activity],
   ] as const;
   const tool =
     tools.find((t) => t[0] === params.get("tool"))?.[0] ?? "calculate";
@@ -211,6 +213,7 @@ export default function Workspace() {
                 </button>
               ))}
             </nav>
+            {tool === "optics" && <Suspense fallback="…"><OpticalLab en={en} append={append} /></Suspense>}
             <div hidden={tool !== "calculate"}>
               <Equation en={en} append={append} />
             </div>
