@@ -6,12 +6,19 @@ import {
 } from "satellite.js";
 import { PassPlanner } from "./PassPlanner";
 import type { Frame, Satellite } from "./types";
+const cities = [
+  ["Praha",50.08,14.44], ["Brno",49.20,16.61], ["Ostrava",49.82,18.26],
+  ["Plzeň",49.75,13.38], ["Liberec",50.77,15.06], ["Olomouc",49.59,17.25],
+  ["České Budějovice",48.97,14.47], ["Bratislava",48.15,17.11], ["Košice",48.72,21.26],
+] as const;
+
 export function LocalView({ frame, en, worker, target, archive, offset }: { frame: Frame; en: boolean; worker: Worker | null; target: Satellite; archive: boolean; offset: number }) {
+  const [city, choose] = useState(0);
   const [coords, set] = useState<GeolocationCoordinates>();
   const [error, fail] = useState(false);
   const site = {
-    latitude: degreesToRadians(coords?.latitude ?? 50.08),
-    longitude: degreesToRadians(coords?.longitude ?? 14.44),
+    latitude: degreesToRadians(coords?.latitude ?? cities[city][1]),
+    longitude: degreesToRadians(coords?.longitude ?? cities[city][2]),
     height: 0,
   };
   const [x, z, y] = frame.track;
@@ -24,7 +31,7 @@ export function LocalView({ frame, en, worker, target, archive, offset }: { fram
     <details className="fleet-local">
       <summary>
         {en ? "View from" : "Pohled z místa"} ·{" "}
-        {coords ? (en ? "My location" : "Moje poloha") : "Praha"}
+        {coords ? (en ? "My location" : "Moje poloha") : cities[city][0]}
       </summary>
       <p>
         {look.elevation > 0
@@ -45,6 +52,11 @@ export function LocalView({ frame, en, worker, target, archive, offset }: { fram
           ? "Sea level, geometric horizon. Sunlight and clouds affect visibility."
           : "Geometrický obzor na úrovni moře. Viditelnost závisí i na osvětlení a počasí."}
       </small>
+      {!coords && <label>{en ? "Observing site" : "Pozorovací místo"}
+        <select value={city} onChange={event=>choose(+event.target.value)}>
+          {cities.map(([name],i)=><option key={name} value={i}>{name}</option>)}
+        </select>
+      </label>}
       <button
         onClick={() => {
           if (coords) {
@@ -65,7 +77,7 @@ export function LocalView({ frame, en, worker, target, archive, offset }: { fram
           );
         }}
       >
-        {coords ? "Praha" : en ? "Use location" : "Použít moji polohu"}
+        {coords ? cities[city][0] : en ? "Use location" : "Použít moji polohu"}
       </button>
       <PassPlanner key={[target.id, offset, site.latitude, site.longitude].join(":")}
         worker={worker} time={frame.time} target={target} site={site} archive={archive} en={en}/>

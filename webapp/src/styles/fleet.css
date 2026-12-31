@@ -195,3 +195,48 @@
 .fleet-local summary {cursor:pointer;padding:9px 0;color:var(--ice)}
 .fleet-local small {display:block;margin:8px 0}
 .fleet-local output {font:500 .84rem var(--font-mono)}
+
+.pass-planner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid #b2d8ff3b;
+  background: linear-gradient(155deg,#23436666,transparent 58%), #070f20;
+  box-shadow: inset 0 1px #ffffff18, 0 10px 24px #0002;
+}
+.pass-planner button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fleet-local select {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  margin-block:6px;
+  padding:6px 8px;
+  color:var(--nm-text);
+  background:var(--plate);
+  border:1px solid var(--hairline);
+  border-radius:12px;
+  font-size:16px;
+  color-scheme:dark;
+}
+.pass-planner small {margin:0}
+.pass-planner output {overflow-wrap:anywhere;line-height:1.55}
+.pass-sky {
+  display:block;
+  width:min(100%,290px);
+  justify-self:center;
+  background:radial-gradient(circle,#24476380,transparent 69%);
+}
+.pass-sky polyline {filter:drop-shadow(0 0 4px #96aff766)}
+@media (prefers-reduced-motion:no-preference) {
+  .pass-sky polyline {animation:pass-trace .6s ease-out}
+  @keyframes pass-trace {from {stroke-dasharray:0 600} to {stroke-dasharray:600 600}}
+}
