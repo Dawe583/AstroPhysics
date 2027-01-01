@@ -9,18 +9,21 @@ interface CalcCardProps {
   title: string;
   formula: string;
   explanation: string;
+  explanationLang?: "cs" | "en";
   resultText?: string;
+  invalidResult?: boolean;
   noteText?: string;
   children: ReactNode;
 }
 
-export default function CalcCard({ title, formula, explanation, resultText, noteText, children }: CalcCardProps) {
+export default function CalcCard({ title, formula, explanation, explanationLang = "cs", resultText, invalidResult = false, noteText, children }: CalcCardProps) {
   const { t } = useI18n();
   const addNote = useDashboard((s) => s.addNote);
   const [saved, setSaved] = useState(false);
 
+  const canSave = !!resultText && !invalidResult && !resultText.startsWith("Chyba");
   const save = () => {
-    if (!resultText || resultText.startsWith("Chyba")) return;
+    if (!canSave) return;
     addNote({
       id: `lab-${Date.now()}`,
       title: `Lab: ${title}`,
@@ -37,12 +40,12 @@ export default function CalcCard({ title, formula, explanation, resultText, note
     <NeuCard className="calc-card">
       <h3>{title}</h3>
       <MathFormula tex={formula} display className="text-xs" label={t("Vzorec: {title}", { title })} />
-      <p className="calc-caption" lang="cs">{explanation}</p>
+      <p className="calc-caption" lang={explanationLang}>{explanation}</p>
       <div className="calc-inputs">{children}</div>
       {resultText && (
         <p className="calc-result" aria-live="polite">{resultText}</p>
       )}
-      <button onClick={save} type="button" className="nm-btn nm-btn-ghost calc-save" disabled={!resultText || resultText.startsWith("Chyba")}>
+      <button onClick={save} type="button" className="nm-btn nm-btn-ghost calc-save" disabled={!canSave}>
         {saved ? <Check size={15} /> : <FloppyDisk size={15} />}
         {saved ? t("Uloženo do poznámek") : t("Uložit do poznámky")}
       </button>

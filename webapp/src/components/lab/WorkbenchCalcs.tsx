@@ -5,7 +5,7 @@ import {
   evaporationTimeSeconds, iscoRadius, photonSphereRadius, meanDensityInsideSchwarzschild,
 } from "@/lib/astro/blackholes";
 import {
-  fermiMomentumNeutron, eddingtonLuminosityW, salpeterTimeYears, bptEfficiency,
+  fermiMomentumNeutron, eddingtonLuminosityW, accretionEfoldingTimeYears, accretionGrowthTimeYears, bptEfficiency,
 } from "@/lib/astro/compact";
 import { chirpMassSolar, gwStrainEstimate, inspiralTimeSeconds, hulseTaylorPdot } from "@/lib/astro/gw";
 import {
@@ -89,7 +89,7 @@ export function NeutronStarCalc() {
 }
 
 export function AgnCalc() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [logM, setLogM] = useState("8");
   const [lam, setLam] = useState("0.1");
   const res = useMemo(() => {
@@ -97,18 +97,19 @@ export function AgnCalc() {
       const mSol = Math.pow(10, num(logM));
       const lv = num(lam);
       const ledd = eddingtonLuminosityW(mSol * MSUN);
-      const tSal = salpeterTimeYears(0.1, lv);
-      const efolds = Math.max(0, Math.log(1e10 / mSol));
-      const growGyr = ((efolds * tSal) / 1e9);
+      const tSal = accretionEfoldingTimeYears(0.1, lv);
+      const growGyr = accretionGrowthTimeYears(mSol, 1e10, 0.1, lv) / 1e9;
+      const duration = (v: number) => v === Infinity ? "∞" : fmt(v);
       const chkEta0 = Math.abs(bptEfficiency(0) - (1 - Math.sqrt(8 / 9))) < 1e-12;
       const chkThorne = Math.abs(bptEfficiency(0.998) - 0.321) < 0.005;
-      return t("L_Edd = {ledd}\u00A0W · L_bol = {lbol}\u00A0W · t_Sal = {tsal}\u00A0Myr · růst na 1e10\u00A0M☉: {grow}\u00A0Gyr · kotva η(0)=0,057+Thorne 0,321: {pass}", { ledd: fmt(ledd), lbol: fmt(lv * ledd), tsal: fmt(tSal / 1e6), grow: fmt(growGyr), pass: pass(chkEta0 && chkThorne) });
-    } catch (e) { return e instanceof Error ? e.message : t("Chyba"); }
-  }, [logM, lam, t]);
+      return { text: t("L_Edd = {ledd}\u00A0W · L_bol = {lbol}\u00A0W · t_Sal = {tsal}\u00A0Myr · růst na 1e10\u00A0M☉: {grow}\u00A0Gyr · kotva η(0)=0,057+Thorne 0,321: {pass}", { ledd: fmt(ledd), lbol: fmt(lv * ledd), tsal: duration(tSal / 1e6), grow: duration(growGyr), pass: pass(chkEta0 && chkThorne) }), error: false };
+    } catch (e) { return { text: e instanceof Error ? `${t("Chyba")}: ${e.message}` : t("Chyba"), error: true }; }
+  }, [logM, lam, t, language]);
   return (
-    <CalcCard title={t("AGN — Eddingtonův rozpočet")} formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_p c}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = 450\\,\\mathrm{Myr}\\,\\frac{\\eta}{\\lambda},\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
-      explanation="Akrece na supermasivní díru má strop v Eddingtonově limitě; spin určuje účinnost přeměny hmoty na světlo."
-      resultText={res} noteText={`logM=${logM}, λ=${lam}`}>
+    <CalcCard title={t("AGN — Eddingtonův rozpočet")} formula={"L_{\\mathrm{Edd}} = \\frac{4\\pi GMm_p c}{\\sigma_T},\\quad t_{\\mathrm{Sal}} = \\frac{c\\sigma_T}{4\\pi Gm_p}\\frac{\\eta}{(1-\\eta)\\lambda},\\quad\\eta=0.1,\\quad \\eta(a_*) = 1 - E_{\\mathrm{ISCO}}"}
+      explanationLang={language}
+      explanation={language === "en" ? "Continuous accretion at constant λ and radiative efficiency η = 0.1; pure ionized hydrogen opacity. Accounts for rest mass converted into radiation and excludes mergers, outflows and feedback." : "Model spojité akrece při konstantním λ a účinnosti η = 0,1 pro plně ionizovaný vodík. Zohledňuje hmotu přeměněnou na záření; neuvažuje slučování, odtoky ani zpětnou vazbu."}
+      resultText={res.text} invalidResult={res.error} noteText={`logM=${logM}, λ=${lam}, η=0.1`}>
       <NumField label={t("log₁₀(M/M☉)")} value={logM} onChange={setLogM} step="0.1" />
       <NumField label={t("Eddingtonův poměr λ")} value={lam} onChange={setLam} min={0} step="0.01" />
     </CalcCard>

@@ -61,3 +61,41 @@ export function apparentSuperluminalBeta(betaJet: number, cosTheta: number): num
   if (Math.abs(denom) <= 1e-12) throw new Error("Pól: jmenovatel 1−β·cosθ je nulový.");
   return (betaJet * Math.sin(Math.acos(Math.min(Math.max(cosTheta, -1), 1)))) / denom;
 }
+
+/** E-folding time of BH mass [years] for pure ionized hydrogen opacity.
+ * Constant radiative efficiency 0 < η < 1 and luminous Eddington ratio λ ≥ 0.
+ * Rest-mass inflow radiates η·dm·c², leaving (1−η)·dm in the BH. Thus
+ * t_e = c σ_T/(4πG m_p) · η/[(1−η) λ]. λ=0 means no growth (Infinity).
+ * No mergers, outflows, feedback or changing efficiency are modeled.
+ * See Mayer et al., https://arxiv.org/abs/0912.4262, Supplement §3.
+ * The legacy salpeterTimeYears function deliberately retains its approximation.
+ */
+export function accretionEfoldingTimeYears(efficiency = 0.1, eddingtonRatio = 1): number {
+  if (!Number.isFinite(efficiency) || efficiency <= 0 || efficiency >= 1) {
+    throw new RangeError("Require 0 < η < 1");
+  }
+  if (!Number.isFinite(eddingtonRatio) || eddingtonRatio < 0) {
+    throw new RangeError("Require λ ≥ 0");
+  }
+  if (eddingtonRatio === 0) return Infinity;
+  const tEddYears = C * SIGMA_T / (4 * Math.PI * G * M_PROTON) / 31557600;
+  return tEddYears * (efficiency / (1 - efficiency)) / eddingtonRatio;
+}
+
+/** Years to reach at least targetMass, with masses in any common unit.
+ * A target already reached takes zero years, even without accretion.
+ */
+export function accretionGrowthTimeYears(initialMass: number, targetMass: number,
+                                          efficiency = 0.1, eddingtonRatio = 1): number {
+  if (!Number.isFinite(initialMass) || initialMass <= 0 ||
+      !Number.isFinite(targetMass) || targetMass <= 0) {
+    throw new RangeError("Require positive finite masses");
+  }
+  const tE = accretionEfoldingTimeYears(efficiency, eddingtonRatio);
+  if (targetMass <= initialMass) return 0;
+  // log1p avoids loss of precision for near-equal masses; a log difference
+  // avoids overflow if the mass ratio itself exceeds floating-point range.
+  const relGrowth = (targetMass - initialMass) / initialMass;
+  const efolds = Number.isFinite(relGrowth) ? Math.log1p(relGrowth) : Math.log(targetMass) - Math.log(initialMass);
+  return tE * efolds;
+}
