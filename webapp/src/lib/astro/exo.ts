@@ -30,20 +30,28 @@ export function geometricTransitProbability(starRadiusSolar: number, semiMajorAU
   return (RSUN * starRadiusSolar) / (AU * semiMajorAU);
 }
 
-/** Vnitřní okraj obyvatelné zóny (Kopparapu, runaway greenhouse) [AU]. */
-export function kopparapuHZInner(luminositySolar: number, teffStar = 5780): number {
+// Kopparapu et al. (2014), ApJL 787 L29, Eq. (4) and Table 1, 1 Earth-mass
+// conservative limits. https://arxiv.org/abs/1404.5292
+// The coefficients describe the adopted atmospheric model, not measured
+// habitability, and are calibrated only for 2600–7200 K host stars.
+function kopparapuDistance(luminositySolar: number, teffStar: number,
+                           coefficients: readonly [number, number, number, number, number]): number {
   if (!Number.isFinite(luminositySolar) || luminositySolar <= 0) throw new Error("Zářivost musí být kladná.");
-  const ts = teffStar - 5780;
-  const seff = 1.107 - 1.332e-4 * ts - 1.58e-8 * ts * ts;
+  if (!Number.isFinite(teffStar) || teffStar < 2600 || teffStar > 7200) throw new RangeError("T_eff ∉ [2600, 7200] K");
+  const x = teffStar - 5780;
+  const [s0, a, b, c, d] = coefficients;
+  const seff = s0 + x * (a + x * (b + x * (c + x * d)));
   return Math.sqrt(luminositySolar / seff);
 }
 
-/** Vnější okraj obyvatelné zóny (Kopparapu, maximum greenhouse) [AU]. */
+/** Vnitřní okraj obyvatelné zóny (Kopparapu 2014, runaway greenhouse, 1 M⊕) [AU]. */
+export function kopparapuHZInner(luminositySolar: number, teffStar = 5780): number {
+  return kopparapuDistance(luminositySolar, teffStar, [1.107, 1.332e-4, 1.58e-8, -8.308e-12, -1.931e-15]);
+}
+
+/** Vnější okraj obyvatelné zóny (Kopparapu 2014, maximum greenhouse) [AU]. */
 export function kopparapuHZOuter(luminositySolar: number, teffStar = 5780): number {
-  if (!Number.isFinite(luminositySolar) || luminositySolar <= 0) throw new Error("Zářivost musí být kladná.");
-  const ts = teffStar - 5780;
-  const seff = 0.356 + 6.171e-5 * ts + 1.698e-9 * ts * ts;
-  return Math.sqrt(luminositySolar / seff);
+  return kopparapuDistance(luminositySolar, teffStar, [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16]);
 }
 
 /** Poloosa z 3. Keplerova zákona a = (GM·P²/4π²)^⅓ [m]. */
