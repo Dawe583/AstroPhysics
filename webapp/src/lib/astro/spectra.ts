@@ -44,3 +44,29 @@ export function sampleBlackbody(tempK: number, points = 120, minNm = 50, maxNm =
   }
   return out;
 }
+
+/**
+ * Fraction of an ideal blackbody's bolometric surface flux in [minNm,maxNm].
+ * Uses the normalized Planck integral, 15/π⁴ ∫ x³/(exp(x)−1) dx,
+ * where x = hc/(λ kT). It counts energy, not photons or detector response.
+ * Wavelengths are in nm; 0 and +Infinity may denote the complete spectrum.
+ * The omitted x > 80 tail is < 2e-30 of the bolometric flux.
+ */
+export function blackbodyBandFraction(tempK: number, minNm = 50, maxNm = 5000): number {
+  assertPositive(tempK, "Teplota");
+  if (!Number.isFinite(minNm) || minNm < 0 ||
+      !(maxNm >= minNm)) throw new RangeError("Require 0 ≤ λ_min ≤ λ_max ≤ ∞ (nm)");
+  if (minNm === maxNm) return 0;
+  if (minNm === 0 && maxNm === Infinity) return 1;
+  const c2NmK = H * C / KB * 1e9;
+  const lo = c2NmK / (maxNm * tempK);
+  const hi = Math.min(80, c2NmK / (minNm * tempK));
+  if (lo >= hi) return 0;
+  // Composite Simpson with |Δx| ≤ 0.02 and an even interval count.
+  const n = 2 * Math.max(1, Math.ceil((hi - lo) / 0.04));
+  const dx = (hi - lo) / n;
+  const f = (x: number) => x === 0 ? 0 : x * x * x / Math.expm1(x);
+  let sum = f(lo) + f(hi);
+  for (let i = 1; i < n; i++) sum += (i % 2 === 0 ? 2 : 4) * f(lo + i * dx);
+  return Math.max(0, Math.min(1, (15 / Math.PI ** 4) * sum * dx / 3));
+}

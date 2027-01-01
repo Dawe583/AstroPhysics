@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { sampleBlackbody, stefanBoltzmann, wienPeak } from "@/lib/astro/spectra";
+import { blackbodyBandFraction, sampleBlackbody, stefanBoltzmann, wienPeak } from "@/lib/astro/spectra";
 import { MathFormula } from "@/components/ui/MathFormula";
 import { useI18n } from "@/lib/i18n/store";
 import { LabPlot } from "./LabPlot";
@@ -14,6 +14,7 @@ export default function BlackbodyChart() {
   const plot = useMemo(() => spectrum(data), [data]);
   const peakNm = wienPeak(temp) * 1e9;
   const flux = stefanBoltzmann(temp);
+  const bandFraction = useMemo(() => blackbodyBandFraction(temp), [temp]);
   const nearest = data.reduce((best, p, i) =>
     Math.abs(p.wavelengthNm - peakNm) < Math.abs(data[best].wavelengthNm - peakNm) ? i : best, 0);
   const inRange = peakNm >= 50 && peakNm <= 5000;
@@ -62,6 +63,7 @@ export default function BlackbodyChart() {
             : "Celkový tok z povrchu zahrnuje všechny vlnové délky. Graf zobrazuje spektrální zář "}
             <MathFormula tex="B_\lambda(T)" label={t("Planckova funkce")} />
             {en ? " over 50–5000 nm only." : " pouze v rozsahu 50–5000 nm."}</p>
+          <p className="lab-curve-note">{en ? "Fraction of total emitted energy between 50 and 5000 nm: " : "Podíl celkové vyzářené energie mezi 50 a 5000 nm: "}<strong>{decimal((100 * bandFraction).toFixed(2))} %</strong>.</p>
         </div>
       </div>
     </>
